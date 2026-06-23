@@ -1,0 +1,228 @@
+# オープンIssue棚卸し — Wave 1(2026-06-24)
+
+リリース済みの現行コード(2.1.0)と CHANGELOG に照合した、オープン GitHub issue の検証付き棚卸し。
+目的: 新規作業の優先順位付けの前に、既に解消済みの issue を特定してクローズできるようにする。
+
+- 英語の返信ブロックは GitHub に投稿するための本文。
+- 「和訳(確認用)」は投稿前に意味を確認するための参考訳(投稿はしない)。
+- 返信本文はコードフェンスで囲み、生 Markdown としてコピーできるようにしている(リッチコピペによるリンク二重化を防ぐため)。
+
+**Wave 1 = 58件を検証。** 今すぐクローズ: **12** / 返信付きクローズ: **23** / 次リリース後にクローズ: **1** / 残すバックログ: **22**(うち Mermaid 18)。
+
+> 手法メモ: 直前のパスは、リリース済みコードを確認せず GitHub の open/closed 状態だけを使ったため、既に修正済みの issue を候補として誤って挙げていた。本棚卸しは各 issue をコード + CHANGELOG と照合している。多くは数年前(1.0.x–1.4.x)に修正済みなのに未クローズのままだった。
+
+---
+
+## 選定方法 — なぜこの58件か
+
+**全体方針:** 264件を一度に検証するのではなく、「**リリース済みの大型変更に対応する = 『修正済みなのに未クローズ』である確率が最も高いクラスタ**」を Wave 1 に優先選定した。対応する大型変更は次の2つ:
+
+- **2.0.0**(全面 TypeScript 書き直し + `chromium-resolver` による Chromium 解決の刷新)
+- **2.1.0**(KaTeX 数式 / PlantUML フェンス / 既定サニタイズ / 最新 Chromium 取得)
+
+加えて、確度が機械的に高い **CHANGELOG 参照群** と、コミュニティ需要が最大の **Mermaid 群** を含めた。
+
+**選定手順(機械的):**
+
+1. open issue 全264件を取得。
+2. `CHANGELOG.md` 内の `#NNN` 参照を抽出し、open と突き合わせ → グループ1。
+3. 残りをタイトルのキーワードでテーマ分類 → グループ2〜4。
+4. バケットは重複しうるため、**グループ1(CHANGELOG参照)を最優先で確定**し、他グループからは重複を除外。
+
+| グループ | 選定理由 | 抽出条件(タイトル等) | 件数 | issue番号 |
+|---|---|---|---|---|
+| 1. CHANGELOG参照群 | 出荷済み修正に**明示的に紐づく**のに未クローズ = 最高確度のクローズ候補 | `CHANGELOG.md` の `#NNN` ∩ open | 13 | #67 #68 #72 #92 #97 #124 #148 #160 #162 #166 #175 #178 #389 |
+| 2. 数式/LaTeX群 | 2.1.0 で **KaTeX 数式対応が新規追加** → 「数式が描画されない」系の旧 issue が一括解消の見込み | `math\|latex\|katex\|formula\|equation\|$\|grammar\|symbol` | 16 | #21 #120 #167 #179 #199 #205 #212 #221 #227 #237 #276 #322 #333 #355 #395 #419 |
+| 3. Chromium/起動 + PlantUML群 | 2.0.0/2.1.0 で **Chromium 解決を刷新** + 2.1.0 で **PlantUML フェンス追加** → 起動失敗/インストール/図描画の旧 issue が解消の見込み | `chromium\|chrome\|browser\|launch\|puppeteer\|install\|antigravity` および `plantuml\|uml`(グループ1の重複 #92/#162/#389/#97/#160 を除く) | 9 | #125 #190 #241 #245 #264 #302 #341 #429 #434 |
+| 4. Mermaid群 | 全 issue 中**最大のコミュニティ需要**(#342 = 38リアクション)を含む最大級クラスタ。解消済みか実際に壊れているかの明確化価値が高い | `mermaid\|gitgraph`(グループ1の #175 を除く) | 20 | #30 #176 #195 #204 #244 #268 #290 #306 #312 #315 #318 #320 #337 #342 #366 #397 #414 #421 #422 #433 |
+
+合計 13 + 16 + 9 + 20 = **58件**。
+
+> 注: 上のグループ(選定・検証の単位)と、セクション A〜D(**処理結果=アクション別**の分類)は別物。例えば数式群16件は検証の結果、15件が B-1(返信付きクローズ)、1件(#227)が D(バックログ)へ振り分けられている。
+
+**Wave 1 に含めなかったもの(= Wave 2 送り・約206件):** 残りはヘッダ/フッタ・ページ番号・目次などの**機能要望寄り**、または CSS 忠実度・エラー全般のように**解消との対応が一対一でない**テーマで、確度の見極めに個別検証を要する。高利回りクラスタを先に処理する方針で後回しにした。
+
+**選定の限界(検証で補正):** グループ2〜4はタイトルのキーワード一致による粗い分類のため、誤分類が混じる。例: **#227**(行頭 `<3`)は条件の `symbol` に一致して数式群へ入ったが、実体は絵文字機能で数式とは無関係 → 検証段階で NOT-RESOLVED・誤分類として弾いた(セクション D 参照)。選定はあくまで網羅の入口であり、最終判断は各 issue の本文 + コード照合で行っている。
+
+---
+
+## A. 今すぐクローズ可 — リリース済みバージョンで解消(返信は任意)
+
+コピー用:
+
+```
+#30  #68  #72  #92  #97  #124  #148  #160  #162  #178  #264  #389
+```
+
+| # | 修正バージョン | 概要 |
+|---|---|---|
+| #68 | 1.0.3 | マルチルートワークスペースでの相対CSSパス解決 |
+| #72 | 1.1.0 | `markdown-it-container` 対応 |
+| #92 / #162 / #389 | 2.1.0 | ` ```plantuml ` フェンスブロック対応 |
+| #97 / #160 | 1.4.3 | `--no-sandbox` 起動で "No usable sandbox" 解消 |
+| #124 / #148 | 1.4.4 | フォント問題(`\`→¥ / 韓国語) |
+| #178 | 1.4.3 | include 正規表現の誤マッチ(python `(1,0,0,0)`) |
+| #30 | 1.4.0 | Mermaid 対応(初期FR) |
+| #264 | — | 2019年・再現不能 → stale としてクローズ |
+
+任意のクローズコメント雛形:
+
+````markdown
+This was fixed in **v{VERSION}**. Closing as resolved — please reopen if it still occurs on the latest version. Thanks for the report!
+````
+
+和訳(確認用): 「本件は **v{VERSION}** で修正済みです。解決済みとしてクローズします。最新版でも発生する場合は再オープンしてください。ご報告ありがとうございました!」
+
+---
+
+## B. 返信付きでクローズ
+
+### B-1. 数式クラスタ(15件 — すべて 2.1.0 の KaTeX で解消)
+
+コピー用:
+
+```
+#21  #120  #167  #179  #199  #205  #212  #221  #237  #276  #322  #333  #355  #395  #419
+```
+
+共通返信テンプレート:
+
+````markdown
+Math/LaTeX rendering is built in as of **v2.1.0** (2026-05-24): `$...$`, `$$...$$`, `\(...\)`, `\[...\]`, and ```math fenced blocks are rendered with KaTeX — the same engine VS Code's built-in Markdown preview uses — controlled by `markdown-pdf.math.enabled` (default `true`). See the README "Math" section.
+
+Please upgrade to v2.1.0 or later. Closing as resolved — feel free to reopen if a specific expression still doesn't render on the latest version.
+````
+
+和訳(確認用): 「数式/LaTeX のレンダリングは **v2.1.0**(2026-05-24)で標準搭載されました。`$...$`、`$$...$$`、`\(...\)`、`\[...\]`、および ```math フェンスブロックが KaTeX(VS Code 組み込みの Markdown プレビューと同じエンジン)でレンダリングされます。`markdown-pdf.math.enabled`(デフォルト `true`)で制御します。README の「Math」セクションを参照してください。v2.1.0 以降へアップデートしてください。解決済みとしてクローズします。特定の式が最新版でもレンダリングされない場合は再オープンしてください。」
+
+### B-2. 個別返信
+
+#### #341 — 古い Chromium(報告者: yhatt)
+
+````markdown
+Thank you for raising this. The default auto-install of an outdated Chromium has been addressed across **v2.0.0** and **v2.1.0**.
+
+- **v2.0.0** (2026-04-13): Chromium handling moved to a built-in resolver that **prefers an already-installed Chrome / Chromium / Edge**, falling back to an automatic download only when none is found. The old pinned Chromium 80 build is no longer installed.
+- **v2.1.0** (2026-05-24): when a download is needed, the **latest Chrome Stable** is fetched (via the Chrome for Testing API) instead of a long-pinned build id. The new `markdown-pdf.chromium.autoDownload` setting (default `true`) lets you opt out of any download and rely solely on a system browser or `markdown-pdf.executablePath`. Older cached builds are cleaned up automatically.
+
+This implements both remedies you suggested. Closing as resolved — thanks again.
+````
+
+和訳(確認用): 「ご指摘ありがとうございます。古い Chromium がデフォルトで自動インストールされる問題は、**v2.0.0** および **v2.1.0** にかけて対応済みです。
+- **v2.0.0**(2026-04-13): Chromium の扱いを内蔵リゾルバに移行し、インストール済みの Chrome / Chromium / Edge を優先、見つからない場合のみ自動ダウンロードにフォールバックします。従来の固定された Chromium 80 ビルドはインストールされなくなりました。
+- **v2.1.0**(2026-05-24): ダウンロードが必要な場合、長期間固定されたビルドIDではなく最新の Chrome Stable を(Chrome for Testing API 経由で)取得します。新設の `markdown-pdf.chromium.autoDownload` 設定(デフォルト `true`)で、ダウンロードを一切行わずシステムのブラウザまたは `markdown-pdf.executablePath` のみに依存することも選べます。古いキャッシュ済みビルドは自動的に削除されます。
+ご提案いただいた2つの対策を両方実装しています。解決済みとしてクローズします。改めてありがとうございました。」
+
+#### #411 — CVE-2024-7739 XSS(Wave 1 のクラスタ対象外だが検証済み)
+
+````markdown
+Thank you for the report, and thanks to @yunejae12 for the detailed analysis.
+
+This has been addressed in **v2.1.0** (2026-05-24). Raw HTML in Markdown is now sanitized by default, following the [GFM Disallowed Raw HTML extension](https://github.github.com/gfm/#disallowed-raw-html-extension-) — the same GFM-based approach discussed above. With the default `markdown-pdf.sanitize: "gfm"`, `<script>` / `<iframe>` / `<style>` etc. are neutralized, `on*` handler attributes are stripped, and `javascript:` URLs are removed. The setting also offers `"gfm-allow-style"` / `"none"` (the latter restores pre-2.1.0 behavior, for trusted content only).
+
+Please upgrade to v2.1.0 or later. Closing as resolved — feel free to reopen if it still reproduces on the latest version.
+````
+
+和訳(確認用): 「ご報告ありがとうございます。また、詳細な分析をくださった @yunejae12 さんにも感謝します。本件は **v2.1.0**(2026-05-24)で対応済みです。Markdown 内の生 HTML は、GFM の Disallowed Raw HTML 拡張に従い、デフォルトでサニタイズされます(上で議論された GFM ベースの方式と同一)。デフォルトの `markdown-pdf.sanitize: "gfm"` では、`<script>` / `<iframe>` / `<style>` 等が無害化され、`on*` ハンドラ属性が除去され、`javascript:` URL が除去されます。設定は `"gfm-allow-style"` / `"none"` も選べます(`"none"` は v2.1.0 以前の挙動に戻すもので、信頼できるコンテンツでのみ使用)。v2.1.0 以降へアップデートしてください。解決済みとしてクローズします。最新版でも再現する場合は再オープンしてください。」
+
+#### #67 — `markdown-pdf.styles` でのオンライン(https)CSS(1.0.1で対応済み・注記あり)
+
+````markdown
+Online (`https://`) stylesheets in `markdown-pdf.styles` have been supported since v1.0.1 — such URLs are emitted as `<link rel="stylesheet">` and applied to the output.
+
+Note: if a remote stylesheet pulls fonts from a CDN, those can fail to apply in the PDF due to Chromium's lazy loading of `@font-face` during print (as the mdss maintainer noted) — outside this extension's control. Workaround: inline the CSS/fonts, or use a locally downloaded stylesheet.
+
+Closing as the feature works — please reopen if a stylesheet itself isn't applied on the latest version.
+````
+
+和訳(確認用): 「`markdown-pdf.styles` でのオンライン(`https://`)スタイルシートは v1.0.1 以降サポートされています。これらの URL は `<link rel="stylesheet">` として出力に適用されます。注意: リモートのスタイルシートが CDN からフォントを読み込む場合、印刷時の Chromium による `@font-face` の遅延読み込みのため PDF に適用されないことがあります(mdss の作者も指摘)。これは本拡張の制御外です。回避策: CSS/フォントをインライン化するか、ローカルにダウンロードしたスタイルシートを使用してください。機能自体は動作しているためクローズします。最新版でスタイルシート自体が適用されない場合は再オープンしてください。」
+
+#### #125 — ARM64 起動失敗(2.0.0で解決)
+
+````markdown
+Resolved as of **v2.0.0**: the new Chromium resolver prefers an already-installed system Chrome/Chromium/Edge before any download, so ARM/other-arch users no longer hit a bundled-binary mismatch. Your workaround (pointing to a system Chromium) is now the default behavior, and `markdown-pdf.executablePath` remains available. Closing — please reopen if launch still fails on the latest version.
+````
+
+和訳(確認用): 「**v2.0.0** で解決済みです。新しい Chromium リゾルバは、ダウンロードの前にインストール済みのシステム Chrome/Chromium/Edge を優先するため、ARM/他アーキテクチャのユーザーが同梱バイナリの不一致に遭遇しなくなりました。あなたの回避策(システム Chromium を指定)が標準動作になり、`markdown-pdf.executablePath` も引き続き利用可能です。クローズします。最新版でも起動に失敗する場合は再オープンしてください。」
+
+#### #190 — PlantUML @startgantt が描画されない(2.1.0で解決)
+
+````markdown
+As of **v2.1.0**, wrapping any PlantUML — including `@startgantt … @endgantt` — in a ```plantuml fenced code block renders it via the PlantUML server. (Bare `@startgantt` isn't auto-detected since only the configured `@startuml`/`@enduml` markers are, but the fence form covers all diagram types.) Closing as resolved — please reopen if a gantt diagram inside a ```plantuml fence doesn't render on the latest version.
+````
+
+和訳(確認用): 「**v2.1.0** 以降、`@startgantt … @endgantt` を含む任意の PlantUML を ```plantuml フェンスコードブロックで囲むと、PlantUML サーバ経由でレンダリングされます。(裸の `@startgantt` は、設定された `@startuml`/`@enduml` マーカーのみが自動検出対象のため検出されませんが、フェンス形式はすべての図種をカバーします。)解決済みとしてクローズします。```plantuml フェンス内のガント図が最新版でレンダリングされない場合は再オープンしてください。」
+
+#### #175 — Mermaid 無効化オプション(サイズ問題は1.4.4で解消)
+
+````markdown
+The size problem behind this request is resolved: mermaid is loaded from an external URL via `<script src>` (configurable via `markdown-pdf.mermaidServer`), so the generated HTML is no longer inflated by an inlined bundle. There's no dedicated on/off toggle today. Closing as resolved — please open a new issue if a dedicated "disable mermaid" switch is still needed.
+````
+
+和訳(確認用): 「この要望の背景にあるサイズ問題は解決済みです。mermaid は `<script src>` で外部 URL から読み込まれる(`markdown-pdf.mermaidServer` で設定可能)ため、生成される HTML がインライン化されたバンドルで肥大化することはなくなりました。専用の ON/OFF トグルは現状ありません。解決済みとしてクローズします。専用の「mermaid 無効化」スイッチがなお必要な場合は新しい issue を作成してください。」
+
+#### #166 — WSL "No usable sandbox"(PARTIAL: 中核は1.4.3で修正)
+
+````markdown
+The original failure (`No usable sandbox!`) is resolved: the extension launches Chromium with `--no-sandbox --disable-setuid-sandbox` (since v1.4.3), bypassing that fatal error in WSL/containers.
+
+The later reports here about missing shared libraries (`libnss3`, `libgtk-3`, `libXcursor`, …) are environment-level — the host needs those packages (Debian/Ubuntu: `sudo apt-get install -y libnss3 libgbm1 libgtk-3-0 libasound2`). Closing as the reported sandbox error is fixed; please open a new issue if a system-library problem persists on the latest version.
+````
+
+和訳(確認用): 「元の不具合(`No usable sandbox!`)は解決済みです。本拡張は v1.4.3 以降 Chromium を `--no-sandbox --disable-setuid-sandbox` で起動し、WSL/コンテナでのこの致命的エラーを回避します。このスレッドで後から報告された共有ライブラリ不足(`libnss3`、`libgtk-3`、`libXcursor` 等)は環境側の問題で、ホストにそれらのパッケージが必要です(Debian/Ubuntu: `sudo apt-get install -y libnss3 libgbm1 libgtk-3-0 libasound2`)。報告された sandbox エラーは修正済みのためクローズします。最新版でシステムライブラリの問題が続く場合は新しい issue を作成してください。」
+
+#### #434 — Antigravity 2.0(#429の重複)
+
+````markdown
+Same install-time incompatibility with the Antigravity 2.0 IDE as #429 — it occurs before any extension code runs, so it can't be fixed from this extension's side (a host/marketplace compatibility matter for that VS Code fork). Closing as a duplicate of #429.
+````
+
+和訳(確認用): 「#429 と同じく Antigravity 2.0 IDE のインストール時非互換です。拡張のコードが実行される前に発生するため、本拡張側からは修正できません(その VS Code フォークのホスト/マーケットプレイス互換性の問題)。#429 の重複としてクローズします。」
+
+#### #421 — README の Mermaid 出力差異(docsドリフト・クローズ or docsタスクとして維持)
+
+````markdown
+You're right — this is documentation drift: the README's mermaid screenshots were captured with an older mermaid version, while `markdown-pdf.mermaidServer` defaults to the latest mermaid, so live output differs. The READMEs/screenshots need refreshing (and/or pinning a version). Thanks for the precise diagnosis.
+````
+
+和訳(確認用): 「ご指摘のとおり、これはドキュメントの陳腐化です。README の mermaid スクリーンショットは古い mermaid バージョンで撮影されたもので、`markdown-pdf.mermaidServer` は最新の mermaid を既定とするため、実際の出力が異なります。README/スクリーンショットの更新(および/またはバージョン固定)が必要です。正確な診断をありがとうございます。」
+
+> #421 の判断が必要: 上記の注記とともにクローズするか、README 更新を docs タスクとして追跡するため open のままにするか。
+
+---
+
+## C. 次リリース後にクローズ
+
+- **#302** — VS Code Insiders で「Installing Chromium」がハング。2.0/2.1 のリゾルバ(システムブラウザ優先 + 最新ダウンロード + フォールバック)で実質解消の可能性が高いが、可視化(「Output Diagnostics」コマンド/進捗ログ)は **develop で未リリース**。確度 ~60%。次リリース後にクローズ、または「2.1.0 で改善、再確認依頼」を今返信してもよい。
+
+---
+
+## D. 残すバックログ — 真の未対応(22件)
+
+- **PlantUML サーバ側機能**: `#241`(`!include`)、`#245`(`newpage` 複数ページ)— リモートの PlantUML サーバ依存で、クライアント側未実装。
+- **外部IDE**: `#429`(Antigravity インストール失敗)— 本リポジトリ外。
+- **誤分類**: `#227`(行頭の `<3` → 絵文字。数式と無関係 → 別途トリアージ要、おそらく仕様/WONTFIX)。
+- **Mermaid(18件 — 真の残存バグ)**:
+
+  ```
+  #176  #195  #204  #244  #268  #290  #306  #312  #315  #318  #320  #337  #342  #366  #397  #414  #422  #433
+  ```
+
+  重複統合マップ:
+  - 描画レース(PDFに生コード): **#342**(アンカー)← #204, #422
+  - Mermaid バージョン破壊(syntax error): #290, #337, #366, #397
+  - `<<>>` アノテーション: **#176**(アンカー)← #195, #315
+  - 既定URL切れ(ESM化): **#312**(アンカー)← #318
+  - 幅/レイアウト: #268, #306 / ELK: #433 / 設定: #244
+
+  **確定した根本原因(次の開発タスクの核心):**
+  1. 図の描画完了前に PDF 化している — `exportPdf()` は `waitUntil: 'networkidle0'` の直後に `page.pdf()`/`screenshot()` を呼び、Mermaid の描画完了を待っていない(`src/extension.ts:585`)。
+  2. `markdown-pdf.mermaidServer` の既定がバージョン無固定(`https://unpkg.com/mermaid/dist/mermaid.min.js`)。mermaid 10/11 は ESM 専用化しており、従来の `<script>` + `startOnLoad` 注入が破綻する(`src/utils.ts:495`)。
+
+  含意される修正は2つ:(a) 描画完了待ちを追加、(b) `mermaidServer` のバージョン固定または ESM 読み込み対応。
+
+---
+
+## 未検証(~206件)— Wave 2 候補
+
+テーマ: エラー/クラッシュ、CSS/スタイル/フォント、ヘッダ・フッタ/ページ番号/目次、画像、テーブル、リンク/アンカー、選択/コピー、include/一括出力。既に解消済みの issue がさらに含まれる可能性が高い(特にエラー系と CSS 系)。同じ検証手法で実施する。
