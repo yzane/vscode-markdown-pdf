@@ -197,10 +197,10 @@ If closing, please frame it as: fenced ```plantuml now supports gantt; bare non-
 
 ## E. 残すバックログ — 真の未対応(23件)
 
-- **PlantUML サーバ側機能**: `[#241](https://github.com/yzane/vscode-markdown-pdf/issues/241)`(`!include`)、`[#245](https://github.com/yzane/vscode-markdown-pdf/issues/245)`(`newpage` 複数ページ)— リモートの PlantUML サーバ依存で、クライアント側未実装。
-- **外部IDE**: `[#429](https://github.com/yzane/vscode-markdown-pdf/issues/429)`(Antigravity インストール失敗)— 本リポジトリ外。
-- **誤分類**: `[#227](https://github.com/yzane/vscode-markdown-pdf/issues/227)`(行頭の `<3` → 絵文字。数式と無関係 → 別途トリアージ要、おそらく仕様/WONTFIX)。
-- **docs**: `[#421](https://github.com/yzane/vscode-markdown-pdf/issues/421)`(README の Mermaid スクリーンショットが旧バージョンで撮影され、最新 mermaid の実出力と差異)— 指摘は妥当。**README 更新(および/またはバージョン固定)の docs タスクとして open のまま追跡**するのが自然。コメントするなら下記。
+- **PlantUML サーバ側機能**: [#241](https://github.com/yzane/vscode-markdown-pdf/issues/241)(`!include`)、[#245](https://github.com/yzane/vscode-markdown-pdf/issues/245)(`newpage` 複数ページ)— リモートの PlantUML サーバ依存で、クライアント側未実装。
+- **外部IDE**: [#429](https://github.com/yzane/vscode-markdown-pdf/issues/429)(Antigravity インストール失敗)— 本リポジトリ外。
+- **誤分類**: [#227](https://github.com/yzane/vscode-markdown-pdf/issues/227)(行頭の `<3` → 絵文字。数式と無関係 → 別途トリアージ要、おそらく仕様/WONTFIX)。
+- **docs**: [#421](https://github.com/yzane/vscode-markdown-pdf/issues/421)(README の Mermaid スクリーンショットが旧バージョンで撮影され、最新 mermaid の実出力と差異)— 指摘は妥当。**README 更新(および/またはバージョン固定)の docs タスクとして open のまま追跡**するのが自然。コメントするなら下記。
 
   ````markdown
   You're right — this is documentation drift: the README's mermaid screenshots were captured with an older mermaid version, while `markdown-pdf.mermaidServer` defaults to the latest mermaid, so live output differs. Keeping this open as a docs task to refresh the README screenshots (and/or pin a mermaid version). Thanks for the precise diagnosis.
@@ -244,6 +244,101 @@ Please upgrade to v2.1.0 or later. Closing as resolved — feel free to reopen i
 ````
 
 和訳(確認用): 「ご報告ありがとうございます。また、詳細な分析をくださった @yunejae12 さんにも感謝します。本件は **v2.1.0**(2026-05-24)で対応済みです。Markdown 内の生 HTML は、GFM の Disallowed Raw HTML 拡張に従い、デフォルトでサニタイズされます(上で議論された GFM ベースの方式と同一)。デフォルトの `markdown-pdf.sanitize: "gfm"` では、`<script>` / `<iframe>` / `<style>` 等が無害化され、`on*` ハンドラ属性が除去され、`javascript:` URL が除去されます。設定は `"gfm-allow-style"` / `"none"` も選べます(`"none"` は v2.1.0 以前の挙動に戻すもので、信頼できるコンテンツでのみ使用)。v2.1.0 以降へアップデートしてください。解決済みとしてクローズします。最新版でも再現する場合は再オープンしてください。」
+
+---
+
+## 付録: 各 issue の依頼内容(日本語要約)
+
+> 各 issue の報告/要望の中身を1行で要約(出典: 各 issue 本文+コメントの検証結果)。判定・返信文は上の A〜E / 番外を参照。
+
+### A. 今すぐクローズ(完全解消)
+
+| # | 依頼内容(報告/要望) |
+|---|---|
+| [#30](https://github.com/yzane/vscode-markdown-pdf/issues/30) | Mermaid 図のレンダリングをサポートしてほしい(初期の機能要望)。 |
+| [#68](https://github.com/yzane/vscode-markdown-pdf/issues/68) | マルチルートワークスペースで `markdown-pdf.styles` の相対パスが解決されない。 |
+| [#72](https://github.com/yzane/vscode-markdown-pdf/issues/72) | markdown-it-container(`::: 名前` 記法)をサポートしてほしい。 |
+| [#92](https://github.com/yzane/vscode-markdown-pdf/issues/92) | コードブロックに埋め込んだ PlantUML が図として描画されない。 |
+| [#97](https://github.com/yzane/vscode-markdown-pdf/issues/97) | CentOS7 等で「Failed to launch chrome!(No usable sandbox)」となり起動できない。 |
+| [#124](https://github.com/yzane/vscode-markdown-pdf/issues/124) | Meiryo フォントの影響でバックスラッシュ `\` が円記号 `¥` で表示される。 |
+| [#148](https://github.com/yzane/vscode-markdown-pdf/issues/148) | 韓国語(한글)が PDF で正しく印刷されない。 |
+| [#160](https://github.com/yzane/vscode-markdown-pdf/issues/160) | WSL で「Failed to launch chrome(No usable sandbox)」となり変換できない。 |
+| [#162](https://github.com/yzane/vscode-markdown-pdf/issues/162) | 3連バッククォートのコードブロック内に書いた PlantUML を PDF が無視する。 |
+| [#178](https://github.com/yzane/vscode-markdown-pdf/issues/178) | Python コード中の `(1,0,0,0)` が include のファイルパスと誤認識されエラーになる。 |
+| [#264](https://github.com/yzane/vscode-markdown-pdf/issues/264) | インストール後に VS Code の全パネル/ウィンドウが消える。 |
+| [#389](https://github.com/yzane/vscode-markdown-pdf/issues/389) | 言語指定 plantuml のコードブロックの後に `@startuml` を書くとコードブロック扱いで描画されない。 |
+
+### B. 返信付きクローズ(完全解消)
+
+| # | 依頼内容(報告/要望) |
+|---|---|
+| [#21](https://github.com/yzane/vscode-markdown-pdf/issues/21) | LaTeX(`$`/`$$`)入り Markdown を PDF 出力したい(方法の問い合わせ)。 |
+| [#120](https://github.com/yzane/vscode-markdown-pdf/issues/120) | LaTeX コードが PDF に変換されない(`}_\text{}` 等が `<em>` に化ける)。 |
+| [#167](https://github.com/yzane/vscode-markdown-pdf/issues/167) | KaTeX 数式を PDF に描画したい(プレーンテキストのまま出力される)。 |
+| [#179](https://github.com/yzane/vscode-markdown-pdf/issues/179) | 長い LaTeX 式が PDF 変換に失敗する。 |
+| [#199](https://github.com/yzane/vscode-markdown-pdf/issues/199) | `$...$` 内(例 `$x_{a}$`)が変換されずソースのまま出力される。 |
+| [#205](https://github.com/yzane/vscode-markdown-pdf/issues/205) | `$$...$$` 内の下線 `_` が `<em>`(斜体)に化ける。 |
+| [#212](https://github.com/yzane/vscode-markdown-pdf/issues/212) | LaTeX が変換できない(汎用の不具合報告)。 |
+| [#221](https://github.com/yzane/vscode-markdown-pdf/issues/221) | LaTeX レンダリングのバグ(`*` が `<em>` 化する)。 |
+| [#237](https://github.com/yzane/vscode-markdown-pdf/issues/237) | 数式(`$OUT(X)$`、`\bigcup\atop` 等)が表示できない。 |
+| [#276](https://github.com/yzane/vscode-markdown-pdf/issues/276) | 数式(LaTeX)サポートを追加してほしい(機能要望)。 |
+| [#322](https://github.com/yzane/vscode-markdown-pdf/issues/322) | プレビューでは描画される LaTeX 数式が PDF では描画されない。 |
+| [#333](https://github.com/yzane/vscode-markdown-pdf/issues/333) | LaTeX 数式(`\begin{cases}` 等)の行が改行されない。 |
+| [#355](https://github.com/yzane/vscode-markdown-pdf/issues/355) | 数式が全く変換されない(Tex/KaTeX/MathJax 非対応との指摘)。 |
+| [#395](https://github.com/yzane/vscode-markdown-pdf/issues/395) | プレビューでは認識される数式が PDF エクスポートで認識されない。 |
+| [#419](https://github.com/yzane/vscode-markdown-pdf/issues/419) | `$ ... \, \; ... $`(薄スペース)が正しく描画されない。 |
+| [#341](https://github.com/yzane/vscode-markdown-pdf/issues/341) | 初期セットアップで入る Chromium が古く(80系)セキュリティ懸念。最新化と自動DL無効化の要望。 |
+| [#67](https://github.com/yzane/vscode-markdown-pdf/issues/67) | `markdown-pdf.styles` にオンライン(https)CSS を指定できるようにしてほしい。 |
+| [#125](https://github.com/yzane/vscode-markdown-pdf/issues/125) | ARM64 環境で「Unterminated quoted string」等により Chromium が起動できない。 |
+| [#434](https://github.com/yzane/vscode-markdown-pdf/issues/434) | Antigravity 2.0 で拡張がインストールできない/互換性がない。 |
+
+### C. 部分解消・要判断
+
+| # | 依頼内容(報告/要望) |
+|---|---|
+| [#166](https://github.com/yzane/vscode-markdown-pdf/issues/166) | WSL で PDF エクスポートできない(No usable sandbox。スレッド後半で共有ライブラリ不足の報告も)。 |
+| [#175](https://github.com/yzane/vscode-markdown-pdf/issues/175) | mermaid.js 読み込みで HTML が 1MB 超になるため、mermaid を無効化するオプションが欲しい。 |
+| [#190](https://github.com/yzane/vscode-markdown-pdf/issues/190) | PlantUML のガントチャート(`@startgantt`)を Markdown に挿入したいが描画されない。 |
+
+### D. 次リリース後にクローズ
+
+| # | 依頼内容(報告/要望) |
+|---|---|
+| [#302](https://github.com/yzane/vscode-markdown-pdf/issues/302) | VS Code Insiders で「Installing Chromium」がハングして進まない。 |
+
+### E. 残すバックログ
+
+| # | 依頼内容(報告/要望) |
+|---|---|
+| [#227](https://github.com/yzane/vscode-markdown-pdf/issues/227) | 行頭に書いた `<3` がハート(❤️)に変換されてしまう。 |
+| [#241](https://github.com/yzane/vscode-markdown-pdf/issues/241) | PlantUML の `!include`(別ファイル取り込み)が描画されない。 |
+| [#245](https://github.com/yzane/vscode-markdown-pdf/issues/245) | PlantUML の `newpage`(複数ページ)指定で最初の図しか出力されない。 |
+| [#429](https://github.com/yzane/vscode-markdown-pdf/issues/429) | Google Antigravity で拡張のインストールが失敗する。 |
+| [#421](https://github.com/yzane/vscode-markdown-pdf/issues/421) | README に載っている Mermaid の出力例(スクショ)が実際の出力と異なる。 |
+| [#176](https://github.com/yzane/vscode-markdown-pdf/issues/176) | classDiagram のアノテーション(`<<enumeration>>` 等)で出力が空になる。 |
+| [#195](https://github.com/yzane/vscode-markdown-pdf/issues/195) | classDiagram の `<<join>>` アノテーションが欠け `</join>` と表示される。 |
+| [#204](https://github.com/yzane/vscode-markdown-pdf/issues/204) | Mermaid が HTML では表示されるが PDF/PNG では生ソースのまま。 |
+| [#244](https://github.com/yzane/vscode-markdown-pdf/issues/244) | `<script>` で mermaid の設定(sequenceConfig 等)を追加できない。 |
+| [#268](https://github.com/yzane/vscode-markdown-pdf/issues/268) | Mermaid を含む PDF を横向きにすると図の幅が収まらない。 |
+| [#290](https://github.com/yzane/vscode-markdown-pdf/issues/290) | mermaid 9.1.3 と互換性がなく syntax error になる。 |
+| [#306](https://github.com/yzane/vscode-markdown-pdf/issues/306) | gitGraph 図が広すぎて見切れる。 |
+| [#312](https://github.com/yzane/vscode-markdown-pdf/issues/312) | 既定の mermaidServer URL が解決しなくなった(mermaid 10.0.0 の ESM 化)。 |
+| [#315](https://github.com/yzane/vscode-markdown-pdf/issues/315) | classDiagram のアノテーションで syntax error になる。 |
+| [#318](https://github.com/yzane/vscode-markdown-pdf/issues/318) | Mermaid Server が「not found」になる(既定 URL の消失)。 |
+| [#320](https://github.com/yzane/vscode-markdown-pdf/issues/320) | mermaid 内の `<br>` が `<br/>` と表示される。 |
+| [#337](https://github.com/yzane/vscode-markdown-pdf/issues/337) | mermaid 10.4.0 で「syntax error in text」。 |
+| [#342](https://github.com/yzane/vscode-markdown-pdf/issues/342) | Mermaid が PDF に描画されず生コードのまま(全 issue 中で最多リアクション)。 |
+| [#366](https://github.com/yzane/vscode-markdown-pdf/issues/366) | Mermaid の invisible links(`~~~`)に対応してほしい。 |
+| [#397](https://github.com/yzane/vscode-markdown-pdf/issues/397) | classDiagram の namespace/`<<Abstract>>` で syntax error。 |
+| [#414](https://github.com/yzane/vscode-markdown-pdf/issues/414) | Export(html) で mermaid に `<` が含まれると syntax error になる。 |
+| [#422](https://github.com/yzane/vscode-markdown-pdf/issues/422) | 自動DL Chromium だと mermaid が誤描画され、実 Chrome を指定すると直る(README 注意喚起の提案)。 |
+| [#433](https://github.com/yzane/vscode-markdown-pdf/issues/433) | Mermaid の ELK レイアウトに対応してほしい。 |
+
+### 番外
+
+| # | 依頼内容(報告/要望) |
+|---|---|
+| [#411](https://github.com/yzane/vscode-markdown-pdf/issues/411) | Markdown 内の生 HTML/スクリプトによる XSS 脆弱性(CVE-2024-7739)の報告。 |
 
 ---
 
