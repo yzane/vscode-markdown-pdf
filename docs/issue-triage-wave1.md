@@ -7,7 +7,9 @@
 - 「和訳(確認用)」は投稿前に意味を確認するための参考訳(投稿はしない)。
 - 返信本文はコードフェンスで囲み、生 Markdown としてコピーできるようにしている(リッチコピペによるリンク二重化を防ぐため)。
 
-**Wave 1 = 58件を検証。** 今すぐクローズ: **12** / 返信付きクローズ: **23** / 次リリース後にクローズ: **1** / 残すバックログ: **22**(うち Mermaid 18)。
+**Wave 1 = 58件を検証。** 今すぐクローズ(完全解消): **12** / 返信付きクローズ(完全解消): **19** / 部分解消・要判断: **3** / 次リリース後にクローズ: **1** / 残すバックログ: **23**(うち Mermaid 18)。
+
+> ※ #411(CVE XSS)は Wave 1 の58件には**含まれない**(クラスタ対象外。別途検証済み)。整合のため本書末尾に「番外」として掲載する。
 
 > 手法メモ: 直前のパスは、リリース済みコードを確認せず GitHub の open/closed 状態だけを使ったため、既に修正済みの issue を候補として誤って挙げていた。本棚卸しは各 issue をコード + CHANGELOG と照合している。多くは数年前(1.0.x–1.4.x)に修正済みなのに未クローズのままだった。
 
@@ -38,15 +40,15 @@
 
 合計 13 + 16 + 9 + 20 = **58件**。
 
-> 注: 上のグループ(選定・検証の単位)と、セクション A〜D(**処理結果=アクション別**の分類)は別物。例えば数式群16件は検証の結果、15件が B-1(返信付きクローズ)、1件(#227)が D(バックログ)へ振り分けられている。
+> 注: 上のグループ(選定・検証の単位)と、セクション A〜E(**処理結果=アクション別**の分類)は別物。例えば数式群16件は検証の結果、15件が B(返信付きクローズ)、1件(#227)が E(バックログ)へ振り分けられている。
 
 **Wave 1 に含めなかったもの(= Wave 2 送り・約206件):** 残りはヘッダ/フッタ・ページ番号・目次などの**機能要望寄り**、または CSS 忠実度・エラー全般のように**解消との対応が一対一でない**テーマで、確度の見極めに個別検証を要する。高利回りクラスタを先に処理する方針で後回しにした。
 
-**選定の限界(検証で補正):** グループ2〜4はタイトルのキーワード一致による粗い分類のため、誤分類が混じる。例: **#227**(行頭 `<3`)は条件の `symbol` に一致して数式群へ入ったが、実体は絵文字機能で数式とは無関係 → 検証段階で NOT-RESOLVED・誤分類として弾いた(セクション D 参照)。選定はあくまで網羅の入口であり、最終判断は各 issue の本文 + コード照合で行っている。
+**選定の限界(検証で補正):** グループ2〜4はタイトルのキーワード一致による粗い分類のため、誤分類が混じる。例: **#227**(行頭 `<3`)は条件の `symbol` に一致して数式群へ入ったが、実体は絵文字機能で数式とは無関係 → 検証段階で NOT-RESOLVED・誤分類として弾いた(セクション E 参照)。選定はあくまで網羅の入口であり、最終判断は各 issue の本文 + コード照合で行っている。
 
 ---
 
-## A. 今すぐクローズ可 — リリース済みバージョンで解消(返信は任意)
+## A. 今すぐクローズ可 — リリース済みバージョンで完全解消(返信は任意)
 
 コピー用:
 
@@ -63,7 +65,7 @@
 | #124 / #148 | 1.4.4 | フォント問題(`\`→¥ / 韓国語) |
 | #178 | 1.4.3 | include 正規表現の誤マッチ(python `(1,0,0,0)`) |
 | #30 | 1.4.0 | Mermaid 対応(初期FR) |
-| #264 | — | 2019年・再現不能 → stale としてクローズ |
+| #264 | — | 2021-10-07 作成・再現不能(本拡張に該当コードパス無し)→ stale としてクローズ |
 
 任意のクローズコメント雛形:
 
@@ -75,7 +77,7 @@ This was fixed in **v{VERSION}**. Closing as resolved — please reopen if it st
 
 ---
 
-## B. 返信付きでクローズ
+## B. 返信付きでクローズ(完全解消)
 
 ### B-1. 数式クラスタ(15件 — すべて 2.1.0 の KaTeX で解消)
 
@@ -95,7 +97,7 @@ Please upgrade to v2.1.0 or later. Closing as resolved — feel free to reopen i
 
 和訳(確認用): 「数式/LaTeX のレンダリングは **v2.1.0**(2026-05-24)で標準搭載されました。`$...$`、`$$...$$`、`\(...\)`、`\[...\]`、および ```math フェンスブロックが KaTeX(VS Code 組み込みの Markdown プレビューと同じエンジン)でレンダリングされます。`markdown-pdf.math.enabled`(デフォルト `true`)で制御します。README の「Math」セクションを参照してください。v2.1.0 以降へアップデートしてください。解決済みとしてクローズします。特定の式が最新版でもレンダリングされない場合は再オープンしてください。」
 
-### B-2. 個別返信
+### B-2. 個別返信(完全解消)
 
 #### #341 — 古い Chromium(報告者: yhatt)
 
@@ -112,18 +114,6 @@ This implements both remedies you suggested. Closing as resolved — thanks agai
 - **v2.0.0**(2026-04-13): Chromium の扱いを内蔵リゾルバに移行し、インストール済みの Chrome / Chromium / Edge を優先、見つからない場合のみ自動ダウンロードにフォールバックします。従来の固定された Chromium 80 ビルドはインストールされなくなりました。
 - **v2.1.0**(2026-05-24): ダウンロードが必要な場合、長期間固定されたビルドIDではなく最新の Chrome Stable を(Chrome for Testing API 経由で)取得します。新設の `markdown-pdf.chromium.autoDownload` 設定(デフォルト `true`)で、ダウンロードを一切行わずシステムのブラウザまたは `markdown-pdf.executablePath` のみに依存することも選べます。古いキャッシュ済みビルドは自動的に削除されます。
 ご提案いただいた2つの対策を両方実装しています。解決済みとしてクローズします。改めてありがとうございました。」
-
-#### #411 — CVE-2024-7739 XSS(Wave 1 のクラスタ対象外だが検証済み)
-
-````markdown
-Thank you for the report, and thanks to @yunejae12 for the detailed analysis.
-
-This has been addressed in **v2.1.0** (2026-05-24). Raw HTML in Markdown is now sanitized by default, following the [GFM Disallowed Raw HTML extension](https://github.github.com/gfm/#disallowed-raw-html-extension-) — the same GFM-based approach discussed above. With the default `markdown-pdf.sanitize: "gfm"`, `<script>` / `<iframe>` / `<style>` etc. are neutralized, `on*` handler attributes are stripped, and `javascript:` URLs are removed. The setting also offers `"gfm-allow-style"` / `"none"` (the latter restores pre-2.1.0 behavior, for trusted content only).
-
-Please upgrade to v2.1.0 or later. Closing as resolved — feel free to reopen if it still reproduces on the latest version.
-````
-
-和訳(確認用): 「ご報告ありがとうございます。また、詳細な分析をくださった @yunejae12 さんにも感謝します。本件は **v2.1.0**(2026-05-24)で対応済みです。Markdown 内の生 HTML は、GFM の Disallowed Raw HTML 拡張に従い、デフォルトでサニタイズされます(上で議論された GFM ベースの方式と同一)。デフォルトの `markdown-pdf.sanitize: "gfm"` では、`<script>` / `<iframe>` / `<style>` 等が無害化され、`on*` ハンドラ属性が除去され、`javascript:` URL が除去されます。設定は `"gfm-allow-style"` / `"none"` も選べます(`"none"` は v2.1.0 以前の挙動に戻すもので、信頼できるコンテンツでのみ使用)。v2.1.0 以降へアップデートしてください。解決済みとしてクローズします。最新版でも再現する場合は再オープンしてください。」
 
 #### #67 — `markdown-pdf.styles` でのオンライン(https)CSS(1.0.1で対応済み・注記あり)
 
@@ -145,23 +135,21 @@ Resolved as of **v2.0.0**: the new Chromium resolver prefers an already-installe
 
 和訳(確認用): 「**v2.0.0** で解決済みです。新しい Chromium リゾルバは、ダウンロードの前にインストール済みのシステム Chrome/Chromium/Edge を優先するため、ARM/他アーキテクチャのユーザーが同梱バイナリの不一致に遭遇しなくなりました。あなたの回避策(システム Chromium を指定)が標準動作になり、`markdown-pdf.executablePath` も引き続き利用可能です。クローズします。最新版でも起動に失敗する場合は再オープンしてください。」
 
-#### #190 — PlantUML @startgantt が描画されない(2.1.0で解決)
+#### #434 — Antigravity 2.0(#429の重複)
 
 ````markdown
-As of **v2.1.0**, wrapping any PlantUML — including `@startgantt … @endgantt` — in a ```plantuml fenced code block renders it via the PlantUML server. (Bare `@startgantt` isn't auto-detected since only the configured `@startuml`/`@enduml` markers are, but the fence form covers all diagram types.) Closing as resolved — please reopen if a gantt diagram inside a ```plantuml fence doesn't render on the latest version.
+Same install-time incompatibility with the Antigravity 2.0 IDE as #429 — it occurs before any extension code runs, so it can't be fixed from this extension's side (a host/marketplace compatibility matter for that VS Code fork). Closing as a duplicate of #429.
 ````
 
-和訳(確認用): 「**v2.1.0** 以降、`@startgantt … @endgantt` を含む任意の PlantUML を ```plantuml フェンスコードブロックで囲むと、PlantUML サーバ経由でレンダリングされます。(裸の `@startgantt` は、設定された `@startuml`/`@enduml` マーカーのみが自動検出対象のため検出されませんが、フェンス形式はすべての図種をカバーします。)解決済みとしてクローズします。```plantuml フェンス内のガント図が最新版でレンダリングされない場合は再オープンしてください。」
+和訳(確認用): 「#429 と同じく Antigravity 2.0 IDE のインストール時非互換です。拡張のコードが実行される前に発生するため、本拡張側からは修正できません(その VS Code フォークのホスト/マーケットプレイス互換性の問題)。#429 の重複としてクローズします。」
 
-#### #175 — Mermaid 無効化オプション(サイズ問題は1.4.4で解消)
+---
 
-````markdown
-The size problem behind this request is resolved: mermaid is loaded from an external URL via `<script src>` (configurable via `markdown-pdf.mermaidServer`), so the generated HTML is no longer inflated by an inlined bundle. There's no dedicated on/off toggle today. Closing as resolved — please open a new issue if a dedicated "disable mermaid" switch is still needed.
-````
+## C. 部分解消 / 設計判断 — 返信内容に注意、クローズは任意(3件)
 
-和訳(確認用): 「この要望の背景にあるサイズ問題は解決済みです。mermaid は `<script src>` で外部 URL から読み込まれる(`markdown-pdf.mermaidServer` で設定可能)ため、生成される HTML がインライン化されたバンドルで肥大化することはなくなりました。専用の ON/OFF トグルは現状ありません。解決済みとしてクローズします。専用の「mermaid 無効化」スイッチがなお必要な場合は新しい issue を作成してください。」
+> いずれも「元の報告の一部のみ解消」または「設計上の仕様」であり、**完全解決ではない**。クローズする場合は下記のとおり限定を明記する。要望として open のまま残す選択も妥当。
 
-#### #166 — WSL "No usable sandbox"(PARTIAL: 中核は1.4.3で修正)
+#### #166 — WSL "No usable sandbox"(中核は1.4.3で修正、環境依存の残あり)
 
 ````markdown
 The original failure (`No usable sandbox!`) is resolved: the extension launches Chromium with `--no-sandbox --disable-setuid-sandbox` (since v1.4.3), bypassing that fatal error in WSL/containers.
@@ -171,37 +159,55 @@ The later reports here about missing shared libraries (`libnss3`, `libgtk-3`, `l
 
 和訳(確認用): 「元の不具合(`No usable sandbox!`)は解決済みです。本拡張は v1.4.3 以降 Chromium を `--no-sandbox --disable-setuid-sandbox` で起動し、WSL/コンテナでのこの致命的エラーを回避します。このスレッドで後から報告された共有ライブラリ不足(`libnss3`、`libgtk-3`、`libXcursor` 等)は環境側の問題で、ホストにそれらのパッケージが必要です(Debian/Ubuntu: `sudo apt-get install -y libnss3 libgbm1 libgtk-3-0 libasound2`)。報告された sandbox エラーは修正済みのためクローズします。最新版でシステムライブラリの問題が続く場合は新しい issue を作成してください。」
 
-#### #434 — Antigravity 2.0(#429の重複)
+#### #175 — Mermaid 無効化オプション(サイズ問題は緩和、ただし無効化/オフラインは未対応)
+
+> 検証: `package.json` の Mermaid 設定は `markdown-pdf.mermaidServer` のみで**無効化トグルは存在しない**。`template/template.html` の `mermaid.initialize(...)` と外部スクリプト `<script src=…>`([utils.ts:495](../src/utils.ts:495))は**無条件で常時注入**される。よって元要望(Mermaid を無効化する選択肢)は未実装。
 
 ````markdown
-Same install-time incompatibility with the Antigravity 2.0 IDE as #429 — it occurs before any extension code runs, so it can't be fixed from this extension's side (a host/marketplace compatibility matter for that VS Code fork). Closing as a duplicate of #429.
+The size concern behind this request is mitigated: mermaid is now loaded from an external URL via `<script src>` (the `markdown-pdf.mermaidServer` setting) instead of an inlined bundle, so the generated HTML is no longer bloated.
+
+However, the literal request — an option to disable mermaid — is not implemented: there is no on/off toggle, and the mermaid `<script>` loader plus `mermaid.initialize(...)` are injected unconditionally (only the script URL is configurable). Offline use is therefore not addressed either.
+
+Options: keep this open as a feature request for a real `markdown-pdf.mermaid.enabled` toggle, or close it as superseded if the original size motivation is considered sufficient. Not closing as fully resolved.
 ````
 
-和訳(確認用): 「#429 と同じく Antigravity 2.0 IDE のインストール時非互換です。拡張のコードが実行される前に発生するため、本拡張側からは修正できません(その VS Code フォークのホスト/マーケットプレイス互換性の問題)。#429 の重複としてクローズします。」
+和訳(確認用): 「この要望の背景にあるサイズ問題は緩和されています。mermaid はインライン化されたバンドルではなく `<script src>`(`markdown-pdf.mermaidServer` 設定)で外部 URL から読み込まれるため、生成 HTML は肥大化しません。ただし、文字どおりの要望(mermaid を無効化するオプション)は未実装です。ON/OFF トグルは無く、mermaid の `<script>` ローダと `mermaid.initialize(...)` は無条件に注入されます(設定できるのはスクリプト URL のみ)。したがってオフライン利用も未対応です。対応案: 真の `markdown-pdf.mermaid.enabled` トグルを求める機能要望として open のまま残すか、当初のサイズ動機が満たされたとみなして superseded としてクローズするか。完全解決としてはクローズしない。」
 
-#### #421 — README の Mermaid 出力差異(docsドリフト・クローズ or docsタスクとして維持)
+#### #190 — PlantUML ガント図(fence で描画可・裸の @startgantt は設計上未対応)
+
+> 検証: 自動検出されるのは `markdown-pdf.plantumlOpenMarker`/`plantumlCloseMarker`(既定 `@startuml`/`@enduml`)のみ。裸の `@startgantt`/`@endgantt` は既定では検出されない。2.1.0 の ` ```plantuml ` フェンスが実用解。
 
 ````markdown
-You're right — this is documentation drift: the README's mermaid screenshots were captured with an older mermaid version, while `markdown-pdf.mermaidServer` defaults to the latest mermaid, so live output differs. The READMEs/screenshots need refreshing (and/or pinning a version). Thanks for the precise diagnosis.
+A Gantt chart renders when wrapped in a ```plantuml fenced code block (added in v2.1.0): the whole fence body is sent to the PlantUML server, which renders `@startgantt … @endgantt`.
+
+But the original report — bare `@startgantt`/`@endgantt` not being recognized — is unsupported by design: only the configured `markdown-pdf.plantumlOpenMarker`/`plantumlCloseMarker` (default `@startuml`/`@enduml`) are auto-detected. So this is a partial / by-design outcome, not a full fix.
+
+If closing, please frame it as: fenced ```plantuml now supports gantt; bare non-`@startuml` markers remain unsupported by design (use a ```plantuml fence, or set `plantumlOpenMarker`/`plantumlCloseMarker`).
 ````
 
-和訳(確認用): 「ご指摘のとおり、これはドキュメントの陳腐化です。README の mermaid スクリーンショットは古い mermaid バージョンで撮影されたもので、`markdown-pdf.mermaidServer` は最新の mermaid を既定とするため、実際の出力が異なります。README/スクリーンショットの更新(および/またはバージョン固定)が必要です。正確な診断をありがとうございます。」
-
-> #421 の判断が必要: 上記の注記とともにクローズするか、README 更新を docs タスクとして追跡するため open のままにするか。
+和訳(確認用): 「ガント図は ` ```plantuml ` フェンスコードブロックで囲めばレンダリングされます(v2.1.0 で追加)。フェンス本文全体が PlantUML サーバに送られ、`@startgantt … @endgantt` が描画されます。ただし元の報告(裸の `@startgantt`/`@endgantt` が認識されない)は設計上未対応です。自動検出されるのは設定された `markdown-pdf.plantumlOpenMarker`/`plantumlCloseMarker`(既定 `@startuml`/`@enduml`)のみです。したがって完全修正ではなく partial/設計判断です。クローズする場合は「` ```plantuml ` フェンスでガントに対応。裸の非 `@startuml` マーカーは設計上未対応(` ```plantuml ` フェンスを使うか `plantumlOpenMarker`/`plantumlCloseMarker` を設定)」と明記してください。」
 
 ---
 
-## C. 次リリース後にクローズ
+## D. 次リリース後にクローズ(1件)
 
 - **#302** — VS Code Insiders で「Installing Chromium」がハング。2.0/2.1 のリゾルバ(システムブラウザ優先 + 最新ダウンロード + フォールバック)で実質解消の可能性が高いが、可視化(「Output Diagnostics」コマンド/進捗ログ)は **develop で未リリース**。確度 ~60%。次リリース後にクローズ、または「2.1.0 で改善、再確認依頼」を今返信してもよい。
 
 ---
 
-## D. 残すバックログ — 真の未対応(22件)
+## E. 残すバックログ — 真の未対応(23件)
 
 - **PlantUML サーバ側機能**: `#241`(`!include`)、`#245`(`newpage` 複数ページ)— リモートの PlantUML サーバ依存で、クライアント側未実装。
 - **外部IDE**: `#429`(Antigravity インストール失敗)— 本リポジトリ外。
 - **誤分類**: `#227`(行頭の `<3` → 絵文字。数式と無関係 → 別途トリアージ要、おそらく仕様/WONTFIX)。
+- **docs**: `#421`(README の Mermaid スクリーンショットが旧バージョンで撮影され、最新 mermaid の実出力と差異)— 指摘は妥当。**README 更新(および/またはバージョン固定)の docs タスクとして open のまま追跡**するのが自然。コメントするなら下記。
+
+  ````markdown
+  You're right — this is documentation drift: the README's mermaid screenshots were captured with an older mermaid version, while `markdown-pdf.mermaidServer` defaults to the latest mermaid, so live output differs. Keeping this open as a docs task to refresh the README screenshots (and/or pin a mermaid version). Thanks for the precise diagnosis.
+  ````
+
+  和訳(確認用): 「ご指摘のとおり、これはドキュメントの陳腐化です。README の mermaid スクリーンショットは古い mermaid バージョンで撮影されたもので、`markdown-pdf.mermaidServer` は最新の mermaid を既定とするため、実際の出力が異なります。README スクリーンショットの更新(および/またはバージョン固定)の docs タスクとして open のまま残します。正確な診断をありがとうございます。」
+
 - **Mermaid(18件 — 真の残存バグ)**:
 
   ```
@@ -220,6 +226,24 @@ You're right — this is documentation drift: the README's mermaid screenshots w
   2. `markdown-pdf.mermaidServer` の既定がバージョン無固定(`https://unpkg.com/mermaid/dist/mermaid.min.js`)。mermaid 10/11 は ESM 専用化しており、従来の `<script>` + `startOnLoad` 注入が破綻する(`src/utils.ts:495`)。
 
   含意される修正は2つ:(a) 描画完了待ちを追加、(b) `mermaidServer` のバージョン固定または ESM 読み込み対応。
+
+---
+
+## 番外 — #411(Wave 1 の58件対象外・別途検証済み)
+
+> #411 は数式/Chromium/Mermaid/CHANGELOG いずれのクラスタにも入らず、58件には**含めない**。本セッションで個別検証した結果のみ参考掲載。
+
+#### #411 — CVE-2024-7739 XSS
+
+````markdown
+Thank you for the report, and thanks to @yunejae12 for the detailed analysis.
+
+This has been addressed in **v2.1.0** (2026-05-24). Raw HTML in Markdown is now sanitized by default, following the [GFM Disallowed Raw HTML extension](https://github.github.com/gfm/#disallowed-raw-html-extension-) — the same GFM-based approach discussed above. With the default `markdown-pdf.sanitize: "gfm"`, `<script>` / `<iframe>` / `<style>` etc. are neutralized, `on*` handler attributes are stripped, and `javascript:` URLs are removed. The setting also offers `"gfm-allow-style"` / `"none"` (the latter restores pre-2.1.0 behavior, for trusted content only).
+
+Please upgrade to v2.1.0 or later. Closing as resolved — feel free to reopen if it still reproduces on the latest version.
+````
+
+和訳(確認用): 「ご報告ありがとうございます。また、詳細な分析をくださった @yunejae12 さんにも感謝します。本件は **v2.1.0**(2026-05-24)で対応済みです。Markdown 内の生 HTML は、GFM の Disallowed Raw HTML 拡張に従い、デフォルトでサニタイズされます(上で議論された GFM ベースの方式と同一)。デフォルトの `markdown-pdf.sanitize: "gfm"` では、`<script>` / `<iframe>` / `<style>` 等が無害化され、`on*` ハンドラ属性が除去され、`javascript:` URL が除去されます。設定は `"gfm-allow-style"` / `"none"` も選べます(`"none"` は v2.1.0 以前の挙動に戻すもので、信頼できるコンテンツでのみ使用)。v2.1.0 以降へアップデートしてください。解決済みとしてクローズします。最新版でも再現する場合は再オープンしてください。」
 
 ---
 
