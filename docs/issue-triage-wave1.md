@@ -9,7 +9,7 @@
 
 **Wave 1 = 58件を検証。** 今すぐクローズ(完全解消): **12** / 返信付きクローズ(完全解消): **19** / 部分解消・要判断: **3** / 次リリース後にクローズ: **1** / 残すバックログ: **23**(うち Mermaid 18)。
 
-> ※ #411(CVE XSS)は Wave 1 の58件には**含まれない**(クラスタ対象外。別途検証済み)。整合のため本書末尾に「番外」として掲載する。
+> ※ [#411](https://github.com/yzane/vscode-markdown-pdf/issues/411)(CVE XSS)は Wave 1 の58件には**含まれない**(クラスタ対象外。別途検証済み)。整合のため本書末尾に「番外」として掲載する。
 
 > 手法メモ: 直前のパスは、リリース済みコードを確認せず GitHub の open/closed 状態だけを使ったため、既に修正済みの issue を候補として誤って挙げていた。本棚卸しは各 issue をコード + CHANGELOG と照合している。多くは数年前(1.0.x–1.4.x)に修正済みなのに未クローズのままだった。
 
@@ -33,18 +33,18 @@
 
 | グループ | 選定理由 | 抽出条件(タイトル等) | 件数 | issue番号 |
 |---|---|---|---|---|
-| 1. CHANGELOG参照群 | 出荷済み修正に**明示的に紐づく**のに未クローズ = 最高確度のクローズ候補 | `CHANGELOG.md` の `#NNN` ∩ open | 13 | #67 #68 #72 #92 #97 #124 #148 #160 #162 #166 #175 #178 #389 |
-| 2. 数式/LaTeX群 | 2.1.0 で **KaTeX 数式対応が新規追加** → 「数式が描画されない」系の旧 issue が一括解消の見込み | `math\|latex\|katex\|formula\|equation\|$\|grammar\|symbol` | 16 | #21 #120 #167 #179 #199 #205 #212 #221 #227 #237 #276 #322 #333 #355 #395 #419 |
-| 3. Chromium/起動 + PlantUML群 | 2.0.0/2.1.0 で **Chromium 解決を刷新** + 2.1.0 で **PlantUML フェンス追加** → 起動失敗/インストール/図描画の旧 issue が解消の見込み | `chromium\|chrome\|browser\|launch\|puppeteer\|install\|antigravity` および `plantuml\|uml`(グループ1の重複 #92/#162/#389/#97/#160 を除く) | 9 | #125 #190 #241 #245 #264 #302 #341 #429 #434 |
-| 4. Mermaid群 | 全 issue 中**最大のコミュニティ需要**(#342 = 38リアクション)を含む最大級クラスタ。解消済みか実際に壊れているかの明確化価値が高い | `mermaid\|gitgraph`(グループ1の #175 を除く) | 20 | #30 #176 #195 #204 #244 #268 #290 #306 #312 #315 #318 #320 #337 #342 #366 #397 #414 #421 #422 #433 |
+| 1. CHANGELOG参照群 | 出荷済み修正に**明示的に紐づく**のに未クローズ = 最高確度のクローズ候補 | `CHANGELOG.md` の `#NNN` ∩ open | 13 | [#67](https://github.com/yzane/vscode-markdown-pdf/issues/67) [#68](https://github.com/yzane/vscode-markdown-pdf/issues/68) [#72](https://github.com/yzane/vscode-markdown-pdf/issues/72) [#92](https://github.com/yzane/vscode-markdown-pdf/issues/92) [#97](https://github.com/yzane/vscode-markdown-pdf/issues/97) [#124](https://github.com/yzane/vscode-markdown-pdf/issues/124) [#148](https://github.com/yzane/vscode-markdown-pdf/issues/148) [#160](https://github.com/yzane/vscode-markdown-pdf/issues/160) [#162](https://github.com/yzane/vscode-markdown-pdf/issues/162) [#166](https://github.com/yzane/vscode-markdown-pdf/issues/166) [#175](https://github.com/yzane/vscode-markdown-pdf/issues/175) [#178](https://github.com/yzane/vscode-markdown-pdf/issues/178) [#389](https://github.com/yzane/vscode-markdown-pdf/issues/389) |
+| 2. 数式/LaTeX群 | 2.1.0 で **KaTeX 数式対応が新規追加** → 「数式が描画されない」系の旧 issue が一括解消の見込み | `math\|latex\|katex\|formula\|equation\|$\|grammar\|symbol` | 16 | [#21](https://github.com/yzane/vscode-markdown-pdf/issues/21) [#120](https://github.com/yzane/vscode-markdown-pdf/issues/120) [#167](https://github.com/yzane/vscode-markdown-pdf/issues/167) [#179](https://github.com/yzane/vscode-markdown-pdf/issues/179) [#199](https://github.com/yzane/vscode-markdown-pdf/issues/199) [#205](https://github.com/yzane/vscode-markdown-pdf/issues/205) [#212](https://github.com/yzane/vscode-markdown-pdf/issues/212) [#221](https://github.com/yzane/vscode-markdown-pdf/issues/221) [#227](https://github.com/yzane/vscode-markdown-pdf/issues/227) [#237](https://github.com/yzane/vscode-markdown-pdf/issues/237) [#276](https://github.com/yzane/vscode-markdown-pdf/issues/276) [#322](https://github.com/yzane/vscode-markdown-pdf/issues/322) [#333](https://github.com/yzane/vscode-markdown-pdf/issues/333) [#355](https://github.com/yzane/vscode-markdown-pdf/issues/355) [#395](https://github.com/yzane/vscode-markdown-pdf/issues/395) [#419](https://github.com/yzane/vscode-markdown-pdf/issues/419) |
+| 3. Chromium/起動 + PlantUML群 | 2.0.0/2.1.0 で **Chromium 解決を刷新** + 2.1.0 で **PlantUML フェンス追加** → 起動失敗/インストール/図描画の旧 issue が解消の見込み | `chromium\|chrome\|browser\|launch\|puppeteer\|install\|antigravity` および `plantuml\|uml`(グループ1の重複 [#92](https://github.com/yzane/vscode-markdown-pdf/issues/92)/[#162](https://github.com/yzane/vscode-markdown-pdf/issues/162)/[#389](https://github.com/yzane/vscode-markdown-pdf/issues/389)/[#97](https://github.com/yzane/vscode-markdown-pdf/issues/97)/[#160](https://github.com/yzane/vscode-markdown-pdf/issues/160) を除く) | 9 | [#125](https://github.com/yzane/vscode-markdown-pdf/issues/125) [#190](https://github.com/yzane/vscode-markdown-pdf/issues/190) [#241](https://github.com/yzane/vscode-markdown-pdf/issues/241) [#245](https://github.com/yzane/vscode-markdown-pdf/issues/245) [#264](https://github.com/yzane/vscode-markdown-pdf/issues/264) [#302](https://github.com/yzane/vscode-markdown-pdf/issues/302) [#341](https://github.com/yzane/vscode-markdown-pdf/issues/341) [#429](https://github.com/yzane/vscode-markdown-pdf/issues/429) [#434](https://github.com/yzane/vscode-markdown-pdf/issues/434) |
+| 4. Mermaid群 | 全 issue 中**最大のコミュニティ需要**([#342](https://github.com/yzane/vscode-markdown-pdf/issues/342) = 38リアクション)を含む最大級クラスタ。解消済みか実際に壊れているかの明確化価値が高い | `mermaid\|gitgraph`(グループ1の [#175](https://github.com/yzane/vscode-markdown-pdf/issues/175) を除く) | 20 | [#30](https://github.com/yzane/vscode-markdown-pdf/issues/30) [#176](https://github.com/yzane/vscode-markdown-pdf/issues/176) [#195](https://github.com/yzane/vscode-markdown-pdf/issues/195) [#204](https://github.com/yzane/vscode-markdown-pdf/issues/204) [#244](https://github.com/yzane/vscode-markdown-pdf/issues/244) [#268](https://github.com/yzane/vscode-markdown-pdf/issues/268) [#290](https://github.com/yzane/vscode-markdown-pdf/issues/290) [#306](https://github.com/yzane/vscode-markdown-pdf/issues/306) [#312](https://github.com/yzane/vscode-markdown-pdf/issues/312) [#315](https://github.com/yzane/vscode-markdown-pdf/issues/315) [#318](https://github.com/yzane/vscode-markdown-pdf/issues/318) [#320](https://github.com/yzane/vscode-markdown-pdf/issues/320) [#337](https://github.com/yzane/vscode-markdown-pdf/issues/337) [#342](https://github.com/yzane/vscode-markdown-pdf/issues/342) [#366](https://github.com/yzane/vscode-markdown-pdf/issues/366) [#397](https://github.com/yzane/vscode-markdown-pdf/issues/397) [#414](https://github.com/yzane/vscode-markdown-pdf/issues/414) [#421](https://github.com/yzane/vscode-markdown-pdf/issues/421) [#422](https://github.com/yzane/vscode-markdown-pdf/issues/422) [#433](https://github.com/yzane/vscode-markdown-pdf/issues/433) |
 
 合計 13 + 16 + 9 + 20 = **58件**。
 
-> 注: 上のグループ(選定・検証の単位)と、セクション A〜E(**処理結果=アクション別**の分類)は別物。例えば数式群16件は検証の結果、15件が B(返信付きクローズ)、1件(#227)が E(バックログ)へ振り分けられている。
+> 注: 上のグループ(選定・検証の単位)と、セクション A〜E(**処理結果=アクション別**の分類)は別物。例えば数式群16件は検証の結果、15件が B(返信付きクローズ)、1件([#227](https://github.com/yzane/vscode-markdown-pdf/issues/227))が E(バックログ)へ振り分けられている。
 
 **Wave 1 に含めなかったもの(= Wave 2 送り・約206件):** 残りはヘッダ/フッタ・ページ番号・目次などの**機能要望寄り**、または CSS 忠実度・エラー全般のように**解消との対応が一対一でない**テーマで、確度の見極めに個別検証を要する。高利回りクラスタを先に処理する方針で後回しにした。
 
-**選定の限界(検証で補正):** グループ2〜4はタイトルのキーワード一致による粗い分類のため、誤分類が混じる。例: **#227**(行頭 `<3`)は条件の `symbol` に一致して数式群へ入ったが、実体は絵文字機能で数式とは無関係 → 検証段階で NOT-RESOLVED・誤分類として弾いた(セクション E 参照)。選定はあくまで網羅の入口であり、最終判断は各 issue の本文 + コード照合で行っている。
+**選定の限界(検証で補正):** グループ2〜4はタイトルのキーワード一致による粗い分類のため、誤分類が混じる。例: **[#227](https://github.com/yzane/vscode-markdown-pdf/issues/227)**(行頭 `<3`)は条件の `symbol` に一致して数式群へ入ったが、実体は絵文字機能で数式とは無関係 → 検証段階で NOT-RESOLVED・誤分類として弾いた(セクション E 参照)。選定はあくまで網羅の入口であり、最終判断は各 issue の本文 + コード照合で行っている。
 
 ---
 
@@ -58,14 +58,14 @@
 
 | # | 修正バージョン | 概要 |
 |---|---|---|
-| #68 | 1.0.3 | マルチルートワークスペースでの相対CSSパス解決 |
-| #72 | 1.1.0 | `markdown-it-container` 対応 |
-| #92 / #162 / #389 | 2.1.0 | ` ```plantuml ` フェンスブロック対応 |
-| #97 / #160 | 1.4.3 | `--no-sandbox` 起動で "No usable sandbox" 解消 |
-| #124 / #148 | 1.4.4 | フォント問題(`\`→¥ / 韓国語) |
-| #178 | 1.4.3 | include 正規表現の誤マッチ(python `(1,0,0,0)`) |
-| #30 | 1.4.0 | Mermaid 対応(初期FR) |
-| #264 | — | 2021-10-07 作成・再現不能(本拡張に該当コードパス無し)→ stale としてクローズ |
+| [#68](https://github.com/yzane/vscode-markdown-pdf/issues/68) | 1.0.3 | マルチルートワークスペースでの相対CSSパス解決 |
+| [#72](https://github.com/yzane/vscode-markdown-pdf/issues/72) | 1.1.0 | `markdown-it-container` 対応 |
+| [#92](https://github.com/yzane/vscode-markdown-pdf/issues/92) / [#162](https://github.com/yzane/vscode-markdown-pdf/issues/162) / [#389](https://github.com/yzane/vscode-markdown-pdf/issues/389) | 2.1.0 | ` ```plantuml ` フェンスブロック対応 |
+| [#97](https://github.com/yzane/vscode-markdown-pdf/issues/97) / [#160](https://github.com/yzane/vscode-markdown-pdf/issues/160) | 1.4.3 | `--no-sandbox` 起動で "No usable sandbox" 解消 |
+| [#124](https://github.com/yzane/vscode-markdown-pdf/issues/124) / [#148](https://github.com/yzane/vscode-markdown-pdf/issues/148) | 1.4.4 | フォント問題(`\`→¥ / 韓国語) |
+| [#178](https://github.com/yzane/vscode-markdown-pdf/issues/178) | 1.4.3 | include 正規表現の誤マッチ(python `(1,0,0,0)`) |
+| [#30](https://github.com/yzane/vscode-markdown-pdf/issues/30) | 1.4.0 | Mermaid 対応(初期FR) |
+| [#264](https://github.com/yzane/vscode-markdown-pdf/issues/264) | — | 2021-10-07 作成・再現不能(本拡張に該当コードパス無し)→ stale としてクローズ |
 
 任意のクローズコメント雛形:
 
@@ -99,7 +99,7 @@ Please upgrade to v2.1.0 or later. Closing as resolved — feel free to reopen i
 
 ### B-2. 個別返信(完全解消)
 
-#### #341 — 古い Chromium(報告者: yhatt)
+#### [#341](https://github.com/yzane/vscode-markdown-pdf/issues/341) — 古い Chromium(報告者: yhatt)
 
 ````markdown
 Thank you for raising this. The default auto-install of an outdated Chromium has been addressed across **v2.0.0** and **v2.1.0**.
@@ -115,7 +115,7 @@ This implements both remedies you suggested. Closing as resolved — thanks agai
 - **v2.1.0**(2026-05-24): ダウンロードが必要な場合、長期間固定されたビルドIDではなく最新の Chrome Stable を(Chrome for Testing API 経由で)取得します。新設の `markdown-pdf.chromium.autoDownload` 設定(デフォルト `true`)で、ダウンロードを一切行わずシステムのブラウザまたは `markdown-pdf.executablePath` のみに依存することも選べます。古いキャッシュ済みビルドは自動的に削除されます。
 ご提案いただいた2つの対策を両方実装しています。解決済みとしてクローズします。改めてありがとうございました。」
 
-#### #67 — `markdown-pdf.styles` でのオンライン(https)CSS(1.0.1で対応済み・注記あり)
+#### [#67](https://github.com/yzane/vscode-markdown-pdf/issues/67) — `markdown-pdf.styles` でのオンライン(https)CSS(1.0.1で対応済み・注記あり)
 
 ````markdown
 Online (`https://`) stylesheets in `markdown-pdf.styles` have been supported since v1.0.1 — such URLs are emitted as `<link rel="stylesheet">` and applied to the output.
@@ -127,7 +127,7 @@ Closing as the feature works — please reopen if a stylesheet itself isn't appl
 
 和訳(確認用): 「`markdown-pdf.styles` でのオンライン(`https://`)スタイルシートは v1.0.1 以降サポートされています。これらの URL は `<link rel="stylesheet">` として出力に適用されます。注意: リモートのスタイルシートが CDN からフォントを読み込む場合、印刷時の Chromium による `@font-face` の遅延読み込みのため PDF に適用されないことがあります(mdss の作者も指摘)。これは本拡張の制御外です。回避策: CSS/フォントをインライン化するか、ローカルにダウンロードしたスタイルシートを使用してください。機能自体は動作しているためクローズします。最新版でスタイルシート自体が適用されない場合は再オープンしてください。」
 
-#### #125 — ARM64 起動失敗(2.0.0で解決)
+#### [#125](https://github.com/yzane/vscode-markdown-pdf/issues/125) — ARM64 起動失敗(2.0.0で解決)
 
 ````markdown
 Resolved as of **v2.0.0**: the new Chromium resolver prefers an already-installed system Chrome/Chromium/Edge before any download, so ARM/other-arch users no longer hit a bundled-binary mismatch. Your workaround (pointing to a system Chromium) is now the default behavior, and `markdown-pdf.executablePath` remains available. Closing — please reopen if launch still fails on the latest version.
@@ -135,13 +135,13 @@ Resolved as of **v2.0.0**: the new Chromium resolver prefers an already-installe
 
 和訳(確認用): 「**v2.0.0** で解決済みです。新しい Chromium リゾルバは、ダウンロードの前にインストール済みのシステム Chrome/Chromium/Edge を優先するため、ARM/他アーキテクチャのユーザーが同梱バイナリの不一致に遭遇しなくなりました。あなたの回避策(システム Chromium を指定)が標準動作になり、`markdown-pdf.executablePath` も引き続き利用可能です。クローズします。最新版でも起動に失敗する場合は再オープンしてください。」
 
-#### #434 — Antigravity 2.0(#429の重複)
+#### [#434](https://github.com/yzane/vscode-markdown-pdf/issues/434) — Antigravity 2.0([#429](https://github.com/yzane/vscode-markdown-pdf/issues/429)の重複)
 
 ````markdown
 Same install-time incompatibility with the Antigravity 2.0 IDE as #429 — it occurs before any extension code runs, so it can't be fixed from this extension's side (a host/marketplace compatibility matter for that VS Code fork). Closing as a duplicate of #429.
 ````
 
-和訳(確認用): 「#429 と同じく Antigravity 2.0 IDE のインストール時非互換です。拡張のコードが実行される前に発生するため、本拡張側からは修正できません(その VS Code フォークのホスト/マーケットプレイス互換性の問題)。#429 の重複としてクローズします。」
+和訳(確認用): 「[#429](https://github.com/yzane/vscode-markdown-pdf/issues/429) と同じく Antigravity 2.0 IDE のインストール時非互換です。拡張のコードが実行される前に発生するため、本拡張側からは修正できません(その VS Code フォークのホスト/マーケットプレイス互換性の問題)。[#429](https://github.com/yzane/vscode-markdown-pdf/issues/429) の重複としてクローズします。」
 
 ---
 
@@ -149,7 +149,7 @@ Same install-time incompatibility with the Antigravity 2.0 IDE as #429 — it oc
 
 > いずれも「元の報告の一部のみ解消」または「設計上の仕様」であり、**完全解決ではない**。クローズする場合は下記のとおり限定を明記する。要望として open のまま残す選択も妥当。
 
-#### #166 — WSL "No usable sandbox"(中核は1.4.3で修正、環境依存の残あり)
+#### [#166](https://github.com/yzane/vscode-markdown-pdf/issues/166) — WSL "No usable sandbox"(中核は1.4.3で修正、環境依存の残あり)
 
 ````markdown
 The original failure (`No usable sandbox!`) is resolved: the extension launches Chromium with `--no-sandbox --disable-setuid-sandbox` (since v1.4.3), bypassing that fatal error in WSL/containers.
@@ -159,7 +159,7 @@ The later reports here about missing shared libraries (`libnss3`, `libgtk-3`, `l
 
 和訳(確認用): 「元の不具合(`No usable sandbox!`)は解決済みです。本拡張は v1.4.3 以降 Chromium を `--no-sandbox --disable-setuid-sandbox` で起動し、WSL/コンテナでのこの致命的エラーを回避します。このスレッドで後から報告された共有ライブラリ不足(`libnss3`、`libgtk-3`、`libXcursor` 等)は環境側の問題で、ホストにそれらのパッケージが必要です(Debian/Ubuntu: `sudo apt-get install -y libnss3 libgbm1 libgtk-3-0 libasound2`)。報告された sandbox エラーは修正済みのためクローズします。最新版でシステムライブラリの問題が続く場合は新しい issue を作成してください。」
 
-#### #175 — Mermaid 無効化オプション(サイズ問題は緩和、ただし無効化/オフラインは未対応)
+#### [#175](https://github.com/yzane/vscode-markdown-pdf/issues/175) — Mermaid 無効化オプション(サイズ問題は緩和、ただし無効化/オフラインは未対応)
 
 > 検証: `package.json` の Mermaid 設定は `markdown-pdf.mermaidServer` のみで**無効化トグルは存在しない**。`template/template.html` の `mermaid.initialize(...)` と外部スクリプト `<script src=…>`([utils.ts:495](../src/utils.ts:495))は**無条件で常時注入**される。よって元要望(Mermaid を無効化する選択肢)は未実装。
 
@@ -173,7 +173,7 @@ Options: keep this open as a feature request for a real `markdown-pdf.mermaid.en
 
 和訳(確認用): 「この要望の背景にあるサイズ問題は緩和されています。mermaid はインライン化されたバンドルではなく `<script src>`(`markdown-pdf.mermaidServer` 設定)で外部 URL から読み込まれるため、生成 HTML は肥大化しません。ただし、文字どおりの要望(mermaid を無効化するオプション)は未実装です。ON/OFF トグルは無く、mermaid の `<script>` ローダと `mermaid.initialize(...)` は無条件に注入されます(設定できるのはスクリプト URL のみ)。したがってオフライン利用も未対応です。対応案: 真の `markdown-pdf.mermaid.enabled` トグルを求める機能要望として open のまま残すか、当初のサイズ動機が満たされたとみなして superseded としてクローズするか。完全解決としてはクローズしない。」
 
-#### #190 — PlantUML ガント図(fence で描画可・裸の @startgantt は設計上未対応)
+#### [#190](https://github.com/yzane/vscode-markdown-pdf/issues/190) — PlantUML ガント図(fence で描画可・裸の @startgantt は設計上未対応)
 
 > 検証: 自動検出されるのは `markdown-pdf.plantumlOpenMarker`/`plantumlCloseMarker`(既定 `@startuml`/`@enduml`)のみ。裸の `@startgantt`/`@endgantt` は既定では検出されない。2.1.0 の ` ```plantuml ` フェンスが実用解。
 
@@ -191,16 +191,16 @@ If closing, please frame it as: fenced ```plantuml now supports gantt; bare non-
 
 ## D. 次リリース後にクローズ(1件)
 
-- **#302** — VS Code Insiders で「Installing Chromium」がハング。2.0/2.1 のリゾルバ(システムブラウザ優先 + 最新ダウンロード + フォールバック)で実質解消の可能性が高いが、可視化(「Output Diagnostics」コマンド/進捗ログ)は **develop で未リリース**。確度 ~60%。次リリース後にクローズ、または「2.1.0 で改善、再確認依頼」を今返信してもよい。
+- **[#302](https://github.com/yzane/vscode-markdown-pdf/issues/302)** — VS Code Insiders で「Installing Chromium」がハング。2.0/2.1 のリゾルバ(システムブラウザ優先 + 最新ダウンロード + フォールバック)で実質解消の可能性が高いが、可視化(「Output Diagnostics」コマンド/進捗ログ)は **develop で未リリース**。確度 ~60%。次リリース後にクローズ、または「2.1.0 で改善、再確認依頼」を今返信してもよい。
 
 ---
 
 ## E. 残すバックログ — 真の未対応(23件)
 
-- **PlantUML サーバ側機能**: `#241`(`!include`)、`#245`(`newpage` 複数ページ)— リモートの PlantUML サーバ依存で、クライアント側未実装。
-- **外部IDE**: `#429`(Antigravity インストール失敗)— 本リポジトリ外。
-- **誤分類**: `#227`(行頭の `<3` → 絵文字。数式と無関係 → 別途トリアージ要、おそらく仕様/WONTFIX)。
-- **docs**: `#421`(README の Mermaid スクリーンショットが旧バージョンで撮影され、最新 mermaid の実出力と差異)— 指摘は妥当。**README 更新(および/またはバージョン固定)の docs タスクとして open のまま追跡**するのが自然。コメントするなら下記。
+- **PlantUML サーバ側機能**: `[#241](https://github.com/yzane/vscode-markdown-pdf/issues/241)`(`!include`)、`[#245](https://github.com/yzane/vscode-markdown-pdf/issues/245)`(`newpage` 複数ページ)— リモートの PlantUML サーバ依存で、クライアント側未実装。
+- **外部IDE**: `[#429](https://github.com/yzane/vscode-markdown-pdf/issues/429)`(Antigravity インストール失敗)— 本リポジトリ外。
+- **誤分類**: `[#227](https://github.com/yzane/vscode-markdown-pdf/issues/227)`(行頭の `<3` → 絵文字。数式と無関係 → 別途トリアージ要、おそらく仕様/WONTFIX)。
+- **docs**: `[#421](https://github.com/yzane/vscode-markdown-pdf/issues/421)`(README の Mermaid スクリーンショットが旧バージョンで撮影され、最新 mermaid の実出力と差異)— 指摘は妥当。**README 更新(および/またはバージョン固定)の docs タスクとして open のまま追跡**するのが自然。コメントするなら下記。
 
   ````markdown
   You're right — this is documentation drift: the README's mermaid screenshots were captured with an older mermaid version, while `markdown-pdf.mermaidServer` defaults to the latest mermaid, so live output differs. Keeping this open as a docs task to refresh the README screenshots (and/or pin a mermaid version). Thanks for the precise diagnosis.
@@ -215,11 +215,11 @@ If closing, please frame it as: fenced ```plantuml now supports gantt; bare non-
   ```
 
   重複統合マップ:
-  - 描画レース(PDFに生コード): **#342**(アンカー)← #204, #422
-  - Mermaid バージョン破壊(syntax error): #290, #337, #366, #397
-  - `<<>>` アノテーション: **#176**(アンカー)← #195, #315
-  - 既定URL切れ(ESM化): **#312**(アンカー)← #318
-  - 幅/レイアウト: #268, #306 / ELK: #433 / 設定: #244
+  - 描画レース(PDFに生コード): **[#342](https://github.com/yzane/vscode-markdown-pdf/issues/342)**(アンカー)← [#204](https://github.com/yzane/vscode-markdown-pdf/issues/204), [#422](https://github.com/yzane/vscode-markdown-pdf/issues/422)
+  - Mermaid バージョン破壊(syntax error): [#290](https://github.com/yzane/vscode-markdown-pdf/issues/290), [#337](https://github.com/yzane/vscode-markdown-pdf/issues/337), [#366](https://github.com/yzane/vscode-markdown-pdf/issues/366), [#397](https://github.com/yzane/vscode-markdown-pdf/issues/397)
+  - `<<>>` アノテーション: **[#176](https://github.com/yzane/vscode-markdown-pdf/issues/176)**(アンカー)← [#195](https://github.com/yzane/vscode-markdown-pdf/issues/195), [#315](https://github.com/yzane/vscode-markdown-pdf/issues/315)
+  - 既定URL切れ(ESM化): **[#312](https://github.com/yzane/vscode-markdown-pdf/issues/312)**(アンカー)← [#318](https://github.com/yzane/vscode-markdown-pdf/issues/318)
+  - 幅/レイアウト: [#268](https://github.com/yzane/vscode-markdown-pdf/issues/268), [#306](https://github.com/yzane/vscode-markdown-pdf/issues/306) / ELK: [#433](https://github.com/yzane/vscode-markdown-pdf/issues/433) / 設定: [#244](https://github.com/yzane/vscode-markdown-pdf/issues/244)
 
   **確定した根本原因(次の開発タスクの核心):**
   1. 図の描画完了前に PDF 化している — `exportPdf()` は `waitUntil: 'networkidle0'` の直後に `page.pdf()`/`screenshot()` を呼び、Mermaid の描画完了を待っていない(`src/extension.ts:585`)。
@@ -229,11 +229,11 @@ If closing, please frame it as: fenced ```plantuml now supports gantt; bare non-
 
 ---
 
-## 番外 — #411(Wave 1 の58件対象外・別途検証済み)
+## 番外 — [#411](https://github.com/yzane/vscode-markdown-pdf/issues/411)(Wave 1 の58件対象外・別途検証済み)
 
-> #411 は数式/Chromium/Mermaid/CHANGELOG いずれのクラスタにも入らず、58件には**含めない**。本セッションで個別検証した結果のみ参考掲載。
+> [#411](https://github.com/yzane/vscode-markdown-pdf/issues/411) は数式/Chromium/Mermaid/CHANGELOG いずれのクラスタにも入らず、58件には**含めない**。本セッションで個別検証した結果のみ参考掲載。
 
-#### #411 — CVE-2024-7739 XSS
+#### [#411](https://github.com/yzane/vscode-markdown-pdf/issues/411) — CVE-2024-7739 XSS
 
 ````markdown
 Thank you for the report, and thanks to @yunejae12 for the detailed analysis.
