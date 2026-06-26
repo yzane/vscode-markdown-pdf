@@ -1,0 +1,298 @@
+# オープン Pull Request 棚卸し — Wave 1(2026-06-27)
+
+リリース済みの現行コード(2.1.0)と CHANGELOG に照合した、オープン GitHub PR の検証付き棚卸し。
+姉妹文書: [issue-triage-wave1.md](issue-triage-wave1.md)(issue 側の棚卸し)。
+
+**大前提:** 2.0.0 で拡張全体を **TypeScript に全面書き直し**した(旧 `extension.js` は削除済み)。よって**オープン PR は1件も「そのままマージ」できない** — 古い PR は例外なく旧 `extension.js` / 旧 `template.html` を patch している。判断は「PR の patch をマージできるか」ではなく、「**PR が要求していた機能/修正が、現行コードに既にあるか**」で行う。
+
+- 英語の返信ブロックは GitHub(PR)に投稿するための本文。PR 投稿者(コントリビューター)への礼を含める。
+- 「和訳(確認用)」は投稿前に意味を確認するための参考訳(投稿はしない)。
+- 返信本文はコードフェンスで囲み、生 Markdown としてコピーできるようにしている(リッチコピペによるリンク二重化を防ぐため)。
+
+**全36件を検証。** 即クローズ(実装済み/不要): **25** / 採用候補=こちらで実装: **9件のPR(=8機能)** / バックログ・保留: **2**。
+
+| 区分 | 件数 | PR |
+|---|---|---|
+| **A. 即クローズ** | 25 | 数式7 + dependabot12 + 個別6 |
+| **B. 採用候補(こちらで実装)** | 9 | [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351) [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286) [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250) [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) |
+| **C. バックログ・保留** | 2 | [#110](https://github.com/yzane/vscode-markdown-pdf/pull/110) [#215](https://github.com/yzane/vscode-markdown-pdf/pull/215) |
+
+---
+
+## 選定方法 — クラスタ分類
+
+オープン PR 全36件をテーマで6クラスタに分け、各クラスタを現行 `src/*.ts` と照合検証した。
+
+| クラスタ | 件数 | PR | 検証観点 |
+|---|---|---|---|
+| 1. 数式(Math/MathJax/KaTeX) | 7 | [#36](https://github.com/yzane/vscode-markdown-pdf/pull/36) [#198](https://github.com/yzane/vscode-markdown-pdf/pull/198) [#314](https://github.com/yzane/vscode-markdown-pdf/pull/314) [#340](https://github.com/yzane/vscode-markdown-pdf/pull/340) [#386](https://github.com/yzane/vscode-markdown-pdf/pull/386) [#400](https://github.com/yzane/vscode-markdown-pdf/pull/400) [#432](https://github.com/yzane/vscode-markdown-pdf/pull/432) | 2.1.0 の KaTeX が全デリミタ+オフラインを既にカバーするか |
+| 2. dependabot 依存バンプ | 12 | [#228](https://github.com/yzane/vscode-markdown-pdf/pull/228) [#246](https://github.com/yzane/vscode-markdown-pdf/pull/246) [#251](https://github.com/yzane/vscode-markdown-pdf/pull/251) [#252](https://github.com/yzane/vscode-markdown-pdf/pull/252) [#254](https://github.com/yzane/vscode-markdown-pdf/pull/254) [#255](https://github.com/yzane/vscode-markdown-pdf/pull/255) [#275](https://github.com/yzane/vscode-markdown-pdf/pull/275) [#280](https://github.com/yzane/vscode-markdown-pdf/pull/280) [#285](https://github.com/yzane/vscode-markdown-pdf/pull/285) [#298](https://github.com/yzane/vscode-markdown-pdf/pull/298) [#305](https://github.com/yzane/vscode-markdown-pdf/pull/305) [#308](https://github.com/yzane/vscode-markdown-pdf/pull/308) | 旧依存ツリーへのバンプ。書き直しで依存総入れ替え済か |
+| 3. スタイル/出力 | 5 | [#110](https://github.com/yzane/vscode-markdown-pdf/pull/110) [#319](https://github.com/yzane/vscode-markdown-pdf/pull/319) [#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) | CSS インライン化/出力パス/ハイライトの現行実装と照合 |
+| 4. PlantUML/include | 2 | [#294](https://github.com/yzane/vscode-markdown-pdf/pull/294) [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351) | ```plantuml フェンス・include URL 除外の現状 |
+| 5. Chromium/Puppeteer/ロケール | 5 | [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286) [#365](https://github.com/yzane/vscode-markdown-pdf/pull/365) [#413](https://github.com/yzane/vscode-markdown-pdf/pull/413) [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) | chromium-resolver で解消済か/言語・引数設定の有無 |
+| 6. 機能追加 | 5 | [#215](https://github.com/yzane/vscode-markdown-pdf/pull/215) [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250) [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) [#399](https://github.com/yzane/vscode-markdown-pdf/pull/399) | footnote/front-matter/画像base64/CLI/HTML=PDF整合 |
+
+合計 7 + 12 + 5 + 2 + 5 + 5 = **36件**。
+
+---
+
+## A. 即クローズ — 実装済み/不要(25件)
+
+### A-1. 数式クラスタ(7件 — すべて 2.1.0 の KaTeX で実装済み)
+
+コピー用:
+
+```
+#36  #198  #314  #340  #386  #400  #432
+```
+
+**検証結果:** 現行の数式パイプライン([extension.ts](../src/extension.ts) で `@vscode/markdown-it-katex` + 自前プラグイン)は、**4種すべてのデリミタを完全オフライン**でカバー済み:
+
+- インライン `$...$` / ディスプレイ `$$...$$` — `@vscode/markdown-it-katex`(`enableBareBlocks`)
+- ブラケット `\(...\)` / `\[...\]` — 自前 [markdown-it-math-brackets.ts](../src/markdown-it-math-brackets.ts)
+- ` ```math ` フェンス — 自前 [markdown-it-math-fence.ts](../src/markdown-it-math-fence.ts)
+- オフライン描画 — KaTeX `renderToString`、フォントは `styles/katex/fonts/*.woff2` を**ローカル同梱し base64 data URI でインライン化**([utils.ts](../src/utils.ts))
+- 設定 `markdown-pdf.math.enabled`(既定 `true`)、`markdown-pdf.math.katex.macros`、front-matter 上書き
+
+各 PR の位置づけ:
+- **MathJax 系([#36](https://github.com/yzane/vscode-markdown-pdf/pull/36) [#198](https://github.com/yzane/vscode-markdown-pdf/pull/198) [#314](https://github.com/yzane/vscode-markdown-pdf/pull/314) [#340](https://github.com/yzane/vscode-markdown-pdf/pull/340) [#400](https://github.com/yzane/vscode-markdown-pdf/pull/400))**: CDN/インターネット依存または非 VS Code エンジン。[#314](https://github.com/yzane/vscode-markdown-pdf/pull/314)/[#340](https://github.com/yzane/vscode-markdown-pdf/pull/340) は既に消滅した `http://cdn.mathjax.org` を使用。機能的に陳腐化。
+- **KaTeX 系([#386](https://github.com/yzane/vscode-markdown-pdf/pull/386) [#432](https://github.com/yzane/vscode-markdown-pdf/pull/432))**: 出荷した設計の**先行プロトタイプ**。[#386](https://github.com/yzane/vscode-markdown-pdf/pull/386) は `@vscode/markdown-it-katex` 採用をまさに提案(現行が採用)、[#432](https://github.com/yzane/vscode-markdown-pdf/pull/432) は KaTeX フォント同梱までほぼ同設計。現行はこれらに加えブラケット/フェンス/マクロまで上回る。**残存価値ゼロ**。
+
+数式系の共通クローズ返信:
+
+````markdown
+Thank you for this contribution! Built-in math rendering shipped in **v2.1.0** (2026-05-24): it renders `$...$`, `$$...$$`, `\(...\)`, `\[...\]`, and ```math fenced blocks with **KaTeX** — the same engine VS Code's built-in Markdown preview uses — fully **offline** (fonts are bundled and inlined, no CDN/internet needed), controlled by `markdown-pdf.math.enabled` (default `true`).
+
+Since this PR targets the pre-v2.0 `extension.js` (the extension was rewritten in TypeScript in v2.0.0), it can no longer be merged, and the feature it requested is now built in. Closing as implemented — thank you for helping point the way.
+````
+
+和訳(確認用): 「コントリビューションありがとうございます。数式レンダリングは **v2.1.0**(2026-05-24)で標準搭載されました。`$...$`、`$$...$$`、`\(...\)`、`\[...\]`、および ```math フェンスを **KaTeX**(VS Code 組み込みプレビューと同じエンジン)で**完全オフライン**(フォント同梱・インライン化、CDN/インターネット不要)で描画します。`markdown-pdf.math.enabled`(既定 `true`)で制御します。本 PR は v2.0 以前の `extension.js` を対象にしており(2.0.0 で TypeScript に全面書き直し)、もはやマージできず、要望された機能は標準搭載済みです。実装済みとしてクローズします。道筋を示してくださり感謝します。」
+
+> [#386](https://github.com/yzane/vscode-markdown-pdf/pull/386)・[#432](https://github.com/yzane/vscode-markdown-pdf/pull/432) には「出荷実装の先行提案として特に感謝する」一文を足すとよい(下記 B 群とは別に、敬意の観点)。
+
+### A-2. dependabot 依存バンプ(12件 — 全依存を書き直しで総入れ替え済み)
+
+コピー用:
+
+```
+#228  #246  #251  #252  #254  #255  #275  #280  #285  #298  #305  #308
+```
+
+**検証結果:** いずれも**旧依存ツリー**へのバンプ。`package-lock.json` も書き直しで再生成済み。バンプ先のバージョンが**いずれも現行より古い**ため全件 obsolete だが、2系統に分かれる:
+
+- **(a) 現行も直接依存だが、現行が遥かに新しい:** `highlight.js`([#228](https://github.com/yzane/vscode-markdown-pdf/pull/228) が `→10`、現行 `^11.11.1`)・`markdown-it`([#275](https://github.com/yzane/vscode-markdown-pdf/pull/275) が `→12`、現行 `^14.1.1`)。**直接依存からは消えていない**点に注意(返信文を (a) 用にする)。
+- **(b) 現行の直接依存に存在しない(旧 `puppeteer 2.x` 時代の推移的依存等):** `y18n`([#246](https://github.com/yzane/vscode-markdown-pdf/pull/246))・`underscore`([#251](https://github.com/yzane/vscode-markdown-pdf/pull/251))・`lodash`([#252](https://github.com/yzane/vscode-markdown-pdf/pull/252))・`ws`([#254](https://github.com/yzane/vscode-markdown-pdf/pull/254))・`glob-parent`([#255](https://github.com/yzane/vscode-markdown-pdf/pull/255))・`ajv`([#280](https://github.com/yzane/vscode-markdown-pdf/pull/280))・`ansi-regex`([#285](https://github.com/yzane/vscode-markdown-pdf/pull/285))・`d3-color/d3`([#298](https://github.com/yzane/vscode-markdown-pdf/pull/298))・`qs`([#305](https://github.com/yzane/vscode-markdown-pdf/pull/305))・`flat/mocha`([#308](https://github.com/yzane/vscode-markdown-pdf/pull/308))。
+
+dependabot 用クローズ返信(GitHub の場合 `@dependabot close` コメントが確実):
+
+返信 (a) — `highlight.js`(#228)・`markdown-it`(#275):
+
+````markdown
+This bump is obsolete: the extension was rewritten in TypeScript in **v2.0.0**, regenerating the lockfile, and this dependency has since moved well past the version this PR targets (`highlight.js` is now `^11.11`, `markdown-it` is now `^14.1`). Closing as superseded.
+
+@dependabot close
+````
+
+和訳(確認用): 「このバンプは陳腐化しています。**v2.0.0** で TypeScript に全面書き直ししロックファイルを再生成しており、この依存は本 PR の対象バージョンを大きく上回っています(`highlight.js` は現行 `^11.11`、`markdown-it` は現行 `^14.1`)。置き換え済みとしてクローズします。」
+
+返信 (b) — それ以外の10件(消滅した推移的依存等):
+
+````markdown
+The dependency tree this bump targets no longer exists: the extension was rewritten in TypeScript in **v2.0.0**, replacing the old toolchain (`html-pdf` / puppeteer 2.x) and regenerating the lockfile. This package is no longer a direct dependency. Closing as obsolete.
+
+@dependabot close
+````
+
+和訳(確認用): 「このバンプが対象とする依存ツリーは既に存在しません。**v2.0.0** で TypeScript に全面書き直しし、旧ツールチェーン(`html-pdf` / puppeteer 2.x)を入れ替え、ロックファイルも再生成しました。このパッケージは直接依存ではなくなっています。陳腐化のためクローズします。」
+
+### A-3. 個別クローズ(6件)
+
+コピー用:
+
+```
+#294  #319  #371  #365  #399  #413
+```
+
+#### [#294](https://github.com/yzane/vscode-markdown-pdf/pull/294) — PlantUML 既定マーカー変更(```plantuml フェンスで解決済み)
+
+> 検証: 2.1.0 は専用フェンスレンダラ([extension.ts](../src/extension.ts) の `md.renderer.rules.fence` 上書き)で、info 文字列が `plantuml` のフェンスを PlantUML `<img>` 化([utils.ts](../src/utils.ts) `buildPlantumlImgTag`)。`@startuml`/`@enduml` ブロックも並行して有効。**[#294](https://github.com/yzane/vscode-markdown-pdf/pull/294) のマーカー入れ替えより上位互換**(マーカー入れ替えは `@startuml` 構文を壊し、素の ``` も乗っ取る副作用があった)。
+
+````markdown
+This is solved more completely in **v2.1.0**: a ```plantuml fenced code block is now rendered to a PlantUML image, while the `@startuml`/`@enduml` block syntax keeps working in parallel — so you don't have to choose between them (changing the default markers would have disabled `@startuml`). This addresses #162. Closing as superseded — thanks for the proposal!
+````
+
+和訳(確認用): 「**v2.1.0** でより完全に解決済みです。` ```plantuml ` フェンスコードブロックが PlantUML 画像として描画され、`@startuml`/`@enduml` ブロック構文も並行して動作します(既定マーカーを入れ替えると `@startuml` が無効化されてしまうため、どちらかを選ぶ必要がありません)。#162 に対応します。上位互換により置き換え済みとしてクローズします。提案ありがとうございました。」
+
+#### [#319](https://github.com/yzane/vscode-markdown-pdf/pull/319) — CSS を `<style>` 埋め込み([#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) と同一機能 → そちらを採用)
+
+> 検証: [#319](https://github.com/yzane/vscode-markdown-pdf/pull/319)(`importStylesheetAsStyletag`)は旧 `extension.js`(2023年)への patch だが、機能としては [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427)(`stylesInline`、TypeScript + テスト付き)と完全に同一。**[#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) を採用(B-1)することで [#319](https://github.com/yzane/vscode-markdown-pdf/pull/319) は置き換えられる**。
+
+````markdown
+Thanks for this — embedding user CSS as `<style>` instead of `<link>` is a feature we want. We're adopting it via the TypeScript implementation in #427 (`markdown-pdf.stylesInline`), which targets the current (v2.0+) codebase and includes tests. Closing this one as superseded by #427; thank you for proposing the idea.
+````
+
+和訳(確認用): 「ありがとうございます。ユーザー CSS を `<link>` ではなく `<style>` で埋め込む機能は採用したい機能です。現行(v2.0 以降)コードベースを対象にしテスト付きの TypeScript 実装である #427(`markdown-pdf.stylesInline`)経由で採用します。本 PR は #427 による置き換えとしてクローズします。アイデアの提案に感謝します。」
+
+#### [#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) — `stylesRelativePathFile` 改善(機構が現行設計と非整合 / 目的は [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) で達成)
+
+> 検証: [#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) は href を相対のまま残す案だが、現行 [utils.ts](../src/utils.ts) の `resolveHref` は **PDF/PNG 出力のため意図的に `file://` 絶対パスへ解決**している(Puppeteer がローカル絶対パスを要求)。[#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) の機構を入れると画像/PDF 描画が壊れる。元 issue #372 が望む「ポータブルな HTML 出力」は、href を未解決にするのではなく **CSS をインライン化する [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) で正しく達成**できる。
+
+````markdown
+Thanks for the fix. In the current code, hrefs are intentionally resolved to absolute `file://` paths because Puppeteer needs them for PDF/PNG export — leaving them relative would break image/PDF rendering. The underlying goal (a portable, self-contained HTML output) is instead achieved by inlining the CSS via the new `markdown-pdf.stylesInline` option (#427). Closing as superseded by that approach.
+````
+
+和訳(確認用): 「修正ありがとうございます。現行コードでは、Puppeteer が PDF/PNG 出力時にローカル絶対パスを必要とするため、href を意図的に `file://` 絶対パスへ解決しています(相対のままだと画像/PDF 描画が壊れます)。根底の目的(ポータブルで自己完結した HTML 出力)は、href を未解決にするのではなく、新設の `markdown-pdf.stylesInline`(#427)で CSS をインライン化することで達成します。その方式による置き換えとしてクローズします。」
+
+#### [#365](https://github.com/yzane/vscode-markdown-pdf/pull/365) — Mermaid 描画修正(Chromium バンプ部分は 2.0/2.1 で解消・Mermaid 残存バグは別issue)
+
+> 検証: [#365](https://github.com/yzane/vscode-markdown-pdf/pull/365) の根本原因(旧 Chromium 80 が `structuredClone` 等を欠き mermaid ≥10.5 が壊れる)は **2.0/2.1 の [chromium-resolver.ts](../src/chromium-resolver.ts) が解消済み**(システムブラウザ優先 or 最新 Chrome Stable を取得 = Chromium 124 を遥かに超える)。よって PR の手段(puppeteer 手動バンプ)は完全に代替済み。**ただし Mermaid の残存バグ(描画完了前に PDF 化するレース)は未解決**で、これは issue 側 [#342](https://github.com/yzane/vscode-markdown-pdf/issues/342) アンカーのバックログ([issue-triage-wave1.md](issue-triage-wave1.md) E節)として継続。[extension.ts](../src/extension.ts) の `waitUntil:'networkidle0'` 直後に `page.pdf()` を呼ぶ点 + `mermaidServer` 無固定が核心。
+
+````markdown
+The root cause this PR targets — old Chromium 80 lacking features (e.g. `structuredClone`) used by Mermaid ≥10.5 — is already resolved differently in **v2.0/v2.1**: the new Chromium resolver prefers a system Chrome/Chromium/Edge, and otherwise downloads the **latest Chrome Stable**, so the Chromium version is well past 124. The manual puppeteer bump here is therefore superseded.
+
+Note: a separate residual Mermaid issue remains (diagrams can be captured before they finish rendering), tracked in the Mermaid cluster anchored by #342 — that's the open work, not the Chromium version. Closing this PR as superseded by the v2.0/v2.1 Chromium resolver; thank you for the detailed root-cause analysis.
+````
+
+和訳(確認用): 「本 PR が対象とする根本原因 — 旧 Chromium 80 が Mermaid ≥10.5 の使う機能(`structuredClone` 等)を欠く — は、**v2.0/v2.1** で別方式により既に解消済みです。新しい Chromium リゾルバはシステムの Chrome/Chromium/Edge を優先し、無ければ**最新の Chrome Stable** をダウンロードするため、Chromium バージョンは 124 を遥かに超えます。よって本 PR の手動 puppeteer バンプは置き換え済みです。なお、Mermaid には別の残存問題(描画完了前に図がキャプチャされうる)があり、#342 をアンカーとする Mermaid クラスタで追跡しています — これが未対応作業で、Chromium バージョンの問題ではありません。本 PR は v2.0/v2.1 の Chromium リゾルバによる置き換えとしてクローズします。詳細な原因分析に感謝します。」
+
+#### [#399](https://github.com/yzane/vscode-markdown-pdf/pull/399) — Export PDF ≠ Export HTML(#384、cheerio タグ補完が原因)
+
+> 検証: 根本原因(cheerio が未閉じタグを補完/除去)は **現行で発生し得ない**。cheerio は `package.json`/`package-lock.json` から完全に消えており、DOM 再シリアライズ工程も無い。`makeHtml` が生成する**同一の `html` 文字列**を pdf/html/png/jpeg 全タイプで再利用([extension.ts](../src/extension.ts))するため、PDF 出力は HTML 出力と構造的に同一。#384 は書き直しで解消済み。
+
+````markdown
+The root cause here — cheerio auto-closing/removing unclosed HTML tags in a separate PDF-side pass — can no longer occur: cheerio was removed entirely in the v2.0 TypeScript rewrite, and there's no DOM parse/re-serialize step. The same rendered HTML string is now reused for HTML and for PDF/PNG/JPEG, so the outputs are identical by construction. #384 is resolved by the rewrite. Closing as fixed — thanks for the precise diagnosis.
+````
+
+和訳(確認用): 「ここでの根本原因 — cheerio が PDF 側の別パスで未閉じ HTML タグを自動補完/除去する — はもはや発生し得ません。cheerio は v2.0 の TypeScript 書き直しで完全に削除され、DOM の解析/再シリアライズ工程もありません。レンダリングされた同一の HTML 文字列を HTML と PDF/PNG/JPEG で再利用するため、出力は構造的に同一です。#384 は書き直しで解決済みです。修正済みとしてクローズします。正確な診断に感謝します。」
+
+> 念のため #384 の再現例(`<div class="title">…</div>` 等の未閉じ断片)で実出力を一度目視確認してから、issue #384 も併せてクローズするのが安全。
+
+#### [#413](https://github.com/yzane/vscode-markdown-pdf/pull/413) — ARM Mac 向け README 注記(前提が陳腐化)
+
+> 検証: 注記の前提(「拡張は Puppeteer v2.1.1 = 旧 x86_64 Chromium を使うため ARM Mac では Rosetta 必須」)は **v2.x では誤り**。現行は `puppeteer-core` + [chromium-resolver.ts](../src/chromium-resolver.ts) で、システムブラウザ優先 or プラットフォーム検出した**ネイティブ arm64 の最新 Chrome Stable** を取得するため Rosetta 不要。注記をマージすると誤情報になる。
+
+````markdown
+Thanks for the doc contribution. The premise no longer holds in v2.x: the extension no longer bundles an x86_64 Chromium via Puppeteer 2.1.1. As of v2.0 it uses `puppeteer-core` + a Chromium resolver that prefers a system browser and otherwise downloads the latest Chrome Stable for the detected platform (native arm64 on Apple Silicon), so Rosetta isn't required. Adding this note would be misleading now, so closing. (Pointing `markdown-pdf.executablePath` at a native browser is still supported as general behavior.)
+````
+
+和訳(確認用): 「ドキュメントへの貢献ありがとうございます。前提が v2.x では成り立ちません。本拡張は Puppeteer 2.1.1 経由で x86_64 Chromium を同梱しなくなりました。v2.0 以降は `puppeteer-core` + Chromium リゾルバを用い、システムブラウザを優先し、無ければ検出したプラットフォーム向けの最新 Chrome Stable(Apple Silicon ではネイティブ arm64)をダウンロードするため、Rosetta は不要です。この注記を加えると現状では誤解を招くため、クローズします。(`markdown-pdf.executablePath` でネイティブブラウザを指す方法は一般機能として引き続きサポートしています。)」
+
+---
+
+## B. 採用候補 — こちらで実装(9件のPR = 8機能)
+
+> いずれも**現行コードに機能が存在せず、採用価値がある**もの。PR の patch 自体はマージできない(旧 JS 対象)ため、現行 TS で再実装する。各項目に実装面(触る関数/設定)を付す。PR はクローズせず、実装完了時に「実装した」旨を返信してクローズする運用が自然(投稿者への敬意)。
+
+### B-1.(高) [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) — `stylesInline`:ユーザー CSS をインライン `<style>` で埋め込み
+
+- **状況:** **唯一、現行 TS(`src/extension.ts`/`src/utils.ts`)を対象に書かれており、テストも付属**。`markdown-pdf.stylesInline`(bool, 既定 false)を追加。WSL→Windows ブラウザで `file:///home/...` の `<link>` が解決できない実問題を解消。[#319](https://github.com/yzane/vscode-markdown-pdf/pull/319) を吸収。
+- **実装面:** `buildStyleTags` の `markdownPdfStyles` 分岐([utils.ts](../src/utils.ts))に option を追加し、`readStyles`([extension.ts](../src/extension.ts))で設定読込→pass-through。現行 `readStyles(uri, htmlBody)` の第2引数追加に伴いドリフトがあるため**1行の手動リベースが必要**(生 patch は当たらない)。
+- **判断事項:** 本 PR は `markdown-pdf.styles` のみインライン化し、`markdown.styles`(VS Code 側)は `<link>` のまま。WSL 整合上は許容範囲だが、対象範囲を意図的に決めて doc 注記するのが望ましい。
+- **テスト:** PR 同梱の `test/unit/utils.test.ts` を流用可能。
+
+### B-2.(高・小) [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351) — include 対象から URL(http/https/ftp)を除外
+
+- **状況:** バグは**現行も再現**。[markdown-it-include.ts](../src/markdown-it-include.ts) の `INCLUDE_RE = /:\[.+?\]\(\s*(.+?\..+?)\s*\)/` に **URL 除外の否定先読みが無い**。`:[x](https://host/a.md)` がファイルパスとして `fs.readFileSync` され ENOENT 系で失敗(issue #181)。`markdown-pdf.markdown-it-include.enable` が有効な場合に発現。
+- **補足:** 書き直しで `findCodeRegions` によりコード領域内の URL は保護済み。残るのは**地の文の include ディレクティブ**が URL を掴むケース。
+- **実装面:** 正規表現に否定先読みを追加(大文字スキームも考慮): 例 `/:\[.+?\]\(\s*(?!(?:https?|ftp):)(.+?\..+?)\s*\)/i`。`test/` の include スペックに `https`/`http`/`ftp` 通過 + ローカル `./local.md` 展開のケースを追加。
+
+### B-3.(中) [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) + [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) — ブラウザのロケール/言語(**1機能に統合**)
+
+- **状況:** **言語設定は現状なし**。launch は `args:['--lang=' + vscode.env.language, …]` を**ハードコード**([extension.ts](../src/extension.ts) launchOptions)し、`env` も未設定。[#267](https://github.com/yzane/vscode-markdown-pdf/pull/267)(env `LANG`/`LANGUAGE` を渡す手法、`--lang` だけだと効かない issue #210)と [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418)(言語設定追加)は**同一機能**。両 PR とも旧 JS 対象 + 細かなバグ(#267 は `process.env` 破壊的変更、#418 は `+` と `||` の優先順位バグ)があり、TS で再実装。
+- **実装面:** `markdown-pdf.preferredLanguage`(string, 既定 `""`→`vscode.env.language` フォールバック)を追加。launchOptions の `--lang` 引数と **`env:{...process.env, LANG, LANGUAGE}`(不変コピー)**の両方に反映。**#267 と #418 は1つの機能として一括実装**し、両方を返信クローズ。
+
+### B-4.(中) [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286) — Chromium 追加起動引数の設定
+
+- **状況:** ユーザーが起動引数を追加する手段が**現状なし**。`args` 配列([extension.ts](../src/extension.ts))は `--lang`/`--no-sandbox`/`--disable-setuid-sandbox` 固定。
+- **実装面:** `markdown-pdf.chromium.args`(**文字列空白分割より string 配列推奨**)を追加し `args` にマージ。境界でバリデーション/サニタイズ。PR の `.split(' ')` 方式は引用符付き引数で壊れるため踏襲しない。
+
+### B-5.(中) [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250) — Footnote(脚注)対応
+
+- **状況:** `markdown-it-footnote` は**依存にも `md.use(...)` チェーンにも存在しない**([extension.ts](../src/extension.ts) は checkbox/emoji/named-headers/container/plantuml/katex/math/include を登録)。真の機能欠落。
+- **実装面:** 依存 `markdown-it-footnote` 追加 → `src/types/` に `.d.ts`(既存 `markdown-it-container.d.ts` の踏襲)→ プラグインチェーンに `md.use(markdownItFootnote)`。任意で `markdown-pdf.footnote` 設定 + front-matter 上書き(`emoji`/`breaks` と同パターン)。
+
+### B-6.(中・安価) [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) — front-matter からの per-document ヘッダ/フッタ
+
+- **状況:** `headerTemplate`/`footerTemplate` は**設定からのみ**読込([extension.ts](../src/extension.ts) で `getConfiguration`)。front-matter 上書きは `breaks`/`emoji`/`plantuml*`/`math.*` で既に確立済のパターンなのに、この2キーだけ未対応。**インフラ流用で最安**。
+- **実装面:** `convertMarkdownToHtml` で解析済の `matterParts` を `exportPdf` の pdfConfig 構築まで渡し、`getFrontMatterString(matterParts.data, 'headerTemplate') ?? <setting>` で解決(ヘルパー `getFrontMatterString` は既存)。
+
+### B-7.(中・任意) [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) — 画像を base64 data URI で埋め込み(自己完結出力)
+
+- **状況:** 画像の base64 埋め込みは**なし**。画像は pdf/png/jpeg で `file://`、html で復号した相対パスに解決([utils.ts](../src/utils.ts) `transformImageHref`→`convertImgPath`)。base64 インライン化は KaTeX フォントと絵文字のみで、**ドキュメント画像は対象外** = HTML がポータブルでない(「1ファイルで共有」要望は未対応)。
+- **実装面:** 新設定(例 `markdown-pdf.embedImages` または `imageMode`)+ `transformImageHref` にローカル画像を読み `data:<mime>;base64,...` 化する変換。`buildKatexStyleTag` の read+encode イディオム + MIME マップを流用。リモート URL はスキップ、パストラバーサル防御。**PDF を肥大化させ、Chromium はローカル画像を直接読めるため、必ず opt-in**。
+
+### B-8.(中・要改修) [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) — 出力フォーマット別のコードハイライトスタイル
+
+- **状況:** `highlightStyle` は**単一文字列のみ**([extension.ts](../src/extension.ts) で string 読込、`package.json` の型も `["string","null"]`)。フォーマット別(pdf=ライト/html=ダーク 等)は真に未実装。妥当な需要(印刷用 PDF はライト、画面用 HTML はダーク)。
+- **実装面:** PR の旧 JS は `path.extname(uri.fsPath)` で形式判定するが、現行 `readStyles(uri, htmlBody)` は**ソース `.md` の uri** を受け取り、出力 `type` は `makeHtml`→`readStyles` に渡っていない(`type` は呼び出し側のループ内には在る)。**`type` を `makeHtml`→`readStyles`→`buildStyleTags` に通す**改修 + `package.json` の `highlightStyle` 型に `object` を追加。既存フォールバック(`onMissingHighlightStyle`/レガシー別名)を各フォーマット解決値にも適用。
+
+---
+
+## C. バックログ・保留(2件)
+
+#### [#110](https://github.com/yzane/vscode-markdown-pdf/pull/110) — `outputDirectory` でソースのサブフォルダ構造を保持
+
+- **状況:** 機能は**真に欠落**。`resolveOutputDir`([utils.ts](../src/utils.ts))は常に `path.basename(filename)` のみ付与しフラット化。`outputDirectoryRelativePathFile` は**基点(ワークスペース root か md ファイルのディレクトリか)を切り替えるだけ**で、サブフォルダは複製しない。
+- **判断:** 要望は妥当だが、旧 JS の実装は粗い(削除済 `vscode.workspace.rootPath` 依存、マルチルート非対応)。既定のフラット化挙動を変えないよう**新規 opt-in フラグでのクリーン再実装が前提**。優先度は B 群より低く保留。実装するなら `resolveOutputDir` に `path.relative(workspaceFsPath, path.dirname(resourceFsPath))` を差し込む(呼び出し側 `getOutputDir` が既に `mkdir` で親ディレクトリ自動生成)。
+
+#### [#215](https://github.com/yzane/vscode-markdown-pdf/pull/215) — スタンドアロン CLI
+
+- **状況:** CLI は存在せず、変換パイプライン全体が VS Code API(`vscode.workspace`/`window`/`Uri`)に密結合([extension.ts](../src/extension.ts) 全域)。PR 自身が "proof of concept" と明記。`package.json` に `bin` なし。
+- **判断:** VS Code 拡張としては**スコープ外**。CLI 化は設定/レンダリングコアを `vscode` API から切り離す大規模アーキ作業で、書き直しもその方向に factoring していない。ヘッドレス変換という製品方向に舵を切る場合のみバックログ保持。
+
+---
+
+## 付録: 各 PR の依頼内容(日本語要約)と最終判定
+
+> 出典: 各 PR 本文 + 差分の検証結果。判定: **CLOSE**=即クローズ / **ADOPT**=採用しこちらで実装 / **BACKLOG**=保留。
+
+### A. 即クローズ(25件)
+
+| # | 依頼内容 | 判定理由(クラスタ) |
+|---|---|---|
+| [#36](https://github.com/yzane/vscode-markdown-pdf/pull/36) | MathJax 対応(要ネット接続) | 数式:2.1.0 KaTeX で実装済 |
+| [#198](https://github.com/yzane/vscode-markdown-pdf/pull/198) | markdown-it-mathjax3 でオフライン数式 | 数式:同上(KaTeX を採用) |
+| [#314](https://github.com/yzane/vscode-markdown-pdf/pull/314) | template に MathJax CDN 注入 | 数式:CDN 消滅・実装済 |
+| [#340](https://github.com/yzane/vscode-markdown-pdf/pull/340) | template に MathJax CDN 注入 | 数式:同上 |
+| [#386](https://github.com/yzane/vscode-markdown-pdf/pull/386) | `@vscode/markdown-it-katex` 採用 + esbuild | 数式:出荷設計の先行提案・実装済 |
+| [#400](https://github.com/yzane/vscode-markdown-pdf/pull/400) | MathJax(jsdelivr CDN) | 数式:実装済 |
+| [#432](https://github.com/yzane/vscode-markdown-pdf/pull/432) | markdown-it-texmath + KaTeX フォント同梱 | 数式:現行が上回る・実装済 |
+| [#228](https://github.com/yzane/vscode-markdown-pdf/pull/228) | highlight.js 9→10 | dependabot:旧依存ツリー消滅(現行11) |
+| [#246](https://github.com/yzane/vscode-markdown-pdf/pull/246) | y18n 4.0.0→4.0.1 | dependabot:同上 |
+| [#251](https://github.com/yzane/vscode-markdown-pdf/pull/251) | underscore 1.9.2→1.13.1 | dependabot:同上 |
+| [#252](https://github.com/yzane/vscode-markdown-pdf/pull/252) | lodash 4.17.15→4.17.21 | dependabot:同上 |
+| [#254](https://github.com/yzane/vscode-markdown-pdf/pull/254) | ws 6.2.1→6.2.2 | dependabot:同上 |
+| [#255](https://github.com/yzane/vscode-markdown-pdf/pull/255) | glob-parent 5.1.0→5.1.2 | dependabot:同上 |
+| [#275](https://github.com/yzane/vscode-markdown-pdf/pull/275) | markdown-it 10→12 | dependabot:現行14 |
+| [#280](https://github.com/yzane/vscode-markdown-pdf/pull/280) | ajv 6.12.0→6.12.6 | dependabot:同上 |
+| [#285](https://github.com/yzane/vscode-markdown-pdf/pull/285) | ansi-regex 3.0.0→3.0.1 | dependabot:同上 |
+| [#298](https://github.com/yzane/vscode-markdown-pdf/pull/298) | d3-color/d3 バンプ | dependabot:同上 |
+| [#305](https://github.com/yzane/vscode-markdown-pdf/pull/305) | qs 6.5.2→6.5.3 | dependabot:同上 |
+| [#308](https://github.com/yzane/vscode-markdown-pdf/pull/308) | flat/mocha バンプ | dependabot:同上 |
+| [#294](https://github.com/yzane/vscode-markdown-pdf/pull/294) | PlantUML 既定マーカー変更 | ```plantuml フェンスで上位互換解決(2.1.0) |
+| [#319](https://github.com/yzane/vscode-markdown-pdf/pull/319) | CSS を `<style>` 埋め込み | [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) で採用=置き換え |
+| [#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) | stylesRelativePathFile 改善 | 機構非整合・目的は [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) で達成 |
+| [#365](https://github.com/yzane/vscode-markdown-pdf/pull/365) | Mermaid 修正(puppeteer バンプ) | Chromium 部は resolver で解消・残バグは issue #342 |
+| [#399](https://github.com/yzane/vscode-markdown-pdf/pull/399) | Export PDF≠HTML 修正(#384) | cheerio 撤去で書き直し時に解消 |
+| [#413](https://github.com/yzane/vscode-markdown-pdf/pull/413) | ARM Mac の Rosetta 注記 | 前提(puppeteer 2.1.1 x86)が陳腐化 |
+
+### B. 採用候補(こちらで実装、9件)
+
+| # | 依頼内容 | 採用理由・実装面 |
+|---|---|---|
+| [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) | `stylesInline` で CSS をインライン化 | 機能欠落。TS+テスト付。1行リベースで採用(B-1) |
+| [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351) | include 対象から URL 除外 | バグ現行も再現。正規表現1行+テスト(B-2) |
+| [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) | ブラウザ言語を env で渡す(#210) | 言語設定なし。#418 と統合実装(B-3) |
+| [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) | 言語設定の追加 | 同上(#267 と1機能に統合) |
+| [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286) | Chromium 追加引数の設定 | 設定なし。`chromium.args` 追加(B-4) |
+| [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250) | Footnote 対応 | プラグイン未登録。markdown-it-footnote 追加(B-5) |
+| [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) | front-matter からヘッダ/フッタ | インフラ既存・最安。matterParts を渡す(B-6) |
+| [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) | 画像を base64 埋め込み | 機能欠落。opt-in 実装(B-7) |
+| [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) | フォーマット別ハイライト | 機能欠落。type を通す改修(B-8) |
+
+### C. バックログ・保留(2件)
+
+| # | 依頼内容 | 保留理由 |
+|---|---|---|
+| [#110](https://github.com/yzane/vscode-markdown-pdf/pull/110) | 出力にサブフォルダ構造を保持 | 機能欠落だが要クリーン再実装・優先度低 |
+| [#215](https://github.com/yzane/vscode-markdown-pdf/pull/215) | スタンドアロン CLI | VS Code 拡張としてスコープ外 |
