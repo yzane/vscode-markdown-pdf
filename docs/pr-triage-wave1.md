@@ -3,18 +3,18 @@
 リリース済みの現行コード(2.1.0)と CHANGELOG に照合した、オープン GitHub PR の検証付き棚卸し。
 姉妹文書: [issue-triage-wave1.md](issue-triage-wave1.md)(issue 側の棚卸し)。
 
-**大前提:** 2.0.0 で拡張全体を **TypeScript に全面書き直し**した(旧 `extension.js` は削除済み)。よって**オープン PR は1件も「そのままマージ」できない** — 古い PR は例外なく旧 `extension.js` / 旧 `template.html` を patch している。判断は「PR の patch をマージできるか」ではなく、「**PR が要求していた機能/修正が、現行コードに既にあるか**」で行う。
+**大前提:** 2.0.0 で拡張全体を **TypeScript に全面書き直し**した(旧 `extension.js` は削除済み)。[#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) を唯一の例外として、**他の35件は例外なく旧 `extension.js` / 旧 `template.html` を patch しており「そのままマージ」できない**。#427 は現行 TS 対象で GitHub 上も mergeable(base `master` / `CLEAN`)だが、GitFlow 上 master へ直接マージはしないため **develop へのリターゲット/リベースを依頼してマージする**(B-1)。判断は「PR の patch をマージできるか」ではなく、「**PR が要求していた機能/修正が、現行コードに既にあるか**」で行う。
 
 - 英語の返信ブロックは GitHub(PR)に投稿するための本文。PR 投稿者(コントリビューター)への礼を含める。
 - 「和訳(確認用)」は投稿前に意味を確認するための参考訳(投稿はしない)。
 - 返信本文はコードフェンスで囲み、生 Markdown としてコピーできるようにしている(リッチコピペによるリンク二重化を防ぐため)。
 
-**全36件を検証。** 即クローズ(実装済み/不要): **25** / 採用候補=こちらで実装: **9件のPR(=8機能)** / バックログ・保留: **2**。
+**全36件を検証。** 即クローズ(実装済み/不要): **25** / 採用候補: **9件のPR(=8機能。うち [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) のみリターゲット依頼→マージ、他8PRは再実装)** / バックログ・保留: **2**。
 
 | 区分 | 件数 | PR |
 |---|---|---|
 | **A. 即クローズ** | 25 | 数式7 + dependabot12 + 個別6 |
-| **B. 採用候補(こちらで実装)** | 9 | [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351) [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286) [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250) [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) |
+| **B. 採用候補([#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) はマージ、他はこちらで実装)** | 9 | [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351) [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286) [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250) [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) |
 | **C. バックログ・保留** | 2 | [#110](https://github.com/yzane/vscode-markdown-pdf/pull/110) [#215](https://github.com/yzane/vscode-markdown-pdf/pull/215) |
 
 ---
@@ -143,17 +143,17 @@ Thanks for the fix. In the current code, hrefs are intentionally resolved to abs
 
 和訳(確認用): 「修正ありがとうございます。現行コードでは、Puppeteer が PDF/PNG 出力時にローカル絶対パスを必要とするため、href を意図的に `file://` 絶対パスへ解決しています(相対のままだと画像/PDF 描画が壊れます)。根底の目的(ポータブルで自己完結した HTML 出力)は、href を未解決にするのではなく、新設の `markdown-pdf.stylesInline`(#427)で CSS をインライン化することで達成します。その方式による置き換えとしてクローズします。」
 
-#### [#365](https://github.com/yzane/vscode-markdown-pdf/pull/365) — Mermaid 描画修正(Chromium バンプ部分は 2.0/2.1 で解消・Mermaid 残存バグは別issue)
+#### [#365](https://github.com/yzane/vscode-markdown-pdf/pull/365) — Mermaid 描画修正(Chromium バンプ部分は 2.0/2.1 で解消・Mermaid 残存報告は #342 で追跡)
 
-> 検証: [#365](https://github.com/yzane/vscode-markdown-pdf/pull/365) の根本原因(旧 Chromium 80 が `structuredClone` 等を欠き mermaid ≥10.5 が壊れる)は **2.0/2.1 の [chromium-resolver.ts](../src/chromium-resolver.ts) が解消済み**(システムブラウザ優先 or 最新 Chrome Stable を取得 = Chromium 124 を遥かに超える)。よって PR の手段(puppeteer 手動バンプ)は完全に代替済み。**ただし Mermaid の残存バグ(描画完了前に PDF 化するレース)は未解決**で、これは issue 側 [#342](https://github.com/yzane/vscode-markdown-pdf/issues/342) アンカーのバックログ([issue-triage-wave1.md](issue-triage-wave1.md) E節)として継続。[extension.ts](../src/extension.ts) の `waitUntil:'networkidle0'` 直後に `page.pdf()` を呼ぶ点 + `mermaidServer` 無固定が核心。
+> 検証: [#365](https://github.com/yzane/vscode-markdown-pdf/pull/365) の根本原因(旧 Chromium 80 が `structuredClone` 等を欠き mermaid ≥10.5 が壊れる)は **2.0/2.1 の [chromium-resolver.ts](../src/chromium-resolver.ts) が解消済み**(システムブラウザ優先 or 最新 Chrome Stable を取得 = Chromium 124 を遥かに超える)。よって PR の手段(puppeteer 手動バンプ)は完全に代替済み。**なお Mermaid には残存問題の可能性(描画完了前に PDF 化するレース)があり**、issue 側 [#342](https://github.com/yzane/vscode-markdown-pdf/issues/342) アンカーのバックログ([issue-triage-wave1.md](issue-triage-wave1.md) E節)として追跡する。ただし **v2.1.0 での再現は未検証** — #365 の原因説明(Chromium 80 の機能不足)がすべてなら現行 resolver で解消している可能性もある。**#342 の再現ケースを v2.1.0 で実行し、再現した場合のみ「残存バグ」として扱う**こと。再現する場合の有力仮説は [extension.ts](../src/extension.ts) の `waitUntil:'networkidle0'` 直後に `page.pdf()` を呼ぶ点 + `mermaidServer` 無固定。
 
 ````markdown
 The root cause this PR targets — old Chromium 80 lacking features (e.g. `structuredClone`) used by Mermaid ≥10.5 — is already resolved differently in **v2.0/v2.1**: the new Chromium resolver prefers a system Chrome/Chromium/Edge, and otherwise downloads the **latest Chrome Stable**, so the Chromium version is well past 124. The manual puppeteer bump here is therefore superseded.
 
-Note: a separate residual Mermaid issue remains (diagrams can be captured before they finish rendering), tracked in the Mermaid cluster anchored by #342 — that's the open work, not the Chromium version. Closing this PR as superseded by the v2.0/v2.1 Chromium resolver; thank you for the detailed root-cause analysis.
+Note: remaining Mermaid rendering reports are tracked separately in the cluster anchored by #342 — if anything still fails on current versions, it is no longer about the Chromium version this PR addresses. Closing this PR as superseded by the v2.0/v2.1 Chromium resolver; thank you for the detailed root-cause analysis.
 ````
 
-和訳(確認用): 「本 PR が対象とする根本原因 — 旧 Chromium 80 が Mermaid ≥10.5 の使う機能(`structuredClone` 等)を欠く — は、**v2.0/v2.1** で別方式により既に解消済みです。新しい Chromium リゾルバはシステムの Chrome/Chromium/Edge を優先し、無ければ**最新の Chrome Stable** をダウンロードするため、Chromium バージョンは 124 を遥かに超えます。よって本 PR の手動 puppeteer バンプは置き換え済みです。なお、Mermaid には別の残存問題(描画完了前に図がキャプチャされうる)があり、#342 をアンカーとする Mermaid クラスタで追跡しています — これが未対応作業で、Chromium バージョンの問題ではありません。本 PR は v2.0/v2.1 の Chromium リゾルバによる置き換えとしてクローズします。詳細な原因分析に感謝します。」
+和訳(確認用): 「本 PR が対象とする根本原因 — 旧 Chromium 80 が Mermaid ≥10.5 の使う機能(`structuredClone` 等)を欠く — は、**v2.0/v2.1** で別方式により既に解消済みです。新しい Chromium リゾルバはシステムの Chrome/Chromium/Edge を優先し、無ければ**最新の Chrome Stable** をダウンロードするため、Chromium バージョンは 124 を遥かに超えます。よって本 PR の手動 puppeteer バンプは置き換え済みです。なお、Mermaid の描画に関する残りの報告は #342 をアンカーとするクラスタで別途追跡しています — 現行バージョンでなお失敗するものがあるとしても、それは本 PR が対象とした Chromium バージョンの問題ではもはやありません。本 PR は v2.0/v2.1 の Chromium リゾルバによる置き換えとしてクローズします。詳細な原因分析に感謝します。」
 
 #### [#399](https://github.com/yzane/vscode-markdown-pdf/pull/399) — Export PDF ≠ Export HTML(#384、cheerio タグ補完が原因)
 
@@ -179,16 +179,17 @@ Thanks for the doc contribution. The premise no longer holds in v2.x: the extens
 
 ---
 
-## B. 採用候補 — こちらで実装(9件のPR = 8機能)
+## B. 採用候補(9件のPR = 8機能。#427 はマージ、他はこちらで実装)
 
-> いずれも**現行コードに機能が存在せず、採用価値がある**もの。PR の patch 自体はマージできない(旧 JS 対象)ため、現行 TS で再実装する。各項目に実装面(触る関数/設定)を付す。PR はクローズせず、実装完了時に「実装した」旨を返信してクローズする運用が自然(投稿者への敬意)。
+> いずれも**現行コードに機能が存在せず、採用価値がある**もの。[#427](https://github.com/yzane/vscode-markdown-pdf/pull/427)(B-1)のみ現行 TS 対象で GitHub 上も mergeable のため、**再実装ではなくリターゲット/リベース依頼→マージ**で投稿者のコミットを活かす。残り8PRは旧 JS 対象で patch がマージできないため、現行 TS で再実装する。各項目に実装面(触る関数/設定)を付す。再実装組の PR はクローズせず、実装完了時に「実装した」旨を返信してクローズする運用が自然(投稿者への敬意)。
 
-### B-1.(高) [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) — `stylesInline`:ユーザー CSS をインライン `<style>` で埋め込み
+### B-1.(高) [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) — `stylesInline`:ユーザー CSS をインライン `<style>` で埋め込み(**マージで採用 — 再実装しない**)
 
-- **状況:** **唯一、現行 TS(`src/extension.ts`/`src/utils.ts`)を対象に書かれており、テストも付属**。`markdown-pdf.stylesInline`(bool, 既定 false)を追加。WSL→Windows ブラウザで `file:///home/...` の `<link>` が解決できない実問題を解消。[#319](https://github.com/yzane/vscode-markdown-pdf/pull/319) を吸収。
-- **実装面:** `buildStyleTags` の `markdownPdfStyles` 分岐([utils.ts](../src/utils.ts))に option を追加し、`readStyles`([extension.ts](../src/extension.ts))で設定読込→pass-through。現行 `readStyles(uri, htmlBody)` の第2引数追加に伴いドリフトがあるため**1行の手動リベースが必要**(生 patch は当たらない)。
-- **判断事項:** 本 PR は `markdown-pdf.styles` のみインライン化し、`markdown.styles`(VS Code 側)は `<link>` のまま。WSL 整合上は許容範囲だが、対象範囲を意図的に決めて doc 注記するのが望ましい。
-- **テスト:** PR 同梱の `test/unit/utils.test.ts` を流用可能。
+- **状況:** **唯一、現行 TS(`src/extension.ts`/`src/utils.ts`)を対象に書かれており、テストも付属**。GitHub 上も mergeable(base `master`、`MERGEABLE`/`CLEAN`)。`markdown-pdf.stylesInline`(bool, 既定 false)を追加。WSL→Windows ブラウザで `file:///home/...` の `<link>` が解決できない実問題を解消。[#319](https://github.com/yzane/vscode-markdown-pdf/pull/319) を吸収。
+- **採用方法:** 投稿者に **develop へのリターゲット+リベース**を依頼し、レビュー後にマージして本人のコミットを活かす(base `master` のままの GitHub マージは GitFlow 違反のため不可)。反応が得られない場合は PR ブランチを手動で feature ブランチへ取り込み develop にマージし、その旨を返信して PR をクローズ。
+- **リベース時のドリフト:** develop では `readStyles(uri, htmlBody)` に第2引数が追加されており、**1行の手動リベースが必要**(master 基準の生 patch は develop には当たらない)。
+- **判断事項:** 本 PR は `markdown-pdf.styles` のみインライン化し、`markdown.styles`(VS Code 側)は `<link>` のまま。WSL 整合上は許容範囲だが、対象範囲を意図的に決めて doc 注記するのが望ましい。また `makeCss` はファイル内容をそのまま `<style>` 化し **CSS 内の `url(...)` を書き換えない**ため、CSS 内の相対参照フォント/背景画像は基準ディレクトリが CSS ファイルの場所からドキュメント基準に変わって壊れる。制約として doc 注記するか、`url()` の解決(絶対化 or data URI 化)を追加実装するかをレビュー時に決める。
+- **テスト:** PR 同梱の `test/unit/utils.test.ts` をそのまま利用。
 
 ### B-2.(高・小) [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351) — include 対象から URL(http/https/ftp)を除外
 
@@ -221,11 +222,12 @@ Thanks for the doc contribution. The premise no longer holds in v2.x: the extens
 - **PR の実スコープ(注意):** [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) が実際に追加するのは、**Markdown ファイル自体を画像 base64 埋め込みでエクスポートする新コマンド**(`extension.markdown-pdf.mdEx`、保存ダイアログのフィルタも `.md`)。PR 本文も "one markdown, one file" と **md 共有**が目的。本項の採用は「自己完結した1ファイルで共有したい」という根底の目的を **HTML 出力への画像インライン化という形で満たす再解釈**であり、md エクスポート自体はスコープ外とする。クローズ返信ではこの読み替え(md 出力ではなく自己完結 HTML で応える)を明示すること。なお PR 実装は MIME を `image/png` 固定にするバグもあり、patch 流用は不可。
 - **状況:** 画像の base64 埋め込みは**なし**。画像は pdf/png/jpeg で `file://`、html で復号した相対パスに解決([utils.ts](../src/utils.ts) `transformImageHref`→`convertImgPath`)。base64 インライン化は KaTeX フォントと絵文字のみで、**ドキュメント画像は対象外** = HTML がポータブルでない(「1ファイルで共有」要望は未対応)。
 - **実装面:** 新設定(例 `markdown-pdf.embedImages` または `imageMode`)+ `transformImageHref` にローカル画像を読み `data:<mime>;base64,...` 化する変換。`buildKatexStyleTag` の read+encode イディオム + MIME マップを流用。リモート URL はスキップ、パストラバーサル防御。**PDF を肥大化させ、Chromium はローカル画像を直接読めるため、必ず opt-in**。
+- **対象は2経路(要設計):** `transformImageHref` は Markdown の image トークンにしか適用されない。**raw HTML の `<img src="...">` も対象にする**必要があり、現行は html 出力時に `transformHtmlBlock` 自体が注入されない([extension.ts](../src/extension.ts) の `type !== 'html'` 分岐)ため、embedImages 有効時は html 出力でも html_block/inline の書き換えパスを通す設計にする。片経路だけだと生 `<img>` が相対参照のまま残り「自己完結した1ファイル」にならない。
 
 ### B-8.(中・要改修) [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) — 出力フォーマット別のコードハイライトスタイル
 
 - **状況:** `highlightStyle` は**単一文字列のみ**([extension.ts](../src/extension.ts) で string 読込、`package.json` の型も `["string","null"]`)。フォーマット別(pdf=ライト/html=ダーク 等)は真に未実装。妥当な需要(印刷用 PDF はライト、画面用 HTML はダーク)。
-- **実装面:** PR の旧 JS は `path.extname(uri.fsPath)` で形式判定するが、現行 `readStyles(uri, htmlBody)` は**ソース `.md` の uri** を受け取り、出力 `type` は `makeHtml`→`readStyles` に渡っていない(`type` は呼び出し側のループ内には在る)。**`type` を `makeHtml`→`readStyles`→`buildStyleTags` に通す**改修 + `package.json` の `highlightStyle` 型に `object` を追加。既存フォールバック(`onMissingHighlightStyle`/レガシー別名)を各フォーマット解決値にも適用。
+- **実装面:** PR の旧 JS は `path.extname(uri.fsPath)` で形式判定するが、現行 `readStyles(uri, htmlBody)` は**ソース `.md` の uri** を受け取り、出力 `type` は `makeHtml`→`readStyles` に渡っていない(`type` は呼び出し側のループ内には在る)。**`type` を `makeHtml`→`readStyles`→`buildStyleTags` に通す**改修 + `package.json` のスキーマ改修。スキーマは要注意: 現行 `highlightStyle` には CSS ファイル名の **`enum` が現存**するため、`type` に `object` を足すだけでは object 値が enum 違反になり設定として拒否される([#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) の patch も同じ欠陥を持つ)。**`anyOf` で「従来の string+enum 枝」と「`pdf`/`html`/`png`/`jpeg`/`default` プロパティを持つ object 枝」に分離**する。既存フォールバック(`onMissingHighlightStyle`/レガシー別名)を各フォーマット解決値にも適用。
 
 ---
 
@@ -273,15 +275,15 @@ Thanks for the doc contribution. The premise no longer holds in v2.x: the extens
 | [#294](https://github.com/yzane/vscode-markdown-pdf/pull/294) | PlantUML 既定マーカー変更 | ```plantuml フェンスで上位互換解決(2.1.0) |
 | [#319](https://github.com/yzane/vscode-markdown-pdf/pull/319) | CSS を `<style>` 埋め込み | [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) で採用=置き換え |
 | [#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) | stylesRelativePathFile 改善 | 機構非整合・目的は [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) で達成 |
-| [#365](https://github.com/yzane/vscode-markdown-pdf/pull/365) | Mermaid 修正(puppeteer バンプ) | Chromium 部は resolver で解消・残バグは issue #342 |
+| [#365](https://github.com/yzane/vscode-markdown-pdf/pull/365) | Mermaid 修正(puppeteer バンプ) | Chromium 部は resolver で解消・残存報告は issue #342 で追跡(v2.1.0 での再現要確認) |
 | [#399](https://github.com/yzane/vscode-markdown-pdf/pull/399) | Export PDF≠HTML 修正(#384) | cheerio 撤去で書き直し時に解消 |
 | [#413](https://github.com/yzane/vscode-markdown-pdf/pull/413) | ARM Mac の Rosetta 注記 | 前提(puppeteer 2.1.1 x86)が陳腐化 |
 
-### B. 採用候補(こちらで実装、9件)
+### B. 採用候補(9件。#427 はマージ、他はこちらで実装)
 
 | # | 依頼内容 | 採用理由・実装面 |
 |---|---|---|
-| [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) | `stylesInline` で CSS をインライン化 | 機能欠落。TS+テスト付。1行リベースで採用(B-1) |
+| [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) | `stylesInline` で CSS をインライン化 | 機能欠落。TS+テスト付・GitHub 上 mergeable。develop へのリターゲット依頼→マージで採用(B-1) |
 | [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351) | include 対象から URL 除外 | バグ現行も再現。正規表現1行+テスト(B-2) |
 | [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) | ブラウザ言語を env で渡す(#210) | 言語設定なし。#418 と統合実装(B-3) |
 | [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) | 言語設定の追加 | 同上(#267 と1機能に統合) |
