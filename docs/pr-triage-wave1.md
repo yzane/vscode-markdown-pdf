@@ -115,7 +115,7 @@ The dependency tree this bump targets no longer exists: the extension was rewrit
 
 #### [#294](https://github.com/yzane/vscode-markdown-pdf/pull/294) — PlantUML 既定マーカー変更(```plantuml フェンスで解決済み)
 
-> 検証: 2.1.0 は専用フェンスレンダラ([extension.ts](../src/extension.ts) の `md.renderer.rules.fence` 上書き)で、info 文字列が `plantuml` のフェンスを PlantUML `<img>` 化([utils.ts](../src/utils.ts) `buildPlantumlImgTag`)。`@startuml`/`@enduml` ブロックも並行して有効。**[#294](https://github.com/yzane/vscode-markdown-pdf/pull/294) のマーカー入れ替えより上位互換**(マーカー入れ替えは `@startuml` 構文を壊し、素の ``` も乗っ取る副作用があった)。
+> 検証: 2.1.0 は専用フェンスレンダラ([extension.ts](../src/extension.ts) の `md.renderer.rules.fence` 上書き)で、info 文字列が `plantuml` のフェンスを PlantUML `<img>` 化([utils.ts](../src/utils.ts) `buildPlantumlImgTag`)。`@startuml`/`@enduml` ブロックも並行して有効。**[#294](https://github.com/yzane/vscode-markdown-pdf/pull/294) のマーカー入れ替えより上位互換**(マーカー入れ替えは既定で `@startuml` 構文を無効化する副作用があった)。
 
 ````markdown
 This is solved more completely in **v2.1.0**: a ```plantuml fenced code block is now rendered to a PlantUML image, while the `@startuml`/`@enduml` block syntax keeps working in parallel — so you don't have to choose between them (changing the default markers would have disabled `@startuml`). This addresses #162. Closing as superseded — thanks for the proposal!
@@ -157,13 +157,13 @@ Note: a separate residual Mermaid issue remains (diagrams can be captured before
 
 #### [#399](https://github.com/yzane/vscode-markdown-pdf/pull/399) — Export PDF ≠ Export HTML(#384、cheerio タグ補完が原因)
 
-> 検証: 根本原因(cheerio が未閉じタグを補完/除去)は **現行で発生し得ない**。cheerio は `package.json`/`package-lock.json` から完全に消えており、DOM 再シリアライズ工程も無い。`makeHtml` が生成する**同一の `html` 文字列**を pdf/html/png/jpeg 全タイプで再利用([extension.ts](../src/extension.ts))するため、PDF 出力は HTML 出力と構造的に同一。#384 は書き直しで解消済み。
+> 検証: 根本原因(cheerio が DOM 再構築時に未閉じタグを補完/除去)は **現行で発生し得ない**。cheerio は `package.json`/`package-lock.json` から完全に消えている。非 html タイプ向けの html_block 書き換えは残っているが、`transformHtmlBlock`([utils.ts](../src/utils.ts))は DOM を構築しない**ストリーミング書き換え**で、`img src` 属性値の差し替えのみを行い、タグの追加/削除/自動補完を一切しないため、未閉じタグはそのまま素通しされる。なお HTML は [extension.ts](../src/extension.ts) の type ループ内でタイプごとに再生成され、画像パスは**意図的に type 別**(pdf/png/jpeg=`file://` 絶対、html=相対)— これは設計上の差異であり #384 の構造破壊とは別物。#384 は書き直しで解消済み。
 
 ````markdown
-The root cause here — cheerio auto-closing/removing unclosed HTML tags in a separate PDF-side pass — can no longer occur: cheerio was removed entirely in the v2.0 TypeScript rewrite, and there's no DOM parse/re-serialize step. The same rendered HTML string is now reused for HTML and for PDF/PNG/JPEG, so the outputs are identical by construction. #384 is resolved by the rewrite. Closing as fixed — thanks for the precise diagnosis.
+The root cause here — cheerio auto-closing/removing unclosed HTML tags in a separate PDF-side pass — can no longer occur: cheerio was removed entirely in the v2.0 TypeScript rewrite. The remaining PDF-side pass only rewrites `img src` attribute values with a streaming tag rewriter — it never builds a DOM and never adds, removes, or auto-closes tags, so the HTML structure passes through unchanged. (Image paths do intentionally differ between the HTML and PDF exports, but that's by design, not the structural corruption reported in #384.) #384 is resolved by the rewrite. Closing as fixed — thanks for the precise diagnosis.
 ````
 
-和訳(確認用): 「ここでの根本原因 — cheerio が PDF 側の別パスで未閉じ HTML タグを自動補完/除去する — はもはや発生し得ません。cheerio は v2.0 の TypeScript 書き直しで完全に削除され、DOM の解析/再シリアライズ工程もありません。レンダリングされた同一の HTML 文字列を HTML と PDF/PNG/JPEG で再利用するため、出力は構造的に同一です。#384 は書き直しで解決済みです。修正済みとしてクローズします。正確な診断に感謝します。」
+和訳(確認用): 「ここでの根本原因 — cheerio が PDF 側の別パスで未閉じ HTML タグを自動補完/除去する — はもはや発生し得ません。cheerio は v2.0 の TypeScript 書き直しで完全に削除されました。残っている PDF 側のパスは、ストリーミング書き換えで `img src` 属性値を差し替えるだけです — DOM を構築せず、タグの追加/削除/自動補完も一切行わないため、HTML 構造はそのまま素通しされます。(画像パスは HTML 出力と PDF 出力で意図的に異なりますが、これは設計上のもので、#384 で報告された構造破壊ではありません。)#384 は書き直しで解決済みです。修正済みとしてクローズします。正確な診断に感謝します。」
 
 > 念のため #384 の再現例(`<div class="title">…</div>` 等の未閉じ断片)で実出力を一度目視確認してから、issue #384 も併せてクローズするのが安全。
 
@@ -198,8 +198,8 @@ Thanks for the doc contribution. The premise no longer holds in v2.x: the extens
 
 ### B-3.(中) [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) + [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) — ブラウザのロケール/言語(**1機能に統合**)
 
-- **状況:** **言語設定は現状なし**。launch は `args:['--lang=' + vscode.env.language, …]` を**ハードコード**([extension.ts](../src/extension.ts) launchOptions)し、`env` も未設定。[#267](https://github.com/yzane/vscode-markdown-pdf/pull/267)(env `LANG`/`LANGUAGE` を渡す手法、`--lang` だけだと効かない issue #210)と [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418)(言語設定追加)は**同一機能**。両 PR とも旧 JS 対象 + 細かなバグ(#267 は `process.env` 破壊的変更、#418 は `+` と `||` の優先順位バグ)があり、TS で再実装。
-- **実装面:** `markdown-pdf.preferredLanguage`(string, 既定 `""`→`vscode.env.language` フォールバック)を追加。launchOptions の `--lang` 引数と **`env:{...process.env, LANG, LANGUAGE}`(不変コピー)**の両方に反映。**#267 と #418 は1つの機能として一括実装**し、両方を返信クローズ。
+- **状況:** **言語設定は現状なし**。launch は `args:['--lang=' + vscode.env.language, …]` を**ハードコード**([extension.ts](../src/extension.ts) launchOptions)し、`env` も未設定。[#267](https://github.com/yzane/vscode-markdown-pdf/pull/267)(env `LANG` を渡す手法、`--lang` だけだと効かない issue #210)と [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418)(言語設定追加)は**同一機能**。両 PR とも旧 JS 対象 + 細かなバグ(#267 は `process.env` 破壊的変更、#418 は `+` と `||` の優先順位バグ)があり、TS で再実装。
+- **実装面:** `markdown-pdf.preferredLanguage`(string, 既定 `""`→`vscode.env.language` フォールバック)を追加。launchOptions の `--lang` 引数と **`env:{...process.env, LANG, LANGUAGE}`(不変コピー)**の両方に反映(`LANGUAGE` の設定は #267 には無い本実装での追加)。**#267 と #418 は1つの機能として一括実装**し、両方を返信クローズ。
 
 ### B-4.(中) [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286) — Chromium 追加起動引数の設定
 
@@ -218,6 +218,7 @@ Thanks for the doc contribution. The premise no longer holds in v2.x: the extens
 
 ### B-7.(中・任意) [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) — 画像を base64 data URI で埋め込み(自己完結出力)
 
+- **PR の実スコープ(注意):** [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) が実際に追加するのは、**Markdown ファイル自体を画像 base64 埋め込みでエクスポートする新コマンド**(`extension.markdown-pdf.mdEx`、保存ダイアログのフィルタも `.md`)。PR 本文も "one markdown, one file" と **md 共有**が目的。本項の採用は「自己完結した1ファイルで共有したい」という根底の目的を **HTML 出力への画像インライン化という形で満たす再解釈**であり、md エクスポート自体はスコープ外とする。クローズ返信ではこの読み替え(md 出力ではなく自己完結 HTML で応える)を明示すること。なお PR 実装は MIME を `image/png` 固定にするバグもあり、patch 流用は不可。
 - **状況:** 画像の base64 埋め込みは**なし**。画像は pdf/png/jpeg で `file://`、html で復号した相対パスに解決([utils.ts](../src/utils.ts) `transformImageHref`→`convertImgPath`)。base64 インライン化は KaTeX フォントと絵文字のみで、**ドキュメント画像は対象外** = HTML がポータブルでない(「1ファイルで共有」要望は未対応)。
 - **実装面:** 新設定(例 `markdown-pdf.embedImages` または `imageMode`)+ `transformImageHref` にローカル画像を読み `data:<mime>;base64,...` 化する変換。`buildKatexStyleTag` の read+encode イディオム + MIME マップを流用。リモート URL はスキップ、パストラバーサル防御。**PDF を肥大化させ、Chromium はローカル画像を直接読めるため、必ず opt-in**。
 
@@ -287,7 +288,7 @@ Thanks for the doc contribution. The premise no longer holds in v2.x: the extens
 | [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286) | Chromium 追加引数の設定 | 設定なし。`chromium.args` 追加(B-4) |
 | [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250) | Footnote 対応 | プラグイン未登録。markdown-it-footnote 追加(B-5) |
 | [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) | front-matter からヘッダ/フッタ | インフラ既存・最安。matterParts を渡す(B-6) |
-| [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) | 画像を base64 埋め込み | 機能欠落。opt-in 実装(B-7) |
+| [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) | Markdown を画像 base64 埋め込みでエクスポート(新コマンド) | 目的(自己完結1ファイル共有)を HTML 埋め込みとして再解釈し opt-in 実装(B-7) |
 | [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) | フォーマット別ハイライト | 機能欠落。type を通す改修(B-8) |
 
 ### C. バックログ・保留(2件)
