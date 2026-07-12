@@ -157,9 +157,9 @@ Thanks for the fix. In the current code, hrefs are intentionally resolved to abs
 
 和訳(確認用): 「修正ありがとうございます。現行コードでは、Puppeteer が PDF/PNG 出力時にローカル絶対パスを必要とするため、href を意図的に `file://` 絶対パスへ解決しています(相対のままだと画像/PDF 描画が壊れます)。根底の目的(ポータブルで自己完結した HTML 出力)は、href を未解決にするのではなく、新設の `markdown-pdf.stylesInline`(#427)で CSS をインライン化することで達成します。その方式による置き換えとしてクローズします。」
 
-#### [#365](https://github.com/yzane/vscode-markdown-pdf/pull/365) — Mermaid 描画修正(Chromium バンプ部分は 2.0/2.1 で解消・Mermaid 残存報告は #342 で追跡)
+#### [#365](https://github.com/yzane/vscode-markdown-pdf/pull/365) — Mermaid 描画修正(Chromium バンプ部分は 2.0/2.1 で解消・#342 再現ケースは v2.1.0 で再現せず確認済み)
 
-> 検証: [#365](https://github.com/yzane/vscode-markdown-pdf/pull/365) の根本原因(旧 Chromium 80 が `structuredClone` 等を欠き mermaid ≥10.5 が壊れる)は **2.0/2.1 の [chromium-resolver.ts](../src/chromium-resolver.ts) が解消済み**(システムブラウザ優先 or 最新 Chrome Stable を取得 = Chromium 124 を遥かに超える)。よって PR の手段(puppeteer 手動バンプ)は完全に代替済み。**なお Mermaid には残存問題の可能性(描画完了前に PDF 化するレース)があり**、issue 側 [#342](https://github.com/yzane/vscode-markdown-pdf/issues/342) アンカーのバックログ([issue-triage-wave1.md](issue-triage-wave1.md) E節)として追跡する。ただし **v2.1.0 での再現は未検証** — #365 の原因説明(Chromium 80 の機能不足)がすべてなら現行 resolver で解消している可能性もある。**#342 の再現ケースを v2.1.0 で実行し、再現した場合のみ「残存バグ」として扱う**こと。再現する場合の有力仮説は [extension.ts](../src/extension.ts) の `waitUntil:'networkidle0'` 直後に `page.pdf()` を呼ぶ点 + `mermaidServer` 無固定。
+> 検証: [#365](https://github.com/yzane/vscode-markdown-pdf/pull/365) の根本原因(旧 Chromium 80 が `structuredClone` 等を欠き mermaid ≥10.5 が壊れる)は **2.0/2.1 の [chromium-resolver.ts](../src/chromium-resolver.ts) が解消済み**(システムブラウザ優先 or 最新 Chrome Stable を取得 = Chromium 124 を遥かに超える)。よって PR の手段(puppeteer 手動バンプ)は完全に代替済み。なお Mermaid の残存問題の可能性(描画完了前に PDF 化するレース)は issue 側 [#342](https://github.com/yzane/vscode-markdown-pdf/issues/342) アンカーで追跡していたが、**2026-07-13 に #342 の再現ケース(` ```mermaid ` フェンスの `graph TD`)を v2.1.0 相当・既定設定で実行し、再現しなかった**(PDF/PNG とも図が描画され、PDF のテキスト抽出にも生コードなし。検証環境・手順は [issue-triage-wave1.md](issue-triage-wave1.md) D節の #342/#204 の項)。よって「残存バグ」としては扱わず、#342/#204 は再確認依頼→クローズ方針(同 D節)へ移動済み。レース仮説(`waitUntil:'networkidle0'` 直後の `page.pdf()` + `mermaidServer` 無固定)は再発報告時の予備仮説として記録のみ残す。#365 の原因説明(Chromium 80 の機能不足)が現行 resolver で解消している、という見立てと整合する結果。
 
 ````markdown
 The root cause this PR targets — old Chromium 80 lacking features (e.g. `structuredClone`) used by Mermaid ≥10.5 — is already resolved differently in **v2.0/v2.1**: the new Chromium resolver prefers a system Chrome/Chromium/Edge, and otherwise downloads the **latest Chrome Stable**, so the Chromium version is well past 124. The manual puppeteer bump here is therefore superseded.
@@ -179,7 +179,7 @@ The root cause here — cheerio auto-closing/removing unclosed HTML tags in a se
 
 和訳(確認用): 「ここでの根本原因 — cheerio が PDF 側の別パスで未閉じ HTML タグを自動補完/除去する — はもはや発生し得ません。cheerio は v2.0 の TypeScript 書き直しで完全に削除されました。残っている PDF 側のパスは、ストリーミング書き換えで `img src` 属性値を差し替えるだけです — DOM を構築せず、タグの追加/削除/自動補完も一切行わないため、HTML 構造はそのまま素通しされます。(画像パスは HTML 出力と PDF 出力で意図的に異なりますが、これは設計上のもので、#384 で報告された構造破壊ではありません。)#384 は書き直しで解決済みです。修正済みとしてクローズします。正確な診断に感謝します。」
 
-> 念のため #384 の再現例(`<div class="title">…</div>` 等の未閉じ断片)で実出力を一度目視確認してから、issue #384 も併せてクローズするのが安全。
+> **確認済み(2026-07-13)**: #384 の issue 本文記載の再現 Markdown(`<div class="title">` + 空行を挟んだ見出し/段落 + `</div>`)で Export HTML / Export PDF を実行し目視確認した。Export HTML の出力と PDF 側の一時 HTML(`markdown-pdf.debug: true` で保持)が**バイト単位で完全一致**し、`<div class="title">` は見出し・段落を包んだまま正しい位置で閉じる(#384 の「div が即座に閉じられる」症状は発生しない)。PDF/PNG の描画も内容・順序とも正常。検証は `feature/issue-triage-wave1` ブランチのビルドを `@vscode/test-cli` の拡張開発ホスト(実 VS Code 1.127.0 / Windows 11 / システム Chrome 150)で起動し、既定設定(+`markdown-pdf.debug` のみ)で実施。issue #384 も併せてクローズしてよい。※今回の再現例は画像を含まないため一時 HTML が完全一致した。画像を含む場合は `img src` の解決方式が type 別に異なる(設計上の差異)。
 
 #### [#413](https://github.com/yzane/vscode-markdown-pdf/pull/413) — ARM Mac 向け README 注記(前提が陳腐化)
 
@@ -289,8 +289,8 @@ Thanks for the doc contribution. The premise no longer holds in v2.x: the extens
 | [#294](https://github.com/yzane/vscode-markdown-pdf/pull/294) | PlantUML 既定マーカー変更 | ```plantuml フェンスで上位互換解決(2.1.0) |
 | [#319](https://github.com/yzane/vscode-markdown-pdf/pull/319) | CSS を `<style>` 埋め込み | [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) で採用=置き換え(クローズは #427 マージ後) |
 | [#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) | stylesRelativePathFile 改善 | 機構非整合・目的は [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) で達成(クローズは #427 マージ後) |
-| [#365](https://github.com/yzane/vscode-markdown-pdf/pull/365) | Mermaid 修正(puppeteer バンプ) | Chromium 部は resolver で解消・残存報告は issue #342 で追跡(v2.1.0 での再現要確認) |
-| [#399](https://github.com/yzane/vscode-markdown-pdf/pull/399) | Export PDF≠HTML 修正(#384) | cheerio 撤去で書き直し時に解消 |
+| [#365](https://github.com/yzane/vscode-markdown-pdf/pull/365) | Mermaid 修正(puppeteer バンプ) | Chromium 部は resolver で解消。#342 再現ケースは v2.1.0 で再現せず確認済み(2026-07-13)→ #342/#204 は再確認依頼へ |
+| [#399](https://github.com/yzane/vscode-markdown-pdf/pull/399) | Export PDF≠HTML 修正(#384) | cheerio 撤去で書き直し時に解消(2026-07-13 実出力の目視で確認済み) |
 | [#413](https://github.com/yzane/vscode-markdown-pdf/pull/413) | ARM Mac の Rosetta 注記 | 前提(puppeteer 2.1.1 x86)が陳腐化 |
 
 ### B. 採用候補(9件。#427 はマージ、他はこちらで実装)
