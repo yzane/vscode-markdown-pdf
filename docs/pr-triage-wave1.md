@@ -9,11 +9,11 @@
 - 「和訳(確認用)」は投稿前に意味を確認するための参考訳(投稿はしない)。
 - 返信本文はコードフェンスで囲み、生 Markdown としてコピーできるようにしている(リッチコピペによるリンク二重化を防ぐため)。
 
-**全36件を検証。** 即クローズ(実装済み/不要): **25** / 採用候補: **9件のPR(=8機能。うち [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) のみリターゲット依頼→マージ、他8PRは再実装)** / バックログ・保留: **2**。
+**全36件を検証。** クローズ(実装済み/不要): **25**(うち [#319](https://github.com/yzane/vscode-markdown-pdf/pull/319)/[#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) は [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) の develop マージ後にクローズする条件付き) / 採用候補: **9件のPR(=8機能。うち [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) のみリターゲット依頼→マージ、他8PRは再実装)** / バックログ・保留: **2**。
 
 | 区分 | 件数 | PR |
 |---|---|---|
-| **A. 即クローズ** | 25 | 数式7 + dependabot12 + 個別6 |
+| **A. クローズ**(うち [#319](https://github.com/yzane/vscode-markdown-pdf/pull/319)/[#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) は [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) マージ後の条件付き) | 25 | 数式7 + dependabot12 + 個別6 |
 | **B. 採用候補([#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) はマージ、他はこちらで実装)** | 9 | [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351) [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286) [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250) [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) |
 | **C. バックログ・保留** | 2 | [#110](https://github.com/yzane/vscode-markdown-pdf/pull/110) [#215](https://github.com/yzane/vscode-markdown-pdf/pull/215) |
 
@@ -36,7 +36,7 @@
 
 ---
 
-## A. 即クローズ — 実装済み/不要(25件)
+## A. クローズ — 実装済み/不要(25件。うち [#319](https://github.com/yzane/vscode-markdown-pdf/pull/319)/[#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) のみ即時ではなく [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) の develop マージ後にクローズ)
 
 ### A-1. 数式クラスタ(7件 — すべて 2.1.0 の KaTeX で実装済み)
 
@@ -115,7 +115,7 @@ The dependency tree this bump targets no longer exists: the extension was rewrit
 
 和訳(確認用): 「このバンプが対象とする依存ツリーは既に存在しません。**v2.0.0** で TypeScript に全面書き直しし、旧ツールチェーン(`html-pdf` / puppeteer 2.x)を入れ替え、ロックファイルも再生成しました。このパッケージは直接依存ではなくなっています。陳腐化のためクローズします。」
 
-### A-3. 個別クローズ(6件)
+### A-3. 個別クローズ(6件 — うち [#319](https://github.com/yzane/vscode-markdown-pdf/pull/319)/[#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) は [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) マージ後の条件付き)
 
 コピー用:
 
@@ -261,9 +261,9 @@ Thanks for the doc contribution. The premise no longer holds in v2.x: the extens
 
 ## 付録: 各 PR の依頼内容(日本語要約)と最終判定
 
-> 出典: 各 PR 本文 + 差分の検証結果。判定: **CLOSE**=即クローズ / **ADOPT**=採用しこちらで実装 / **BACKLOG**=保留。
+> 出典: 各 PR 本文 + 差分の検証結果。判定: **CLOSE**=クローズ([#319](https://github.com/yzane/vscode-markdown-pdf/pull/319)/[#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) のみ [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) マージ後の条件付き) / **ADOPT**=採用(既存 PR のマージ、または現行 TS での再実装) / **BACKLOG**=保留。
 
-### A. 即クローズ(25件)
+### A. クローズ(25件)
 
 | # | 依頼内容 | 判定理由(クラスタ) |
 |---|---|---|
