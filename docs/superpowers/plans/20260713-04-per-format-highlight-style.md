@@ -2,11 +2,13 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** [spec 20260713-04](../specs/20260713-04-per-format-highlight-style-design.md) に基づき、`markdown-pdf.highlightStyle` に string(従来)と object(`pdf`/`html`/`png`/`jpeg`/`default`)の両形式を許し、出力フォーマットごとにハイライトスタイルを適用する。#409 の再実装。
+> 改訂 (2026-07-13): Codex レビューを反映。スキーマ方式が spec 側で新設定 `highlightStyleByFormat` に確定したため実装前の決定ゲートを撤去。`resolveHighlightStyle()` の包含検証(トラバーサル防止)タスクを追加し、承認後の develop マージ実行・README/CHANGELOG 引き継ぎステップを追加。
 
-**Architecture:** 設定値 → フォーマット別スタイル名の解決は `src/utils.ts` の純粋関数 `resolveHighlightStyleForType()` に置き、`buildStyleTags()` / `resolveHighlightStyle()` の単一文字列契約は変えない(既存フォールバック群が解決後の値へ自動適用される)。`type` は `makeHtml()` → `readStyles()` の明示的引数として通す(`ctx.outputType` は診断専用契約のため使わない)。スキーマは `anyOf` 二枝でトップレベル `type` を削除する(#409 patch の enum 違反欠陥の回避)。
+**Goal:** [spec 20260713-04](../specs/20260713-04-per-format-highlight-style-design.md) に基づき、新設定 `markdown-pdf.highlightStyleByFormat`(object)を追加して出力フォーマットごとにハイライトスタイルを適用する。既存 `markdown-pdf.highlightStyle` のスキーマ・GUI・挙動は無変更。併せて `resolveHighlightStyle()` にスタイルディレクトリ包含検証を追加する(既存にもあるトラバーサル弱点の修正)。#409 の再実装。
 
-**Tech Stack:** TypeScript strict、`node:test` + `tsx --test`、VS Code settings JSON Schema(`anyOf`)。
+**Architecture:** 解決は `readStyles()` 手前の純粋関数 `resolveHighlightStyleForType(byFormat, base, type)` で行い、解決順は `byFormat[type]` → `byFormat.default` → `highlightStyle` → 組み込み既定。`buildStyleTags()` / `resolveHighlightStyle()` の単一文字列契約は不変(包含検証は `resolveHighlightStyle()` 内部の追加のみで、包含違反は不存在と同じフォールバック経路)。`type` は `makeHtml()` → `readStyles()` の明示的引数(`ctx.outputType` は診断専用のため不使用)。
+
+**Tech Stack:** TypeScript strict、`node:test` + `tsx --test`、VS Code settings JSON Schema。
 
 ---
 
@@ -16,51 +18,60 @@
 
 ## ファイル構成
 
-- Modify: `src/utils.ts` — `resolveHighlightStyleForType()` を追加。
+- Modify: `src/utils.ts` — `resolveHighlightStyleForType()` を追加。`resolveHighlightStyle()` に包含検証を追加。
 - Create: `test/unit/highlight-style-for-type.test.ts` — 解決契約を固定。
-- Modify: `src/extension.ts` — `makeHtml()` / `readStyles()` に `type` 引数を追加し、`readStyles()` 内で解決ヘルパーを使う。
-- Modify: `package.json` — `markdown-pdf.highlightStyle` を `anyOf` 二枝に改修(既存 enum は string 枝へ移動、維持)。
+- Modify: `resolveHighlightStyle` / `buildStyleTags` の既存テストファイル — 包含検証(トラバーサル拒否・`base16/` 正当値通過)を追加。
+- Modify: `src/extension.ts` — `makeHtml()` / `readStyles()` に `type` 引数を追加し、`readStyles()` 内で 2 設定から解決する。
+- Modify: `package.json` — `markdown-pdf.highlightStyleByFormat` を追加(既存 `highlightStyle` は無変更)。
 
 ## Task 1: `resolveHighlightStyleForType()` を TDD で追加する
 
 **Files:** Create `test/unit/highlight-style-for-type.test.ts` / Modify `src/utils.ts`
 
-- [ ] **Step 1(RED):** spec のテスト戦略どおり失敗するテストを書く: string 透過;空文字/null/undefined → `''`;object のフォーマット指定;未指定フォーマット + `default` あり/なし;フォーマット値が空文字 → `default` へ;Array/number/boolean → `''`。
-- [ ] **Step 2(GREEN):** spec の契約どおり実装する(`unknown` 入力、throw しない、未知キー無視、非空 string のみ採用)。
+- [ ] **Step 1(RED):** spec のテスト戦略どおり失敗するテストを書く: `byFormat` 未設定/空 object + `base` string → `base`(従来挙動);object のフォーマット指定(pdf/html それぞれ);未指定フォーマット + `default` あり → `default`、なし + `base` あり → `base`、両方なし → `''`;フォーマット値が空文字 → 次の候補へ;`byFormat` が Array/number/boolean/null、`base` が非 string → スキップ/`''`、throw しない。
+- [ ] **Step 2(GREEN):** `resolveHighlightStyleForType(byFormat: unknown, base: unknown, type: string): string` を spec の契約どおり実装する。
 - [ ] **Step 3:** `npm run test:unit` で通過を確認する。
 
-## Task 2: `type` の受け渡しと `readStyles()` の解決
+## Task 2: `resolveHighlightStyle()` の包含検証を TDD で追加する
+
+**Files:** Modify 既存 `resolveHighlightStyle`/`buildStyleTags` テスト / Modify `src/utils.ts`
+
+- [ ] **Step 1(RED):** 失敗するテストを書く: `"../../../evil.css"`、深い `../` 連鎖、絶対パス風の値 → `tomorrow.css` フォールバック + `usedFallback: true`(存在するファイルを指していても拒否されることを、テスト用に styles ディレクトリ外へ実在ファイルを置いて確認);**正当なサブディレクトリ値 `"base16/zenburn.min.css"` → 従来どおり解決**;レガシー別名の既存テストが無修正で通る。
+- [ ] **Step 2(GREEN):** spec のコード断片どおり、別名解決後・存在確認前に `path.resolve` + `path.relative` の包含判定(`buildKatexStyleTag()` と同じ式)を追加する。戻り値の形は不変。
+- [ ] **Step 3:** `npm run test:unit` で通過を確認する(既存 `buildStyleTags` テストの無修正通過 = 契約不変の確認を含む)。
+
+## Task 3: `type` の受け渡しと `readStyles()` の解決
 
 **Files:** Modify `src/extension.ts`
 
 - [ ] **Step 1:** `makeHtml(data, uri, type, ctx, homeDir)` にシグネチャ変更し、`markdownPdf()` のループから `type` を渡す。
-- [ ] **Step 2:** `readStyles(uri, htmlBody, type)` にシグネチャ変更し、`highlightStyle` の読み取りを `utils.resolveHighlightStyleForType(設定値, type)` に置き換える(現行の `|| ''` は不要になる)。`buildStyleTags()` への受け渡し・`onMissingHighlightStyle` は無修正。
-- [ ] **Step 3:** `npm run check` / `npm run build` で全呼び出し箇所の追随を確認する。既存 `buildStyleTags` / `resolveHighlightStyle` の unit test が無修正で通ることを確認する(契約不変の検証)。
+- [ ] **Step 2:** `readStyles(uri, htmlBody, type)` にシグネチャ変更し、`highlightStyleByFormat` と `highlightStyle` を読んで `utils.resolveHighlightStyleForType(byFormat, base, type)` で解決する(現行の `|| ''` は不要になる)。`buildStyleTags()` への受け渡し・`onMissingHighlightStyle` は無修正。
+- [ ] **Step 3:** `npm run check` / `npm run build` で全呼び出し箇所の追随を確認する。
 
-## Task 3: `package.json` スキーマの `anyOf` 化
+## Task 4: `package.json` に新設定を追加する
 
 **Files:** Modify `package.json`
 
-- [ ] **Step 1:** `markdown-pdf.highlightStyle` を spec 記載の `anyOf` 構造に変更する: トップレベル `"type": ["string","null"]` を削除し、string 枝(既存 enum 全体と `null` を維持)と object 枝(`pdf`/`html`/`png`/`jpeg`/`default` 各 string、`additionalProperties: false`)に分ける。`default: ""` と markdownDescription(object 形式の説明を追記)は維持する。
-- [ ] **Step 2:** `npm run check` / `npm run build` で JSON 妥当性を確認する。
+- [ ] **Step 1:** spec 記載の `markdown-pdf.highlightStyleByFormat` スキーマ(object、`pdf`/`html`/`png`/`jpeg`/`default` 各 string、`additionalProperties: false`、`default: {}`、優先順位を説明する markdownDescription)を追加する。**既存 `highlightStyle` の定義には触れない。**
+- [ ] **Step 2:** `npm run check` / `npm run build` を実行する。
 
-## Task 4: 検証
+## Task 5: 検証と完了処理
 
-- [ ] **Step 1:** `npm run test:unit` / `npm run check` / `npm run build` の全通過。
-- [ ] **Step 2:** 手動確認(Extension Host、spec の手動確認節どおり):
-  - string 設定の回帰(従来どおり適用される)。
-  - **Settings GUI の表示劣化確認(判断 1 の留意点):** string 入力自体が不能になっていないか。JSON 編集への誘導は許容。入力不能レベルの劣化なら実装を中断し、spec 判断 1 の代替案 (b)(別設定 `highlightStyleByFormat` 追加)への設計変更をユーザーへ提起する。
-  - object 設定 `{ "pdf": "github.css", "html": "a11y-dark.css" }` + `"all"` export → PDF ライト / HTML ダーク。
-  - 未指定フォーマットで `default` が効く。
-  - 存在しないスタイル名 → 警告 toast + `tomorrow.css` フォールバック。
-  - settings.json の object 値が設定エラーにならない(#409 patch 欠陥の再発防止確認)。
-- [ ] **Step 3:** ユーザーへ develop マージ確認を提示する(承認まで merge しない)。
-- [ ] **Step 4:** #409 への返信クローズ文案(再実装した旨 + スキーマ欠陥への対処の説明)を作成し、ユーザー確認を得る(投稿は承認後)。
+- [ ] **Step 1:** `npm run test:unit` / `npm run check` / `npm run build` の全通過。新規ヘルパーと包含検証の全分岐がテストで網羅されていることをテスト一覧の突き合わせで確認する(カバレッジ計測スクリプトは未整備のためレビューで担保)。
+- [ ] **Step 2:** 手動確認(Extension Host。`npm run check`/`build` は contribution schema の意味検証をしないため必須):
+  - **既存 `highlightStyle` の Settings GUI ドロップダウン(513 件)が従来どおり表示・選択できる**(無変更の確認)。
+  - `highlightStyleByFormat` が設定エラーにならず受理される(settings.json 記入。GUI が JSON 編集誘導になるのは object 設定として想定内)。
+  - `{ "pdf": "github.css", "html": "a11y-dark.css" }` で複数フォーマット export → PDF ライト / HTML ダーク。
+  - 未指定フォーマットで `default` → `highlightStyle` → 組み込み既定の順に効く。
+  - 存在しないスタイル名・`../` 入りの値 → 警告 toast + `tomorrow.css` フォールバック。
+- [ ] **Step 3:** ユーザーへ develop マージ確認を提示し、**承認後に develop へマージを実行し、develop 上で全検証を再実行する**。
+- [ ] **Step 4:** README / README.ja / CHANGELOG の記載要件(spec の該当節: 新設定の説明・解決順・記入例・既存設定への相互参照 1 行)を次期リリース準備の spec/plan へ引き継ぐ。
+- [ ] **Step 5:** #409 への返信クローズ文案(再実装した旨 + 旧 patch のスキーマ欠陥への対処の説明)を作成し、ユーザー確認を得る(投稿は承認後)。
 
 ## 受け入れ条件(spec より)
 
-- string 設定は現行と一致(既存テスト無修正通過)。
-- object 設定がバリデーションに受理され、フォーマット別に適用される。
-- 未指定は `default` → `tomorrow.css` の順にフォールバック。
+- 既存 `highlightStyle` の挙動・スキーマ・GUI が現行と一致(既存テスト無修正通過 + GUI 確認)。
+- `highlightStyleByFormat` が受理され、フォーマット別に適用される。解決順が unit test で固定されている。
 - レガシー別名・不存在フォールバック・警告 toast が解決後の値に適用される。
+- トラバーサル値が拒否され、`base16/...` 正当値は通る(unit test で固定)。
 - `npm run test:unit` / `npm run check` / `npm run build` 成功。
