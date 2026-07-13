@@ -441,10 +441,10 @@ Partially available today: create an index.md listing `:[label](file.md)` includ
 [#338](https://github.com/yzane/vscode-markdown-pdf/issues/338) 向け:
 
 ````markdown
-Partially available today: Markdown fragments can be imported with `:[label](file.md)` include directives (recursive; hardened in v2.0.0). Non-Markdown imports (e.g. CSV-to-table) and presentation mode are out of scope for this extension. Feel free to open a focused request for CSV import if still needed.
+Partially available today: Markdown fragments can be imported with `:[label](file.md)` include directives (recursive; hardened in v2.0.0). Non-Markdown imports (e.g. CSV-to-table) are not currently implemented — feel free to open a focused request for CSV import if still needed. Presentation mode is out of scope for this extension (dedicated tools like Marp cover it).
 ````
 
-和訳(確認用): 「部分的には今日でも可能です。Markdown 断片は `:[label](file.md)` の include ディレクティブで取り込めます(再帰対応・v2.0.0 で堅牢化)。非 Markdown の取り込み(CSV→表など)と presentation モードは本拡張のスコープ外です。CSV 取り込みが引き続き必要でしたら、焦点を絞った要望として別 issue を立ててください。」
+和訳(確認用): 「部分的には今日でも可能です。Markdown 断片は `:[label](file.md)` の include ディレクティブで取り込めます(再帰対応・v2.0.0 で堅牢化)。非 Markdown の取り込み(CSV→表など)は現状未実装です。引き続き必要でしたら、焦点を絞った要望として別 issue を立ててください。presentation モードは本拡張のスコープ外です(Marp など専用ツールの領分です)。」
 
 #### [#438](https://github.com/yzane/vscode-markdown-pdf/issues/438) — 保存せずに変換(dirty は反映済み・untitled のみ要保存)
 
@@ -681,7 +681,7 @@ The reported syntax is valid mermaid, and the fence content is passed through ve
 | [#328](https://github.com/yzane/vscode-markdown-pdf/issues/328) | 外部 PDF の埋め込み結合(スコープ外寄り) |
 | [#334](https://github.com/yzane/vscode-markdown-pdf/issues/334) | markdown-it プラグイン群の VS Code プレビューへの contribute(設計判断) |
 | [#381](https://github.com/yzane/vscode-markdown-pdf/issues/381) | 全コンテンツ 1 ページの高さ自動 PDF(コンテンツ高の計測実装が必要) |
-| [#388](https://github.com/yzane/vscode-markdown-pdf/issues/388) | front matter からの表紙ページ生成(回避策: 先頭 HTML+`<div class="page"/>`+ユーザー CSS) |
+| [#388](https://github.com/yzane/vscode-markdown-pdf/issues/388) | front matter からの表紙ページ生成(回避策: 先頭 HTML+`<div class="page"></div>`+ユーザー CSS) |
 | [#398](https://github.com/yzane/vscode-markdown-pdf/issues/398) | 出力形式ごとの highlightStyle(設定スキーマ拡張で可能) |
 | [#426](https://github.com/yzane/vscode-markdown-pdf/issues/426) | コードブロックの行番号(パッチ提案は 1.x の template 直改造ベースで 2.x には直接適用不可。オプトイン設定として再設計要。[#146](https://github.com/yzane/vscode-markdown-pdf/issues/146) の後継) |
 | [#359](https://github.com/yzane/vscode-markdown-pdf/issues/359) | GitHub Discussions の有効化(コード外・オーナー判断) |
