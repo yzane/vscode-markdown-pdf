@@ -1,6 +1,8 @@
 # PR #427 stylesInline 採用に伴う未決事項の決定 設計
 
 > 改訂 (2026-07-13): Codex による実コード・PR diff 突き合わせレビューを反映。PR 実装の 3 欠陥(パス解決欠落・`</style>` 脱出・boolean 境界検証)を「採用時に必須の追加修正」として追加し、「PR コードをそのまま採用」から「PR コード + 必須修正で採用」へ前提を変更した。
+>
+> 改訂 2 (2026-07-13): Codex レビュー(2巡目)を反映。欠陥 3 の `=== true` 判定を `buildStyleTags()` 側(utils 層)に置き、設定境界の検証を VS Code モックなしで unit test 可能にした。追加テスト要件の層分け(utils 層でのテスト方法)を明記した。
 
 ## 背景・目的
 
@@ -39,7 +41,7 @@ CSS ファイルに `</style><script>...` が含まれると `<style>` タグを
 
 PR は `getConfiguration(...)['stylesInline'] || false` で読むため、文字列 `"false"` などの真値がそのまま有効扱いになる。
 
-**修正要件:** `=== true` で読む(境界での入力検証規約)。
+**修正要件:** 有効判定は **`buildStyleTags()` 側で `options.stylesInline === true`** として行う(境界での入力検証規約)。判定を VS Code 非依存の utils 層に置くことで、設定境界の検証を VS Code モックなしの unit test で固定できる。`extension.ts` の読み取りは設定値の素通しでよい(`=== true` を重ねても無害)。
 
 ### 追加テスト要件(採用条件)
 
@@ -49,7 +51,9 @@ PR 同梱テストは絶対パスの一時 CSS のみで上記回帰を検出し
 - `~/` パスの展開。
 - `https://` エントリが `<link>` として出力される(インライン化・消失しない)。
 - CSS 本文に `</style>` を含む場合に `<link>` フォールバック + warning。
-- `stylesInline` に非 boolean 値を与えた場合に無効扱い。
+- `buildStyleTags()` に非 boolean の `stylesInline`(例 文字列 `"false"`)を渡すと `<link>` 出力になる(無効扱い)。
+
+テストの層分け: 上記はいずれも **`buildStyleTags()`(`resolveHrefFn` 注入)の utils 層 unit test** で検証する。パス解決の意味論(文書基準/ワークスペース基準/`~`)は `resolveHrefFn` に本物相当の `resolveHref()` ラッパーを注入して固定し、設定境界(非 boolean)は欠陥 3 の修正により utils 層で判定されるため VS Code モックを要しない。`extension.ts` 側の配線(設定読み取り → `buildStyleTags()` へ素通し)は手動確認で担保する。
 
 ## 論点 1: インライン化した CSS 内の相対 `url(...)` 参照が壊れる問題
 
@@ -142,3 +146,4 @@ PR 同梱テストは絶対パスの一時 CSS のみで上記回帰を検出し
 - 案 B の不採用理由を「動機と矛盾」から「主要ユースケースを解決しない」に正し、案 A が暫定解であること(完全解には案 C が必要)を明記した。
 - 「インライン化 = ポータブル」という過度な一般化を README 文言レベルで禁じた。
 - `</style` 脱出の信頼境界(ワークスペース設定経由の注入)を脅威モデルとして記載した。
+- (改訂 2)欠陥 3 の判定を utils 層(`buildStyleTags()`)に置くことで、追加テスト要件 5 系統すべてが VS Code モックなしの unit test で完結する層分けにした。

@@ -1,6 +1,8 @@
 # 画像 base64 埋め込みによる自己完結 HTML 出力 `markdown-pdf.embedImages` 設計
 
-> 改訂 (2026-07-13): Codex レビューを反映。パストラバーサル防御を「opt-in + アローリストのみ」から「許可 root への realpath 包含 + 通常ファイル判定 + サイズ上限」へ強化(Critical 指摘)。decode 例外・Windows パス・query/fragment の正規化順序を契約に明文化。raw HTML 経路のフォールバックを「原文スライス保持」が成立する `string | null` 契約へ変更。スコープ文言を `img[src]` に限定。
+> 改訂 (2026-07-13): Codex レビュー(1巡目)を反映。パストラバーサル防御を「opt-in + アローリストのみ」から「許可 root への realpath 包含 + 通常ファイル判定 + サイズ上限」へ強化(Critical 指摘)。decode 例外・Windows パス・query/fragment の正規化順序を契約に明文化。raw HTML 経路のフォールバックを「原文スライス保持」が成立する `string | null` 契約へ変更。スコープ文言を `img[src]` に限定。
+>
+> 改訂 2 (2026-07-13): Codex レビュー(2巡目)を反映。(1) `file:` URL の正規化順序を訂正 — `fileURLToPath()` 自体が percent decode するため、`decodeURIComponent` を先に通すと二重 decode になり `%23` がパス切り詰めを起こす(実測: `file:///C:/tmp/a%23.png` は直接変換で `C:\tmp\a#.png`、decode 先行で `C:\tmp\a`)。`file:` は生 URL を直接 `fileURLToPath()` へ渡し、decode は非 file ローカルパスにのみ 1 回適用する。(2) 許可 root 解決 API を確定 — 現行 `convertMarkdownToHtml()` に `uri` が無いため `uri` の受け渡しと `resolveEmbedRoot()` の契約(realpath 失敗時は埋め込み無効)を明文化。(3) 包含判定を親ディレクトリ成分単位に修正(`..cache/` 等の正当名を誤拒否しない)。(4) サイズ上限をテスト注入可能な options 引数に反映。
 
 ## 背景・目的
 
@@ -17,7 +19,9 @@
 1. **Markdown image トークン経路**: `convertMarkdownToHtml()` 内で `md.renderer.rules.image` を差し替え、`utils.transformImageHref(href, type, filename)` を適用する。
    - `type === 'html'`: `decodeURIComponent(href)` + 引用符除去(相対パスのまま)。
    - それ以外: `convertImgPath()` で `file://` 絶対 URL 化。
-2. **raw HTML 経路**: `installSanitizeRules()` の第 4 引数に渡す変換関数で html_block / html_inline を処理する。現行は `type !== 'html' ? (h) => utils.transformHtmlBlock(h, filename) : undefined` であり、**html 出力時は raw HTML 変換自体が注入されない**。`transformHtmlBlock()` は `<img>` の `src` を `convertImgPath()` で書き換え、加えて非 void 要素の自己終了タグを開閉ペアに正規化する。**`transformImgTag()` は `src` 属性を常に二重引用符付きで再構築する**ため、「src 値を変えなければ原文のまま」は現行実装では成立しない(引用符・空白の表記が変わる)。
+2. **raw HTML 経路**: `installSanitizeRules()` の第 4 引数に渡す変換関数で html_block / html_inline を処理する。現行は `type !== 'html' ? (h) => utils.transformHtmlBlock(h, filename) : undefined` であり、**html 出力時は raw HTML 変換自体が注入されない**。`transformHtmlBlock()` は `<img>` の `src` を `convertImgPath()` で書き換え、加えて非 void 要素の自己終了タグを開閉ペアに正規化する。**`transformImgTag()` は `src` 属性を常に二重引用符付きで再構築する**ため、「src 値を変えなければ原文のまま」は現行実装では成立しない。
+
+補足(呼び出し形): `convertMarkdownToHtml(filename, type, text, ctx, homeDir)` はソース文書の `vscode.Uri` を受け取っていない。呼び出し元 `markdownPdf()` のループには `uri` が在る(本設計で受け渡しを追加する。アーキテクチャ参照)。
 
 `buildKatexStyleTag()` には「url スキャン → 拡張子 MIME マップ → 基準ディレクトリ包含ガード → base64 data URI 化」の確立したイディオムがあり、設計を流用する。
 
@@ -47,14 +51,32 @@ Markdown image トークン経路だけを変換すると、raw HTML の `<img s
 
 初稿では「opt-in + 拡張子アローリストのみ(ディレクトリ制限なし)」としたが、レビューで「アローリストは `../../*.png`・シンボリックリンク・巨大ファイルを防げない」と指摘され、防御として不成立と判断した。以下に改める:
 
-1. **許可 root への包含チェック(主防御)**: 参照を解決した後、`fs.realpathSync()` で実体パスを求め(シンボリックリンク脱出の防止)、許可 root の realpath 配下にあることを `path.relative()` で検証する(`buildKatexStyleTag()` のガードと同じ判定式)。許可 root は**文書が属するワークスペースフォルダ**(`vscode.workspace.getWorkspaceFolder(uri)`。マルチルート対応)、文書がワークスペース外の場合は**文書のディレクトリ**とする。root 外の参照は埋め込まず warning ログの上でフォールバックする。
+1. **許可 root への包含チェック(主防御)**: 参照を解決した後、`fs.realpathSync()` で実体パスを求め(シンボリックリンク脱出の防止)、許可 root の realpath 配下にあることを検証する。判定式は**親ディレクトリ成分単位**で行う(`relative.startsWith('..')` は root 直下の `..cache/image.png` のような正当名まで誤拒否するため使わない):
+
+   ```ts
+   const relative = path.relative(realRoot, realTarget);
+   const escaped = relative === '..'
+     || relative.startsWith('..' + path.sep)
+     || path.isAbsolute(relative);
+   ```
+
+   許可 root は**文書が属するワークスペースフォルダ**(`vscode.workspace.getWorkspaceFolder(uri)`。マルチルート対応)、文書がワークスペース外の場合は**文書のディレクトリ**とする。root 外の参照は埋め込まず warning ログの上でフォールバックする。
    - トレードオフ: ワークスペース外の共有アセット(例 `~/pictures/logo.png`)は埋め込めなくなる。正当な `../assets/` はワークスペース内なら従来どおり通る。外部参照の解禁は、必要になった時点で明示的な追加設定(許可ディレクトリのリスト)として別途検討する(今回は実装しない)。
 2. **通常ファイル判定**: `fs.statSync()`(realpath 後)で `isFile()` を確認する。ディレクトリ・FIFO 等はフォールバック。
-3. **サイズ上限**: stat のサイズが**ファイル単体上限**(定数 `EMBED_IMAGE_MAX_BYTES = 10 * 1024 * 1024`)を超える場合、および変換 1 回あたりの**合計上限**(定数 `EMBED_IMAGES_TOTAL_MAX_BYTES = 100 * 1024 * 1024`)を超過する場合は埋め込まず warning ログの上でフォールバックする。合計の追跡は変換単位のクロージャで行う(下記アーキテクチャ)。上限は読み込み**前**に stat で判定し、巨大ファイルを読まない。
+3. **サイズ上限**: stat のサイズが**ファイル単体上限**(既定 `EMBED_IMAGE_MAX_BYTES = 10 * 1024 * 1024`。options で注入可能 — アーキテクチャ参照)を超える場合、および変換 1 回あたりの**合計上限**(`EMBED_IMAGES_TOTAL_MAX_BYTES = 100 * 1024 * 1024`)を超過する場合は埋め込まず warning ログの上でフォールバックする。上限は読み込み**前**に stat で判定し、巨大ファイルを読まない。
 4. **拡張子 → MIME アローリスト**(補助線): 一致しない参照は埋め込まない。
 5. **opt-in 既定 off**(補助線): 信頼できない文書を embed 有効で変換しない選択が利用者に残る。README のセキュリティ注記に「embed 有効時、文書が参照するワークスペース内の画像ファイルの内容が出力 HTML に複製される。信頼できない文書では有効にしないこと」を記載する。
 
 補足(SVG): SVG を data URI で `<img src>` に埋めた場合、ブラウザは SVG 2 の secure static/animated モードで処理し、スクリプト・外部参照を無効化するため、**`<img>` コンテキストに限れば**新たなスクリプト実行経路は増えない。ただし出力 HTML から data URI を取り出して単独文書として開けば別であり、この限定を spec 上の前提として明記しておく。
+
+### 判断 5: `file:` URL と非 file ローカルパスで正規化経路を分ける(decode の適用は 1 回だけ)
+
+`fileURLToPath()` は **URL の percent decoding を自身で行う**。したがって `decodeURIComponent` を先に通すと二重 decode になり、`file:///C:/tmp/a%23.png` のようなエンコード済み `#` を含む URL が「decode で `#` 化 → URL 解釈で fragment 扱い → パス切り詰め(実測で `C:\tmp\a`)」という壊れ方をする。正規化は次の 2 経路に分ける:
+
+- **`file:` URL**: 生の src 文字列をそのまま `new URL()` / `fileURLToPath()` に渡す(`decodeURIComponent` を挟まない)。fragment(`url.hash` 非空)は埋め込み対象外として null。query は `pathname` に含まれないため自然に無視される。`fileURLToPath()` の例外(不正 URL・非 file 等)は catch して null + warning。
+- **非 file のローカルパス(スキームなし)**: 生文字列の段階で `?` / `#` を分離(fragment 付きは null)→ `decodeURIComponent` を **1 回だけ**適用(URIError は catch して null + warning)→ 引用符除去 → `path.resolve(path.dirname(filename), href)` で解決。
+
+スキーム判定では **Windows のドライブレター(`C:\...` / `C:/...`)・UNC パス(`\\server\...`)を URL スキームと誤判定しない**こと(`path.isAbsolute()` / `path.win32.isAbsolute()` を先に確認するか、1 文字スキームをパスとして扱う)。
 
 ## スコープ
 
@@ -62,9 +84,9 @@ Markdown image トークン経路だけを変換すると、raw HTML の `<img s
 
 - 設定 `markdown-pdf.embedImages`(boolean、既定 `false`)を追加する。
 - `src/utils.ts` に埋め込みヘルパー(包含チェック・サイズ上限込み)と画像 MIME マップを追加する(下記)。
+- `src/extension.ts`: `convertMarkdownToHtml()` へのソース `uri` の受け渡し、`resolveEmbedRoot()`、注入分岐変更、変換単位の合計サイズ追跡。
 - `transformImageHref()` に embed 対応を追加する(html 出力 + embed 有効時に data URI を返す)。
 - `transformHtmlBlock()` の `src` 変換を `string | null` 戻りの関数注入に対応させ、`null` 時は**属性の元スライスを保持**する(`transformImgTag()` の再構築を回避)。
-- `src/extension.ts` の注入分岐変更と、変換単位の合計サイズ追跡。
 - unit test(下記テスト戦略)。
 
 ### やらないこと
@@ -109,6 +131,15 @@ const IMAGE_MIME: Record<string, string> = {
 export const EMBED_IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 export const EMBED_IMAGES_TOTAL_MAX_BYTES = 100 * 1024 * 1024;
 
+export interface EmbedImageOptions {
+  /** Realpath of the containment root. */
+  allowedRoot: string;
+  /** Remaining conversion-wide byte budget. */
+  remainingBytes: number;
+  /** Per-file byte cap; defaults to EMBED_IMAGE_MAX_BYTES. Injectable for tests. */
+  maxFileBytes?: number;
+}
+
 export interface EmbedImageResult {
   dataUri: string;
   bytes: number;
@@ -124,28 +155,26 @@ export interface EmbedImageResult {
 export function embedImageAsDataUri(
   src: string,
   filename: string,
-  allowedRoot: string,
-  remainingBytes: number,
+  options: EmbedImageOptions,
 ): EmbedImageResult | null
 ```
 
-`embedImageAsDataUri` の契約(順序も含めて規定):
+`embedImageAsDataUri` の契約(順序も含めて規定。判断 5 の 2 経路):
 
-1. **query / fragment の分離を decode より前に行う**(生 `src` の `?` / `#` は URL の区切り。decode 後に切るとファイル名の一部である `%23` → `#` を誤って切除する)。fragment が付いていた場合は `null`(埋め込み対象外。やらないこと参照)。query は除去して続行する。
-2. `decodeURIComponent` + 引用符除去。**不正な `%` シーケンス(`URIError`)は catch して `null`** + warning ログ。
-3. スキーム判定: `http:` / `https:` / `data:` 等 → `null`(無変換で残す対象)。`file:` URL は `url.fileURLToPath()` でファイルシステムパスへ変換する(自前の文字列加工をしない)。**Windows のドライブレター(`C:\...` / `C:/...`)を URL スキームと誤判定しない**こと — スキーム判定の前に `path.isAbsolute()` / `path.win32.isAbsolute()` を確認するか、1 文字スキームをパスとして扱う。UNC パス(`\\server\share\...`)もパスとして扱う。
-4. スキームなしの相対参照は `path.resolve(path.dirname(filename), href)` で解決(絶対パスはそのまま)。
-5. 拡張子(小文字化)が `IMAGE_MIME` にない → `null`(意図的な仕様のためログしない)。
-6. `fs.realpathSync()` で実体パスを求め(失敗 = 不存在等は `null` + warning)、`path.relative(realAllowedRoot, realTarget)` が `..` 始まりまたは絶対なら `null` + warning(包含チェック。`allowedRoot` 側も realpath 済みで比較)。
-7. `fs.statSync().isFile()` でなければ `null` + warning。サイズが `EMBED_IMAGE_MAX_BYTES` 超、または `remainingBytes` 超なら `null` + warning(読み込み前に判定)。
-8. `fs.readFileSync` で読み、`{ dataUri: 'data:<mime>;base64,<...>', bytes }` を返す。読み込み失敗は warning + `null`。
-9. **全経路で throw しない。**
+1. スキーム判定(生の src に対して。Windows ドライブ/UNC はパスとして扱う): `http:` / `https:` / `data:` 等 → `null`(無変換で残す対象)。
+2. **`file:` URL の場合**: 生文字列を `new URL()` で解釈し、`hash` 非空なら `null`(fragment)。`fileURLToPath()` に**そのまま**渡してファイルシステムパスを得る(**`decodeURIComponent` を挟まない** — `fileURLToPath` 自身が decode するため。二重 decode は `%23` 入りパスを壊す)。例外は catch して `null` + warning。
+3. **スキームなしのローカルパスの場合**: 生文字列で `?` / `#` を分離(fragment 付きは `null`、query は除去)→ `decodeURIComponent` を 1 回適用(**URIError は catch して `null`** + warning)→ 引用符除去 → `path.resolve(path.dirname(filename), href)` で解決(絶対パスはそのまま)。
+4. 拡張子(小文字化)が `IMAGE_MIME` にない → `null`(意図的な仕様のためログしない)。
+5. `fs.realpathSync()` で実体パスを求め(失敗 = 不存在等は `null` + warning)、判断 4 の**親成分単位の判定式**で `options.allowedRoot` への包含を検証。脱出は `null` + warning。
+6. `fs.statSync().isFile()` でなければ `null` + warning。サイズが `options.maxFileBytes ?? EMBED_IMAGE_MAX_BYTES` 超、または `options.remainingBytes` 超なら `null` + warning(読み込み前に判定)。
+7. `fs.readFileSync` で読み、`{ dataUri: 'data:<mime>;base64,<...>', bytes }` を返す。読み込み失敗は warning + `null`。
+8. **全経路で throw しない。**
 
 ### `transformImageHref()` の拡張(`src/utils.ts`)
 
 ```ts
 export interface EmbedImagesContext {
-  allowedRoot: string;
+  allowedRoot: string;                    // realpath 済み(resolveEmbedRoot の戻り値)
   consumeBudget(bytes: number): boolean;  // 実装は extension.ts 側クロージャ(下記)
   remainingBytes(): number;
 }
@@ -158,7 +187,7 @@ export function transformImageHref(
 ): string
 ```
 
-- `type === 'html'` かつ `embed` 指定時: `embedImageAsDataUri(href, filename, embed.allowedRoot, embed.remainingBytes())` を試み、成功したら `embed.consumeBudget(result.bytes)` を呼んで `dataUri` を返す。`null` なら現行 html 挙動(decoded 相対パス)へフォールバック。
+- `type === 'html'` かつ `embed` 指定時: `embedImageAsDataUri(href, filename, { allowedRoot: embed.allowedRoot, remainingBytes: embed.remainingBytes() })` を試み、成功したら `embed.consumeBudget(result.bytes)` を呼んで `dataUri` を返す。`null` なら現行 html 挙動(decoded 相対パス)へフォールバック。
 - 第 4 引数省略時は現行挙動(既存呼び出し・既存テストの互換維持)。
 
 ### `transformHtmlBlock()` の src 変換注入(`src/utils.ts`)
@@ -172,26 +201,52 @@ export function transformHtmlBlock(
 ```
 
 - `srcTransform` 省略時は現行どおり `convertImgPath` を使う(常に string を返すため既存挙動は不変)。
-- `srcTransform` が **`null` を返した場合、`transformImgTag()` は `src` 属性の元スライスをそのまま出力に残す**(値・引用符・空白の再構築をしない)。これにより「埋め込めない `<img>` は原文のまま」が実際に成立する(現行の `transformImgTag()` は src を常に二重引用符で再構築するため、この変更なしには成立しない)。
+- `srcTransform` が **`null` を返した場合、`transformImgTag()` は `src` 属性の元スライスをそのまま出力に残す**(値・引用符・空白の再構築をしない)。
 - embed 用には `(src, filename) => { const r = embedImageAsDataUri(...); ...; return r ? r.dataUri : null; }` 相当のクロージャを渡す。
+
+### `uri` の受け渡しと `resolveEmbedRoot()`(`src/extension.ts`)
+
+現行 `convertMarkdownToHtml(filename, type, text, ctx, homeDir)` はソース文書の `vscode.Uri` を持たないため、**呼び出し元 `markdownPdf()` のループに在る `uri` を引数として追加で渡す**:
+
+```ts
+convertMarkdownToHtml(mdfilename, type, text, uri, ctx, homeDir)
+```
+
+許可 root の解決は VS Code API 依存のため `extension.ts` に置く:
+
+```ts
+/**
+ * Resolves the embed containment root for the document: the realpath of the
+ * containing workspace folder, or of the document's directory when the
+ * document is outside every workspace folder. Returns undefined (embedding
+ * disabled for this conversion) when realpath fails.
+ */
+function resolveEmbedRoot(uri: vscode.Uri): string | undefined
+```
+
+契約:
+
+- `vscode.workspace.getWorkspaceFolder(uri)` が返ればそのフォルダの fsPath、返らなければ `path.dirname(uri.fsPath)` を root 候補とする(マルチルートは `getWorkspaceFolder` が文書の属するフォルダを返すことで対応)。
+- root 候補を `fs.realpathSync()` で実体化して返す。**realpath が失敗した場合は `undefined` を返し、その変換では埋め込みを無効化する**(warning ログを 1 回出す)。包含チェックの基準が実体化できない状態で埋め込みを続行しない — ここはセキュリティ境界であり、フォールバックは「埋め込まない」側に倒す。
 
 ### `convertMarkdownToHtml()` の注入分岐と合計サイズ追跡(`src/extension.ts`)
 
 ```ts
 const embedEnabled = type === 'html'
   && (vscode.workspace.getConfiguration('markdown-pdf')['embedImages'] === true);
-// Workspace folder containing the document, or the document's directory when outside any workspace.
-const allowedRoot = embedEnabled ? resolveEmbedRoot(uri) : undefined;
+const embedRoot = embedEnabled ? resolveEmbedRoot(uri) : undefined;
+// embedRoot === undefined -> embedding disabled (resolveEmbedRoot already warned)
 let embedRemaining = utils.EMBED_IMAGES_TOTAL_MAX_BYTES;  // conversion-scoped budget
 ```
 
 - 合計サイズの追跡は**変換 1 回のスコープのクロージャ変数**で行う(`utils.ts` のヘルパーは per-file の純粋関数のまま保ち、状態を持たせない)。
-- image トークン経路・raw HTML 経路の両方が同じ budget クロージャを共有する。
-- raw HTML 変換の注入は 3 分岐: 非 html → 現行 / html + embed → `srcTransform` 付き / html 単独 → `undefined`(現行)。
+- image トークン経路・raw HTML 経路の両方が同じ budget クロージャ(`EmbedImagesContext`)を共有する。
+- raw HTML 変換の注入は 3 分岐: 非 html → 現行 / html + embed(root 解決成功)→ `srcTransform` 付き / それ以外の html → `undefined`(現行)。
 
 ## エラーハンドリング
 
-- 個々の画像の埋め込み不成立(root 外・サイズ超過・非通常ファイル・decode 失敗・読み込み失敗)は該当画像のみフォールバックし、export 全体は継続する。これらは `logWarn` に対象(可能ならパス)付きで記録する。未知拡張子・リモート URL・fragment 付きは意図的な対象外のためログしない。
+- 個々の画像の埋め込み不成立(root 外・サイズ超過・非通常ファイル・decode/URL 解釈失敗・読み込み失敗)は該当画像のみフォールバックし、export 全体は継続する。これらは `logWarn` に対象(可能ならパス)付きで記録する。未知拡張子・リモート URL・fragment 付きは意図的な対象外のためログしない。
+- `resolveEmbedRoot()` の失敗はその変換全体の埋め込み無効化(warning 1 回)。export は継続する。
 - ヘルパーは throw しない。予期しない例外は既存の `convertMarkdownToHtml()` の catch(`reportError`)が最終防衛線となる。
 
 ## テスト戦略
@@ -200,28 +255,28 @@ let embedRemaining = utils.EMBED_IMAGES_TOTAL_MAX_BYTES;  // conversion-scoped b
 
 - `test/unit/embed-image.test.ts`(新規): `embedImageAsDataUri`
   - **MIME マップ全件の table-driven test**(png / jpg / jpeg / gif / svg / webp / bmp / avif / ico。fixture は数バイトのダミー)。
-  - `http://` / `https://` / `data:` URL → null。
-  - 未知拡張子・拡張子なし → null。
-  - 不存在ファイル → null(throw しない)。
+  - `http://` / `https://` / `data:` URL → null。未知拡張子・拡張子なし → null。不存在ファイル → null(throw しない)。
   - **不正な `%` シーケンス(`img%zz.png` 等)→ null(URIError を漏らさない)**。
-  - 相対パス(`./img.png`、`../img.png`)の `filename` 基準解決(root 内なら成功)。
-  - `file:///` URL 入力(`fileURLToPath` 経由)。
   - **Windows ドライブパス(`C:\...`、`C:/...`)・UNC パスがスキーム誤判定されない**(Windows 実行時)。
-  - **`%23` を含むファイル名(`img#1.png`)が decode 前の fragment 分離で壊れない**。query 付き(`img.png?v=1`)は除去して解決。**fragment 付き(`sprite.svg#icon`)→ null**。
-  - 大文字拡張子(`.PNG`)。
-  - **root 外参照(`../../outside.png`、絶対パスで root 外)→ null**。
+  - **`file:` URL は decode を挟まず変換される**: `file:///...%23...png` が `#` 入りファイル名として解決される(decode 先行の切り詰めが起きない — 回帰テスト)。fragment 付き `file:` URL(`url.hash` 非空)→ null。
+  - **非 file パスの `%23` ファイル名(`img%231.png` → `img#1.png`)が fragment 分離(decode 前)で壊れない**。query 付き(`img.png?v=1`)は除去して解決。**fragment 付き(`sprite.svg#icon`)→ null**。
+  - 相対パスの `filename` 基準解決、大文字拡張子 `.PNG`。
+  - **root 外参照(`../../outside.png`、絶対パスで root 外)→ null**。**root 直下の `..cache/image.png` のような親成分でない `..` 始まり名は通る**(包含判定の親成分単位テスト)。
   - **root 外実体を指すシンボリックリンク(root 内の `link.png` → 外部ファイル)→ null**(symlink 作成不可の環境では skip 可)。
   - **ディレクトリを指す参照 → null**。
-  - **`EMBED_IMAGE_MAX_BYTES` 超のファイル → null**(fixture は上限定数を小さく差し替えられる設計にするか、スパースな大ファイルを避けて上限をテスト用に注入可能にする)。**`remainingBytes` 不足 → null**。
+  - **サイズ上限**: `options.maxFileBytes` を小さく注入して単体上限超 → null。`remainingBytes` 不足 → null。
 - 既存 transform 系テストに追加:
-  - `transformImageHref`: embed 指定 + html でローカル画像 → data URI。リモート URL / 埋め込み不能 → decoded フォールバック。第 4 引数省略で現行挙動(既存テスト無修正)。budget 消費の呼び出し。
+  - `transformImageHref`: embed 指定 + html でローカル画像 → data URI + `consumeBudget(bytes)` 呼び出し;リモート URL / 埋め込み不能 → decoded フォールバック;第 4 引数省略で現行挙動(既存テスト無修正)。
   - `transformHtmlBlock`: `srcTransform` が string を返す → 置換。**`null` を返す → `src` 属性が原文スライスのまま(単一引用符・無引用符・属性間空白が保存される)**。省略時は現行挙動(回帰)。comment / `<script>` / `<style>` / `<textarea>` 内は注入時も不変。
+- `resolveEmbedRoot()` は VS Code API 依存のため unit test 対象外とし、Extension Host での手動確認(マルチルート含む)で担保する。realpath 失敗分岐は「root 候補が不存在ディレクトリ」の擬似ケースをロジック分離できる場合のみ unit 化する(無理はしない)。
 - 既存回帰: `npm run test:unit` / `npm run check` / `npm run build`。
 
 ### 手動確認(開発用 Extension Host)
 
 - Markdown 画像 + raw HTML `<img>`(相対・絶対・`file://`・リモート URL 混在)を含む文書を `embedImages: true` で HTML export し、ワークスペース内のローカル画像が `data:` URI になり、単一ファイルを別ディレクトリ / 別マシンに移しても表示されること。
 - ワークスペース外の画像参照がフォールバックされ、OutputChannel に warning が出ること。
+- **マルチルートワークスペース**で、文書の属するフォルダが root になること(他フォルダの画像はフォールバック)。
+- **ワークスペース外の文書**(単独で開いた md)で文書ディレクトリが root になること。
 - `embedImages: false` / 未設定で現行と同一出力(回帰)。`embedImages: true` のまま PDF export が成功する(設定無視)。
 - 存在しない画像参照を含めても export が完了し、warning が出ること。
 
@@ -234,18 +289,18 @@ let embedRemaining = utils.EMBED_IMAGES_TOTAL_MAX_BYTES;  // conversion-scoped b
 ## 受け入れ条件
 
 - `embedImages: true` + HTML export で、Markdown image トークン・raw HTML `img[src]` の両経路の**ワークスペース内**ローカル画像が data URI 化される(`srcset`・CSS `url()` は対象外であることが文書化されている)。
-- 許可 root 外・シンボリックリンク脱出・非通常ファイル・サイズ超過・decode 失敗・リモート URL・未知拡張子・fragment 付きは埋め込まれず、export は継続する。throw しない契約が unit test で固定されている。
+- 許可 root 外・シンボリックリンク脱出・非通常ファイル・サイズ超過・decode/URL 解釈失敗・リモート URL・未知拡張子・fragment 付きは埋め込まれず、export は継続する。throw しない契約が unit test で固定されている。
+- `file:` URL が decode を挟まず `fileURLToPath()` で解決される(`%23` 切り詰めの回帰テストあり)。
+- `resolveEmbedRoot()` が realpath 失敗時に埋め込みを無効化する(埋め込み続行しない)。
 - raw HTML 経路で埋め込み不能な `<img>` の `src` 属性が原文のまま保持される。
 - `embedImages` 無効時と pdf/png/jpeg 出力では出力が現行と一致する(既存テスト無修正で通過)。
-- 上記 unit test が存在して通り、`npm run test:unit` / `npm run check` / `npm run build` が成功する。
+- 上記 unit test が存在して通り、`npm run test:unit` / `npm run check` / `npm run build` が成功する。新規モジュールの実測カバレッジ確認は plan の検証タスクに従う。
 
 ## Spec self-review
 
 - プレースホルダーはない。
-- レビューの Critical(任意ファイル読取・シンボリックリンク・サイズ無制限)に対し、realpath 包含 + isFile + 事前 stat の単体/合計上限を主防御として初期実装に含めた。「問題が出たら上限」という先送りを撤回した。
-- 許可 root をワークスペースフォルダ(外なら文書ディレクトリ)とし、`../assets` の正当利用と防御の両立、および外部参照を許可制の follow-up に送る判断を根拠付きで記録した。
-- decode 例外・Windows ドライブ/UNC・query/fragment の処理順序(decode 前分離)・SVG fragment を契約とテストに明文化した。
-- 「原文のまま」フォールバックが現行 `transformImgTag()` では成立しない事実(常時再構築)を認め、`string | null` 契約 + 元スライス保持へ設計変更した。
-- 「自己完結」の主張を `img[src]` に限定し、`srcset`/CSS `url()` を明示的な対象外とした。
-- SVG の secure mode 主張に「`<img>` コンテキストに限る」という限定を付した。
-- MIME マップ全件の table-driven test と、budget(合計上限)の所在(extension.ts クロージャ、utils は純粋)を明確化した。
+- 2 巡目レビューの High 2 件を反映: (1) `file:` URL の正規化を「decode を挟まず直接 `fileURLToPath`」に訂正し、二重 decode の切り詰め(実測再現済み)を回帰テスト化した。(2) `convertMarkdownToHtml()` に `uri` が無い事実を現状節に追記し、`uri` 受け渡し + `resolveEmbedRoot(uri): string | undefined`(realpath 失敗 = 埋め込み無効)をセキュリティ境界の契約として明文化した。
+- 包含判定を親ディレクトリ成分単位(`'..'` 完全一致 / `'..' + sep` 前置 / 絶対)に修正し、`..cache/` の誤拒否を防ぐテストを追加した。
+- サイズ上限のテスト注入方法(`EmbedImageOptions.maxFileBytes`)をシグネチャに反映し、テスト戦略との不整合を解消した。
+- 1 巡目の反映事項(realpath 包含 + isFile + 上限、`string | null` srcTransform、`img[src]` 限定、SVG の限定)は維持している。
+- fragment の扱いが 2 経路(file: は `url.hash`、非 file は生文字列分離)で一貫して「埋め込み対象外」になることを確認した。
