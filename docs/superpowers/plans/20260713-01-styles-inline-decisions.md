@@ -7,6 +7,8 @@
 > 改訂 2 (2026-07-13): Codex レビュー(2巡目)を反映。追加テストの層分け(5 系統すべて `buildStyleTags()` の utils 層テストで完結。`=== true` 判定は spec 改訂 2 により utils 層に配置)と、c8 による実測カバレッジ確認(branch/line 80% 以上)を検証手順に追加。
 >
 > 改訂 3 (2026-07-13): Codex レビュー(3巡目)を反映。カバレッジ確認を「`src/utils.ts` 全体の 80%」から「c8 の uncovered 一覧で変更行・変更分岐を個別確認」へ変更(巨大な utils.ts の集計では新規分岐が既存コードに希釈されるため)。
+>
+> 改訂 4 (2026-07-13): Codex レビュー(4巡目)を反映。改訂 3 で誤って落とした 80% 閾値(`--check-coverage`)を復活し、変更 branch の位置確認のため `--reporter=html` を追加(閾値と変更行確認の両方を要求)。
 
 **Goal:** [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427)(`markdown-pdf.stylesInline`)を、[spec 20260713-01](../specs/20260713-01-styles-inline-decisions-design.md) の 2 決定(url() は doc 注記のみ / 対象は `markdown-pdf.styles` のみ)と**必須追加修正 3 点**(パス解決欠落 / `</style>` 脱出 / boolean 境界検証)を条件に develop へ取り込む。
 
@@ -33,7 +35,7 @@
 ## Task 2: (主経路)リベース版のレビューとマージ
 
 - [ ] **Step 1:** リベース後の PR diff をレビューする。確認観点: `stylesInline` 既定 `false`、対象が `markdown-pdf.styles` のみ、第 2 引数ドリフト解消、**必須追加修正 3 点の充足**、**追加テスト要件 5 系統**(相対パスの文書基準/ワークスペース基準、`~` 展開、https の `<link>` フォールバック、`</style>` フォールバック + warning、非 boolean 無効)の存在。不足があれば差分レビューコメントで追修正を依頼する(投稿前にユーザー確認)。
-- [ ] **Step 2:** PR head を `.worktrees/review-pr-427` の一時 worktree に fetch/checkout し(ジャンクション設置)、`npm run test:unit` / `npm run check` / `npm run build` を実行する。**カバレッジ実測**: `npx c8 npm run test:unit` 相当を実行し(c8 未導入なら devDependency 追加。wave 内で共有)、**`src/utils.ts` 全体の集計ではなく**、c8 の詳細レポート(uncovered lines/branches 一覧)で **`buildStyleTags()` のインライン分岐(欠陥 1〜3 の修正行)が uncovered に残っていない**ことを個別に確認する。未達なら追修正を依頼する。
+- [ ] **Step 2:** PR head を `.worktrees/review-pr-427` の一時 worktree に fetch/checkout し(ジャンクション設置)、`npm run test:unit` / `npm run check` / `npm run build` を実行する。**カバレッジ実測**: `npx c8 --include='src/utils.ts' --check-coverage --branches 80 --lines 80 --reporter=text --reporter=html npm run test:unit` を実行し(c8 未導入なら devDependency 追加。wave 内で共有)、(1) **80% 閾値**(プロジェクト規則)を満たすこと、(2) HTML レポート(text の既定出力は未実行 branch の位置を示さないため)で **`buildStyleTags()` のインライン分岐(欠陥 1〜3 の修正行)が uncovered に残っていない**ことの両方を確認する。未達なら追修正を依頼する。
 - [ ] **Step 3:** 手動確認: `stylesInline: true` で HTML export → ローカル CSS が `<style>`、https エントリが `<link>` になる。相対 `url(...)` 入り CSS で参照が壊れる(既知の制約どおり)。可能なら WSL → Windows ブラウザで動機ケースを確認。
 - [ ] **Step 4:** ユーザーへマージ確認を提示し、承認後に GitHub 上でマージする(develop base)。マージ後、ローカル develop を fast-forward し、develop 上で `npm run test:unit` / `npm run check` / `npm run build` を再実行する。
 - [ ] **Step 5:** 一時 worktree を削除する。
@@ -44,7 +46,7 @@
 - [ ] **Step 2:** PR ブランチを fetch し、feature ブランチへ cherry-pick またはパッチ適用する。コンフリクト・ドリフト(`readStyles` 第 2 引数)は手動解決する。
 - [ ] **Step 3(RED):** spec の追加テスト要件 5 系統の失敗するテストを `test/unit/utils.test.ts` に追加する。**5 系統すべて `buildStyleTags()` の utils 層テストで完結させる**(spec の「テストの層分け」参照): パス解決の意味論(文書基準 `stylesRelativePathFile: true` / ワークスペース基準 同 `false` / `~/` 展開)は `resolveHrefFn` に `resolveHref()` ラッパーを注入して固定、`https://` エントリの `<link>` 出力(消失しない)、CSS 本文 `</style>` の `<link>` フォールバック + warning、非 boolean の `stylesInline`(例 `"false"`)で `<link>` 出力(`=== true` 判定が utils 層にあるため VS Code モック不要)。
 - [ ] **Step 4(GREEN):** 欠陥 1〜3 を spec の修正要件どおり実装する(インライン枝の `resolveHrefFn` 経由読み込み + http/https/data の `<link>` フォールバック、`</style` 検出フォールバック、`=== true` 読み取り)。
-- [ ] **Step 5:** `npm run test:unit` / `npm run check` / `npm run build` + **カバレッジ実測**(Task 2 Step 2 と同じ方法: c8 の uncovered 一覧で `buildStyleTags()` の変更行・変更分岐が残っていないことを個別確認。未達なら不足分岐のテストを追加)+ Task 2 Step 3 と同じ手動確認。
+- [ ] **Step 5:** `npm run test:unit` / `npm run check` / `npm run build` + **カバレッジ実測**(Task 2 Step 2 と同じコマンド: 80% 閾値 + HTML レポートで `buildStyleTags()` の変更行・変更分岐が uncovered に残っていないことを個別確認。未達なら不足分岐のテストを追加)+ Task 2 Step 3 と同じ手動確認。
 - [ ] **Step 6:** ユーザーへ develop マージ確認を提示し、**承認後に develop へマージを実行し、develop 上で全検証を再実行する**。
 - [ ] **Step 7:** #427 へ「手動で取り込み、レビューで見つかった問題も修正した」旨の返信文案を作成し、ユーザー確認を得て投稿・クローズする(投稿者クレジットを明記)。
 
@@ -55,5 +57,5 @@
 ## 受け入れ条件(spec より)
 
 - 2 決定と必須追加修正 3 点を条件に #427 が develop へ取り込まれている。
-- PR 同梱 unit test + 追加テスト要件 5 系統(すべて `buildStyleTags()` の utils 層テスト)が通り、c8 の uncovered 一覧に変更行・変更分岐が残っていない。
+- PR 同梱 unit test + 追加テスト要件 5 系統(すべて `buildStyleTags()` の utils 層テスト)が通り、c8 実測で 80% 閾値を満たし、かつ HTML レポート上で変更行・変更分岐が uncovered に残っていない。
 - README 注記要件が次期リリース作業へ引き継がれている。

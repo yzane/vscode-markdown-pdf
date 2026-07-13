@@ -7,6 +7,8 @@
 > 改訂 2 (2026-07-13): Codex レビュー(2巡目)を反映。包含検証のテストを非 export の `resolveHighlightStyle()` 直接ではなく公開 API `buildStyleTags()` 経由に変更。包含判定を親成分単位の式に更新。「値の選択」と「存在フォールバック」の境界ケース(`{pdf:"missing.css", default:"github.css"}` → tomorrow)を unit / 手動の両方に追加。カバレッジを c8 実測(branch/line 80% 以上)に変更。
 >
 > 改訂 3 (2026-07-13): Codex レビュー(3巡目)を反映。`..foo.css` テストを一時 baseDir への実ファイル作成による成功側確認に強化(不存在観察では拒否と区別不能)。カバレッジ確認に uncovered 一覧での変更行・変更分岐の個別確認を追加。
+>
+> 改訂 4 (2026-07-13): Codex レビュー(4巡目)を反映。text レポーターだけでは未実行 branch の位置を特定できないため `--reporter=html` を追加。
 
 **Goal:** [spec 20260713-04](../specs/20260713-04-per-format-highlight-style-design.md) に基づき、新設定 `markdown-pdf.highlightStyleByFormat`(object)を追加して出力フォーマットごとにハイライトスタイルを適用する。既存 `markdown-pdf.highlightStyle` のスキーマ・GUI・挙動は無変更。併せて `resolveHighlightStyle()` にスタイルディレクトリ包含検証を追加する(既存にもあるトラバーサル弱点の修正)。#409 の再実装。
 
@@ -61,7 +63,7 @@
 
 ## Task 5: 検証と完了処理
 
-- [ ] **Step 1:** `npm run test:unit` / `npm run check` / `npm run build` の全通過。**カバレッジ実測**: `npx c8 --include='src/utils.ts' --check-coverage --branches 80 --lines 80 npm run test:unit` 相当を実行する(c8 未導入なら devDependency 追加 + `test:coverage` スクリプトを整備し wave 内で共有)。**`src/utils.ts` 全体の 80% は新規分岐の網羅を証明しない**ため、c8 の詳細レポート(uncovered lines/branches 一覧)で **`resolveHighlightStyleForType()` と `resolveHighlightStyle()` の変更行・変更分岐が uncovered に残っていない**ことを個別に確認する。未達なら不足分岐のテストを追加してから先へ進む。
+- [ ] **Step 1:** `npm run test:unit` / `npm run check` / `npm run build` の全通過。**カバレッジ実測**: `npx c8 --include='src/utils.ts' --check-coverage --branches 80 --lines 80 --reporter=text --reporter=html npm run test:unit` を実行する(c8 未導入なら devDependency 追加 + `test:coverage` スクリプトを整備し wave 内で共有)。**`src/utils.ts` 全体の 80% は新規分岐の網羅を証明しない**ため、**HTML レポート**(text の既定出力は未実行 branch の位置を示さない)で **`resolveHighlightStyleForType()` と `resolveHighlightStyle()` の変更行・変更分岐が uncovered に残っていない**ことを個別に確認する。未達なら不足分岐のテストを追加してから先へ進む。
 - [ ] **Step 2:** 手動確認(Extension Host。`npm run check`/`build` は contribution schema の意味検証をしないため必須):
   - **既存 `highlightStyle` の Settings GUI ドロップダウン(513 件)が従来どおり表示・選択できる**(無変更の確認)。
   - `highlightStyleByFormat` が設定エラーにならず受理される(settings.json 記入。GUI が JSON 編集誘導になるのは object 設定として想定内)。

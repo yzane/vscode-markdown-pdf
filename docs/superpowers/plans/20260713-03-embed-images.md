@@ -7,6 +7,8 @@
 > 改訂 2 (2026-07-13): Codex レビュー(2巡目)反映(`file:` URL 直接 `fileURLToPath`、`uri` 受け渡し + `resolveEmbedRoot`、`maxFileBytes` 注入、c8 実測)。
 >
 > 改訂 3 (2026-07-13): Codex レビュー(3巡目)を反映。**`installSanitizeRules()` の `html_inline` 配線タスクを新設**(現行は `html_block` のみ — Critical)。`transformImageHref()` フォールバック再 throw の RED、`realTarget` への stat/read の明記、`resolveEmbedRootPath()` の TDD タスク、新規ロジックの **`src/embed-images.ts` 分離**と `--include` 限定カバレッジを追加。
+>
+> 改訂 4 (2026-07-13): Codex レビュー(4巡目)を反映。カバレッジ計測を 2 コマンドに分割(`--include` はレポート対象を絞るため、新規モジュールの 80% 強制と既存 2 ファイルの変更行確認を 1 コマンドでは両立できない)。既存ファイル側は `--reporter=html` で branch 位置を確認。
 
 **Goal:** [spec 20260713-03](../specs/20260713-03-embed-images-design.md) に基づき、`markdown-pdf.embedImages`(既定 false)有効時の HTML export で、Markdown image トークンと raw HTML `img[src]`(**`html_block` と `html_inline` の両方**)の許可 root 内ローカル画像を base64 data URI 化する。realpath 包含(親成分単位)+ `realTarget` への stat/read + サイズ上限を初期実装に含める。#358 の再解釈採用。
 
@@ -104,7 +106,10 @@
 ## Task 6: 検証と完了処理
 
 - [ ] **Step 1:** `npm run test:unit` / `npm run check` / `npm run build` の全通過。
-- [ ] **Step 2(カバレッジ実測):** `npx c8 --include='src/embed-images.ts' --check-coverage --branches 80 --lines 80 npm run test:unit` で**新規モジュール単独の** branch/line 80% 以上を確認する(専用モジュールのため既存コードによる希釈がない)。あわせて c8 の uncovered 一覧で `src/utils.ts` / `src/markdown-it-sanitize.ts` の**変更行・変更分岐が残っていない**ことを確認する。未達なら不足分岐のテストを追加してから先へ進む。
+- [ ] **Step 2(カバレッジ実測):** `--include` でレポート対象が絞られるため、**2 コマンドに分けて**確認する:
+  1. `npx c8 --include='src/embed-images.ts' --check-coverage --branches 80 --lines 80 npm run test:unit` — **新規モジュール単独の** branch/line 80% 以上を強制する(専用モジュールのため既存コードによる希釈がない)。
+  2. `npx c8 --include='src/utils.ts' --include='src/markdown-it-sanitize.ts' --reporter=text --reporter=html npm run test:unit` — HTML レポートで既存 2 ファイルの**変更行・変更分岐が uncovered に残っていない**ことを確認する(text の既定出力は未実行 branch の位置を示さない)。
+  未達なら不足分岐のテストを追加してから先へ進む。
 - [ ] **Step 3:** 手動確認(Extension Host、spec の手動確認節どおり): **段落単独 `<img>` と行内 `<img>` の両方**+ Markdown 画像の混在文書で全ローカル画像が data URI 化;ワークスペース外参照フォールバック + warning;マルチルート;ワークスペース外文書;embed 無効の回帰;PDF export 成功;不存在・不正 `%` 参照で export 完了 + warning。
 - [ ] **Step 4:** ユーザーへ develop マージ確認を提示し、承認後に develop へマージを実行し、develop 上で全検証を再実行する。
 - [ ] **Step 5:** README / README.ja / CHANGELOG の記載要件を次期リリース準備の spec/plan へ引き継ぐ。

@@ -5,6 +5,8 @@
 > 改訂 2 (2026-07-13): Codex レビュー(2巡目)を反映。`file:` URL は decode を挟まず直接 `fileURLToPath()` へ(二重 decode の切り詰めを実測確認)。`uri` 受け渡しと `resolveEmbedRoot()` 契約(realpath 失敗 = 埋め込み無効)を明文化。包含判定を親成分単位に修正。サイズ上限を options 引数で注入可能に。
 >
 > 改訂 3 (2026-07-13): Codex レビュー(3巡目)を反映。(1) **Critical**: 現行 `installSanitizeRules()` は変換関数を `html_block` にしか適用せず、`html_inline`(行内の `<img>`)は変換されない — 前提の誤りを訂正し、inline へも変換関数を配線できる契約拡張(`transformInline` 追加)をスコープに含めた。(2) embed 失敗後の html フォールバックが `decodeURIComponent` を再実行して throw する問題 — html 経路の decode を安全化(失敗時は元 href 保持)。(3) 包含確認後の stat/read は `realTarget` に対して行うと明記(check-then-use の TOCTOU 回避)。(4) `resolveEmbedRoot` を純粋部分 `resolveEmbedRootPath()` と VS Code 薄ラッパーに分離し、root 解決を TDD 対象に変更。(5) 埋め込みロジックを専用モジュール `src/embed-images.ts` に分離(カバレッジ計測対象の限定 + 小ファイル規約)。(6) 設定説明の対象範囲文言を修正(ワークスペース外文書は文書ディレクトリ)。
+>
+> 改訂 4 (2026-07-13): Codex レビュー(4巡目)を反映。`EmbedImagesContext` 型の所有モジュールを `src/utils.ts` に統一(判断 6 の配置一覧と API 節の不整合を解消)。「純粋関数」の表現を「VS Code 非依存・状態を保持しない関数」に訂正(fs/ログに依存するため)。
 
 ## 背景・目的
 
@@ -91,11 +93,11 @@ Markdown image トークン経路だけを変換すると、raw HTML の `<img s
 
 - 理由 1(カバレッジ計測): `src/utils.ts` は巨大であり、`--include='src/utils.ts'` の 80% では**新規セキュリティ分岐のカバレッジが既存コードに希釈されて検証にならない**。専用モジュールなら `--include='src/embed-images.ts'` で計測対象を新規コードに限定できる。
 - 理由 2(規約): 「多数の小さいファイル > 少数の大きいファイル」「関数 50 行未満」のコーディング規約に適合する。前例として `markdown-it-sanitize.ts` / `diagnostics.ts` の分離がある。
-- 配置: `IMAGE_MIME`、サイズ定数、`EmbedImageOptions` / `EmbedImageResult` / `EmbedImagesContext` 型、`embedImageAsDataUri()`、`resolveEmbedRootPath()`(判断 7)を `src/embed-images.ts` に置く。`vscode` を import しない(unit test 可能性の維持)。`utils.ts` の `transformImageHref()` / `transformHtmlBlock()` は既存の場所のまま、embed-images を import する(utils → embed-images → logger の一方向依存。循環なし)。
+- 配置: `IMAGE_MIME`、サイズ定数、`EmbedImageOptions` / `EmbedImageResult` 型、`embedImageAsDataUri()`、`resolveEmbedRootPath()`(判断 7)を `src/embed-images.ts` に置く。`vscode` を import しない(unit test 可能性の維持)。`utils.ts` の `transformImageHref()` / `transformHtmlBlock()` は既存の場所のまま、embed-images を import する(utils → embed-images → logger の一方向依存。循環なし)。**`EmbedImagesContext` 型は `transformImageHref()` の引数型であり、その所有モジュールに合わせて `src/utils.ts` に置く**(embed-images 側は `EmbedImageOptions` だけを知り、Context には依存しない)。
 
-### 判断 7: root 解決は純粋関数 `resolveEmbedRootPath()` + VS Code 薄ラッパーに分離し、TDD 対象にする
+### 判断 7: root 解決は VS Code 非依存関数 `resolveEmbedRootPath()` + VS Code 薄ラッパーに分離し、TDD 対象にする
 
-root 解決はセキュリティ境界であり、手動確認任せにしない。VS Code 依存は `getWorkspaceFolder()` の 1 呼び出しだけなので、候補選択と realpath 化を純粋関数に分離する:
+root 解決はセキュリティ境界であり、手動確認任せにしない。VS Code 依存は `getWorkspaceFolder()` の 1 呼び出しだけなので、候補選択と realpath 化を **VS Code 非依存・状態を保持しない関数**に分離する(`fs.realpathSync` とログ出力に依存するため厳密な純粋関数ではない — unit test 可能性の確保が目的):
 
 ```ts
 // src/embed-images.ts — vscode 非依存
@@ -286,7 +288,7 @@ installSanitizeRules(
 );
 ```
 
-- 合計サイズの追跡は**変換 1 回のスコープのクロージャ変数**で行う(embed-images モジュールは per-file の純粋関数のまま保つ)。image トークン経路・raw HTML(block/inline)経路が同じ budget クロージャを共有する。
+- 合計サイズの追跡は**変換 1 回のスコープのクロージャ変数**で行う(embed-images モジュールは per-file の、変換をまたぐ状態を保持しない関数のまま保つ)。image トークン経路・raw HTML(block/inline)経路が同じ budget クロージャを共有する。
 
 ## エラーハンドリング
 
@@ -355,6 +357,6 @@ installSanitizeRules(
 - 3 巡目 Critical を反映: `installSanitizeRules()` が `html_inline` に変換関数を適用しない現行事実(markdown-it-sanitize.ts で確認)を現状節に訂正し、optional `transformInline` の後方互換拡張・block/inline 両方の統合テスト・受け入れ条件を追加した。非 html 出力の既存ギャップは挙動変更を伴うため意図的にスコープ外とし、別課題として記録した。
 - フォールバック再 throw(High)を反映: html 分岐の decode 安全化を embed の有無に関わらず適用し、`transformImageHref()` まで通した `img%zz.png` の回帰テストを必須にした。現行の URIError throw を直す挙動変更であることを明記した。
 - check-then-use(High)を反映: `realTarget` を保持して stat/read に使うことを契約 6・7 と受け入れ条件に明記した。
-- root 解決の TDD 化(High)を反映: `resolveEmbedRootPath()`(純粋)+ `resolveEmbedRoot()`(薄ラッパー)に分離し、workspace 選択・文書ディレクトリ選択・realpath 失敗の unit test を必須にした。
+- root 解決の TDD 化(High)を反映: `resolveEmbedRootPath()`(VS Code 非依存)+ `resolveEmbedRoot()`(薄ラッパー)に分離し、workspace 選択・文書ディレクトリ選択・realpath 失敗の unit test を必須にした。
 - 専用モジュール分離(Medium)を反映: `src/embed-images.ts` に新規ロジックを集約し、c8 の `--include` を新規コードに限定した(小ファイル規約にも適合)。
 - 設定説明の対象範囲文言(Medium)を「workspace folder 内、ワークスペース外文書は文書ディレクトリ内」に修正した。
