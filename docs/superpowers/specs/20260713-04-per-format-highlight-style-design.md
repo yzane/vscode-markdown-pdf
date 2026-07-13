@@ -3,6 +3,8 @@
 > 改訂 (2026-07-13): Codex レビューを反映し設計を 2 点変更。(1) スキーマ方式を「既存 `highlightStyle` の `anyOf` 二枝化」から**新設定 `markdown-pdf.highlightStyleByFormat` の追加**へ変更 — 混合型設定は Settings GUI が JSON 編集へフォールバックし、既存 513 件の enum ドロップダウンを全ユーザーが失うため(VS Code の contribution 仕様上の確定挙動として扱う)。(2) `resolveHighlightStyle()` にディレクトリ包含検証を追加 — 現行実装はスタイル名を `path.join` するだけで、`../` によるスタイルディレクトリ外への脱出を防いでいない(既存の弱点であり、enum なしの object 値導入で拡大するため本件で修正する)。
 >
 > 改訂 2 (2026-07-13): Codex レビュー(2巡目)を反映。(1) 包含判定を親ディレクトリ成分単位に修正(`..foo.css` のような正当名を誤拒否しない)。(2) `resolveHighlightStyle()` は非 export のため、包含検証のテストは公開 API `buildStyleTags()` 経由で行うと明記(export 化はしない)。(3) 「値の選択(優先順位)」と「選択後のファイル存在フォールバック」が別段階であること — フォーマット指定値が不存在でも `default` / `highlightStyle` へは**戻らず** `tomorrow.css` へ落ちる — を意図的な仕様として明文化し、境界テストを追加。
+>
+> 改訂 3 (2026-07-13): Codex レビュー(3巡目)を反映。`..foo.css` の誤拒否テストは「不存在 → tomorrow で許容」の逃げ道を撤廃し、**一時 baseDir の styles 配下に実ファイルを作成して成功側(その CSS が出力され、警告コールバックが呼ばれない)を確認する**ことを必須化。カバレッジ確認に「c8 の uncovered 一覧に変更行・変更分岐が残っていないこと」を追加(`src/utils.ts` 全体の 80% では新規分岐の網羅を証明できないため)。
 
 ## 背景・目的
 
@@ -176,7 +178,7 @@ const highlightStyle = utils.resolveHighlightStyleForType(byFormat, base, type);
   - `byFormat` が Array / number / boolean / null、`base` が非 string → その項をスキップして次へ / 最終的に `''`。throw しない。
 - `resolveHighlightStyle` の包含検証: **`resolveHighlightStyle()` は非 export であり、export 化はしない**(契約不変の維持)。検証は公開 API **`buildStyleTags()` 経由**で行う — 出力 `<style>` に `tomorrow.css` の内容が含まれること、および `onMissingHighlightStyle` コールバックが呼ばれることを確認する:
   - `"../../../evil.css"`、深い `"../../.."` 連鎖、絶対パス風の値 → tomorrow フォールバック + `onMissingHighlightStyle` 呼び出し(styles ディレクトリ外に実在するファイルを指すケースでも拒否されることを、テスト用の実在ファイルを置いて確認する)。
-  - **親成分でない `..` 始まりの正当名(`..foo.css` 相当)は誤拒否されない**(判定式の親成分単位テスト。実ファイルを styles 配下に用意できない場合は不存在 → tomorrow となることのみ確認し、「包含違反として拒否」と「不存在」の経路が同一であることを根拠に許容する)。
+  - **親成分でない `..` 始まりの正当名(`..foo.css`)は誤拒否されない — 成功側で確認する**: テスト用の一時 baseDir に `node_modules/highlight.js/styles/..foo.css` を**実際に作成**し(`buildStyleTags()` は `baseDir` オプションを取るため一時ディレクトリを指せる)、出力 `<style>` に**その CSS の内容が含まれ**、`onMissingHighlightStyle` が**呼ばれない**ことを確認する。「不存在 → tomorrow」の観察では包含違反による拒否と区別できないため、成功側の確認を必須とする。
   - **正当なサブディレクトリ値 `"base16/zenburn.min.css"` → 従来どおりそのスタイルが解決される**(後方互換)。
   - レガシー別名(`"github-gist.css"` 等)の既存テストが無修正で通る。
 - **値の選択と存在フォールバックの境界テスト**(判断 3 の 2 段階意味論): `resolveHighlightStyleForType({ pdf: "missing.css", default: "github.css" }, '', 'pdf')` → `"missing.css"`(選択段階では default に戻らない)。その値を `buildStyleTags()` に渡すと tomorrow フォールバック + 警告(存在段階)。
@@ -218,3 +220,4 @@ const highlightStyle = utils.resolveHighlightStyleForType(byFormat, base, type);
 - `npm run check`/`build` が manifest 意味検証をしないため、GUI/スキーマ受理を独立の手動受け入れ条件にした。
 - #409 patch の 2 欠陥(ソース uri での形式判定、enum 違反スキーマ)への対応(明示的 type 引数、既存スキーマ無変更の新設定)を維持した。
 - (改訂 2)包含判定を親成分単位に修正し、`..foo.css` の誤拒否テストを追加した。非 export の `resolveHighlightStyle()` を export せず `buildStyleTags()` 経由で検証する方法を明記した。「値の選択」と「存在フォールバック」の 2 段階意味論(不存在値は default へ戻らない)を意図的な仕様として境界テスト付きで明文化した。
+- (改訂 3)`..foo.css` テストを実ファイル作成による成功側の確認に強化した(不存在観察では拒否と区別不能なため)。カバレッジは utils.ts 全体の閾値に加えて変更行の uncovered 確認を plan に要求した。

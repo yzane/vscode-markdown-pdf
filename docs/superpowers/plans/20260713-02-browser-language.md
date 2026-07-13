@@ -5,6 +5,8 @@
 > 改訂 (2026-07-13): Codex レビューを反映。戻り値型 `BrowserLocaleResolution` の明記、非 string 入力の RED 追加、launchOptions 組み立ての純粋関数化タスク、承認後の develop マージ実行ステップ、README/CHANGELOG 引き継ぎタスクを追加。
 >
 > 改訂 2 (2026-07-13): Codex レビュー(2巡目)を反映。カバレッジ確認を「テスト一覧の突き合わせ」から c8 による実測(branch/line 80% 以上)へ変更。
+>
+> 改訂 3 (2026-07-13): Codex レビュー(3巡目)を反映。`src/utils.ts` 全体の閾値では新規ヘルパー 3 つの網羅を証明できないため、c8 の uncovered 一覧で各ヘルパーの行・分岐を個別確認する手順に変更。
 
 **Goal:** [spec 20260713-02](../specs/20260713-02-browser-language-design.md) に基づき、`markdown-pdf.preferredLanguage` 設定を追加して、解決した言語値を Chromium の `--lang` 引数と `env` の `LANG`/`LANGUAGE`(`process.env` の不変コピー)の両方に反映する。適用は pdf/png/jpeg のみ(HTML 出力は Chromium 非経由)。#267 + #418 の統合再実装。
 
@@ -52,7 +54,7 @@
 
 ## Task 4: 検証と完了処理
 
-- [ ] **Step 1:** `npm run test:unit` / `npm run check` / `npm run build` の全通過。**カバレッジ実測**: `npx c8 --include='src/utils.ts' --check-coverage --branches 80 --lines 80 npm run test:unit` 相当で、新規ヘルパー 3 つの branch を含む 80% 以上を実測確認する(c8 は V8 カバレッジで `tsx --test` と併用可。未導入なら devDependency 追加 + `test:coverage` スクリプトを本ブランチで整備し wave 内で共有)。未達なら不足分岐のテストを追加してから先へ進む。
+- [ ] **Step 1:** `npm run test:unit` / `npm run check` / `npm run build` の全通過。**カバレッジ実測**: `npx c8 --include='src/utils.ts' --check-coverage --branches 80 --lines 80 npm run test:unit` 相当を実行する(c8 は V8 カバレッジで `tsx --test` と併用可。未導入なら devDependency 追加 + `test:coverage` スクリプトを本ブランチで整備し wave 内で共有)。**`src/utils.ts` 全体の 80% は新規ヘルパー 3 つの網羅を証明しない**ため、c8 の詳細レポート(uncovered lines/branches 一覧)で **`resolveBrowserLocale` / `buildBrowserEnv` / `buildBrowserLaunchOptions` の行・分岐が uncovered に残っていない**ことを個別に確認する。未達なら不足分岐のテストを追加してから先へ進む。
 - [ ] **Step 2:** 手動確認(Extension Host): 未設定で PDF export が従来どおり(回帰);Linux/WSL 環境で `"ja"` と `"ja_JP.UTF-8"` をそれぞれ設定して反映を確認(issue #210 ケース);不正値 `"ja jp"` で export 成功 + OutputChannel warning;HTML export は設定の有無で出力不変。
 - [ ] **Step 3:** ユーザーへ develop マージ確認を提示し、**承認後に develop へマージを実行し、develop 上で `npm run test:unit` / `npm run check` / `npm run build` を再実行する**。
 - [ ] **Step 4:** README / README.ja / CHANGELOG の記載要件(spec の該当節)を次期リリース準備の spec/plan へ引き継ぐ。
@@ -65,4 +67,4 @@
 - `process.env` 非変更・throw しない契約が unit test で固定されている。
 - 非 string を含む不正値は warning + フォールバックで export 継続。
 - HTML 非適用が設定説明・README 要件に明記されている。
-- `npm run test:unit` / `npm run check` / `npm run build` 成功 + 新規ヘルパーの branch 含む 80% 以上の実測カバレッジ。
+- `npm run test:unit` / `npm run check` / `npm run build` 成功 + c8 実測で閾値を満たし、かつ新規ヘルパー 3 つの行・分岐が uncovered 一覧に残っていない。
