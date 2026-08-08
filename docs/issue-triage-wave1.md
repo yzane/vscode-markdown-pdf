@@ -7,7 +7,7 @@
 - 「和訳(確認用)」は投稿前に意味を確認するための参考訳(投稿はしない)。
 - 返信本文はコードフェンスで囲み、生 Markdown としてコピーできるようにしている(リッチコピペによるリンク二重化を防ぐため)。
 
-**Wave 1 = 58件を検証。** 今すぐクローズ(完全解消): **11** / stale クローズ(未再現): **1** / 返信付きクローズ(完全解消): **18** / 重複クローズ(解消済みではない): **1** / 部分解消・要判断: **3** / 解消見込み・ソフトクローズ: **7** / 残すバックログ: **17**(うち Mermaid 12)。※2026-07-13 に [#342](https://github.com/yzane/vscode-markdown-pdf/issues/342)/[#204](https://github.com/yzane/vscode-markdown-pdf/issues/204) を E(バックログ)→ D へ移動 — #342 は追試で再現せず、#204 は未追試のまま(スニペット無し・PlantUML も対象)D 節へ。※2026-08-08 に v2.2.0(2026-07-28 リリース)を反映 — 照合基準を v2.2.0 に更新し、D 節の返信文も v2.2.0 基準に、[#302](https://github.com/yzane/vscode-markdown-pdf/issues/302) は「Output Diagnostics」コマンド出荷済みを前提に作成。同日、D 節を「再確認依頼→返答待ち」から「説明付きクローズ+再発時コメント依頼(ソフトクローズ)」へ方針変更し、全ドラフトの「reopen してください」表現を「コメントでお知らせください(こちらで再オープン)」に統一(メンテナがクローズした issue は報告者では再オープン不可のため)。同日、[#434](https://github.com/yzane/vscode-markdown-pdf/issues/434) を B「完全解消」から分離 — 実体は open のままの [#429](https://github.com/yzane/vscode-markdown-pdf/issues/429) の重複であり、**解消済みではなく重複としてクローズする**(議論は #429 で継続)。
+**Wave 1 = 58件を検証。** 今すぐクローズ(完全解消): **3** / stale クローズ(未再現): **1** / 返信付きクローズ(完全解消): **25** / 重複クローズ(解消済みではない): **1** / 部分解消・要判断: **3** / 解消見込み・ソフトクローズ: **8** / 残すバックログ: **17**(うち Mermaid 12)。※2026-07-13 に [#342](https://github.com/yzane/vscode-markdown-pdf/issues/342)/[#204](https://github.com/yzane/vscode-markdown-pdf/issues/204) を E(バックログ)→ D へ移動 — #342 は追試で再現せず、#204 は未追試のまま(スニペット無し・PlantUML も対象)D 節へ。※2026-08-08 に v2.2.0(2026-07-28 リリース)を反映 — 照合基準を v2.2.0 に更新し、D 節の返信文も v2.2.0 基準に、[#302](https://github.com/yzane/vscode-markdown-pdf/issues/302) は「Output Diagnostics」コマンド出荷済みを前提に作成。同日、D 節を「再確認依頼→返答待ち」から「説明付きクローズ+再発時コメント依頼(ソフトクローズ)」へ方針変更し、全ドラフトの「reopen してください」表現を「コメントでお知らせください(こちらで再オープン)」に統一(メンテナがクローズした issue は報告者では再オープン不可のため)。同日、[#434](https://github.com/yzane/vscode-markdown-pdf/issues/434) を B「完全解消」から分離 — 実体は open のままの [#429](https://github.com/yzane/vscode-markdown-pdf/issues/429) の重複であり、**解消済みではなく重複としてクローズする**(議論は #429 で継続)。※2026-08-09 に [#68](https://github.com/yzane/vscode-markdown-pdf/issues/68) を A-1(完全解消)→ D(ソフトクローズ)へ移動 — v1.0.3 更新後も未解消との報告があり、現行実装にもマルチルート対応の残課題があるため「修正済み」とは扱わない。同日、[#30](https://github.com/yzane/vscode-markdown-pdf/issues/30) を A-1→ B-2 へ移動 — 元の Mermaid 機能要望は完全解消しているが、後続の具体的な描画失敗報告を区別して説明する専用返信が必要なため。同日、[#72](https://github.com/yzane/vscode-markdown-pdf/issues/72) も A-1→ B-2 へ移動 — 元の container 対応は完全解消しているが、CSS未指定による無装飾と、セキュリティ上採用しない任意JavaScriptレンダラー要望を説明する専用返信が必要なため。同日、[#97](https://github.com/yzane/vscode-markdown-pdf/issues/97) も A-1→ B-2 へ移動 — 起動エラーは機能上解消している一方、`--no-sandbox`のセキュリティ上の制約と別途残す強化課題を専用返信で説明するため。同日、[#160](https://github.com/yzane/vscode-markdown-pdf/issues/160) も A-1→ B-2 へ移動 — #97 と同じ修正・制約であるため、WSL環境を明示した同等の専用返信を行い、セキュリティ強化課題は #97 と共通で扱う。同日、[#124](https://github.com/yzane/vscode-markdown-pdf/issues/124) と [#148](https://github.com/yzane/vscode-markdown-pdf/issues/148) も A-1→ B-2 へ移動 — v1.4.4のフォント修正をそれぞれの症状に即して説明する専用返信を行うため。同日、[#178](https://github.com/yzane/vscode-markdown-pdf/issues/178) も A-1→ B-2 へ移動 — include判定の修正内容と、現行実装がコード領域を保護することを説明する専用返信を行うため。
 
 > ※ [#411](https://github.com/yzane/vscode-markdown-pdf/issues/411)(CVE XSS)は Wave 1 の58件には**含まれない**(クラスタ対象外。別途検証済み)。整合のため本書末尾に「番外」として掲載する。
 
@@ -19,46 +19,50 @@
 
 > 対応を実行したらチェックを入れ、末尾に完了日を追記する(例: `…(2026-08-08 クローズ確認済み)`)。**実行フェーズ順**(58件+番外 [#411](https://github.com/yzane/vscode-markdown-pdf/issues/411))。次の対象 = 最初の未チェック項目。返信文面は各セクションのドラフトを使用し、投稿は生 Markdown で行う。E 節の17件はバックログとして open のまま維持するため対応不要。
 
-### フェーズ1: 即クローズ(A-1・11件。返信は任意 — 使う場合は `v{VERSION}` 雛形)
+### フェーズ1: 即クローズ(A-1・3件。返信は任意 — 使う場合は `v{VERSION}` 雛形)
 
-- [ ] [#30](https://github.com/yzane/vscode-markdown-pdf/issues/30)
-- [ ] [#68](https://github.com/yzane/vscode-markdown-pdf/issues/68)
-- [ ] [#72](https://github.com/yzane/vscode-markdown-pdf/issues/72)
-- [ ] [#92](https://github.com/yzane/vscode-markdown-pdf/issues/92)
-- [ ] [#97](https://github.com/yzane/vscode-markdown-pdf/issues/97)
-- [ ] [#124](https://github.com/yzane/vscode-markdown-pdf/issues/124)
-- [ ] [#148](https://github.com/yzane/vscode-markdown-pdf/issues/148)
-- [ ] [#160](https://github.com/yzane/vscode-markdown-pdf/issues/160)
-- [ ] [#162](https://github.com/yzane/vscode-markdown-pdf/issues/162)
-- [ ] [#178](https://github.com/yzane/vscode-markdown-pdf/issues/178)
-- [ ] [#389](https://github.com/yzane/vscode-markdown-pdf/issues/389)
+- [x] [#92](https://github.com/yzane/vscode-markdown-pdf/issues/92) — 返信投稿・クローズ済み(2026-08-09)
+- [x] [#162](https://github.com/yzane/vscode-markdown-pdf/issues/162) — 返信投稿・クローズ済み(2026-08-09)
+- [x] [#389](https://github.com/yzane/vscode-markdown-pdf/issues/389) — 返信投稿・クローズ済み(2026-08-09)
 
 ### フェーズ2: stale クローズ(A-2・1件)
 
-- [ ] [#264](https://github.com/yzane/vscode-markdown-pdf/issues/264) — stale 専用コメントでクローズ
+- [x] [#264](https://github.com/yzane/vscode-markdown-pdf/issues/264) — 返信投稿・staleクローズ済み(2026-08-09)
 
-### フェーズ3: 返信付きクローズ(B・19件)
+### フェーズ3: 返信付きクローズ(B・26件)
 
-B-1 数式クラスタ(15件・共通返信):
+B-1 数式クラスタ(15件):
+
+B-1(i) 共通返信(3件):
+
+- [ ] [#167](https://github.com/yzane/vscode-markdown-pdf/issues/167)
+- [ ] [#199](https://github.com/yzane/vscode-markdown-pdf/issues/199)
+- [ ] [#276](https://github.com/yzane/vscode-markdown-pdf/issues/276)
+
+B-1(ii) 専用返信(12件):
 
 - [ ] [#21](https://github.com/yzane/vscode-markdown-pdf/issues/21)
 - [ ] [#120](https://github.com/yzane/vscode-markdown-pdf/issues/120)
-- [ ] [#167](https://github.com/yzane/vscode-markdown-pdf/issues/167)
 - [ ] [#179](https://github.com/yzane/vscode-markdown-pdf/issues/179)
-- [ ] [#199](https://github.com/yzane/vscode-markdown-pdf/issues/199)
 - [ ] [#205](https://github.com/yzane/vscode-markdown-pdf/issues/205)
 - [ ] [#212](https://github.com/yzane/vscode-markdown-pdf/issues/212)
 - [ ] [#221](https://github.com/yzane/vscode-markdown-pdf/issues/221)
 - [ ] [#237](https://github.com/yzane/vscode-markdown-pdf/issues/237)
-- [ ] [#276](https://github.com/yzane/vscode-markdown-pdf/issues/276)
 - [ ] [#322](https://github.com/yzane/vscode-markdown-pdf/issues/322)
 - [ ] [#333](https://github.com/yzane/vscode-markdown-pdf/issues/333)
 - [ ] [#355](https://github.com/yzane/vscode-markdown-pdf/issues/355)
 - [ ] [#395](https://github.com/yzane/vscode-markdown-pdf/issues/395)
 - [ ] [#419](https://github.com/yzane/vscode-markdown-pdf/issues/419)
 
-B-2 個別返信(3件):
+B-2 個別返信(10件):
 
+- [ ] [#30](https://github.com/yzane/vscode-markdown-pdf/issues/30) — 後続の描画失敗報告と元の機能要望を区別する専用返信
+- [ ] [#72](https://github.com/yzane/vscode-markdown-pdf/issues/72) — CSS指定方法とJavaScriptレンダラー非対応の理由を説明する専用返信
+- [ ] [#97](https://github.com/yzane/vscode-markdown-pdf/issues/97) — sandbox無効化の制約と別途残すセキュリティ強化課題を説明する専用返信
+- [ ] [#160](https://github.com/yzane/vscode-markdown-pdf/issues/160) — #97と同じ説明をWSL環境向けに行う専用返信(セキュリティ強化課題は#97と共通)
+- [ ] [#124](https://github.com/yzane/vscode-markdown-pdf/issues/124) — バックスラッシュが円記号になるフォント修正を説明する専用返信
+- [ ] [#148](https://github.com/yzane/vscode-markdown-pdf/issues/148) — 韓国語のフォントフォールバック修正を説明する専用返信
+- [ ] [#178](https://github.com/yzane/vscode-markdown-pdf/issues/178) — include判定の修正とコード領域の保護を説明する専用返信
 - [ ] [#341](https://github.com/yzane/vscode-markdown-pdf/issues/341)
 - [ ] [#67](https://github.com/yzane/vscode-markdown-pdf/issues/67)
 - [ ] [#125](https://github.com/yzane/vscode-markdown-pdf/issues/125)
@@ -67,8 +71,9 @@ B-3 重複クローズ(1件):
 
 - [ ] [#434](https://github.com/yzane/vscode-markdown-pdf/issues/434) — [#429](https://github.com/yzane/vscode-markdown-pdf/issues/429) の重複としてクローズ(解消済みとしない)
 
-### フェーズ4: ソフトクローズ(D・7件)
+### フェーズ4: ソフトクローズ(D・8件)
 
+- [ ] [#68](https://github.com/yzane/vscode-markdown-pdf/issues/68) — マルチルート対応の残課題を明記した専用返信でソフトクローズ
 - [ ] [#302](https://github.com/yzane/vscode-markdown-pdf/issues/302) — 診断コマンド案内付き
 - [ ] [#422](https://github.com/yzane/vscode-markdown-pdf/issues/422)
 - [ ] [#312](https://github.com/yzane/vscode-markdown-pdf/issues/312) — 返信は #318 と共通(投稿直前に既定 URL の外部状態を再確認)
@@ -128,23 +133,17 @@ B-3 重複クローズ(1件):
 
 ## A. 今すぐクローズ可
 
-### A-1. リリース済みバージョンで完全解消(11件・返信は任意)
+### A-1. リリース済みバージョンで完全解消(3件・返信は任意)
 
 コピー用:
 
 ```
-#30  #68  #72  #92  #97  #124  #148  #160  #162  #178  #389
+#92  #162  #389
 ```
 
 | # | 修正バージョン | 概要 |
 |---|---|---|
-| [#68](https://github.com/yzane/vscode-markdown-pdf/issues/68) | 1.0.3 | マルチルートワークスペースでの相対CSSパス解決 |
-| [#72](https://github.com/yzane/vscode-markdown-pdf/issues/72) | 1.1.0 | `markdown-it-container` 対応 |
 | [#92](https://github.com/yzane/vscode-markdown-pdf/issues/92) / [#162](https://github.com/yzane/vscode-markdown-pdf/issues/162) / [#389](https://github.com/yzane/vscode-markdown-pdf/issues/389) | 2.1.0 | ` ```plantuml ` フェンスブロック対応 |
-| [#97](https://github.com/yzane/vscode-markdown-pdf/issues/97) / [#160](https://github.com/yzane/vscode-markdown-pdf/issues/160) | 1.4.3 | `--no-sandbox` 起動で "No usable sandbox" 解消 |
-| [#124](https://github.com/yzane/vscode-markdown-pdf/issues/124) / [#148](https://github.com/yzane/vscode-markdown-pdf/issues/148) | 1.4.4 | フォント問題(`\`→¥ / 韓国語) |
-| [#178](https://github.com/yzane/vscode-markdown-pdf/issues/178) | 1.4.3 | include 正規表現の誤マッチ(python `(1,0,0,0)`) |
-| [#30](https://github.com/yzane/vscode-markdown-pdf/issues/30) | 1.4.0 | Mermaid 対応(初期FR) |
 
 任意のクローズコメント雛形:
 
@@ -158,26 +157,36 @@ This was fixed in **v{VERSION}**. Closing as resolved — if it still occurs on 
 
 > 修正バージョンは存在しない。「修正済み」の雛形(v{VERSION})は**使わない**こと。
 
-- **[#264](https://github.com/yzane/vscode-markdown-pdf/issues/264)** — 2021-10-07 作成。「インストール後に VS Code の全パネル/ウィンドウが消える」。本拡張にパネル表示を操作するコードパスは無く、再現情報も無い。解消の根拠となるリリースは特定できないため、stale/未再現としてクローズする。
+- **[#264](https://github.com/yzane/vscode-markdown-pdf/issues/264)** — 2021-10-07 作成。「インストール後に VS Code の全パネル/ウィンドウが消える」。原因を診断できるだけの再現情報がなく、報告対象のv1.4.4にも現行実装にもワークベンチのパネルやウィンドウを非表示・変更するコマンドはない。解消の根拠となるリリースは特定できないため、stale/未再現としてクローズする。
 
 ````markdown
-Closing as stale: this was reported in 2021 and we couldn't reproduce it — the extension doesn't contain any code path that hides or modifies VS Code panels/windows, so the behavior was most likely caused by something else in the environment at the time. If you still see this on a current version, please open a new issue with reproduction steps.
+Closing as stale. This was reported against Markdown PDF v1.4.4 and VS Code 1.60.2 in 2021, and there isn't enough reproduction information to diagnose the cause.
+
+Neither v1.4.4 nor the current implementation contains commands that hide or modify VS Code workbench panels or windows. The extension only displays status, progress, and notification UI during Chromium installation and export.
+
+If this still occurs on the latest version, please leave a comment with exact reproduction steps, the current VS Code and Markdown PDF versions, and whether disabling other extensions changes the behavior. We'll reopen and investigate.
 ````
 
-和訳(確認用): 「stale としてクローズします。本件は2021年の報告で、再現できませんでした。本拡張には VS Code のパネル/ウィンドウを非表示にしたり変更したりするコードパスは存在しないため、当時の環境の別要因による可能性が高いです。現行バージョンでも発生する場合は、再現手順を添えて新しい issue を作成してください。」
+和訳(確認用): 「staleとしてクローズします。本件は2021年にMarkdown PDF v1.4.4およびVS Code 1.60.2で報告されましたが、原因を診断できるだけの再現情報がありません。
+
+v1.4.4にも現行実装にも、VS Codeのワークベンチパネルやウィンドウを非表示または変更するコマンドはありません。本拡張が表示するUIは、Chromiumのインストールやエクスポート中のステータス、進捗、通知に限られます。
+
+最新版でも発生する場合は、正確な再現手順、現在のVS CodeとMarkdown PDFのバージョン、ほかの拡張機能を無効化した場合にも発生するかをコメントしてください。こちらで再オープンして調査します。」
 
 ---
 
-## B. 返信付きでクローズ(完全解消 18件 + 重複クローズ 1件)
+## B. 返信付きでクローズ(完全解消 25件 + 重複クローズ 1件)
 
-> B-1/B-2 の18件は**完全解消**。B-3 の1件([#434](https://github.com/yzane/vscode-markdown-pdf/issues/434))は解消済みではなく、**open のままの [#429](https://github.com/yzane/vscode-markdown-pdf/issues/429) の重複**としてクローズする。
+> B-1/B-2 の25件は**完全解消**。B-3 の1件([#434](https://github.com/yzane/vscode-markdown-pdf/issues/434))は解消済みではなく、**open のままの [#429](https://github.com/yzane/vscode-markdown-pdf/issues/429) の重複**としてクローズする。
 
 ### B-1. 数式クラスタ(15件 — すべて 2.1.0 の KaTeX で解消)
+
+#### B-1(i). 共通返信(3件)
 
 コピー用:
 
 ```
-#21  #120  #167  #179  #199  #205  #212  #221  #237  #276  #322  #333  #355  #395  #419
+#167  #199  #276
 ```
 
 共通返信テンプレート:
@@ -190,7 +199,261 @@ Please upgrade to v2.1.0 or later. Closing as resolved — if a specific express
 
 和訳(確認用): 「数式/LaTeX のレンダリングは **v2.1.0**(2026-05-24)で標準搭載されました。`$...$`、`$$...$$`、`\(...\)`、`\[...\]`、および ```math フェンスブロックが KaTeX(VS Code 組み込みの Markdown プレビューと同じエンジン)でレンダリングされます。`markdown-pdf.math.enabled`(デフォルト `true`)で制御します。README の「Math」セクションを参照してください。v2.1.0 以降へアップデートしてください。解決済みとしてクローズします。特定の式が最新版でもレンダリングされない場合はコメントでお知らせください — こちらで再オープンします。」
 
-### B-2. 個別返信(完全解消・3件)
+#### B-1(ii). 専用返信(12件)
+
+コピー用:
+
+```
+#21  #120  #179  #205  #212  #221  #237  #322  #333  #355  #395  #419
+```
+
+##### [#21](https://github.com/yzane/vscode-markdown-pdf/issues/21) — 組み込み数式対応と旧テンプレート改変
+
+````markdown
+Built-in math rendering was added in **v2.1.0** (2026-05-24). `$...$`, `$$...$$`, `\(...\)`, `\[...\]`, LaTeX environments supported by KaTeX, and ```math fenced blocks are now rendered with KaTeX — the same engine used by VS Code's built-in Markdown preview.
+
+Editing the extension's installed `template.html` or adding external MathJax/KaTeX scripts and styles is no longer necessary. Custom KaTeX macros can be configured through `markdown-pdf.math.katex.macros`. See the README's "Math" section for details.
+
+Closing the original math-support request as completed. If a specific expression still fails on v2.1.0 or later, please leave a comment with a minimal example and the output from `Markdown PDF: Output Diagnostics` — we will reopen and investigate.
+````
+
+和訳(確認用): 「組み込みの数式レンダリングは **v2.1.0**(2026-05-24)で追加されました。`$...$`、`$$...$$`、`\(...\)`、`\[...\]`、KaTeXが対応するLaTeX環境、および```mathフェンスブロックを、VS Code組み込みMarkdownプレビューと同じKaTeXでレンダリングします。拡張機能内の`template.html`を編集したり、外部のMathJax／KaTeXスクリプトやスタイルを追加したりする必要はありません。独自のKaTeXマクロは`markdown-pdf.math.katex.macros`で設定できます。元の数式対応要望は完了としてクローズします。v2.1.0以降でも特定の式が失敗する場合は、最小構成の例と`Markdown PDF: Output Diagnostics`の出力をコメントしてください。こちらで再オープンして調査します。」
+
+##### [#120](https://github.com/yzane/vscode-markdown-pdf/issues/120) — `_`のMarkdown強調への誤変換とLaTeX環境
+
+````markdown
+Built-in math rendering was added in **v2.1.0**. Math content is parsed before normal Markdown emphasis, so underscores in expressions such as `$\Phi_i$` and `$$\sum_{i=1}^{n} x_i$$` are passed to KaTeX instead of becoming `<em>` tags. External MathJax scripts and extra escaping are no longer required.
+
+KaTeX syntax and limitations still apply. For multiline equations, use an environment supported by KaTeX and VS Code's Markdown preview, such as `aligned`, rather than a full LaTeX document environment that KaTeX does not support.
+
+Closing as resolved. If the examples in this issue still fail on v2.1.0 or later, please leave a minimal Markdown sample and the output from `Markdown PDF: Output Diagnostics` — we will reopen and investigate.
+````
+
+和訳(確認用): 「組み込みの数式レンダリングは **v2.1.0**で追加されました。数式の内容は通常のMarkdown強調より先に解析されるため、`$\Phi_i$`や`$$\sum_{i=1}^{n} x_i$$`内のアンダースコアは`<em>`タグにならず、KaTeXへ渡されます。外部MathJaxや追加のエスケープは不要です。KaTeX自体の構文と制約は適用されるため、複数行の式には、KaTeXやVS Codeプレビューが対応する`aligned`などを使用してください。解決済みとしてクローズします。v2.1.0以降でも本issueの例が失敗する場合は、最小構成のMarkdownと診断出力をコメントしてください。」
+
+##### [#179](https://github.com/yzane/vscode-markdown-pdf/issues/179) — 旧MathJax回避策で長い式が失敗
+
+````markdown
+Built-in math rendering was added in **v2.1.0**, so formulas are rendered directly with KaTeX during Markdown conversion. The old workaround of injecting external MathJax scripts into the export template is no longer needed and is not the supported rendering path.
+
+The long expression in the original report is only available as an image, so its exact source cannot be retested from this issue. Closing the original lack-of-support report as resolved. If the expression still fails on v2.1.0 or later, please paste the formula as text with a minimal Markdown example and include the output from `Markdown PDF: Output Diagnostics` — we will reopen and investigate.
+````
+
+和訳(確認用): 「組み込みの数式レンダリングは **v2.1.0**で追加され、Markdown変換時にKaTeXで直接レンダリングされます。エクスポートテンプレートへ外部MathJaxを挿入する旧回避策は不要で、現在の正式な描画経路ではありません。元の長い式は画像でのみ掲載されているため、issueから正確な式を再検証できません。元の未対応報告は解決済みとしてクローズします。v2.1.0以降でも失敗する場合は、式をテキストで含む最小構成のMarkdownと診断出力をコメントしてください。こちらで再オープンして調査します。」
+
+##### [#205](https://github.com/yzane/vscode-markdown-pdf/issues/205) — 下付き文字の`_`が強調タグへ変換される問題
+
+````markdown
+Built-in math rendering was added in **v2.1.0**. Math is now parsed before normal Markdown emphasis, and the expression from this issue, `$$y'\Big|_{x=x_0}$$`, is passed to KaTeX without the underscores being converted to `<em>` tags.
+
+Closing as resolved. Please upgrade to v2.1.0 or later. If this expression still fails on the latest version, please leave a minimal Markdown example and the output from `Markdown PDF: Output Diagnostics` — we will reopen and investigate.
+````
+
+和訳(確認用): 「組み込みの数式レンダリングは **v2.1.0**で追加されました。数式は通常のMarkdown強調より先に解析されるため、本issueの`$$y'\Big|_{x=x_0}$$`は、アンダースコアが`<em>`タグへ変換されることなくKaTeXへ渡されます。解決済みとしてクローズします。最新版でも失敗する場合は、最小構成のMarkdownと診断出力をコメントしてください。」
+
+##### [#212](https://github.com/yzane/vscode-markdown-pdf/issues/212) — 外部MathJax回避策とインライン／ブロック数式
+
+````markdown
+Built-in math rendering was added in **v2.1.0**. Both inline math (`$...$` and `\(...\)`) and display math (`$$...$$` and `\[...\]`) are rendered with KaTeX during conversion.
+
+The external MathJax script and template changes discussed in the comments are no longer necessary. Closing the original math-support request as completed. If either inline or display math still fails on v2.1.0 or later, please leave a minimal example and the output from `Markdown PDF: Output Diagnostics` — we will reopen and investigate.
+````
+
+和訳(確認用): 「組み込みの数式レンダリングは **v2.1.0**で追加されました。インライン数式（`$...$`と`\(...\)`）とディスプレイ数式（`$$...$$`と`\[...\]`）の両方を変換時にKaTeXでレンダリングします。コメントで紹介された外部MathJaxやテンプレート変更は不要です。元の数式対応要望は完了としてクローズします。v2.1.0以降でもいずれかが失敗する場合は、最小構成の例と診断出力をコメントしてください。」
+
+##### [#221](https://github.com/yzane/vscode-markdown-pdf/issues/221) — `*`と`_`のMarkdown強調への誤変換
+
+````markdown
+Built-in math rendering was added in **v2.1.0**. Math content is tokenized before Markdown emphasis, so the `*` and `_` characters in expressions such as `$x^\*(\boldsymbol{b}) = a^\*$` are handled as math content instead of producing `<em>` tags.
+
+The previous escaping and external-script workarounds are no longer required. Closing as resolved. If the expression still fails on v2.1.0 or later, please leave a minimal Markdown example and the output from `Markdown PDF: Output Diagnostics` — we will reopen and investigate.
+````
+
+和訳(確認用): 「組み込みの数式レンダリングは **v2.1.0**で追加されました。数式の内容はMarkdown強調より先にトークン化されるため、`$x^\*(\boldsymbol{b}) = a^\*$`のような式に含まれる`*`や`_`は、`<em>`タグを生成せず数式として処理されます。従来のエスケープや外部スクリプトによる回避策は不要です。解決済みとしてクローズします。最新版でも失敗する場合は、最小構成のMarkdownと診断出力をコメントしてください。」
+
+##### [#237](https://github.com/yzane/vscode-markdown-pdf/issues/237) — 単一ドル記号のインライン数式
+
+````markdown
+Built-in math rendering was added in **v2.1.0**. Single-dollar inline expressions and double-dollar display expressions are both supported, and the example syntax in this issue is passed directly to KaTeX.
+
+The external MathJax and template-injection workarounds discussed in the comments are no longer necessary. Closing as resolved. If this expression renders differently from VS Code's Markdown preview on v2.1.0 or later, please leave a minimal example and the output from `Markdown PDF: Output Diagnostics` — we will reopen and investigate.
+````
+
+和訳(確認用): 「組み込みの数式レンダリングは **v2.1.0**で追加されました。単一ドル記号によるインライン数式と、二重ドル記号によるディスプレイ数式の両方に対応し、本issueの構文はKaTeXへ直接渡されます。コメントにある外部MathJaxやテンプレートへのスクリプト挿入は不要です。解決済みとしてクローズします。v2.1.0以降でVS CodeのMarkdownプレビューと異なる結果になる場合は、最小構成の例と診断出力をコメントしてください。」
+
+##### [#322](https://github.com/yzane/vscode-markdown-pdf/issues/322) — 複数行数式とバックスラッシュの追加エスケープ
+
+````markdown
+Built-in math rendering was added in **v2.1.0**. Math content is now passed directly to KaTeX before normal Markdown processing, including multiline environments supported by KaTeX. You no longer need to inject MathJax or add an extra escaping layer to every backslash; use the normal KaTeX/TeX syntax required by the expression itself.
+
+Closing the original rendering issue as resolved. If a multiline expression that works in VS Code's Markdown preview still fails on v2.1.0 or later, please leave a minimal Markdown example and the output from `Markdown PDF: Output Diagnostics` — we will reopen and investigate.
+````
+
+和訳(確認用): 「組み込みの数式レンダリングは **v2.1.0**で追加されました。KaTeXが対応する複数行環境を含め、数式は通常のMarkdown処理より先にKaTeXへ直接渡されます。MathJaxの挿入や、すべてのバックスラッシュへの追加のエスケープは不要です。式自体に必要な通常のKaTeX／TeX構文を使用してください。元の描画問題は解決済みとしてクローズします。VS Codeプレビューでは動く複数行式がv2.1.0以降でも失敗する場合は、最小構成のMarkdownと診断出力をコメントしてください。」
+
+##### [#333](https://github.com/yzane/vscode-markdown-pdf/issues/333) — `cases`・配列内の改行と記号の破損
+
+````markdown
+Built-in math rendering was added in **v2.1.0**. Math content is parsed before normal Markdown transformations, so TeX constructs used by supported environments — including `\\` line breaks, `&` alignment markers, and `_` subscripts — are passed to KaTeX instead of being changed into `<br>` or `<em>` HTML.
+
+The custom DOM-rewrite scripts and template changes discussed in the comments are no longer necessary. Closing as resolved. If a `cases`, `array`, or other KaTeX-supported environment still fails on v2.1.0 or later, please leave a minimal Markdown example and the output from `Markdown PDF: Output Diagnostics` — we will reopen and investigate.
+````
+
+和訳(確認用): 「組み込みの数式レンダリングは **v2.1.0**で追加されました。数式は通常のMarkdown変換より先に解析されるため、対応環境で使用する`\\`の改行、`&`の位置合わせ、`_`の下付き文字は、`<br>`や`<em>`へ変換されずKaTeXへ渡されます。コメントで紹介されたDOM書き換えスクリプトやテンプレート変更は不要です。解決済みとしてクローズします。`cases`、`array`などKaTeX対応環境が最新版でも失敗する場合は、最小構成のMarkdownと診断出力をコメントしてください。」
+
+##### [#355](https://github.com/yzane/vscode-markdown-pdf/issues/355) — オフライン環境での数式レンダリング
+
+````markdown
+Built-in math rendering was added in **v2.1.0**. The earlier comments stating that Markdown PDF did not support math and required Pandoc or a remote MathJax script are now outdated.
+
+Markdown PDF renders math with its bundled KaTeX integration during conversion. The required KaTeX CSS and fonts are included in the generated output, so math rendering does not require access to a CDN or other external network service. This also works in an offline or restricted private-network environment.
+
+Closing the original lack-of-support request as resolved. If math still fails on v2.1.0 or later, please leave a minimal example and the output from `Markdown PDF: Output Diagnostics` — we will reopen and investigate.
+````
+
+和訳(確認用): 「組み込みの数式レンダリングは **v2.1.0**で追加されました。Markdown PDFは数式未対応でPandocや外部MathJaxが必要という以前のコメントは、現在では古い情報です。変換時に同梱のKaTeX連携で数式をレンダリングし、必要なCSSとフォントも生成物へ含まれるため、CDNなどの外部ネットワークへ接続する必要はありません。オフライン環境や通信が制限された社内ネットワークでも利用できます。元の未対応要望は解決済みとしてクローズします。最新版でも失敗する場合は、最小構成の例と診断出力をコメントしてください。」
+
+##### [#395](https://github.com/yzane/vscode-markdown-pdf/issues/395) — 外部MathJax記述によるGitHub表示への影響
+
+````markdown
+Built-in math rendering was added in **v2.1.0** using the same KaTeX engine as VS Code's built-in Markdown preview. External MathJax `<script>` elements no longer need to be added to the Markdown file or export template.
+
+Keeping those scripts out of the Markdown also avoids the GitHub-rendering problem described in the last comment. Closing as resolved. If a formula that works in VS Code's Markdown preview still fails during export on v2.1.0 or later, please leave a minimal example and the output from `Markdown PDF: Output Diagnostics` — we will reopen and investigate.
+````
+
+和訳(確認用): 「VS Code組み込みMarkdownプレビューと同じKaTeXエンジンを使用する数式レンダリングが **v2.1.0**で追加されました。Markdownファイルやエクスポートテンプレートへ外部MathJaxの`<script>`要素を追加する必要はありません。スクリプトをMarkdownへ記述しないため、最後のコメントにあるGitHub上の表示問題も避けられます。解決済みとしてクローズします。VS Codeプレビューで動く式がv2.1.0以降のエクスポートで失敗する場合は、最小構成の例と診断出力をコメントしてください。」
+
+##### [#419](https://github.com/yzane/vscode-markdown-pdf/issues/419) — `\,`・`\;`の数式用空白
+
+````markdown
+Built-in math rendering was added in **v2.1.0**. The expression from this issue, including the `\,` and `\;` spacing commands, is passed directly to KaTeX, where those commands are rendered as mathematical spacing rather than literal commas or semicolons.
+
+Closing as resolved. Please upgrade to v2.1.0 or later. If the expression still renders incorrectly on the latest version, please leave a minimal Markdown example and the output from `Markdown PDF: Output Diagnostics` — we will reopen and investigate.
+````
+
+和訳(確認用): 「組み込みの数式レンダリングは **v2.1.0**で追加されました。本issueの式に含まれる`\,`と`\;`はKaTeXへ直接渡され、カンマやセミコロンの文字ではなく数式用の空白としてレンダリングされます。解決済みとしてクローズします。最新版でも正しく表示されない場合は、最小構成のMarkdownと診断出力をコメントしてください。」
+
+### B-2. 個別返信(完全解消・10件)
+
+#### [#30](https://github.com/yzane/vscode-markdown-pdf/issues/30) — Mermaid 対応(元の機能要望は1.4.0で解消、後続の個別不具合報告あり)
+
+````markdown
+The original feature request — built-in Mermaid diagram support for Markdown PDF exports — was implemented in **v1.4.0** and remains supported. A separate Mermaid preview extension is not required for Markdown PDF exports.
+
+Some later comments report more specific rendering failures on v1.x, such as raw code or a syntax error. Those are narrower compatibility/rendering issues rather than the absence of Mermaid support itself. The export browser handling has also changed substantially in v2.x, and fenced `mermaid` blocks are covered by the current implementation and tests.
+
+Closing this original feature request as completed. If a minimal fenced `mermaid` block still fails on **v2.2.0 or later**, please leave a comment with the diagram source and the output from `Markdown PDF: Output Diagnostics` — we'll reopen and investigate.
+````
+
+和訳(確認用): 「元の機能要望である『Markdown PDFのエクスポートに組み込みのMermaid図対応を追加してほしい』という点は、**v1.4.0**で実装され、現在もサポートされています。Markdown PDFでエクスポートするために、別のMermaidプレビュー拡張機能をインストールする必要はありません。
+
+その後のコメントには、生コードのまま出力される、構文エラーになるといったv1.xでの具体的な描画不具合が報告されています。これらはMermaid対応自体が存在しないという問題ではなく、より限定的な互換性・描画上の問題です。また、v2.xではエクスポートに使用するブラウザの処理も大きく変更されており、現在の実装とテストでは、`mermaid`フェンスコードブロックを対象としています。
+
+元の機能要望は完了しているため、本issueをクローズします。**v2.2.0以降**でも最小構成の`mermaid`フェンスコードブロックが失敗する場合は、図のソースと`Markdown PDF: Output Diagnostics`の出力を添えてコメントしてください。こちらで再オープンして調査します。」
+
+#### [#72](https://github.com/yzane/vscode-markdown-pdf/issues/72) — `markdown-it-container`対応(1.1.0で解消、CSSとJavaScriptレンダラーについて注記あり)
+
+````markdown
+Support for `markdown-it-container` was added in **v1.1.0** and remains available. For example:
+
+```text
+::: warning
+Some warning
+:::
+```
+
+is rendered as `<div class="warning">...</div>`.
+
+The container syntax only adds the CSS class; it does not provide a default visual style. This explains the later reports where the content appeared but had no styling. Add a stylesheet through `markdown-pdf.styles` and define the class there, as shown in the README's "Container" section.
+
+The later request for loading a configurable JavaScript renderer is not supported and is not planned, because executing workspace-provided JavaScript would introduce an arbitrary-code-execution risk. Container presentation should be customized through `markdown-pdf.styles`.
+
+Closing the original container-support request as completed. If the container markup itself is not generated on v2.2.0 or later, please leave a comment with a minimal example and the output from `Markdown PDF: Output Diagnostics` — we'll reopen and investigate.
+````
+
+和訳(確認用): 「`markdown-it-container`対応は**v1.1.0**で追加され、現在も利用できます。例えば`::: warning … :::`は`<div class="warning">...</div>`として出力されます。
+
+コンテナー構文はCSSクラスを追加するだけで、既定の見た目は提供しません。そのため、後続コメントで報告された『内容は表示されるがスタイルが付かない』という動作になります。READMEの「Container」セクションにある例のように、`markdown-pdf.styles`でスタイルシートを指定し、その中でクラスを定義してください。
+
+後から要望された、設定可能なJavaScriptレンダラーの読み込みには対応しておらず、実装予定もありません。ワークスペースから提供されたJavaScriptを実行すると、任意コード実行のリスクが生じるためです。コンテナーの見た目は`markdown-pdf.styles`でカスタマイズしてください。
+
+元のコンテナー対応要望は完了しているためクローズします。v2.2.0以降でコンテナーのHTML自体が生成されない場合は、最小構成の例と`Markdown PDF: Output Diagnostics`の出力を添えてコメントしてください。こちらで再オープンして調査します。」
+
+#### [#97](https://github.com/yzane/vscode-markdown-pdf/issues/97) — Linuxでの`No usable sandbox!`起動失敗(1.4.3で機能上解消、セキュリティ上の制約あり)
+
+> **別課題として残すセキュリティ強化(GitHub issue未作成・Wave 1の58件には含めない):** 現行コードはシステムブラウザを選択した場合も常に`--no-sandbox --disable-setuid-sandbox`を指定する。通常はsandboxを有効にして起動し、対応できない環境だけ明示的なオプトインで無効化する方針を検討する。自動的なunsandboxed再試行は行わず、Linuxのuser namespace／SUID sandbox／AppArmor、WSL、コンテナーの環境差を診断・案内できるようにする。既定動作・診断表示・設定のWorkspace Trust制約・各環境のテストと文書化を含むコード変更が必要。
+
+````markdown
+The reported `No usable sandbox!` startup failure was functionally resolved in **v1.4.3** by launching Chromium with `--no-sandbox --disable-setuid-sandbox`.
+
+Please note that this disables Chromium's process sandbox. Puppeteer strongly discourages running without a sandbox, so Markdown files and referenced resources should be trusted before export. The current v2.x browser resolver may select an installed system browser, but the same launch flags are still applied.
+
+Closing the reported startup failure as resolved. We will consider a safer sandbox-aware launch policy as separate security-hardening work.
+````
+
+和訳(確認用): 「報告された`No usable sandbox!`起動エラーは、Chromiumを`--no-sandbox --disable-setuid-sandbox`で起動することで、**v1.4.3**において機能上は解消しました。
+
+ただし、この設定はChromiumのプロセスsandboxを無効にします。Puppeteerはsandboxなしでの実行を強く非推奨としているため、信頼できるMarkdownファイルと参照リソースだけをエクスポートしてください。現行v2.xではインストール済みのシステムブラウザが選択される場合がありますが、同じ起動オプションが引き続き適用されます。
+
+報告された起動エラーは解消済みとしてクローズします。より安全なsandbox対応の起動方針は、別のセキュリティ強化課題として検討します。」
+
+#### [#160](https://github.com/yzane/vscode-markdown-pdf/issues/160) — WSLでの`No usable sandbox!`起動失敗(1.4.3で機能上解消、セキュリティ上の制約あり)
+
+> セキュリティ強化課題は #97 の記載と共通で扱う。新たなGitHub issueは作成せず、Wave 1の58件にも追加しない。
+
+````markdown
+The reported WSL `No usable sandbox!` startup failure was functionally resolved in **v1.4.3** by launching Chromium with `--no-sandbox --disable-setuid-sandbox`.
+
+Please note that this disables Chromium's process sandbox. Puppeteer strongly discourages running without a sandbox, so Markdown files and referenced resources should be trusted before export. The current v2.x browser resolver may select an installed system browser, but the same launch flags are still applied.
+
+Closing the reported startup failure as resolved. We will consider a safer sandbox-aware launch policy as separate security-hardening work.
+````
+
+和訳(確認用): 「WSLで報告された`No usable sandbox!`起動エラーは、Chromiumを`--no-sandbox --disable-setuid-sandbox`で起動することで、**v1.4.3**において機能上は解消しました。
+
+ただし、この設定はChromiumのプロセスsandboxを無効にします。Puppeteerはsandboxなしでの実行を強く非推奨としているため、信頼できるMarkdownファイルと参照リソースだけをエクスポートしてください。現行v2.xではインストール済みのシステムブラウザが選択される場合がありますが、同じ起動オプションが引き続き適用されます。
+
+報告された起動エラーは解消済みとしてクローズします。より安全なsandbox対応の起動方針は、別のセキュリティ強化課題として検討します。」
+
+#### [#124](https://github.com/yzane/vscode-markdown-pdf/issues/124) — バックスラッシュが円記号として表示される問題(1.4.4で解消)
+
+````markdown
+This was fixed in **v1.4.4** by moving Meiryo to the end of the default font-family list, preventing backslashes from being displayed as yen signs in non-Japanese text. The current default stylesheet retains this font order.
+
+Closing as resolved. If it still occurs on the latest version, please leave a comment and we'll reopen.
+````
+
+和訳(確認用): 「本件は、Meiryoを既定のfont-familyリストの末尾へ移動し、日本語以外のテキストでバックスラッシュが円記号として表示されないようにすることで、**v1.4.4**において修正しました。現行の既定スタイルシートでも、このフォント順を維持しています。
+
+解決済みとしてクローズします。最新版でも発生する場合はコメントでお知らせください — こちらで再オープンします。」
+
+#### [#148](https://github.com/yzane/vscode-markdown-pdf/issues/148) — 韓国語が正しく表示されない問題(1.4.4で解消)
+
+````markdown
+This was fixed in **v1.4.4** by updating the default font fallback order, including moving Meiryo to the end of the list. This allows Korean text to use an appropriate system font instead of an incompatible fallback. The current default stylesheet retains this font order.
+
+Closing as resolved. If Korean text is still rendered incorrectly on the latest version, please leave a comment and we'll reopen.
+````
+
+和訳(確認用): 「本件は、Meiryoをリストの末尾へ移動するなど既定のフォントフォールバック順を更新することで、**v1.4.4**において修正しました。これにより、韓国語テキストでは互換性のないフォールバックではなく、適切なシステムフォントが使用されます。現行の既定スタイルシートでも、このフォント順を維持しています。
+
+解決済みとしてクローズします。最新版でも韓国語テキストが正しく表示されない場合はコメントでお知らせください — こちらで再オープンします。」
+
+#### [#178](https://github.com/yzane/vscode-markdown-pdf/issues/178) — Pythonのタプル式がincludeパスと誤認識される問題(1.4.3で解消)
+
+````markdown
+This was fixed in **v1.4.3** by tightening the Markdown include matching rules, so Python tuple expressions such as `(1,0,0,0)` are no longer interpreted as file paths.
+
+The current implementation only recognizes explicit `:[label](path.ext)` include directives and preserves content inside fenced and inline code blocks.
+
+Closing as resolved. If it still occurs on the latest version, please leave a comment and we'll reopen.
+````
+
+和訳(確認用): 「本件はMarkdownのinclude判定を厳密化し、`(1,0,0,0)`のようなPythonのタプル式がファイルパスとして解釈されないようにすることで、**v1.4.3**において修正しました。
+
+現行実装では、明示的な`:[label](path.ext)`形式だけをincludeとして認識し、フェンスコードブロック内とインラインコード内の内容はそのまま保持します。
+
+解決済みとしてクローズします。最新版でも発生する場合はコメントでお知らせください — こちらで再オープンします。」
 
 #### [#341](https://github.com/yzane/vscode-markdown-pdf/issues/341) — 古い Chromium(報告者: yhatt)
 
@@ -286,9 +549,28 @@ If closing, please frame it as: fenced ```plantuml now supports gantt; bare non-
 
 ---
 
-## D. 解消見込み — ソフトクローズ(7件)
+## D. 解消見込み — ソフトクローズ(8件)
 
 > **2026-08-08 方針変更:** 当初は「再確認依頼 → 返答待ち → クローズ」の 2 段階としていたが、報告からの経過年数を踏まえ返答は見込めないため、**「説明付きでクローズし、再発時の窓口(コメント)を明示する」ソフトクローズ**に切り替えた。メンテナがクローズした issue は報告者には再オープンできないため、文面は「reopen してください」ではなく「コメントでお知らせください(こちらで再オープンします)」とする。
+
+- **[#68](https://github.com/yzane/vscode-markdown-pdf/issues/68)** — マルチルートワークスペースで `markdown-pdf.styles` の相対パスが解決されない。CHANGELOG では v1.0.3 で対応済みとされているが、報告者は v1.0.3 への更新後も「still broken」と回答しており、**v1.0.3 で完全解消したとは判断できない**。v1.0.3 で追加されたのは `markdown-pdf.stylesRelativePathFile`(既定 `false`)であり、現行 v2.2.0 のパス解決は `false` なら対象ファイルを含むワークスペースフォルダー基準、`true` なら Markdown ファイル基準、ワークスペース外なら Markdown ファイル基準となる。現在の単体テストはこの3分岐を検証しているが、元報告と同じ2ルート構成を Extension Host 上でエンドツーエンド検証していない。2021年の「`stylesRelativePathFile: true` で動作した」という別ユーザーの報告も、提示された `.code-workspace` は1フォルダー構成であり、元のマルチルート再現条件を解消した証拠にはならない。このため「修正済み」ではなく、経過年数を踏まえて下記の説明付きでソフトクローズする。
+
+  **残るマルチルート対応の課題:**
+
+  1. `markdown-pdf.styles`、`markdown-pdf.stylesRelativePathFile`、出力先関連設定などは `resource` スコープではなく、マルチルート内でフォルダーごとに値を分けられない。
+  2. CSS 読み込み・相対パス解決・出力先計算などの設定取得が対象 Markdown の URI でスコープされていない。設定を `resource` スコープ化する場合は、これらの取得処理も URI 対応が必要。
+  3. 現在の単体テストは選択済みのワークスペースパスを受け取る下位処理のみを検証しており、2ルートの Extension Host で `getWorkspaceFolder(resource)` からエクスポートまでを確認する統合テストがない。
+  4. convert-on-save は保存された `TextDocument` を使わずアクティブエディターを参照するため、複数フォルダー・複数エディターでは別ファイルを対象にする可能性がある。
+
+  ````markdown
+  Thanks for the follow-up. You were right that v1.0.3 did not make this work unconditionally: it added `markdown-pdf.stylesRelativePathFile` (default: `false`). On current v2.x versions, relative stylesheet paths are resolved from the containing workspace folder by default; set `"markdown-pdf.stylesRelativePathFile": true` to resolve them from the Markdown file instead.
+
+  The current resolver and unit tests cover both modes, but we have not re-verified the original two-root scenario end to end. Broader multi-root work also remains, including folder-specific settings and making convert-on-save consistently use the saved document's resource.
+
+  Given the age of the report, I'm soft-closing it rather than marking it fixed. If it still reproduces on v2.2.0 or later, please comment with the `.code-workspace` folder layout, the relevant settings, and the Markdown/CSS file locations — we'll reopen and investigate.
+  ````
+
+  和訳(確認用): 「その後のご報告ありがとうございます。v1.0.3 で無条件に動作するようになったわけではない、というご指摘はそのとおりです。v1.0.3 では `markdown-pdf.stylesRelativePathFile`(既定値: `false`)が追加されました。現行 v2.x では、相対スタイルシートパスは既定で対象ファイルを含むワークスペースフォルダーを基準に解決されます。Markdown ファイルを基準にする場合は `"markdown-pdf.stylesRelativePathFile": true` を設定してください。現在のリゾルバーと単体テストは両方のモードを対象にしていますが、元報告と同じ2ルート構成をエンドツーエンドでは再検証できていません。また、フォルダー別設定や convert-on-save が保存されたドキュメントのリソースを確実に使うようにすることなど、より広いマルチルート対応も残っています。報告から時間が経っているため、修正済みとはせずソフトクローズします。v2.2.0 以降でも再現する場合は、`.code-workspace` のフォルダー構成、関連設定、Markdown/CSS ファイルの配置をコメントしてください — 再オープンして調査します。」
 
 - **[#302](https://github.com/yzane/vscode-markdown-pdf/issues/302)** — VS Code Insiders で「Installing Chromium」がハング。2.0/2.1 のリゾルバ(システムブラウザ優先 + 最新ダウンロード + フォールバック)で実質解消の可能性が高い。可視化(「Markdown PDF」出力チャネル+「Output Diagnostics」コマンド)は **v2.2.0(2026-07-28)で出荷済み**(2026-08-08 更新。旧記載「develop で未リリース」の条件が成立)。確度 ~60% のため「fixed」とは断定せず、下記返信でソフトクローズする(再発時は診断コマンド出力を添えたコメントを依頼し、来たら再オープンして調査)。
 
@@ -424,24 +706,16 @@ Please upgrade to v2.1.0 or later. Closing as resolved — if it still reproduce
 
 > 各 issue の報告/要望の中身を1行で要約(出典: 各 issue 本文+コメントの検証結果)。判定・返信文は上の A〜E / 番外を参照。
 
-### A. 今すぐクローズ(A-1: 完全解消 11件 / A-2: stale 1件)
+### A. 今すぐクローズ(A-1: 完全解消 3件 / A-2: stale 1件)
 
 | # | 依頼内容(報告/要望) |
 |---|---|
-| [#30](https://github.com/yzane/vscode-markdown-pdf/issues/30) | Mermaid 図のレンダリングをサポートしてほしい(初期の機能要望)。 |
-| [#68](https://github.com/yzane/vscode-markdown-pdf/issues/68) | マルチルートワークスペースで `markdown-pdf.styles` の相対パスが解決されない。 |
-| [#72](https://github.com/yzane/vscode-markdown-pdf/issues/72) | markdown-it-container(`::: 名前` 記法)をサポートしてほしい。 |
 | [#92](https://github.com/yzane/vscode-markdown-pdf/issues/92) | コードブロックに埋め込んだ PlantUML が図として描画されない。 |
-| [#97](https://github.com/yzane/vscode-markdown-pdf/issues/97) | CentOS7 等で「Failed to launch chrome!(No usable sandbox)」となり起動できない。 |
-| [#124](https://github.com/yzane/vscode-markdown-pdf/issues/124) | Meiryo フォントの影響でバックスラッシュ `\` が円記号 `¥` で表示される。 |
-| [#148](https://github.com/yzane/vscode-markdown-pdf/issues/148) | 韓国語(한글)が PDF で正しく印刷されない。 |
-| [#160](https://github.com/yzane/vscode-markdown-pdf/issues/160) | WSL で「Failed to launch chrome(No usable sandbox)」となり変換できない。 |
 | [#162](https://github.com/yzane/vscode-markdown-pdf/issues/162) | 3連バッククォートのコードブロック内に書いた PlantUML を PDF が無視する。 |
-| [#178](https://github.com/yzane/vscode-markdown-pdf/issues/178) | Python コード中の `(1,0,0,0)` が include のファイルパスと誤認識されエラーになる。 |
 | [#264](https://github.com/yzane/vscode-markdown-pdf/issues/264) | インストール後に VS Code の全パネル/ウィンドウが消える。 |
 | [#389](https://github.com/yzane/vscode-markdown-pdf/issues/389) | 言語指定 plantuml のコードブロックの後に `@startuml` を書くとコードブロック扱いで描画されない。 |
 
-### B. 返信付きクローズ(B-1/B-2: 完全解消 18件 / B-3: 重複クローズ 1件)
+### B. 返信付きクローズ(B-1/B-2: 完全解消 25件 / B-3: 重複クローズ 1件)
 
 | # | 依頼内容(報告/要望) |
 |---|---|
@@ -460,6 +734,13 @@ Please upgrade to v2.1.0 or later. Closing as resolved — if it still reproduce
 | [#355](https://github.com/yzane/vscode-markdown-pdf/issues/355) | 数式が全く変換されない(Tex/KaTeX/MathJax 非対応との指摘)。 |
 | [#395](https://github.com/yzane/vscode-markdown-pdf/issues/395) | プレビューでは認識される数式が PDF エクスポートで認識されない。 |
 | [#419](https://github.com/yzane/vscode-markdown-pdf/issues/419) | `$ ... \, \; ... $`(薄スペース)が正しく描画されない。 |
+| [#30](https://github.com/yzane/vscode-markdown-pdf/issues/30) | Mermaid 図のレンダリングをサポートしてほしい(初期の機能要望。v1.4.0で実装済みだが、後続の描画失敗報告と区別する専用返信付きでクローズ)。 |
+| [#72](https://github.com/yzane/vscode-markdown-pdf/issues/72) | markdown-it-container(`::: 名前`記法)をサポートしてほしい(v1.1.0で実装済み。CSS未指定では無装飾となり、任意JavaScriptレンダラーはセキュリティ上採用しない旨を専用返信で説明)。 |
+| [#97](https://github.com/yzane/vscode-markdown-pdf/issues/97) | CentOS7等で「Failed to launch chrome!(No usable sandbox)」となる(v1.4.3で機能上解消。sandbox無効化の制約と、GitHub issue未作成の別セキュリティ強化課題を専用返信で説明)。 |
+| [#160](https://github.com/yzane/vscode-markdown-pdf/issues/160) | WSLで「Failed to launch chrome(No usable sandbox)」となる(v1.4.3で機能上解消。#97と同じsandbox無効化の制約をWSL向けに説明し、セキュリティ強化課題は#97と共通で扱う)。 |
+| [#124](https://github.com/yzane/vscode-markdown-pdf/issues/124) | Meiryoフォントの影響でバックスラッシュ`\`が円記号`¥`で表示される(v1.4.4でMeiryoを既定フォントリストの末尾へ移動して解消したことを専用返信で説明)。 |
+| [#148](https://github.com/yzane/vscode-markdown-pdf/issues/148) | 韓国語(한글)がPDFで正しく印刷されない(v1.4.4で既定のフォントフォールバック順を更新して解消したことを専用返信で説明)。 |
+| [#178](https://github.com/yzane/vscode-markdown-pdf/issues/178) | Pythonコード中の`(1,0,0,0)`がincludeのファイルパスと誤認識される(v1.4.3でinclude判定を厳密化し、現行実装ではコード領域も保護していることを専用返信で説明)。 |
 | [#341](https://github.com/yzane/vscode-markdown-pdf/issues/341) | 初期セットアップで入る Chromium が古く(80系)セキュリティ懸念。最新化と自動DL無効化の要望。 |
 | [#67](https://github.com/yzane/vscode-markdown-pdf/issues/67) | `markdown-pdf.styles` にオンライン(https)CSS を指定できるようにしてほしい。 |
 | [#125](https://github.com/yzane/vscode-markdown-pdf/issues/125) | ARM64 環境で「Unterminated quoted string」等により Chromium が起動できない。 |
@@ -477,6 +758,7 @@ Please upgrade to v2.1.0 or later. Closing as resolved — if it still reproduce
 
 | # | 依頼内容(報告/要望) |
 |---|---|
+| [#68](https://github.com/yzane/vscode-markdown-pdf/issues/68) | マルチルートワークスペースで `markdown-pdf.styles` の相対パスが解決されない(v1.0.3 更新後も未解消との報告あり。現行実装も元の2ルート構成は未追試で、フォルダー別設定・convert-on-save などの残課題があるためソフトクローズ)。 |
 | [#302](https://github.com/yzane/vscode-markdown-pdf/issues/302) | VS Code Insiders で「Installing Chromium」がハングして進まない。 |
 | [#422](https://github.com/yzane/vscode-markdown-pdf/issues/422) | 自動DL Chromium だと mermaid が誤描画され、実 Chrome を指定すると直る(README 注意喚起の提案)。 |
 | [#312](https://github.com/yzane/vscode-markdown-pdf/issues/312) | 既定の mermaidServer URL が解決しなくなった(mermaid 10.0.0 の ESM 化)。 |
