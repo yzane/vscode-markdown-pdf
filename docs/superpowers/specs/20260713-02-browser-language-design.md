@@ -2,6 +2,18 @@
 
 > 改訂 (2026-07-13): Codex レビューを反映。戻り値型の矛盾を解消(`BrowserLocaleResolution` に統一)、入力型を `unknown` に拡大、許可パターンの位置づけを「安全文字検査」に訂正、適用範囲が pdf/png/jpeg のみである事実(HTML 出力は Chromium を起動しない)を明記、launchOptions 組み立ての純粋関数化を追加。
 
+## 対応進捗
+
+> 完了した項目にチェックを入れ、末尾に完了日を追記する。次の対象 = 最初の未チェック項目。
+
+- [x] spec 作成+Codex レビュー反映(`feature/pr-wave1-b-specs`、最終 9df81a7)
+- [x] 実装 plan 作成([20260713-02-browser-language.md](../plans/20260713-02-browser-language.md))
+- [ ] 実装(plan の手順に従う)
+- [ ] テスト・検証(plan の検証手順)
+- [ ] CHANGELOG 追記
+- [ ] develop マージ(**要ユーザー承認**)
+- [ ] [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267)/[#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) へ返信+クローズ([pr-triage-wave1.md](../../pr-triage-wave1.md) フェーズ4)
+
 ## 背景・目的
 
 オープンPR棚卸し([pr-triage-wave1.md](../../pr-triage-wave1.md) B-3)で、[#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) と [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) を「1 機能に統合して現行 TS で再実装」と決定した。

@@ -8,6 +8,18 @@
 >
 > 改訂 4 (2026-07-13): Codex レビュー(5巡目)を反映。**`resolveHighlightStyle()` の採用条件を `fs.existsSync()` から「通常ファイルであること」へ変更**(判断 6 を新設)。`existsSync` は実在ディレクトリ(`node_modules/highlight.js/styles/base16` は実在する)にも真を返すため、`"base16"` のような値は包含チェックも通過して採用され、`readFile()` が読み取りエラーを握り潰して**ハイライト CSS が空・`tomorrow.css` フォールバックなし・警告なし**という無言の劣化になる。ディレクトリ・非通常ファイル・stat 例外を不存在と同じフォールバック経路へ倒す。
 
+## 対応進捗
+
+> 完了した項目にチェックを入れ、末尾に完了日を追記する。次の対象 = 最初の未チェック項目。
+
+- [x] spec 作成+Codex レビュー反映(`feature/pr-wave1-b-specs`、最終 9df81a7)
+- [x] 実装 plan 作成([20260713-04-per-format-highlight-style.md](../plans/20260713-04-per-format-highlight-style.md))
+- [ ] 実装(plan の手順に従う。`highlightStyleByFormat` 方式)
+- [ ] テスト・検証(plan の検証手順)
+- [ ] CHANGELOG 追記+README Options 追記
+- [ ] develop マージ(**要ユーザー承認**)
+- [ ] [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) へ返信+クローズ([pr-triage-wave1.md](../../pr-triage-wave1.md) フェーズ4)
+
 ## 背景・目的
 
 オープンPR棚卸し([pr-triage-wave1.md](../../pr-triage-wave1.md) B-8)で、[#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) を再実装で採用すると決定した。

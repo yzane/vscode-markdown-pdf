@@ -12,6 +12,18 @@
 >
 > 改訂 6 (2026-07-13): レビュー(6巡目)を反映。(1) **判断 8 の独自 decoder subset を撤回** — 5 種の名前付き参照 + 数値参照だけの自前実装はブラウザの HTML 文字参照解決と等価でなく(`&nbsp;` / `&copy;` / `&colon;` 等の 2000 超の名前付き参照を取りこぼす)、raw HTML の `src` 属性値の解釈を誤る。既に transitive dependency として入っている **`entities` パッケージの `decodeHTMLAttribute()`** を直接 import して使う設計に変更し、`package.json` への **direct dependency 追加**をスコープに含めた。(2) 読み込み後サイズ再確認のテスト記述を修正 — 「`maxFileBytes` / `remainingBytes` を stat 済みサイズより小さく注入」では**読み込み前 precheck で落ちるため post-read 判定に到達できない**。`fs.readFileSync` をスタブして「precheck 通過 → 実 Buffer だけが上限超」を再現する手順に差し替えた(production 側の test seam は追加しない)。
 
+## 対応進捗
+
+> 完了した項目にチェックを入れ、末尾に完了日を追記する。次の対象 = 最初の未チェック項目。
+
+- [x] spec 作成+レビュー反映(6巡。`feature/pr-wave1-b-specs`、最終 9df81a7)
+- [x] 実装 plan 作成([20260713-03-embed-images.md](../plans/20260713-03-embed-images.md))
+- [ ] 実装(plan の手順に従う。`src/embed-images.ts` 分離+`transformInline` 契約拡張)
+- [ ] テスト・検証(plan の検証手順。セキュリティ境界の unit test 含む)
+- [ ] CHANGELOG 追記+README Options 追記
+- [ ] develop マージ(**要ユーザー承認**)
+- [ ] [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) へ返信+クローズ — **md エクスポート不採用の読み替えを明示**([pr-triage-wave1.md](../../pr-triage-wave1.md) フェーズ4)
+
 ## 背景・目的
 
 オープンPR棚卸し([pr-triage-wave1.md](../../pr-triage-wave1.md) B-7)で、[#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) を再実装で採用すると決定した。

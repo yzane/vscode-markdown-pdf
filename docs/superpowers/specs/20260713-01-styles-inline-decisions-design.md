@@ -4,6 +4,19 @@
 >
 > 改訂 2 (2026-07-13): Codex レビュー(2巡目)を反映。欠陥 3 の `=== true` 判定を `buildStyleTags()` 側(utils 層)に置き、設定境界の検証を VS Code モックなしで unit test 可能にした。追加テスト要件の層分け(utils 層でのテスト方法)を明記した。
 
+## 対応進捗
+
+> 完了した項目にチェックを入れ、末尾に完了日を追記する。次の対象 = 最初の未チェック項目。
+
+- [x] spec 作成+Codex レビュー反映(2巡。`feature/pr-wave1-b-specs`、最終 9df81a7)
+- [x] 実装 plan 作成([20260713-01-styles-inline-decisions.md](../plans/20260713-01-styles-inline-decisions.md))
+- [ ] [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) へ develop リターゲット/リベース+必須修正(欠陥1〜3)を依頼
+- [ ] 取り込み(投稿者リベース→レビュー / 反応なければ手動取り込み)— 決定事項 (a)(b) と必須修正を反映
+- [ ] テスト(PR 同梱 unit+本 spec の追加テスト要件)
+- [ ] CHANGELOG 追記
+- [ ] develop マージ(**要ユーザー承認**)
+- [ ] [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) へ返信(手動取り込み時はクローズ)+[#319](https://github.com/yzane/vscode-markdown-pdf/pull/319)/[#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) を返信+クローズ([pr-triage-wave1.md](../../pr-triage-wave1.md) フェーズ2/3)
+
 ## 背景・目的
 
 オープンPR棚卸し([pr-triage-wave1.md](../../pr-triage-wave1.md) B-1)で、[#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) を「マージで採用(再実装しない)」と決定した。#427 は `markdown-pdf.stylesInline`(boolean、既定 `false`)を追加し、有効時に `markdown-pdf.styles` で指定したユーザー CSS を `<link rel="stylesheet">` ではなくファイル内容を読み込んだインライン `<style>` として埋め込む。WSL 上の VS Code から Windows 側ブラウザで HTML を開くと `file:///home/...` の `<link>` が解決できない実問題(および [#319](https://github.com/yzane/vscode-markdown-pdf/pull/319) の要望)を解消する。
