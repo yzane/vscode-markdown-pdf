@@ -5,6 +5,8 @@
 > 改訂 2 (2026-07-13): Codex レビュー(2巡目)を反映。(1) 包含判定を親ディレクトリ成分単位に修正(`..foo.css` のような正当名を誤拒否しない)。(2) `resolveHighlightStyle()` は非 export のため、包含検証のテストは公開 API `buildStyleTags()` 経由で行うと明記(export 化はしない)。(3) 「値の選択(優先順位)」と「選択後のファイル存在フォールバック」が別段階であること — フォーマット指定値が不存在でも `default` / `highlightStyle` へは**戻らず** `tomorrow.css` へ落ちる — を意図的な仕様として明文化し、境界テストを追加。
 >
 > 改訂 3 (2026-07-13): Codex レビュー(3巡目)を反映。`..foo.css` の誤拒否テストは「不存在 → tomorrow で許容」の逃げ道を撤廃し、**一時 baseDir の styles 配下に実ファイルを作成して成功側(その CSS が出力され、警告コールバックが呼ばれない)を確認する**ことを必須化。カバレッジ確認に「c8 の uncovered 一覧に変更行・変更分岐が残っていないこと」を追加(`src/utils.ts` 全体の 80% では新規分岐の網羅を証明できないため)。
+>
+> 改訂 4 (2026-07-13): Codex レビュー(5巡目)を反映。**`resolveHighlightStyle()` の採用条件を `fs.existsSync()` から「通常ファイルであること」へ変更**(判断 6 を新設)。`existsSync` は実在ディレクトリ(`node_modules/highlight.js/styles/base16` は実在する)にも真を返すため、`"base16"` のような値は包含チェックも通過して採用され、`readFile()` が読み取りエラーを握り潰して**ハイライト CSS が空・`tomorrow.css` フォールバックなし・警告なし**という無言の劣化になる。ディレクトリ・非通常ファイル・stat 例外を不存在と同じフォールバック経路へ倒す。
 
 ## 背景・目的
 
@@ -23,6 +25,8 @@
 - [utils.ts](../../../src/utils.ts):
   - `buildStyleTags()` は `highlightStyle` 文字列を受け取り、`resolveHighlightStyle()` がレガシー別名(`LEGACY_HIGHLIGHT_STYLE_ALIASES`)の解決、実ファイル存在確認、不存在時の `tomorrow.css` フォールバックと `onMissingHighlightStyle` コールバック(警告 toast)を担う。
   - **`resolveHighlightStyle()` は値を `path.join(baseDir, 'node_modules', 'highlight.js', 'styles', resolvedStyle)` に連結し、存在すれば採用するだけ**であり、`../../../evil.css` のような値でスタイルディレクトリ外のファイルを `makeCss()` に読み込ませられる。package.json の enum は Settings GUI 上の補助であり実行時を強制しない(settings.json 直接編集で任意値が届く)ため、これは**現行にも存在する弱点**である。
+  - 採用条件が **`fs.existsSync()` のみ**であるため、**実在ディレクトリも「存在する」と判定されて採用される**。`node_modules/highlight.js/styles/base16` は実在するディレクトリであり(既存 enum の `base16/*.css` 群の親)、`"base16"` や `"."` のような値は包含チェック(判断 5)も通過する。採用後、`makeCss()` → `readFile()` は `readFileSync` のディレクトリ読み取りエラーを catch して `logWarn` + `''` を返すため、結果は **`<style>` タグなし(ハイライト CSS が一切当たらない)+ `usedFallback: false` のため `tomorrow.css` へも落ちず警告 toast も出ない**という無言の劣化になる。export 自体は継続する(throw しない)。これも**現行にも存在する弱点**であり、enum のない object 値の導入で到達しやすくなる。
+  - [utils.ts](../../../src/utils.ts) の `buildStyleTags()` は `if (options.highlightStyle)` で空文字を弾いてから `resolveHighlightStyle()` を呼ぶため、空文字がスタイルディレクトリ自身を指す経路には入らない(観察として記録)。
 
 ## 設計判断
 
@@ -66,6 +70,17 @@ enum なしの object 値経由で任意文字列が resolver に届くように
 
 - `base16/zenburn.min.css` のような**正当なサブディレクトリ値は包含チェックを通る**(既存 enum にも含まれる形式)ため、後方互換に影響しない。
 - この検証は既存の string 設定経路にも同時に効く(前述のとおり現行にも存在する弱点の修正であり、意図的な堅牢化として記録する)。
+- 包含判定は `path.resolve` / `path.relative` による**字句的判定**である。`styles/` 配下は npm が配置する拡張機能同梱コンテンツであり、脅威モデル上「利用者の設定値」を境界とみなす。したがって styles ディレクトリ内にシンボリックリンクが仕込まれる想定は置かず、リンク解決(`realpath`)は行わない。
+
+### 判断 6: 採用条件は「存在」ではなく「通常ファイルであること」にする
+
+`fs.existsSync()` はディレクトリにも真を返すため、`"base16"` のような値が包含チェックを通過して採用され、無言でハイライト CSS が失われる(現状節)。採用条件を **`fs.statSync()` の `isFile()`** に変更する:
+
+- **通常ファイル**のときだけ採用する。**ディレクトリ・非通常ファイル(FIFO / デバイス等)・stat 例外(不存在 `ENOENT`、権限 `EACCES`、`NUL` を含む値による `ERR_INVALID_ARG_VALUE` 等)はすべて不存在と同じ扱い**、すなわち `tomorrow.css` + `usedFallback: true`(→ `onMissingHighlightStyle` の警告 toast)にする。
+- **stat 例外を漏らさない**こと。現行の `existsSync` は内部で例外を握り潰して `false` を返すため、単純に `statSync` へ置き換えると `NUL` を含む設定値などで `buildStyleTags()` が throw する退行になる。try/catch(または `throwIfNoEntry: false` + catch)で必ず包む。
+- 判定順序は **包含検証(判断 5)→ stat/`isFile()`**。どちらの不成立も同じフォールバック経路に合流するため利用者からは区別されないが、包含違反の値に対して stat を行わないほうが素直である。
+- `statSync` はシンボリックリンクを追跡するため、styles 配下のリンクが外部の通常ファイルを指す場合は採用される。判断 5 の字句的包含と同じ理由(拡張機能同梱コンテンツを信頼する)で許容する。
+- 戻り値の形・呼び出し側の契約は不変。export は継続し、この分岐で throw しない。
 
 ## スコープ
 
@@ -73,7 +88,7 @@ enum なしの object 値経由で任意文字列が resolver に届くように
 
 - `package.json` に新設定 `markdown-pdf.highlightStyleByFormat` を追加する(既存 `highlightStyle` は無変更)。
 - `src/utils.ts` に設定値解決ヘルパー `resolveHighlightStyleForType()` を追加する。
-- `src/utils.ts` の `resolveHighlightStyle()` にディレクトリ包含検証を追加する(判断 5)。
+- `src/utils.ts` の `resolveHighlightStyle()` にディレクトリ包含検証(判断 5)と通常ファイル判定(判断 6)を追加する。
 - `src/extension.ts` で `type` を `makeHtml()` → `readStyles()` に通し、`readStyles()` で 2 設定からの解決を行う。
 - unit test(下記テスト戦略)。
 
@@ -128,9 +143,9 @@ export function resolveHighlightStyleForType(byFormat: unknown, base: unknown, t
 - いずれでもない(null / undefined / 非 string / 空 object / Array / number / boolean 等)→ `''`。
 - throw しない。object 内の未知キーは無視する(スキーマの `additionalProperties: false` が第一防衛線、実行時は寛容に読む)。
 
-### `resolveHighlightStyle()` の包含検証(`src/utils.ts`)
+### `resolveHighlightStyle()` の包含検証と通常ファイル判定(`src/utils.ts`)
 
-レガシー別名解決後・存在確認前に追加する:
+レガシー別名解決後、`fs.existsSync()` による現行の存在確認を次で置き換える:
 
 ```ts
 const stylesDir = path.join(baseDir, 'node_modules', 'highlight.js', 'styles');
@@ -139,13 +154,30 @@ const relative = path.relative(stylesDir, stylePath);
 const escaped = relative === '..'
   || relative.startsWith('..' + path.sep)
   || path.isAbsolute(relative);
-if (escaped) {
-  // Treat directory escape the same as a missing style: built-in fallback + warning path.
-  return { filename: <tomorrow.css>, requestedStyle, resolvedStyle: 'tomorrow.css', usedFallback: true };
+
+// Treat directory escape, non-regular files, and stat failures the same as a
+// missing style: built-in fallback + warning path. existsSync() also accepts
+// directories (styles/base16 is a real one), which yields empty CSS silently.
+if (!escaped && isRegularFile(stylePath)) {
+  return { filename: stylePath, requestedStyle: highlightStyle, resolvedStyle, usedFallback: resolvedStyle !== highlightStyle };
+}
+return { filename: <tomorrow.css>, requestedStyle: highlightStyle, resolvedStyle: 'tomorrow.css', usedFallback: true };
+```
+
+```ts
+/** Returns true only for an existing regular file; any stat failure counts as missing. */
+function isRegularFile(target: string): boolean {
+  try {
+    return fs.statSync(target).isFile();
+  } catch {
+    // ENOENT / EACCES / ERR_INVALID_ARG_VALUE (e.g. NUL in the value) etc.
+    return false;
+  }
 }
 ```
 
 - 戻り値の形・呼び出し側(`buildStyleTags()` の `onMissingHighlightStyle` 経路)は不変。
+- `isRegularFile()` は本 spec の範囲では `resolveHighlightStyle()` 専用のモジュール内ヘルパーとし、export しない(既存の非 export 契約を維持する)。
 
 ### `type` の受け渡しと解決(`src/extension.ts`)
 
@@ -163,8 +195,8 @@ const highlightStyle = utils.resolveHighlightStyleForType(byFormat, base, type);
 ## エラーハンドリング
 
 - 不正な設定型・未知キー・空 object はすべて `''` 解決 → 既定 `tomorrow.css` にフォールバックし、export は失敗しない。
-- 存在しないスタイル名・**ディレクトリ包含違反**は `resolveHighlightStyle()` が捕捉し、`tomorrow.css` フォールバック + 警告 toast。
-- ヘルパーは throw しない。
+- 存在しないスタイル名・**ディレクトリ包含違反**・**ディレクトリや非通常ファイルを指す値**・**stat 例外**は `resolveHighlightStyle()` が捕捉し、`tomorrow.css` フォールバック + 警告 toast。いずれの場合も export は継続する。
+- ヘルパーは throw しない。`resolveHighlightStyle()` の stat も try/catch で包み、例外を呼び出し側へ漏らさない。
 
 ## テスト戦略
 
@@ -181,6 +213,11 @@ const highlightStyle = utils.resolveHighlightStyleForType(byFormat, base, type);
   - **親成分でない `..` 始まりの正当名(`..foo.css`)は誤拒否されない — 成功側で確認する**: テスト用の一時 baseDir に `node_modules/highlight.js/styles/..foo.css` を**実際に作成**し(`buildStyleTags()` は `baseDir` オプションを取るため一時ディレクトリを指せる)、出力 `<style>` に**その CSS の内容が含まれ**、`onMissingHighlightStyle` が**呼ばれない**ことを確認する。「不存在 → tomorrow」の観察では包含違反による拒否と区別できないため、成功側の確認を必須とする。
   - **正当なサブディレクトリ値 `"base16/zenburn.min.css"` → 従来どおりそのスタイルが解決される**(後方互換)。
   - レガシー別名(`"github-gist.css"` 等)の既存テストが無修正で通る。
+- **通常ファイル判定(判断 6)**。包含検証と同じく **`buildStyleTags()` 経由**で確認する:
+  - **実在ディレクトリを指す値 → tomorrow フォールバック + `onMissingHighlightStyle` 呼び出し**。一時 baseDir に `node_modules/highlight.js/styles/base16/` を**ディレクトリとして作成**し、値 `"base16"` を渡す(現行実装は `existsSync` が真になり包含チェックも通るため、ここが RED になる)。`"."` のようにスタイルディレクトリ自身へ解決される値も同様に tomorrow + 警告。
+  - **stat 例外が漏れない**: `NUL` を含む値(TypeScript ソース上の表現で `"a\0b.css"` — エスケープシーケンス `\0` を含むリテラルとして書き、実行時に NUL 1 バイトを含む文字列になる。**この spec / plan の本文には生の NUL バイトを一切書かない**)で `buildStyleTags()` が **throw せず** tomorrow + 警告になる(`statSync` は `ERR_INVALID_ARG_VALUE` を throw するが `existsSync` は握り潰すため、置き換え時の退行検出になる)。設定値は settings.json 由来であり任意文字列が届く。
+  - **通常ファイルは従来どおり採用される**(成功側): 一時 baseDir に実ファイルを作成したケース(`..foo.css` / `base16/zenburn.min.css`)で、その CSS 内容が出力に含まれ `onMissingHighlightStyle` が呼ばれない。
+  - 非通常ファイル(FIFO 等)の網羅は OS 依存のため必須にしない。ディレクトリ・不存在・stat 例外の 3 系統で `isRegularFile()` の全分岐(true / false / catch)が閉じる。
 - **値の選択と存在フォールバックの境界テスト**(判断 3 の 2 段階意味論): `resolveHighlightStyleForType({ pdf: "missing.css", default: "github.css" }, '', 'pdf')` → `"missing.css"`(選択段階では default に戻らない)。その値を `buildStyleTags()` に渡すと tomorrow フォールバック + 警告(存在段階)。
 - 既存 `buildStyleTags` のテストは無修正で通ること(契約不変の確認)。
 - 既存回帰: `npm run test:unit` / `npm run check` / `npm run build`。
@@ -221,3 +258,4 @@ const highlightStyle = utils.resolveHighlightStyleForType(byFormat, base, type);
 - #409 patch の 2 欠陥(ソース uri での形式判定、enum 違反スキーマ)への対応(明示的 type 引数、既存スキーマ無変更の新設定)を維持した。
 - (改訂 2)包含判定を親成分単位に修正し、`..foo.css` の誤拒否テストを追加した。非 export の `resolveHighlightStyle()` を export せず `buildStyleTags()` 経由で検証する方法を明記した。「値の選択」と「存在フォールバック」の 2 段階意味論(不存在値は default へ戻らない)を意図的な仕様として境界テスト付きで明文化した。
 - (改訂 3)`..foo.css` テストを実ファイル作成による成功側の確認に強化した(不存在観察では拒否と区別不能なため)。カバレッジは utils.ts 全体の閾値に加えて変更行の uncovered 確認を plan に要求した。
+- (改訂 4)High 指摘「`existsSync` のみでは実在ディレクトリ `styles/base16` が採用され CSS 空・fallback / 警告なしになる」を判断 6 として反映した。採用条件を通常ファイル判定(`statSync().isFile()`)に変更し、ディレクトリ・非通常ファイル・stat 例外をすべて `tomorrow.css` + `usedFallback: true`(警告 toast)へ倒し、export は継続する契約にした。`existsSync` が握り潰していた stat 例外を漏らさないための try/catch を必須化し、判定順序(包含検証 → stat)と `isRegularFile()` を非 export に保つことを明記した。テストは `buildStyleTags()` 経由でディレクトリ値・stat 例外値・成功側の 3 系統を要求した。なお NUL を含むテスト値は **TypeScript のエスケープ表記 `a\0b.css`** として記述し、spec / plan / テストソースの本文に生の NUL バイトを埋め込まない。
