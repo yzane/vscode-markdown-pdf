@@ -9,7 +9,7 @@
 - 「和訳(確認用)」は投稿前に意味を確認するための参考訳(投稿はしない)。
 - 返信本文はコードフェンスで囲み、生 Markdown としてコピーできるようにしている(リッチコピペによるリンク二重化を防ぐため)。
 
-**全36件を検証。** クローズ(実装済み/不要): **25**(うち [#319](https://github.com/yzane/vscode-markdown-pdf/pull/319)/[#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) は [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) の develop マージ後にクローズする条件付き) / 採用候補: **9件のPR(=8機能。うち [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) のみリターゲット依頼→マージ、他8PRは再実装)** / バックログ・保留: **2**。
+**全36件を検証。** クローズ(実装済み/不要): **25**(うち [#319](https://github.com/yzane/vscode-markdown-pdf/pull/319)/[#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) は [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) の develop マージ後にクローズする条件付き) / 採用候補: **9件のPR(=8機能。うち [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) のみリターゲット依頼→マージ、他8PRは再実装。[#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) のみ**スコープ変更採用** — PR の md エクスポート自体は不採用で、根底の要望を `embedImages` で対応。B-7 参照)** / バックログ・保留: **2**。
 
 | 区分 | 件数 | PR |
 |---|---|---|
@@ -213,7 +213,7 @@ Thanks for the doc contribution. The premise no longer holds in v2.x: the extens
 
 ---
 
-## B. 採用候補(9件のPR = 8機能。#427 はマージ、他はこちらで実装)
+## B. 採用候補(9件のPR = 8機能。#427 はマージ、他はこちらで実装。#358 のみスコープ変更採用 — B-7 参照)
 
 > いずれも**現行コードに機能が存在せず、採用価値がある**もの。[#427](https://github.com/yzane/vscode-markdown-pdf/pull/427)(B-1)のみ現行 TS 対象で GitHub 上も mergeable のため、**再実装ではなくリターゲット/リベース依頼→マージ**で投稿者のコミットを活かす。残り8PRは旧 JS 対象で patch がマージできないため、現行 TS で再実装する。各項目に実装面(触る関数/設定)を付す。再実装組の PR はクローズせず、実装完了時に「実装した」旨を返信してクローズする運用が自然(投稿者への敬意)。
 
@@ -251,7 +251,7 @@ Thanks for the doc contribution. The premise no longer holds in v2.x: the extens
 - **状況:** `headerTemplate`/`footerTemplate` は**設定からのみ**読込([extension.ts](../src/extension.ts) で `getConfiguration`)。front-matter 上書きは `breaks`/`emoji`/`plantuml*`/`math.*` で既に確立済のパターンなのに、この2キーだけ未対応。**インフラ流用で最安**。
 - **実装面:** `convertMarkdownToHtml` で解析済の `matterParts` を `exportPdf` の pdfConfig 構築まで渡し、`getFrontMatterString(matterParts.data, 'headerTemplate') ?? <setting>` で解決(ヘルパー `getFrontMatterString` は既存)。
 
-### B-7.(中・任意) [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) — 画像を base64 data URI で埋め込み(自己完結出力)
+### B-7.(中・任意・**スコープ変更採用**) [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) — 画像を base64 data URI で埋め込み(自己完結出力。PR の md エクスポート自体は不採用)
 
 - **PR の実スコープ(注意):** [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) が実際に追加するのは、**Markdown ファイル自体を画像 base64 埋め込みでエクスポートする新コマンド**(`extension.markdown-pdf.mdEx`、保存ダイアログのフィルタも `.md`)。PR 本文も "one markdown, one file" と **md 共有**が目的。本項の採用は「自己完結した1ファイルで共有したい」という根底の目的を **HTML 出力への画像インライン化という形で満たす再解釈**であり、md エクスポート自体はスコープ外とする。クローズ返信ではこの読み替え(md 出力ではなく自己完結 HTML で応える)を明示すること。なお PR 実装は MIME を `image/png` 固定にするバグもあり、patch 流用は不可。
 - **状況:** 画像の base64 埋め込みは**なし**。画像は pdf/png/jpeg で `file://`、html で復号した相対パスに解決([utils.ts](../src/utils.ts) `transformImageHref`→`convertImgPath`)。base64 インライン化は KaTeX フォントと絵文字のみで、**ドキュメント画像は対象外** = HTML がポータブルでない(「1ファイルで共有」要望は未対応)。
@@ -313,7 +313,7 @@ Thanks for the doc contribution. The premise no longer holds in v2.x: the extens
 | [#399](https://github.com/yzane/vscode-markdown-pdf/pull/399) | Export PDF≠HTML 修正(#384) | cheerio 撤去で書き直し時に解消(2026-07-13 実出力の目視で確認済み) |
 | [#413](https://github.com/yzane/vscode-markdown-pdf/pull/413) | ARM Mac の Rosetta 注記 | 前提(puppeteer 2.1.1 x86)が陳腐化 |
 
-### B. 採用候補(9件。#427 はマージ、他はこちらで実装)
+### B. 採用候補(9件。#427 はマージ、他はこちらで実装。#358 のみスコープ変更採用)
 
 | # | 依頼内容 | 採用理由・実装面 |
 |---|---|---|
@@ -324,7 +324,7 @@ Thanks for the doc contribution. The premise no longer holds in v2.x: the extens
 | [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286) | Chromium 追加引数の設定 | 設定なし。`chromium.args` 追加(B-4) |
 | [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250) | Footnote 対応 | プラグイン未登録。markdown-it-footnote 追加(B-5) |
 | [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) | front-matter からヘッダ/フッタ | インフラ既存・最安。matterParts を渡す(B-6) |
-| [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) | Markdown を画像 base64 埋め込みでエクスポート(新コマンド) | 目的(自己完結1ファイル共有)を HTML 埋め込みとして再解釈し opt-in 実装(B-7) |
+| [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) | Markdown を画像 base64 埋め込みでエクスポート(新コマンド) | **スコープ変更採用**: md エクスポート自体は不採用。目的(自己完結1ファイル共有)を HTML 画像埋め込み(`embedImages`)として opt-in 実装(B-7) |
 | [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) | フォーマット別ハイライト | 機能欠落。type を通す改修(B-8) |
 
 ### C. バックログ・保留(2件)
