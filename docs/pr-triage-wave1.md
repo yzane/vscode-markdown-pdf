@@ -19,6 +19,72 @@
 
 ---
 
+## 対応状況チェックリスト(2026-08-08 追加)
+
+> 対応を実行したらチェックを入れ、末尾に完了日を追記する(例: `- [x] #36 … ✅ 2026-08-09`)。実行順に並べてある。返信文面は各セクションのドラフトを使用し、投稿は生 Markdown で行う。
+
+### フェーズ1: 即時クローズ可(返信+クローズ、23件)
+
+数式クラスタ(A-1。返信は対象ファイル別 3 系統+#432 専用):
+
+- [ ] [#36](https://github.com/yzane/vscode-markdown-pdf/pull/36) — 返信 (i) でクローズ
+- [ ] [#198](https://github.com/yzane/vscode-markdown-pdf/pull/198) — 返信 (i) でクローズ
+- [ ] [#400](https://github.com/yzane/vscode-markdown-pdf/pull/400) — 返信 (i) でクローズ
+- [ ] [#314](https://github.com/yzane/vscode-markdown-pdf/pull/314) — 返信 (ii) でクローズ
+- [ ] [#340](https://github.com/yzane/vscode-markdown-pdf/pull/340) — 返信 (ii) でクローズ
+- [ ] [#386](https://github.com/yzane/vscode-markdown-pdf/pull/386) — 返信 (iii) でクローズ
+- [ ] [#432](https://github.com/yzane/vscode-markdown-pdf/pull/432) — 専用返信でクローズ
+
+dependabot(A-2。(a) は依存名を差し替え、(b) は共通):
+
+- [ ] [#228](https://github.com/yzane/vscode-markdown-pdf/pull/228) — 返信 (a)(`highlight.js` / `^11.11`)
+- [ ] [#275](https://github.com/yzane/vscode-markdown-pdf/pull/275) — 返信 (a)(`markdown-it` / `^14.1`)
+- [ ] [#246](https://github.com/yzane/vscode-markdown-pdf/pull/246) — 返信 (b)
+- [ ] [#251](https://github.com/yzane/vscode-markdown-pdf/pull/251) — 返信 (b)
+- [ ] [#252](https://github.com/yzane/vscode-markdown-pdf/pull/252) — 返信 (b)
+- [ ] [#254](https://github.com/yzane/vscode-markdown-pdf/pull/254) — 返信 (b)
+- [ ] [#255](https://github.com/yzane/vscode-markdown-pdf/pull/255) — 返信 (b)
+- [ ] [#280](https://github.com/yzane/vscode-markdown-pdf/pull/280) — 返信 (b)
+- [ ] [#285](https://github.com/yzane/vscode-markdown-pdf/pull/285) — 返信 (b)
+- [ ] [#298](https://github.com/yzane/vscode-markdown-pdf/pull/298) — 返信 (b)
+- [ ] [#305](https://github.com/yzane/vscode-markdown-pdf/pull/305) — 返信 (b)
+- [ ] [#308](https://github.com/yzane/vscode-markdown-pdf/pull/308) — 返信 (b)
+
+個別クローズ(A-3 のうち即時分):
+
+- [ ] [#294](https://github.com/yzane/vscode-markdown-pdf/pull/294) — 返信してクローズ
+- [ ] [#365](https://github.com/yzane/vscode-markdown-pdf/pull/365) — 返信してクローズ
+- [ ] [#399](https://github.com/yzane/vscode-markdown-pdf/pull/399) — 返信してクローズ(issue [#384](https://github.com/yzane/vscode-markdown-pdf/issues/384) も併せてクローズ可)
+- [ ] [#413](https://github.com/yzane/vscode-markdown-pdf/pull/413) — 返信してクローズ
+
+### フェーズ2: #427 の採用フロー(B-1)
+
+- [ ] [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) — 投稿者に develop へのリターゲット/リベースを依頼(投稿)
+- [ ] [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) — レビュー → develop マージ(マージ前にユーザー承認必須)。反応がなければ手動取り込み→返信してクローズ
+
+### フェーズ3: #427 マージ後の条件付きクローズ(A-3 残り 2件)
+
+- [ ] [#319](https://github.com/yzane/vscode-markdown-pdf/pull/319) — #427 の develop マージ後に返信してクローズ
+- [ ] [#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) — #427 の develop マージ後に返信してクローズ
+
+### フェーズ4: B 群実装 → 実装完了後に返信+クローズ(7PR+#358)
+
+> 実装は spec/plan(`feature/pr-wave1-b-specs` の docs/superpowers/、B-1/B-3/B-7/B-8 分)に従う。クローズ返信は実装が次リリースに入る段階で投稿。
+
+- [ ] [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351)(B-2: include URL 除外)— 実装 → 返信+クローズ
+- [ ] [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) / [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418)(B-3: ブラウザ言語。1機能に統合)— 実装 → 両方に返信+クローズ
+- [ ] [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286)(B-4: Chromium 追加引数)— 実装 → 返信+クローズ
+- [ ] [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250)(B-5: footnote)— 実装 → 返信+クローズ
+- [ ] [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376)(B-6: front-matter ヘッダ/フッタ)— 実装 → 返信+クローズ
+- [ ] [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358)(B-7: embedImages)— 実装 → **スコープ変更の読み替えを明示**して返信+クローズ
+- [ ] [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409)(B-8: フォーマット別ハイライト)— 実装 → 返信+クローズ
+
+### 対応不要(C. バックログ・保留 2件)
+
+- [#110](https://github.com/yzane/vscode-markdown-pdf/pull/110) / [#215](https://github.com/yzane/vscode-markdown-pdf/pull/215) — open のまま保留(アクションなし。方針が決まったら本書を更新)
+
+---
+
 ## 選定方法 — クラスタ分類
 
 オープン PR 全36件をテーマで6クラスタに分け、各クラスタを現行 `src/*.ts` と照合検証した。
