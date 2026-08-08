@@ -1,20 +1,20 @@
 # オープン Pull Request 棚卸し — Wave 1(2026-06-27)
 
-リリース済みコード(検証時点の 2.1.0)と CHANGELOG に照合した、オープン GitHub PR の検証付き棚卸し。**2026-08-08: v2.2.0(2026-07-30 リリース)に対して再照合済み** — v2.2.0 の変更(include スキャナ修正 #443/#444、HTML 生成失敗時のエクスポート中止、通知/ログ/診断整備 #436/#437、ダイアログ自動 dismiss、#374 の終了タイムアウト)は本書のクローズ判定・採用判定を変えない(A 群の各機能は 2.1.0 までに実装済みのまま。B 群の各機能は 2.2.0 の `package.json`/CHANGELOG にも存在せず未実装のままであることを確認)。本文中の「現行コード」は特記なき限り検証時点の 2.1.0 を指す。
+リリース済みコードと CHANGELOG に照合した、オープン GitHub PR の検証付き棚卸し(2026-06-27 作成。当時のリリース版 = 2.1.0)。**2026-08-08 に現行リリース v2.2.0(CHANGELOG 見出し: 2026/07/28)へ再照合済み** — v2.2.0 の変更(include スキャナ修正 #443/#444、HTML 生成失敗時のエクスポート中止、通知/ログ/診断整備 #436/#437、ダイアログ自動 dismiss、#374 の終了タイムアウト)は本書のクローズ判定・採用判定を変えない(A 群の各機能は 2.1.0 までに実装済みのまま。B 群の各機能は 2.2.0 の `package.json`/CHANGELOG にも存在せず未実装のままであることを確認)。**本文中の「現行コード」は現行リリース v2.2.0 を指す**。ただし「v2.1.0 ベースの現行開発ビルド」と明示した過去の実機検証(2026-07-13)の記述は、当時のビルドを指す。
 姉妹文書: [issue-triage-wave1.md](issue-triage-wave1.md)(issue 側の棚卸し)。
 
-**大前提:** 2.0.0 で拡張全体を **TypeScript に全面書き直し**した(旧 `extension.js` は削除済み)。**そのまま採用できるのは [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) のみ**(現行 TS 対象・GitHub 上 mergeable(base `master`/`CLEAN`)。ただし GitFlow 上 master へ直接マージはしないため **develop へのリターゲット/リベースを依頼してマージする** — B-1)。**他の35件は、それぞれの理由によりそのまま採用しない**: 大半は旧 `extension.js` / 旧 `template.html` への patch でマージ不能、[#432](https://github.com/yzane/vscode-markdown-pdf/pull/432) は現行 TS 対象だが 2.1.0 の出荷実装と衝突し(`CONFLICTING`)内容も包含済み、[#413](https://github.com/yzane/vscode-markdown-pdf/pull/413) は README のみの変更で前提が陳腐化、[#215](https://github.com/yzane/vscode-markdown-pdf/pull/215) は新規ファイル追加が主体でスコープ外。判断は「PR の patch をマージできるか」ではなく、「**PR が要求していた機能/修正が、現行コードに既にあるか**」で行う。
+**大前提:** 2.0.0 で拡張全体を **TypeScript に全面書き直し**した(旧 `extension.js` は削除済み)。**そのまま採用できるのは [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) のみ**(現行 TS 対象・GitHub 上 mergeable(base `master`/`CLEAN`)。ただし GitFlow 上 master へ直接マージはしないため **develop へのリターゲット/リベースを依頼してマージする** — B-1)。**他の35件は、それぞれの理由によりそのまま採用しない**: 大半は旧 `extension.js` への patch でマージ不能。`template/template.html` のみを変更する [#314](https://github.com/yzane/vscode-markdown-pdf/pull/314)/[#340](https://github.com/yzane/vscode-markdown-pdf/pull/340) は同ファイルが現存し GitHub 上も MERGEABLE だが、廃止済み CDN 依存+組み込み KaTeX との重複により**方式が陳腐化**(マージ不能ではなく不採用)。[#432](https://github.com/yzane/vscode-markdown-pdf/pull/432) は現行 TS 対象だが 2.1.0 の出荷実装と衝突し(`CONFLICTING`)内容も包含済み、[#413](https://github.com/yzane/vscode-markdown-pdf/pull/413) は README のみの変更で前提が陳腐化、[#215](https://github.com/yzane/vscode-markdown-pdf/pull/215) は新規ファイル追加が主体でスコープ外。判断は「PR の patch をマージできるか」ではなく、「**PR が要求していた機能/修正が、現行コードに既にあるか**」で行う。
 
 - 英語の返信ブロックは GitHub(PR)に投稿するための本文。PR 投稿者(コントリビューター)への礼を含める。
 - 「和訳(確認用)」は投稿前に意味を確認するための参考訳(投稿はしない)。
 - 返信本文はコードフェンスで囲み、生 Markdown としてコピーできるようにしている(リッチコピペによるリンク二重化を防ぐため)。
 
-**全36件を検証。** クローズ(実装済み/不要): **25**(うち [#319](https://github.com/yzane/vscode-markdown-pdf/pull/319)/[#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) は [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) の develop マージ後にクローズする条件付き) / 採用候補: **9件のPR(=8機能。うち [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) のみリターゲット依頼→マージ、他8PRは再実装。[#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) のみ**スコープ変更採用** — PR の md エクスポート自体は不採用で、根底の要望を `embedImages` で対応。B-7 参照)** / バックログ・保留: **2**。
+**全36件を検証。** クローズ(実装済み/不要): **25**(うち [#319](https://github.com/yzane/vscode-markdown-pdf/pull/319)/[#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) は [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) の develop マージ後にクローズする条件付き) / 採用候補: **9件のPR(=8機能)** — [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) のみリターゲット依頼→マージ、7PRは現行 TS で再実装、[#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) はスコープ変更採用(PR の md エクスポート自体は不採用で、根底の要望を `embedImages` で対応。B-7 参照) / バックログ・保留: **2**。
 
 | 区分 | 件数 | PR |
 |---|---|---|
 | **A. クローズ**(うち [#319](https://github.com/yzane/vscode-markdown-pdf/pull/319)/[#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) は [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) マージ後の条件付き) | 25 | 数式7 + dependabot12 + 個別6 |
-| **B. 採用候補([#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) はマージ、他はこちらで実装)** | 9 | [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351) [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286) [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250) [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) |
+| **B. 採用候補([#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) はマージ、7PRは再実装、[#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) はスコープ変更採用)** | 9 | [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351) [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286) [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250) [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) |
 | **C. バックログ・保留** | 2 | [#110](https://github.com/yzane/vscode-markdown-pdf/pull/110) [#215](https://github.com/yzane/vscode-markdown-pdf/pull/215) |
 
 ---
@@ -70,15 +70,15 @@ Since this PR targets the pre-v2.0 `extension.js` (the extension was rewritten i
 
 和訳(確認用): 「コントリビューションありがとうございます。数式レンダリングは **v2.1.0**(2026-05-24)で標準搭載されました。`$...$`、`$$...$$`、`\(...\)`、`\[...\]`、および ```math フェンスを **KaTeX**(VS Code 組み込みプレビューと同じエンジン)で**完全オフライン**(フォント同梱・インライン化、CDN/インターネット不要)で描画します。`markdown-pdf.math.enabled`(既定 `true`)で制御します。本 PR は v2.0 以前の `extension.js` を対象にしており(2.0.0 で TypeScript に全面書き直し)、もはやマージできず、要望された機能は標準搭載済みです。実装済みとしてクローズします。道筋を示してくださり感謝します。」
 
-**(ii) [#314](https://github.com/yzane/vscode-markdown-pdf/pull/314) / [#340](https://github.com/yzane/vscode-markdown-pdf/pull/340) — 旧 `template/template.html` のみ対象:** 第1段落は (i) と共通、第2段落のみ差し替え:
+**(ii) [#314](https://github.com/yzane/vscode-markdown-pdf/pull/314) / [#340](https://github.com/yzane/vscode-markdown-pdf/pull/340) — `template/template.html` のみ変更(2026-08-08 再確認: 両 PR とも GitHub 上 MERGEABLE/CLEAN・同ファイルは現行コードにも現存するため「マージ不能」とは書かない。廃止 CDN 依存+組み込み KaTeX との重複による方式陳腐化でクローズする):** 第1段落は (i) と共通、第2段落のみ差し替え:
 
 ````markdown
 Thank you for this contribution! Built-in math rendering shipped in **v2.1.0** (2026-05-24): it renders `$...$`, `$$...$$`, `\(...\)`, `\[...\]`, and ```math fenced blocks with **KaTeX** — the same engine VS Code's built-in Markdown preview uses — fully **offline** (fonts are bundled and inlined, no CDN/internet needed), controlled by `markdown-pdf.math.enabled` (default `true`).
 
-Since this PR modifies the pre-v2.0 HTML template (`template/template.html`), which was replaced as part of the TypeScript rewrite in v2.0.0, it can no longer be merged as written, and the requested math support is now built in. Closing as implemented — thank you for the contribution.
+This PR adds MathJax through the HTML template and relies on the retired `cdn.mathjax.org` endpoint, so while the patch may still apply technically, the approach is no longer appropriate now that fully offline KaTeX is built in and covers the requested math support. Closing as superseded — thank you for the contribution.
 ````
 
-和訳(確認用): 「(第1段落は (i) と同じ)本 PR は v2.0 以前の HTML テンプレート(`template/template.html`)を変更するものですが、これは v2.0.0 の TypeScript 書き直しで置き換えられたため、このままではマージできず、要望された数式サポートは標準搭載済みです。実装済みとしてクローズします。コントリビューションに感謝します。」
+和訳(確認用): 「(第1段落は (i) と同じ)本 PR は HTML テンプレート経由で MathJax を追加するもので、廃止済みの `cdn.mathjax.org` エンドポイントに依存しています。patch 自体は技術的にはまだ当たる可能性がありますが、完全オフラインの KaTeX が標準搭載され要望の数式サポートをカバーした今、この方式はもはや適切ではありません。置き換え済みとしてクローズします。コントリビューションに感謝します。」
 
 **(iii) [#386](https://github.com/yzane/vscode-markdown-pdf/pull/386) — 旧 JavaScript コードベース対象(同 PR 内で `src/` へ再配置)+ 先行提案への謝意:** 第1段落は (i) と共通、第2段落のみ差し替え:
 
@@ -213,9 +213,9 @@ Thanks for the doc contribution. The premise no longer holds in v2.x: the extens
 
 ---
 
-## B. 採用候補(9件のPR = 8機能。#427 はマージ、他はこちらで実装。#358 のみスコープ変更採用 — B-7 参照)
+## B. 採用候補(9件のPR = 8機能。#427 はマージ、7PRは再実装、#358 はスコープ変更採用 — B-7 参照)
 
-> いずれも**現行コードに機能が存在せず、採用価値がある**もの。[#427](https://github.com/yzane/vscode-markdown-pdf/pull/427)(B-1)のみ現行 TS 対象で GitHub 上も mergeable のため、**再実装ではなくリターゲット/リベース依頼→マージ**で投稿者のコミットを活かす。残り8PRは旧 JS 対象で patch がマージできないため、現行 TS で再実装する。各項目に実装面(触る関数/設定)を付す。再実装組の PR はクローズせず、実装完了時に「実装した」旨を返信してクローズする運用が自然(投稿者への敬意)。
+> いずれも**現行コードに機能が存在せず、採用価値がある**もの。[#427](https://github.com/yzane/vscode-markdown-pdf/pull/427)(B-1)のみ現行 TS 対象で GitHub 上も mergeable のため、**再実装ではなくリターゲット/リベース依頼→マージ**で投稿者のコミットを活かす。残り8PRのうち**7PRは**旧 JS 対象で patch がマージできないため、現行 TS で再実装する。[#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) のみ**スコープ変更採用**(PR の md エクスポート実装そのものは不採用で、根底の要望を `embedImages` で実装 — B-7)。各項目に実装面(触る関数/設定)を付す。再実装組の PR はクローズせず、実装完了時に「実装した」旨を返信してクローズする運用が自然(投稿者への敬意)。**#358 のみ例外**: 「要望どおり実装した」ではなく、「md エクスポートは不採用とし、根底の目的(自己完結1ファイル共有)を `embedImages` で満たした」旨を明示してクローズする(B-7 と spec 20260713-03 の要件)。
 
 ### B-1.(高) [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) — `stylesInline`:ユーザー CSS をインライン `<style>` で埋め込み(**マージで採用 — 再実装しない**)
 
@@ -281,7 +281,7 @@ Thanks for the doc contribution. The premise no longer holds in v2.x: the extens
 
 ## 付録: 各 PR の依頼内容(日本語要約)と最終判定
 
-> 出典: 各 PR 本文 + 差分の検証結果。判定: **CLOSE**=クローズ([#319](https://github.com/yzane/vscode-markdown-pdf/pull/319)/[#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) のみ [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) マージ後の条件付き) / **ADOPT**=採用(既存 PR のマージ、または現行 TS での再実装) / **BACKLOG**=保留。
+> 出典: 各 PR 本文 + 差分の検証結果。判定: **CLOSE**=クローズ([#319](https://github.com/yzane/vscode-markdown-pdf/pull/319)/[#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) のみ [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) マージ後の条件付き) / **ADOPT**=採用(既存 PR のマージ、現行 TS での再実装、または根底の要望を別スコープで実装する**スコープ変更採用** — [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) のみ) / **BACKLOG**=保留。
 
 ### A. クローズ(25件)
 
@@ -313,7 +313,7 @@ Thanks for the doc contribution. The premise no longer holds in v2.x: the extens
 | [#399](https://github.com/yzane/vscode-markdown-pdf/pull/399) | Export PDF≠HTML 修正(#384) | cheerio 撤去で書き直し時に解消(2026-07-13 実出力の目視で確認済み) |
 | [#413](https://github.com/yzane/vscode-markdown-pdf/pull/413) | ARM Mac の Rosetta 注記 | 前提(puppeteer 2.1.1 x86)が陳腐化 |
 
-### B. 採用候補(9件。#427 はマージ、他はこちらで実装。#358 のみスコープ変更採用)
+### B. 採用候補(9件。#427 はマージ、7PRは再実装、#358 はスコープ変更採用)
 
 | # | 依頼内容 | 採用理由・実装面 |
 |---|---|---|
