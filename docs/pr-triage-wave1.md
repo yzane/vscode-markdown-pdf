@@ -28,32 +28,32 @@
 - [x] [#36](https://github.com/yzane/vscode-markdown-pdf/pull/36) — 返信 (i) でクローズ(2026-08-08 クローズ確認済み)
 - [x] [#198](https://github.com/yzane/vscode-markdown-pdf/pull/198) — 返信 (i) でクローズ(2026-08-08 クローズ確認済み)
 - [x] [#400](https://github.com/yzane/vscode-markdown-pdf/pull/400) — 返信 (i) でクローズ(2026-08-08 クローズ確認済み)
-- [ ] [#314](https://github.com/yzane/vscode-markdown-pdf/pull/314) — 返信 (ii) でクローズ
-- [ ] [#340](https://github.com/yzane/vscode-markdown-pdf/pull/340) — 返信 (ii) でクローズ
-- [ ] [#386](https://github.com/yzane/vscode-markdown-pdf/pull/386) — 返信 (iii) でクローズ
-- [ ] [#432](https://github.com/yzane/vscode-markdown-pdf/pull/432) — 専用返信でクローズ
+- [x] [#314](https://github.com/yzane/vscode-markdown-pdf/pull/314) — 返信 (ii) でクローズ(2026-08-08 クローズ確認済み)
+- [x] [#340](https://github.com/yzane/vscode-markdown-pdf/pull/340) — 返信 (ii) でクローズ(2026-08-08 クローズ確認済み)
+- [x] [#386](https://github.com/yzane/vscode-markdown-pdf/pull/386) — 返信 (iii) でクローズ(2026-08-08 クローズ確認済み)
+- [x] [#432](https://github.com/yzane/vscode-markdown-pdf/pull/432) — 専用返信でクローズ(2026-08-08 クローズ確認済み)
 
 dependabot(A-2。(a) は依存名を差し替え、(b) は共通):
 
-- [ ] [#228](https://github.com/yzane/vscode-markdown-pdf/pull/228) — 返信 (a)(`highlight.js` / `^11.11`)
-- [ ] [#275](https://github.com/yzane/vscode-markdown-pdf/pull/275) — 返信 (a)(`markdown-it` / `^14.1`)
-- [ ] [#246](https://github.com/yzane/vscode-markdown-pdf/pull/246) — 返信 (b)
-- [ ] [#251](https://github.com/yzane/vscode-markdown-pdf/pull/251) — 返信 (b)
-- [ ] [#252](https://github.com/yzane/vscode-markdown-pdf/pull/252) — 返信 (b)
-- [ ] [#254](https://github.com/yzane/vscode-markdown-pdf/pull/254) — 返信 (b)
-- [ ] [#255](https://github.com/yzane/vscode-markdown-pdf/pull/255) — 返信 (b)
-- [ ] [#280](https://github.com/yzane/vscode-markdown-pdf/pull/280) — 返信 (b)
-- [ ] [#285](https://github.com/yzane/vscode-markdown-pdf/pull/285) — 返信 (b)
-- [ ] [#298](https://github.com/yzane/vscode-markdown-pdf/pull/298) — 返信 (b)
-- [ ] [#305](https://github.com/yzane/vscode-markdown-pdf/pull/305) — 返信 (b)
-- [ ] [#308](https://github.com/yzane/vscode-markdown-pdf/pull/308) — 返信 (b)
+- [x] [#228](https://github.com/yzane/vscode-markdown-pdf/pull/228) — 返信 (a)(`highlight.js` / `^11.11`)(2026-08-08 クローズ確認済み)
+- [x] [#275](https://github.com/yzane/vscode-markdown-pdf/pull/275) — 返信 (a)(`markdown-it` / `^14.1`)(2026-08-08 クローズ確認済み)
+- [x] [#246](https://github.com/yzane/vscode-markdown-pdf/pull/246) — 返信 (b)(2026-08-08 クローズ確認済み)
+- [x] [#251](https://github.com/yzane/vscode-markdown-pdf/pull/251) — 返信 (b)(2026-08-08 クローズ確認済み)
+- [x] [#252](https://github.com/yzane/vscode-markdown-pdf/pull/252) — 返信 (b)(2026-08-08 クローズ確認済み)
+- [x] [#254](https://github.com/yzane/vscode-markdown-pdf/pull/254) — 返信 (b)(2026-08-08 クローズ確認済み)
+- [x] [#255](https://github.com/yzane/vscode-markdown-pdf/pull/255) — 返信 (b)(2026-08-08 クローズ確認済み)
+- [x] [#280](https://github.com/yzane/vscode-markdown-pdf/pull/280) — 返信 (b)(2026-08-08 クローズ確認済み)
+- [x] [#285](https://github.com/yzane/vscode-markdown-pdf/pull/285) — 返信 (b)(2026-08-08 クローズ確認済み)
+- [x] [#298](https://github.com/yzane/vscode-markdown-pdf/pull/298) — 返信 (b)(2026-08-08 クローズ確認済み)
+- [x] [#305](https://github.com/yzane/vscode-markdown-pdf/pull/305) — 返信 (b)(2026-08-08 クローズ確認済み)
+- [x] [#308](https://github.com/yzane/vscode-markdown-pdf/pull/308) — 返信 (b)(2026-08-08 クローズ確認済み)
 
 個別クローズ(A-3 のうち即時分):
 
-- [ ] [#294](https://github.com/yzane/vscode-markdown-pdf/pull/294) — 返信してクローズ
-- [ ] [#365](https://github.com/yzane/vscode-markdown-pdf/pull/365) — 返信してクローズ
-- [ ] [#399](https://github.com/yzane/vscode-markdown-pdf/pull/399) — 返信してクローズ(issue [#384](https://github.com/yzane/vscode-markdown-pdf/issues/384) も併せてクローズ可)
-- [ ] [#413](https://github.com/yzane/vscode-markdown-pdf/pull/413) — 返信してクローズ
+- [x] [#294](https://github.com/yzane/vscode-markdown-pdf/pull/294) — 返信してクローズ(2026-08-08 クローズ確認済み)
+- [x] [#365](https://github.com/yzane/vscode-markdown-pdf/pull/365) — 返信してクローズ(2026-08-08 クローズ確認済み)
+- [x] [#399](https://github.com/yzane/vscode-markdown-pdf/pull/399) — 返信してクローズ(issue [#384](https://github.com/yzane/vscode-markdown-pdf/issues/384) も併せてクローズ、2026-08-08 両方のクローズ確認済み)
+- [x] [#413](https://github.com/yzane/vscode-markdown-pdf/pull/413) — 返信してクローズ(2026-08-08 クローズ確認済み)
 
 ### フェーズ2: #427 の採用フロー(B-1)
 
