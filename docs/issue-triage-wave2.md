@@ -1,19 +1,22 @@
 # オープンIssue棚卸し — Wave 2(2026-07-13)
 
-リリース済みの現行コード(2.1.0)と CHANGELOG に照合した、オープン GitHub issue の検証付き棚卸しの第2弾。
+リリース済みの現行コードと CHANGELOG に照合した、オープン GitHub issue の検証付き棚卸しの第2弾。
+初回検証(2026-07-13)の基準は当時のリリース版 **2.1.0(コミット `bd0296c`)**、2026-08-08 の追記時点の基準は **v2.2.0(コミット `37bee5a`)**。
 [Wave 1](issue-triage-wave1.md)(58件)で未検証だった残り全件を対象とする。
 
 - 英語の返信ブロックは GitHub に投稿するための本文。
 - 「和訳(確認用)」は投稿前に意味を確認するための参考訳(投稿はしない)。
 - 返信本文はコードフェンスで囲み、生 Markdown としてコピーできるようにしている(リッチコピペによるリンク二重化を防ぐため)。
 
-**Wave 2 = 208件を検証(未検証 0件)。** 今すぐクローズ(完全解消): **8** / stale クローズ(未再現・情報不足): **17** / 返信付きクローズ: **95** / 部分解消・要判断: **23** / 解消見込み・ソフトクローズ: **21** / 残すバックログ: **44**。
+**Wave 2 = 208件を検証(未検証 0件)。** 今すぐクローズ(完全解消): **7** / stale クローズ(未再現・情報不足): **17** / 返信付きクローズ: **95** / 部分解消・要判断: **23** / 解消見込み・ソフトクローズ: **20** / 残すバックログ: **46**。
 
-> 手法メモ: Wave 1 と同一。各 issue を本文+全コメントまで読み、リリース済みコード(= `master` ブランチ、v2.1.0)+ CHANGELOG.md と照合して判定した。GitHub の open/closed 状態だけでは判断していない。多くは 1.x〜2.0 期に修正済みなのに未クローズのままだった。
+> 手法メモ: Wave 1 と同一。各 issue を本文+全コメントまで読み、リリース済みコード + CHANGELOG.md と照合して判定した。GitHub の open/closed 状態だけでは判断していない。多くは 1.x〜2.0 期に修正済みなのに未クローズのままだった。
 
-> **検証上の注意(Wave 2 固有):** 検証に使った worktree(`feature/issue-triage-wave2`)の作業ツリーには未リリースの develop 変更(diagnostics/logger、エラー通知ヒント等)が含まれるため、「リリース済みで解消」の判定は `git show master:...`(= 2.1.0、コミット `bd0296c`)側を根拠にしている。本文中の `file:line` 引用も特記なき限り master 基準。修正が develop にしかないものは「解消済み」とせず C/D で扱った(例: [#431](https://github.com/yzane/vscode-markdown-pdf/issues/431) の警告文言改善)。
+> **検証上の注意(Wave 2 固有):** 検証に使った worktree(`feature/issue-triage-wave2`)の作業ツリーには当時未リリースの develop 変更(diagnostics/logger、エラー通知ヒント等)が含まれるため、「リリース済みで解消」の判定は初回検証時のリリース版 = **コミット `bd0296c`(タグ 2.1.0)** を `git show bd0296c:...` で参照して根拠にしている。本文中の `file:line` 引用も特記なき限りこの `bd0296c` 基準(可動参照の `master` ブランチは現在 2.2.0 を指すため、固定コミットとは同一視しないこと)。当時 develop にしかなかった修正は「解消済み」とせず C/D で扱った(例: [#431](https://github.com/yzane/vscode-markdown-pdf/issues/431) の警告文言改善 — これは後述のとおり v2.2.0 で出荷済み)。
 
-> **2026-08-08 追記(v2.2.0 反映):** 2026-07-30 に v2.2.0 がリリースされ、上記の「develop 未リリース」前提が一部成立しなくなった。本書の反映点: (1) [#374](https://github.com/yzane/vscode-markdown-pdf/issues/374)/[#293](https://github.com/yzane/vscode-markdown-pdf/issues/293) を B-1(旧ブラウザ起因の一般クローズ)から新設の B-8(v2.2.0 の直接修正)へ移動、(2) [#431](https://github.com/yzane/vscode-markdown-pdf/issues/431) の警告文言改善を出荷済みに更新、(3) D 節を v2.2.0 基準に更新し、`Markdown PDF: Output Diagnostics` コマンド(v2.2.0 新設)の案内を追加、(4) D 節を「再確認依頼→返答待ち→クローズ」から「説明付きクローズ+再発時コメント依頼(ソフトクローズ)」へ方針変更し、全ドラフトの「reopen してください」表現を「コメントでお知らせください(こちらで再オープン)」に統一(メンテナがクローズした issue は報告者では再オープン不可のため)。判定根拠の `file:line` 引用は引き続き master(検証時点 = 2.1.0)基準。
+> **2026-08-08 追記(v2.2.0 反映):** v2.2.0(CHANGELOG 見出し: 2026/07/28)がリリースされ、上記の「develop 未リリース」前提が一部成立しなくなった。**現在の基準リリースは v2.2.0**(master = コミット `37bee5a`、`package.json` version 2.2.0)。本書の反映点: (1) [#374](https://github.com/yzane/vscode-markdown-pdf/issues/374)/[#293](https://github.com/yzane/vscode-markdown-pdf/issues/293) を B-1(旧ブラウザ起因の一般クローズ)から新設の B-8(v2.2.0 の直接修正)へ移動、(2) [#431](https://github.com/yzane/vscode-markdown-pdf/issues/431) の警告文言改善を出荷済みに更新、(3) D 節を v2.2.0 基準に更新し、`Markdown PDF: Output Diagnostics` コマンド(v2.2.0 新設)の案内を追加、(4) D 節を「再確認依頼→返答待ち→クローズ」から「説明付きクローズ+再発時コメント依頼(ソフトクローズ)」へ方針変更し、全ドラフトの「reopen してください」表現を「コメントでお知らせください(こちらで再オープン)」に統一(メンテナがクローズした issue は報告者では再オープン不可のため)。判定根拠の `file:line` 引用は引き続き `bd0296c`(初回検証時点 = 2.1.0)基準。
+
+> **2026-08-08 追記(棚卸し後の継続報告):** [#113](https://github.com/yzane/vscode-markdown-pdf/issues/113)(2026-07-20 コメント)と [#135](https://github.com/yzane/vscode-markdown-pdf/issues/135)(2026-07-27 コメント)に、7/13 の検証以降あらたな再発/継続報告が付いた。いずれも v2.2.0 CHANGELOG に該当する修正は無く「解消済み」と断定できないため、[#113](https://github.com/yzane/vscode-markdown-pdf/issues/113) を A-1 から、[#135](https://github.com/yzane/vscode-markdown-pdf/issues/135) を D-1 から外し、新設の **E-7(棚卸し後の継続報告あり・要調査)** へ移した(A-1 8→7件、D 21→20件、E 44→46件)。なお 7/13 以降に立った新規 issue([#442](https://github.com/yzane/vscode-markdown-pdf/issues/442)/[#445](https://github.com/yzane/vscode-markdown-pdf/issues/445)/[#446](https://github.com/yzane/vscode-markdown-pdf/issues/446))は、本書が対象とする 2026-07-13 スナップショットの範囲外のため 208件には含めない。
 
 ---
 
@@ -55,12 +58,14 @@
 ---
 ## A. 今すぐクローズ可
 
-### A-1. リリース済みバージョン等で完全解消(8件・返信は任意)
+### A-1. リリース済みバージョン等で完全解消(7件・返信は任意)
+
+> ※2026-08-08: [#113](https://github.com/yzane/vscode-markdown-pdf/issues/113) は 2026-07-20 に再発報告が付いたため E-7 へ移動(8件 → 7件)。
 
 コピー用:
 
 ```
-#12  #69  #113  #149  #164  #211  #218  #387
+#12  #69  #149  #164  #211  #218  #387
 ```
 
 | # | 解消時期 | 概要 |
@@ -69,8 +74,7 @@
 | [#69](https://github.com/yzane/vscode-markdown-pdf/issues/69) / [#387](https://github.com/yzane/vscode-markdown-pdf/issues/387) | 1.6.0 / 2.0.0 | 見出しIDのアンダースコア保持(1.6.0 [#404](https://github.com/yzane/vscode-markdown-pdf/issues/404)、2.0.0 で GitHub 互換スラッグに全面刷新。実測 `A_TITLE`→`a_title`) |
 | [#149](https://github.com/yzane/vscode-markdown-pdf/issues/149) | 報告者解決済み | Chrome 更新で解決と本人がコメント済み(puppeteer×Chrome プロトコル不整合。2.x では構造的に消滅) |
 | [#164](https://github.com/yzane/vscode-markdown-pdf/issues/164) | 1.5.0 | mermaid JS のインライン埋め込みをやめ URL 参照化(`markdown-pdf.mermaidServer`)。1MB 級 HTML は解消 |
-| [#113](https://github.com/yzane/vscode-markdown-pdf/issues/113) | VS Code 1.31(2019) | コマンドパレット非表示は VS Code 側の問題で、スレッド内で解消報告済み |
-| [#211](https://github.com/yzane/vscode-markdown-pdf/issues/211) | 解消済み(外部) | Open VSX に公開済みで、現在 v2.1.0 が取得可能(open-vsx.org/extension/yzane/markdown-pdf) |
+| [#211](https://github.com/yzane/vscode-markdown-pdf/issues/211) | 解消済み(外部) | Open VSX に公開済みで、最新リリース(2026-08-08 時点で v2.2.0)まで追従済み(open-vsx.org/extension/yzane/markdown-pdf) |
 
 クローズコメント雛形(修正バージョンがあるもの):
 
@@ -80,8 +84,8 @@ This was fixed in **v{VERSION}**. Closing as resolved — if it still occurs on 
 
 和訳(確認用): 「本件は **v{VERSION}** で修正済みです。解決済みとしてクローズします。最新版でも発生する場合はコメントでお知らせください — こちらで再オープンします。ご報告ありがとうございました!」
 
-- [#211](https://github.com/yzane/vscode-markdown-pdf/issues/211) 用の一言: `Available on Open VSX now — https://open-vsx.org/extension/yzane/markdown-pdf (currently up to date at 2.1.0). Closing as resolved.`(和訳: 「Open VSX で入手可能になりました(現在 2.1.0 まで追従)。解決済みとしてクローズします。」)
-- [#149](https://github.com/yzane/vscode-markdown-pdf/issues/149)/[#113](https://github.com/yzane/vscode-markdown-pdf/issues/113) はスレッド内で解決済みのため、そのままクローズで可。
+- [#211](https://github.com/yzane/vscode-markdown-pdf/issues/211) 用の一言: `Available on Open VSX now — https://open-vsx.org/extension/yzane/markdown-pdf (currently up to date with the latest release, v2.2.0 as of 2026-08-08). Closing as resolved.`(和訳: 「Open VSX で入手可能になりました(2026-08-08 時点で最新リリースの v2.2.0 まで追従済み)。解決済みとしてクローズします。」)
+- [#149](https://github.com/yzane/vscode-markdown-pdf/issues/149) はスレッド内で解決済みのため、そのままクローズで可。
 
 ### A-2. stale クローズ — 未再現・情報不足(17件・専用コメント)
 
@@ -326,7 +330,7 @@ Consolidating: this is the same request / root cause as #{N}. {EXTRA} Closing as
 
 ### B-8. 2.2.0 の修正で解消(2件)— 2026-08-08 追加
 
-> 当初は B-1(旧ブラウザ起因)で一般クローズする予定だったが、v2.2.0(2026-07-30)に [#374](https://github.com/yzane/vscode-markdown-pdf/issues/374) を明示参照する直接修正(ブラウザ終了のタイムアウト化+一時 HTML の確実な削除)が入ったため、より強い「修正済み」クローズに切り替える。
+> 当初は B-1(旧ブラウザ起因)で一般クローズする予定だったが、v2.2.0(2026-07-28)に [#374](https://github.com/yzane/vscode-markdown-pdf/issues/374) を明示参照する直接修正(ブラウザ終了のタイムアウト化+一時 HTML の確実な削除)が入ったため、より強い「修正済み」クローズに切り替える。
 
 コピー用:
 
@@ -337,12 +341,12 @@ Consolidating: this is the same request / root cause as #{N}. {EXTRA} Closing as
 共通返信([#374](https://github.com/yzane/vscode-markdown-pdf/issues/374)/[#293](https://github.com/yzane/vscode-markdown-pdf/issues/293) 両方に使用。#293 には冒頭に `Same fix as #374:` を付ける):
 
 ````markdown
-Fixed in **v2.2.0** (2026-07-30): the "Exporting (pdf) ..." notification no longer stays open indefinitely — browser shutdown after the PDF is written is now bounded by a timeout, and the temporary HTML file is reliably removed. (The underlying hang came from the old browser stack, which was already replaced in v2.0.0/v2.1.0; v2.2.0 closes the remaining shutdown-stall path.)
+Fixed in **v2.2.0** (2026-07-28): the "Exporting (pdf) ..." notification no longer stays open indefinitely — browser shutdown after the PDF is written is now bounded by a timeout, and the temporary HTML file is reliably removed. (The underlying hang came from the old browser stack, which was already replaced in v2.0.0/v2.1.0; v2.2.0 closes the remaining shutdown-stall path.)
 
 Please upgrade to v2.2.0 or later. Closing as resolved — if it still occurs on the latest version, please leave a comment and we'll reopen.
 ````
 
-和訳(確認用): 「**v2.2.0**(2026-07-30)で修正済みです。『Exporting (pdf) ...』通知が消えないままになることはなくなりました — PDF 書き出し後のブラウザ終了はタイムアウトで打ち切られ、一時 HTML ファイルも確実に削除されます。(根本のハングは旧ブラウザスタック由来で、v2.0.0/v2.1.0 で既に置き換え済みです。v2.2.0 は残っていた終了処理の停滞経路を塞ぎました。)v2.2.0 以降へアップデートしてください。解決済みとしてクローズします。最新版でも発生する場合はコメントでお知らせください — こちらで再オープンします。」
+和訳(確認用): 「**v2.2.0**(2026-07-28)で修正済みです。『Exporting (pdf) ...』通知が消えないままになることはなくなりました — PDF 書き出し後のブラウザ終了はタイムアウトで打ち切られ、一時 HTML ファイルも確実に削除されます。(根本のハングは旧ブラウザスタック由来で、v2.0.0/v2.1.0 で既に置き換え済みです。v2.2.0 は残っていた終了処理の停滞経路を塞ぎました。)v2.2.0 以降へアップデートしてください。解決済みとしてクローズします。最新版でも発生する場合はコメントでお知らせください — こちらで再オープンします。」
 
 ---
 ## C. 部分解消 / 設計判断 — 返信内容に注意、クローズは任意(23件)
@@ -351,7 +355,7 @@ Please upgrade to v2.2.0 or later. Closing as resolved — if it still occurs on
 
 #### [#431](https://github.com/yzane/vscode-markdown-pdf/issues/431) — 仮想ワークスペース(Azure DevOps)非対応(警告文言は v2.2.0 で改善済み)
 
-> 検証: 現行も `uri.fsPath` の実在チェックで弾く構造(仮想 FS 非対応は設計どおり)。警告文言の明示化は **v2.2.0(2026-07-30)で出荷済み**(2.1.0 までは "File name does not get!" のまま)。`capabilities.virtualWorkspaces` 未宣言(宣言すれば仮想 WS でコマンドをグレーアウト可能)。
+> 検証: 現行も `uri.fsPath` の実在チェックで弾く構造(仮想 FS 非対応は設計どおり)。警告文言の明示化は **v2.2.0(2026-07-28)で出荷済み**(2.1.0 までは "File name does not get!" のまま)。`capabilities.virtualWorkspaces` 未宣言(宣言すれば仮想 WS でコマンドをグレーアウト可能)。
 
 ````markdown
 Virtual workspaces that don't expose a real filesystem path (like the Azure DevOps `vscode-vfs` scheme here) are currently unsupported by design: the converter needs a real file path for the temporary HTML, and a Chromium that can run on the extension host. Note this does not affect remote setups like Remote-SSH/WSL, where the extension runs on the remote host and real paths exist. As of **v2.2.0** the cryptic "File name does not get!" message has been replaced with an explicit one: "Cannot determine the file path. Virtual or remote workspaces (e.g. Azure DevOps) are not supported. Save the file to a local folder." Full virtual-workspace support (or declaring `virtualWorkspaces: false` so the commands are greyed out there) is tracked as a backlog/design item. Until then, please save the file to a local folder before exporting.
@@ -540,24 +544,26 @@ The core pipeline (local Chromium via puppeteer-core, filesystem access) cannot 
 > 検証: 2.x の実ダウンロードは `@puppeteer/browsers` 経由で `HTTPS_PROXY`/`HTTP_PROXY`/`NO_PROXY` を尊重(内部で proxy-agent 使用)。一方、拡張自身の最新版チェック(`fetchLatestStableBuildId`: `src/chromium-resolver.ts:143-166`、`fetch` 本体は `:112-123`)はプロキシ環境変数を見ない(失敗時はキャッシュ/ピン留めビルドへフォールバックするため致命ではない)。`NODE_EXTRA_CA_CERTS` は VS Code 起動時の環境に依存し拡張側で制御不能。
 
 ````markdown
-Since v2.0.0 the actual Chromium download goes through `@puppeteer/browsers`, which honors `HTTPS_PROXY` / `HTTP_PROXY` / `NO_PROXY` via proxy-agent — which extension version are you on? Known remaining gap: the extension's own "latest Chrome version" check does not use the proxy yet (it falls back gracefully to a cached/pinned build), which we'll track as a hardening item. `NODE_EXTRA_CA_CERTS` must be set in the environment VS Code is launched from — the extension can't inject it. Supported workarounds in v2.1.0: `markdown-pdf.chromium.autoDownload: false` with a system Chrome/Edge, or `markdown-pdf.executablePath`.
+Since v2.0.0 the actual Chromium download goes through `@puppeteer/browsers`, which honors `HTTPS_PROXY` / `HTTP_PROXY` / `NO_PROXY` via proxy-agent — which extension version are you on? Known remaining gap: the extension's own "latest Chrome version" check does not use the proxy yet (it falls back gracefully to a cached/pinned build), which we'll track as a hardening item. `NODE_EXTRA_CA_CERTS` must be set in the environment VS Code is launched from — the extension can't inject it. Supported workarounds (available since v2.1.0): `markdown-pdf.chromium.autoDownload: false` with a system Chrome/Edge, or `markdown-pdf.executablePath`.
 ````
 
-和訳(確認用): 「v2.0.0 以降、実際の Chromium ダウンロードは `@puppeteer/browsers` 経由で行われ、proxy-agent により `HTTPS_PROXY` / `HTTP_PROXY` / `NO_PROXY` を尊重します — お使いの拡張バージョンはいくつですか? 既知の残課題として、拡張自身の『最新 Chrome バージョン確認』はまだプロキシを使いません(失敗時はキャッシュ/固定ビルドへ安全にフォールバックします)。これは堅牢化タスクとして追跡します。`NODE_EXTRA_CA_CERTS` は VS Code を起動する環境側で設定する必要があり、拡張からは注入できません。v2.1.0 での公式回避策: `markdown-pdf.chromium.autoDownload: false` +システムの Chrome/Edge、または `markdown-pdf.executablePath` です。」
+和訳(確認用): 「v2.0.0 以降、実際の Chromium ダウンロードは `@puppeteer/browsers` 経由で行われ、proxy-agent により `HTTPS_PROXY` / `HTTP_PROXY` / `NO_PROXY` を尊重します — お使いの拡張バージョンはいくつですか? 既知の残課題として、拡張自身の『最新 Chrome バージョン確認』はまだプロキシを使いません(失敗時はキャッシュ/固定ビルドへ安全にフォールバックします)。これは堅牢化タスクとして追跡します。`NODE_EXTRA_CA_CERTS` は VS Code を起動する環境側で設定する必要があり、拡張からは注入できません。公式回避策(v2.1.0 以降で利用可能): `markdown-pdf.chromium.autoDownload: false` +システムの Chrome/Edge、または `markdown-pdf.executablePath` です。」
 
 ---
-## D. 解消見込み — ソフトクローズ(21件)
+## D. 解消見込み — ソフトクローズ(20件)
 
 > 解消の可能性が高いが確証が取れないもの。**説明付きでクローズし、再発時の窓口(コメント)を明示する(ソフトクローズ)**。
 >
 > **2026-08-08 方針変更:** 当初は「再確認依頼 → 返答待ち → クローズ」の 2 段階としていたが、報告からの経過年数を踏まえ返答は見込めないため、ソフトクローズに切り替えた(基準バージョンも v2.2.0 に更新)。メンテナがクローズした issue は報告者には再オープンできないため、文面は「reopen してください」ではなく「コメントでお知らせください(こちらで再オープンします)」とする。
 
-### D-1. 旧 Chromium / 旧パイプライン起因の可能性大 — 共通テンプレートでソフトクローズ(15件)
+### D-1. 旧 Chromium / 旧パイプライン起因の可能性大 — 共通テンプレートでソフトクローズ(14件)
+
+> ※2026-08-08: [#135](https://github.com/yzane/vscode-markdown-pdf/issues/135) は 2026-07-27 に継続報告が付いたため E-7 へ移動(15件 → 14件)。
 
 コピー用:
 
 ```
-#58  #93  #135  #192  #233  #299  #325  #343  #348  #352  #373  #392  #394  #417  #423
+#58  #93  #192  #233  #299  #325  #343  #348  #352  #373  #392  #394  #417  #423
 ```
 
 共通返信テンプレート:
@@ -583,7 +589,6 @@ Given the age of this report, I'm closing it as presumed resolved by those relea
 | [#325](https://github.com/yzane/vscode-markdown-pdf/issues/325) | Same text-layer family as #194/#363, which were traced to Chromium 80 | the viewer used (Preview/Pages vs Acrobat) |
 | [#373](https://github.com/yzane/vscode-markdown-pdf/issues/373) | Kerning offsets emitted by the old Chromium are interpreted as spaces by pypdf | your pypdf version and a regenerated sample |
 | [#58](https://github.com/yzane/vscode-markdown-pdf/issues/58) | `:shortcode:` emoji are PNG-embedded (font-independent); raw Unicode emoji rely on Chromium's emoji font rendering, much improved in current builds | your OS and a sample file if raw emoji still render blank |
-| [#135](https://github.com/yzane/vscode-markdown-pdf/issues/135) | The size increase comes from Chromium embedding the color-emoji font; the new PDF backend subsets fonts much better | the before/after file sizes on v2.2.0 |
 | [#93](https://github.com/yzane/vscode-markdown-pdf/issues/93) | Link annotations are produced by Chromium's print-to-PDF; behavior for `file://`/`mailto:` may have changed since 2018 | the result — we'll close as an upstream limitation if it still reproduces |
 | [#392](https://github.com/yzane/vscode-markdown-pdf/issues/392) | The removed HTML re-serialization step could move content when inline HTML/unclosed tags were involved (same root cause as #353/#384) | a minimal markdown sample if it still reorders |
 | [#417](https://github.com/yzane/vscode-markdown-pdf/issues/417) | There is no page/size limit in the extension and the PDF timeout is disabled; truncation matches the old pipeline's behavior | the result with your attached main.md on v2.2.0 (we can also run it on our side) |
@@ -642,11 +647,11 @@ The reported syntax is valid mermaid, and the fence content is passed through ve
 和訳(確認用): 「報告された記法は正当な mermaid で、現行バージョンではフェンスの内容はそのまま渡されます。既定の `mermaidServer` は、この報告当時の 9.1.3 よりはるかに新しい mermaid(v11 系)を配信しているため、解消見込みとしてクローズします。v2.2.0 以降でもまだ失敗する場合は、結果を添えてコメントしてください — 再オープンし、進行中の mermaid レンダリングのバックログに統合します。」
 
 ---
-## E. 残すバックログ — 未対応(44件)
+## E. 残すバックログ — 未対応(46件)
 
 ### E-1. 現存バグ(コードで裏取り済み・修正候補)(6件)
 
-> いずれも本棚卸しでコード照合(必要に応じ実行/実機)により**現行 2.1.0 でも再現する**ことを確認済み。修正 issue として優先度高。
+> いずれも本棚卸しでコード照合(必要に応じ実行/実機)により**検証基準の 2.1.0(`bd0296c`)で再現する**ことを確認済み。v2.2.0 の CHANGELOG にもこれらの修正は入っていないため、現行 v2.2.0 でも残存している。修正 issue として優先度高。
 
 | # | 内容と根拠 | 修正候補 |
 |---|---|---|
@@ -701,7 +706,7 @@ The reported syntax is valid mermaid, and the fence content is passed through ve
 | [#127](https://github.com/yzane/vscode-markdown-pdf/issues/127) | headerTemplate/footerTemplate の HTML ファイルパス指定 |
 | [#137](https://github.com/yzane/vscode-markdown-pdf/issues/137) | 大きいコードブロックの分断防止(既定 CSS への `pre { page-break-inside: avoid }` 検討。[#393](https://github.com/yzane/vscode-markdown-pdf/issues/393) と同系) |
 | [#223](https://github.com/yzane/vscode-markdown-pdf/issues/223) | SVG 形式エクスポート(Chromium に SVG 出力機構がなく実現性低=wontfix 候補) |
-| [#258](https://github.com/yzane/vscode-markdown-pdf/issues/258) | `:green_circle:` 等の新しめ絵文字(emoji.json/emoji-images データセットが 2015 年頃のまま。一括更新 or twemoji 移行の設計判断。[#135](https://github.com/yzane/vscode-markdown-pdf/issues/135) の生絵文字画像化とも関連) |
+| [#258](https://github.com/yzane/vscode-markdown-pdf/issues/258) | `:green_circle:` 等の新しめ絵文字(emoji.json/emoji-images データセットが 2015 年頃のまま。一括更新 or twemoji 移行の設計判断。[#135](https://github.com/yzane/vscode-markdown-pdf/issues/135)(E-7)の生絵文字画像化・短縮記法の未収録とも関連) |
 | [#317](https://github.com/yzane/vscode-markdown-pdf/issues/317) | ページ単位のマージン設定(Chromium printToPDF の制約) |
 | [#328](https://github.com/yzane/vscode-markdown-pdf/issues/328) | 外部 PDF の埋め込み結合(スコープ外寄り) |
 | [#334](https://github.com/yzane/vscode-markdown-pdf/issues/334) | markdown-it プラグイン群の VS Code プレビューへの contribute(設計判断) |
@@ -711,6 +716,50 @@ The reported syntax is valid mermaid, and the fence content is passed through ve
 | [#426](https://github.com/yzane/vscode-markdown-pdf/issues/426) | コードブロックの行番号(パッチ提案は 1.x の template 直改造ベースで 2.x には直接適用不可。オプトイン設定として再設計要。[#146](https://github.com/yzane/vscode-markdown-pdf/issues/146) の後継) |
 | [#359](https://github.com/yzane/vscode-markdown-pdf/issues/359) | GitHub Discussions の有効化(コード外・オーナー判断) |
 | [#440](https://github.com/yzane/vscode-markdown-pdf/issues/440) | Marketplace パブリッシャのドメイン検証(コード外・オーナー任意判断) |
+
+### E-7. 棚卸し後の継続報告あり・要調査(2件)— 2026-08-08 追加
+
+> 2026-07-13 の検証時点ではクローズ候補(A-1 / D-1)だったが、その後スレッドに**再発・継続の報告**が付いたもの。v2.2.0 の CHANGELOG に該当する修正は無く、コードでの再現裏取りもできていない(= E-1 とは性質が異なる)ため、クローズせず**継続調査**として残す。返信は「解消済み」と断定せず、切り分けに必要な情報を求める形にする。
+
+| # | 継続報告の内容 | 未クローズとする根拠 |
+|---|---|---|
+| [#113](https://github.com/yzane/vscode-markdown-pdf/issues/113) | 2026-07-20 のコメントで、macOS 26.5.2 / VS Code 2.129.1 でも「拡張は active になっているのにコマンドが出ない」「既知の回避策も効かない」と再発報告 | 当初は「VS Code 1.31(2019)で解消」としていたが、この報告はそれを否定する。v2.2.0 CHANGELOG に該当修正なし。`package.json` のコマンドパレット表示は現在も export 系 6 コマンドすべてが `"when": "resourceLangId == markdown"` 条件付き(`extension.markdown-pdf.diagnostics` のみ無条件)で、Markdown 以外にフォーカスがあると出ない構造は残っている |
+| [#135](https://github.com/yzane/vscode-markdown-pdf/issues/135) | 2026-07-27 のコメントで、「emoji を除くと生成 PDF が >4MB から <700KB(ある文書では 200KB)まで減った」「`:balloon` も動かなかった」と継続報告 | 当初は D-1(新しい PDF backend のフォントサブセットで解消見込み)としていたが、この報告はそれを否定する。v2.2.0 CHANGELOG に emoji / フォントサブセット関連の修正なし。なお報告中の `:balloon` は短縮記法として不正で、正しくは前後をコロンで挟む `:balloon:`(記法ミスの可能性と、絵文字データセット未収録の可能性の両方があるため、返信で確認する) |
+
+#### [#113](https://github.com/yzane/vscode-markdown-pdf/issues/113) 返信案(クローズしない)
+
+````markdown
+Thanks for the update — reopening this line of investigation rather than treating the old VS Code 1.31 fix as the end of the story, since you're seeing it on a current build.
+
+To narrow this down, could you share:
+
+1. The exact **Markdown PDF extension version** (Extensions view → Markdown PDF → the version next to the name).
+2. Whether the **active editor is a Markdown file** when you open the Command Palette. The export commands (`Markdown PDF: Export (pdf)` etc.) are contributed with `"when": "resourceLangId == markdown"`, so they are intentionally hidden unless a Markdown document has focus — a `.txt`/`.mdx`/untitled file, a diff view, a webview preview, or a Settings tab focused instead will hide them. If the file is Markdown but the language mode shows something else, please tell us what the status-bar language indicator says.
+3. On **v2.2.0 or later**, the output of `Markdown PDF: Output Diagnostics` from the Command Palette. That command is contributed **without** a `when` clause, so it is visible even when the export commands are filtered out — if you can run it but not the export commands, that itself confirms the language-mode filter is what's hiding them.
+4. Whether the commands appear in the **editor context menu** (right-click inside a Markdown editor), which uses the same condition.
+5. Any errors in **Help → Toggle Developer Tools → Console** and in the "Markdown PDF" output channel.
+
+With that we can tell whether this is the `resourceLangId` filter behaving as designed in your setup, or an actual activation/registration failure.
+````
+
+和訳(確認用): 「ご報告ありがとうございます。現行ビルドで発生しているとのことなので、古い VS Code 1.31 の修正で決着したものとは扱わず、調査を再開します。切り分けのため、以下を教えてください。(1) Markdown PDF 拡張の正確なバージョン(拡張ビューの Markdown PDF に表示される版数)。(2) コマンドパレットを開いたとき、**アクティブなエディタが Markdown ファイルかどうか**。エクスポート系コマンド(`Markdown PDF: Export (pdf)` 等)は `"when": "resourceLangId == markdown"` 条件付きで登録されているため、Markdown 文書にフォーカスが無い場合(`.txt`/`.mdx`/未保存ファイル、差分ビュー、プレビューの webview、設定タブなど)は意図的に非表示になります。ファイルは Markdown なのに言語モードが別になっている場合は、ステータスバーの言語表示を教えてください。(3) **v2.2.0 以降**であれば、コマンドパレットからの `Markdown PDF: Output Diagnostics` の出力。このコマンドは `when` 条件なしで登録されているため、エクスポート系が絞り込まれていても表示されます。これが実行できてエクスポート系だけ出ないのであれば、言語モードのフィルタが原因だと確定できます。(4) Markdown エディタ上での**右クリックのコンテキストメニュー**にコマンドが出るかどうか(同じ条件を使っています)。(5) **ヘルプ → 開発者ツールの切り替え → コンソール**および「Markdown PDF」出力チャンネルのエラー。これらが分かれば、設定どおりの `resourceLangId` フィルタなのか、実際の activate/登録の失敗なのかを判別できます。」
+
+#### [#135](https://github.com/yzane/vscode-markdown-pdf/issues/135) 返信案(クローズしない)
+
+````markdown
+Thanks for the follow-up — a 4MB+ → <700KB (200KB in one document) difference purely from removing emoji is a concrete signal, so we'll keep this open and investigate rather than assume the newer browser stack fixed it.
+
+A few things that would help:
+
+1. Your **Markdown PDF extension version** and **OS / OS version** (emoji glyphs come from an OS-provided color font, so the embedded font differs per platform).
+2. A **minimal reproduction** — the smallest .md that still shows the size jump, plus the two resulting PDF sizes (with and without emoji).
+3. Whether the emoji in question are **raw Unicode emoji** (🎈 typed directly) or **`:shortcode:` form**. The two take different paths: shortcodes are substituted with small PNG images, while raw Unicode emoji are rendered by the browser using the system color-emoji font, which is what can get embedded into the PDF.
+4. On **v2.2.0 or later**, the output of `Markdown PDF: Output Diagnostics` from the Command Palette (it reports the Chromium build actually used and where it came from).
+
+On `:balloon` — note that shortcodes need a **closing colon** as well: `:balloon:`. Could you confirm whether `:balloon:` (with both colons) renders for you? If it does, the earlier failure was the shorthand form; if it doesn't, it's a gap in the bundled emoji dataset, which is tracked separately in #258.
+````
+
+和訳(確認用): 「追加のご報告ありがとうございます。絵文字を外すだけで 4MB 超 → 700KB 未満(ある文書では 200KB)という差は具体的な手がかりなので、新しいブラウザスタックで直ったとは決めつけず、open のまま調査します。以下をいただけると助かります。(1) **Markdown PDF 拡張のバージョン**と **OS / OS バージョン**(絵文字の字形は OS 提供のカラーフォント由来のため、埋め込まれるフォントはプラットフォームごとに異なります)。(2) **最小再現** — サイズ増加が再現する最小の .md と、絵文字あり/なしそれぞれの PDF サイズ。(3) 対象の絵文字が **生の Unicode 絵文字**(🎈 を直接入力)なのか **`:shortcode:` 形式**なのか。両者は経路が異なり、shortcode は小さな PNG 画像に置換されるのに対し、生の Unicode 絵文字はブラウザがシステムのカラー絵文字フォントで描画するため、そのフォントが PDF に埋め込まれ得ます。(4) **v2.2.0 以降**であれば、コマンドパレットからの `Markdown PDF: Output Diagnostics` の出力(実際に使用された Chromium のビルドと入手元が分かります)。なお `:balloon` について — 短縮記法は**閉じるコロンも必要**で、正しくは `:balloon:` です。両側にコロンを付けた `:balloon:` なら描画されるかご確認いただけますか? 描画されるなら先の失敗は記法の問題で、されないなら同梱の絵文字データセットの不足(#258 で別途追跡中)です。」
 
 ### 重複統合マップ(Wave 2 全体)
 
@@ -742,13 +791,12 @@ The reported syntax is valid mermaid, and the fence content is passed through ve
 
 > 各 issue の報告/要望の中身を1行で要約(出典: 各 issue 本文+コメントの検証結果)。判定・返信文は上の A〜E を参照。
 
-### A. 今すぐクローズ(A-1: 完全解消 8件 / A-2: stale 17件)
+### A. 今すぐクローズ(A-1: 完全解消 7件 / A-2: stale 17件)
 
 | # | 依頼内容(報告/要望) |
 |---|---|
 | [#12](https://github.com/yzane/vscode-markdown-pdf/issues/12) | チェックボックスの前に書いた文字が消える(旧プラグインのバグ・作者本人起票)。 |
 | [#69](https://github.com/yzane/vscode-markdown-pdf/issues/69) | アンダースコア入り見出しで TOC リンクが壊れる。 |
-| [#113](https://github.com/yzane/vscode-markdown-pdf/issues/113) | コマンドパレットに Markdown PDF コマンドが出てこない。 |
 | [#149](https://github.com/yzane/vscode-markdown-pdf/issues/149) | executablePath 指定の Chrome 71 で「Protocol error (IO.read)」により失敗。 |
 | [#164](https://github.com/yzane/vscode-markdown-pdf/issues/164) | 生成 HTML に mermaid の JS が丸ごと埋め込まれ 1MB 級になる。 |
 | [#211](https://github.com/yzane/vscode-markdown-pdf/issues/211) | VSCodium(Open VSX)で拡張が入手できない。 |
@@ -900,13 +948,12 @@ The reported syntax is valid mermaid, and the fence content is passed through ve
 | [#438](https://github.com/yzane/vscode-markdown-pdf/issues/438) | ファイルを保存せずに PDF 変換できるようにしたい。 |
 | [#441](https://github.com/yzane/vscode-markdown-pdf/issues/441) | 企業プロキシ下で Chromium ダウンロードが HTTPS_PROXY を無視しハング/失敗する。 |
 
-### D. 解消見込み・ソフトクローズ(21件)
+### D. 解消見込み・ソフトクローズ(20件)
 
 | # | 依頼内容(報告/要望) |
 |---|---|
 | [#58](https://github.com/yzane/vscode-markdown-pdf/issues/58) | macOS で生 Unicode 絵文字が PDF で空白/白色になる。 |
 | [#93](https://github.com/yzane/vscode-markdown-pdf/issues/93) | file:// / ftp / mailto 等のスキームのリンクが PDF でクリック不能。 |
-| [#135](https://github.com/yzane/vscode-markdown-pdf/issues/135) | 生 Unicode 絵文字を使うと PDF が約 7MB 増える。 |
 | [#192](https://github.com/yzane/vscode-markdown-pdf/issues/192) | PDF で画像の alt テキストが保持されない(508 準拠のアクセシビリティ)。 |
 | [#233](https://github.com/yzane/vscode-markdown-pdf/issues/233) | リンク付き SVG を PDF 化するとリンクがクリック不可。 |
 | [#289](https://github.com/yzane/vscode-markdown-pdf/issues/289) | mermaid のテキスト付きノード(`a[Driver] --> Car`)が Syntax error になる。 |
@@ -926,7 +973,7 @@ The reported syntax is valid mermaid, and the fence content is passed through ve
 | [#424](https://github.com/yzane/vscode-markdown-pdf/issues/424) | markdown-pdf.styles で絶対パスを使えるようにしてほしい(実装済みだが失敗報告)。 |
 | [#425](https://github.com/yzane/vscode-markdown-pdf/issues/425) | 拡張を有効にしているだけで VS Code がフリーズする(bisect で特定)。 |
 
-### E. 残すバックログ(44件)
+### E. 残すバックログ(46件)
 
 | # | 依頼内容(報告/要望) |
 |---|---|
@@ -936,8 +983,10 @@ The reported syntax is valid mermaid, and the fence content is passed through ve
 | [#108](https://github.com/yzane/vscode-markdown-pdf/issues/108) | 定義リスト(markdown-it-deflist)対応。 |
 | [#109](https://github.com/yzane/vscode-markdown-pdf/issues/109) | 見出しを PDF のしおり(ブックマーク)として埋め込んでほしい。 |
 | [#112](https://github.com/yzane/vscode-markdown-pdf/issues/112) | VS Code のダークテーマの見た目のまま HTML/PDF を出力したい。 |
+| [#113](https://github.com/yzane/vscode-markdown-pdf/issues/113) | コマンドパレットに Markdown PDF コマンドが出てこない(2026-07-20 に現行環境での再発報告あり)。 |
 | [#127](https://github.com/yzane/vscode-markdown-pdf/issues/127) | headerTemplate/footerTemplate に HTML ファイルパスを指定したい。 |
 | [#128](https://github.com/yzane/vscode-markdown-pdf/issues/128) | CI/CD パイプラインで使える CLI 版が欲しい。 |
+| [#135](https://github.com/yzane/vscode-markdown-pdf/issues/135) | 生 Unicode 絵文字を使うと PDF が肥大化する(2026-07-27 に 4MB 超 → 700KB 未満の継続報告あり)。 |
 | [#137](https://github.com/yzane/vscode-markdown-pdf/issues/137) | 大きいコードブロックがページ境界で分断される。 |
 | [#142](https://github.com/yzane/vscode-markdown-pdf/issues/142) | 相対リンクが PDF でローカル絶対パス(file:///)に変換され配布時に壊れる。 |
 | [#163](https://github.com/yzane/vscode-markdown-pdf/issues/163) | タスクリストにチェックボックスとリストの黒丸が併存する。 |
