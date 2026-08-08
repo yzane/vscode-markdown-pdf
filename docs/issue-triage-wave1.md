@@ -15,6 +15,84 @@
 
 ---
 
+## 対応進捗
+
+> 対応を実行したらチェックを入れ、末尾に完了日を追記する(例: `…(2026-08-08 クローズ確認済み)`)。**実行フェーズ順**(58件+番外 [#411](https://github.com/yzane/vscode-markdown-pdf/issues/411))。次の対象 = 最初の未チェック項目。返信文面は各セクションのドラフトを使用し、投稿は生 Markdown で行う。E 節の17件はバックログとして open のまま維持するため対応不要。
+
+### フェーズ1: 即クローズ(A-1・11件。返信は任意 — 使う場合は `v{VERSION}` 雛形)
+
+- [ ] [#30](https://github.com/yzane/vscode-markdown-pdf/issues/30)
+- [ ] [#68](https://github.com/yzane/vscode-markdown-pdf/issues/68)
+- [ ] [#72](https://github.com/yzane/vscode-markdown-pdf/issues/72)
+- [ ] [#92](https://github.com/yzane/vscode-markdown-pdf/issues/92)
+- [ ] [#97](https://github.com/yzane/vscode-markdown-pdf/issues/97)
+- [ ] [#124](https://github.com/yzane/vscode-markdown-pdf/issues/124)
+- [ ] [#148](https://github.com/yzane/vscode-markdown-pdf/issues/148)
+- [ ] [#160](https://github.com/yzane/vscode-markdown-pdf/issues/160)
+- [ ] [#162](https://github.com/yzane/vscode-markdown-pdf/issues/162)
+- [ ] [#178](https://github.com/yzane/vscode-markdown-pdf/issues/178)
+- [ ] [#389](https://github.com/yzane/vscode-markdown-pdf/issues/389)
+
+### フェーズ2: stale クローズ(A-2・1件)
+
+- [ ] [#264](https://github.com/yzane/vscode-markdown-pdf/issues/264) — stale 専用コメントでクローズ
+
+### フェーズ3: 返信付きクローズ(B・19件)
+
+B-1 数式クラスタ(15件・共通返信):
+
+- [ ] [#21](https://github.com/yzane/vscode-markdown-pdf/issues/21)
+- [ ] [#120](https://github.com/yzane/vscode-markdown-pdf/issues/120)
+- [ ] [#167](https://github.com/yzane/vscode-markdown-pdf/issues/167)
+- [ ] [#179](https://github.com/yzane/vscode-markdown-pdf/issues/179)
+- [ ] [#199](https://github.com/yzane/vscode-markdown-pdf/issues/199)
+- [ ] [#205](https://github.com/yzane/vscode-markdown-pdf/issues/205)
+- [ ] [#212](https://github.com/yzane/vscode-markdown-pdf/issues/212)
+- [ ] [#221](https://github.com/yzane/vscode-markdown-pdf/issues/221)
+- [ ] [#237](https://github.com/yzane/vscode-markdown-pdf/issues/237)
+- [ ] [#276](https://github.com/yzane/vscode-markdown-pdf/issues/276)
+- [ ] [#322](https://github.com/yzane/vscode-markdown-pdf/issues/322)
+- [ ] [#333](https://github.com/yzane/vscode-markdown-pdf/issues/333)
+- [ ] [#355](https://github.com/yzane/vscode-markdown-pdf/issues/355)
+- [ ] [#395](https://github.com/yzane/vscode-markdown-pdf/issues/395)
+- [ ] [#419](https://github.com/yzane/vscode-markdown-pdf/issues/419)
+
+B-2 個別返信(3件):
+
+- [ ] [#341](https://github.com/yzane/vscode-markdown-pdf/issues/341)
+- [ ] [#67](https://github.com/yzane/vscode-markdown-pdf/issues/67)
+- [ ] [#125](https://github.com/yzane/vscode-markdown-pdf/issues/125)
+
+B-3 重複クローズ(1件):
+
+- [ ] [#434](https://github.com/yzane/vscode-markdown-pdf/issues/434) — [#429](https://github.com/yzane/vscode-markdown-pdf/issues/429) の重複としてクローズ(解消済みとしない)
+
+### フェーズ4: ソフトクローズ(D・7件)
+
+- [ ] [#302](https://github.com/yzane/vscode-markdown-pdf/issues/302) — 診断コマンド案内付き
+- [ ] [#422](https://github.com/yzane/vscode-markdown-pdf/issues/422)
+- [ ] [#312](https://github.com/yzane/vscode-markdown-pdf/issues/312) — 返信は #318 と共通(投稿直前に既定 URL の外部状態を再確認)
+- [ ] [#318](https://github.com/yzane/vscode-markdown-pdf/issues/318) — 同上
+- [ ] [#366](https://github.com/yzane/vscode-markdown-pdf/issues/366)
+- [ ] [#342](https://github.com/yzane/vscode-markdown-pdf/issues/342)
+- [ ] [#204](https://github.com/yzane/vscode-markdown-pdf/issues/204)
+
+### フェーズ5: 番外(1件)
+
+- [ ] [#411](https://github.com/yzane/vscode-markdown-pdf/issues/411) — v2.1.0 サニタイズ対応済みとして返信+クローズ
+
+### フェーズ6: 要判断(C・3件 — クローズは任意。方針決定後に返信)
+
+- [ ] [#166](https://github.com/yzane/vscode-markdown-pdf/issues/166) — 限定明記でクローズ or open 維持
+- [ ] [#175](https://github.com/yzane/vscode-markdown-pdf/issues/175) — open 維持(機能要望化)or superseded クローズ
+- [ ] [#190](https://github.com/yzane/vscode-markdown-pdf/issues/190) — partial/by-design を明記してクローズ or open 維持
+
+### 対応不要(E・17件 — バックログとして open 維持)
+
+[#227](https://github.com/yzane/vscode-markdown-pdf/issues/227) [#241](https://github.com/yzane/vscode-markdown-pdf/issues/241) [#245](https://github.com/yzane/vscode-markdown-pdf/issues/245) [#429](https://github.com/yzane/vscode-markdown-pdf/issues/429) [#421](https://github.com/yzane/vscode-markdown-pdf/issues/421) [#176](https://github.com/yzane/vscode-markdown-pdf/issues/176) [#195](https://github.com/yzane/vscode-markdown-pdf/issues/195) [#244](https://github.com/yzane/vscode-markdown-pdf/issues/244) [#268](https://github.com/yzane/vscode-markdown-pdf/issues/268) [#290](https://github.com/yzane/vscode-markdown-pdf/issues/290) [#306](https://github.com/yzane/vscode-markdown-pdf/issues/306) [#315](https://github.com/yzane/vscode-markdown-pdf/issues/315) [#320](https://github.com/yzane/vscode-markdown-pdf/issues/320) [#337](https://github.com/yzane/vscode-markdown-pdf/issues/337) [#397](https://github.com/yzane/vscode-markdown-pdf/issues/397) [#414](https://github.com/yzane/vscode-markdown-pdf/issues/414) [#433](https://github.com/yzane/vscode-markdown-pdf/issues/433) — アクションなし(方針が決まったら本書を更新。#421 のコメント投稿は任意)
+
+---
+
 ## 選定方法 — なぜこの58件か
 
 **全体方針:** 264件を一度に検証するのではなく、「**リリース済みの大型変更に対応する = 『修正済みなのに未クローズ』である確率が最も高いクラスタ**」を Wave 1 に優先選定した。対応する大型変更は次の2つ:
