@@ -22,11 +22,13 @@
 
 ## 対応進捗
 
-> 対応を実行したらチェックを入れ、末尾に完了日を追記する(例: `…(2026-08-08 クローズ確認済み)`)。**実行フェーズ順**(全208件)。次の対象 = 最初の未チェック項目。返信文面は各セクションのドラフトを使用し、投稿は生 Markdown で行う。E-1〜E-6 の44件はバックログとして open のまま維持するため対応不要。E-7 の2件のみ「返信のみ・クローズしない」のアクションあり(フェーズ5)。
+> 対応を実行したらチェックを入れ、末尾に完了日を追記する(例: `…(2026-08-08 クローズ確認済み)`)。**実行フェーズ順**(全208件)。次の対象は、現在のフェーズの詳細表を上から確認したときの最初の未チェック項目とする。返信文面は各セクションのドラフトを使用し、投稿は生 Markdown で行う。E-1〜E-6 の44件はバックログとして open のまま維持するため対応不要。E-7 の2件のみ「返信のみ・クローズしない」のアクションあり(フェーズ5)。
 
 ### 1件ごとの確認・実行手順(別セッションでも必須)
 
-Issue は一括処理せず、進捗表の先頭にある未チェック項目から **必ず1件ずつ** 次の手順で対応する。
+Issue は一括処理せず、現在のフェーズの詳細表で先頭にある未チェック項目から **必ず1件ずつ** 次の手順で対応する。
+
+処理順は Issue 番号の昇順ではない。各セクションの詳細表を上から行単位でたどり、同じ行に複数の Issue がある場合は記載された左から右の順に連続して確認する。これにより、同じ原因・機能・返信方針の Issue をまとめて続ける。進捗チェックリストとコピー用一覧もこの順序に合わせ、記載が食い違う場合は詳細表の行順を優先する。
 
 1. Issue 本文、全コメント、現在の open/closed 状態、関連する現行コード・テスト・CHANGELOG、および必要な外部状態を読み取り専用で確認する。
 2. GitHub へ書き込む前に、判定、根拠、予定する操作、英語の返信案、確認用の日本語訳を提示する。あわせて、返信案が本書の文面を **「そのまま使用」** するのか **「変更して使用」** するのかを明記する。
@@ -38,32 +40,32 @@ Issue は一括処理せず、進捗表の先頭にある未チェック項目�
 ### フェーズ1: 即クローズ(A-1・7件。返信は任意)
 
 - [x] [#12](https://github.com/yzane/vscode-markdown-pdf/issues/12)(2026-08-09 クローズ確認済み)
+- [ ] [#218](https://github.com/yzane/vscode-markdown-pdf/issues/218)
 - [ ] [#69](https://github.com/yzane/vscode-markdown-pdf/issues/69)
+- [ ] [#387](https://github.com/yzane/vscode-markdown-pdf/issues/387)
 - [ ] [#149](https://github.com/yzane/vscode-markdown-pdf/issues/149)
 - [ ] [#164](https://github.com/yzane/vscode-markdown-pdf/issues/164)
 - [ ] [#211](https://github.com/yzane/vscode-markdown-pdf/issues/211) — Open VSX の外部状態を投稿直前に再確認
-- [ ] [#218](https://github.com/yzane/vscode-markdown-pdf/issues/218)
-- [ ] [#387](https://github.com/yzane/vscode-markdown-pdf/issues/387)
 
 ### フェーズ2: stale クローズ(A-2・17件・共通雛形)
 
-- [ ] [#28](https://github.com/yzane/vscode-markdown-pdf/issues/28)
-- [ ] [#101](https://github.com/yzane/vscode-markdown-pdf/issues/101)
-- [ ] [#105](https://github.com/yzane/vscode-markdown-pdf/issues/105)
-- [ ] [#114](https://github.com/yzane/vscode-markdown-pdf/issues/114)
-- [ ] [#118](https://github.com/yzane/vscode-markdown-pdf/issues/118)
-- [ ] [#202](https://github.com/yzane/vscode-markdown-pdf/issues/202)
-- [ ] [#206](https://github.com/yzane/vscode-markdown-pdf/issues/206)
-- [ ] [#216](https://github.com/yzane/vscode-markdown-pdf/issues/216) — 「設定値を修正すれば解決」の一言を添える
-- [ ] [#243](https://github.com/yzane/vscode-markdown-pdf/issues/243)
-- [ ] [#270](https://github.com/yzane/vscode-markdown-pdf/issues/270)
-- [ ] [#284](https://github.com/yzane/vscode-markdown-pdf/issues/284)
-- [ ] [#307](https://github.com/yzane/vscode-markdown-pdf/issues/307) — 専用の一言(PDF をテキストエディタで開いただけ)
-- [ ] [#321](https://github.com/yzane/vscode-markdown-pdf/issues/321)
-- [ ] [#330](https://github.com/yzane/vscode-markdown-pdf/issues/330)
-- [ ] [#350](https://github.com/yzane/vscode-markdown-pdf/issues/350)
-- [ ] [#375](https://github.com/yzane/vscode-markdown-pdf/issues/375)
 - [ ] [#435](https://github.com/yzane/vscode-markdown-pdf/issues/435)
+- [ ] [#375](https://github.com/yzane/vscode-markdown-pdf/issues/375)
+- [ ] [#321](https://github.com/yzane/vscode-markdown-pdf/issues/321)
+- [ ] [#284](https://github.com/yzane/vscode-markdown-pdf/issues/284)
+- [ ] [#243](https://github.com/yzane/vscode-markdown-pdf/issues/243)
+- [ ] [#206](https://github.com/yzane/vscode-markdown-pdf/issues/206)
+- [ ] [#105](https://github.com/yzane/vscode-markdown-pdf/issues/105)
+- [ ] [#350](https://github.com/yzane/vscode-markdown-pdf/issues/350)
+- [ ] [#330](https://github.com/yzane/vscode-markdown-pdf/issues/330)
+- [ ] [#216](https://github.com/yzane/vscode-markdown-pdf/issues/216) — 「設定値を修正すれば解決」の一言を添える
+- [ ] [#202](https://github.com/yzane/vscode-markdown-pdf/issues/202)
+- [ ] [#118](https://github.com/yzane/vscode-markdown-pdf/issues/118)
+- [ ] [#114](https://github.com/yzane/vscode-markdown-pdf/issues/114)
+- [ ] [#307](https://github.com/yzane/vscode-markdown-pdf/issues/307) — 専用の一言(PDF をテキストエディタで開いただけ)
+- [ ] [#101](https://github.com/yzane/vscode-markdown-pdf/issues/101)
+- [ ] [#270](https://github.com/yzane/vscode-markdown-pdf/issues/270)
+- [ ] [#28](https://github.com/yzane/vscode-markdown-pdf/issues/28)
 
 ### フェーズ3: 返信付きクローズ(B・95件)
 
@@ -296,7 +298,7 @@ D-2 個別(6件):
 コピー用:
 
 ```
-#12  #69  #149  #164  #211  #218  #387
+#12  #218  #69  #387  #149  #164  #211
 ```
 
 | # | 解消時期 | 概要 |
@@ -325,7 +327,7 @@ This was fixed in **v{VERSION}**. Closing as resolved — if it still occurs on 
 コピー用:
 
 ```
-#28  #101  #105  #114  #118  #202  #206  #216  #243  #270  #284  #307  #321  #330  #350  #375  #435
+#435  #375  #321  #284  #243  #206  #105  #350  #330  #216  #202  #118  #114  #307  #101  #270  #28
 ```
 
 | # | 状況 |
