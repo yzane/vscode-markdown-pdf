@@ -36,6 +36,7 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 4. 本書の返信案から根拠、具体例、案内内容などを実質的に変更する場合は、投稿前に本書へ Issue 専用返信案(英語と確認用の日本語訳)として反映する。共通雛形の単純なプレースホルダー置換だけであれば、専用返信案の追加は不要とする。
 5. 本書へ反映した場合は、その英語文と同一の文面を GitHub へ投稿し、了承された操作だけを実行する。完了後は結果を確認してから、進捗表のチェックと完了日を更新する。
 6. 1件の結果を報告した時点で止まり、次の Issue はあらためて手順1から確認する。
+7. 本書の変更は1件ごとにコミットせず、同じ原因・機能のまとまりを処理し終えた時点、またはユーザーから指示された時点でまとめてコミットする。GitHub 上の確認と了承は、コミットをまとめる場合も1件ずつ行う。
 
 ### フェーズ1: 即クローズ(A-1・7件。返信は任意)
 
@@ -44,8 +45,8 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 - [x] [#69](https://github.com/yzane/vscode-markdown-pdf/issues/69)(2026-08-10 クローズ確認済み)
 - [x] [#387](https://github.com/yzane/vscode-markdown-pdf/issues/387)(2026-08-10 クローズ確認済み)
 - [x] [#149](https://github.com/yzane/vscode-markdown-pdf/issues/149)(2026-08-10 クローズ確認済み)
-- [ ] [#164](https://github.com/yzane/vscode-markdown-pdf/issues/164)
-- [ ] [#211](https://github.com/yzane/vscode-markdown-pdf/issues/211) — Open VSX の外部状態を投稿直前に再確認
+- [x] [#164](https://github.com/yzane/vscode-markdown-pdf/issues/164)(2026-08-10 クローズ確認済み)
+- [x] [#211](https://github.com/yzane/vscode-markdown-pdf/issues/211)(2026-08-10 クローズ確認済み)
 
 ### フェーズ2: stale クローズ(A-2・17件・共通雛形)
 
@@ -306,8 +307,8 @@ D-2 個別(6件):
 | [#12](https://github.com/yzane/vscode-markdown-pdf/issues/12) / [#218](https://github.com/yzane/vscode-markdown-pdf/issues/218) | 2.0.0 | checkbox 自前実装化により、前置文字の消失([#12](https://github.com/yzane/vscode-markdown-pdf/issues/12))・インラインコード内の誤変換([#218](https://github.com/yzane/vscode-markdown-pdf/issues/218))が解消(実行確認済み。行頭の text トークンのみ対象: `src/markdown-it-checkbox.ts:62-69`) |
 | [#69](https://github.com/yzane/vscode-markdown-pdf/issues/69) / [#387](https://github.com/yzane/vscode-markdown-pdf/issues/387) | 1.6.0 / 2.0.0 | 見出しIDのアンダースコア保持(1.6.0 [#404](https://github.com/yzane/vscode-markdown-pdf/issues/404)、2.0.0 で GitHub 互換スラッグに全面刷新。実測 `A_TITLE`→`a_title`) |
 | [#149](https://github.com/yzane/vscode-markdown-pdf/issues/149) | 報告者解決済み | Chrome 更新で解決と本人がコメント済み(puppeteer×Chrome プロトコル不整合。2.x では構造的に消滅) |
-| [#164](https://github.com/yzane/vscode-markdown-pdf/issues/164) | 1.5.0 | mermaid JS のインライン埋め込みをやめ URL 参照化(`markdown-pdf.mermaidServer`)。1MB 級 HTML は解消 |
-| [#211](https://github.com/yzane/vscode-markdown-pdf/issues/211) | 解消済み(外部) | Open VSX に公開済みで、最新リリース(2026-08-08 時点で v2.2.0)まで追従済み(open-vsx.org/extension/yzane/markdown-pdf) |
+| [#164](https://github.com/yzane/vscode-markdown-pdf/issues/164) | 1.4.4 | mermaid JS のインライン埋め込みをやめ URL 参照化(`markdown-pdf.mermaidServer`)。1MB 級 HTML は解消 |
+| [#211](https://github.com/yzane/vscode-markdown-pdf/issues/211) | 解消済み(外部) | Eclipse Foundation のコミュニティ自動公開サービスにより Open VSX へ公開済み。メンテナーによる直接公開ではない。2026-08-10 時点で最新リリース v2.2.0 まで追従済み(open-vsx.org/extension/yzane/markdown-pdf) |
 
 クローズコメント雛形(修正バージョンがあるもの):
 
@@ -367,7 +368,48 @@ Closing as resolved — if this still occurs on the latest version, please leave
 >
 > 解決済みとしてクローズします。最新版でも発生する場合は、該当する見出しと生成された HTML をコメントでお知らせください。こちらで再オープンします。ご報告ありがとうございました!
 
-- [#211](https://github.com/yzane/vscode-markdown-pdf/issues/211) 用の一言: `Available on Open VSX now — https://open-vsx.org/extension/yzane/markdown-pdf (currently up to date with the latest release, v2.2.0 as of 2026-08-08). Closing as resolved.`(和訳: 「Open VSX で入手可能になりました(2026-08-08 時点で最新リリースの v2.2.0 まで追従済み)。解決済みとしてクローズします。」)
+#### [#164](https://github.com/yzane/vscode-markdown-pdf/issues/164) 専用返信案(共通雛形から変更)
+
+````markdown
+This was fixed in **v1.4.4**: Mermaid JavaScript is now loaded from the URL configured by `markdown-pdf.mermaidServer` instead of embedding the library source in every exported HTML file.
+
+Exports still contain a small external `<script src="...">` reference, but no longer include the roughly 1 MB inline Mermaid source reported here.
+
+Closing as resolved — if this still occurs on the latest version, please leave a comment and we'll reopen. Thanks for the report!
+````
+
+和訳(確認用):
+
+> この問題は **v1.4.4** で修正されました。Mermaid の JavaScript ライブラリ本体をすべての出力 HTML へ埋め込む方式から、`markdown-pdf.mermaidServer` で設定された URL から読み込む方式へ変更しています。
+>
+> 出力 HTML には小さな外部 `<script src="...">` 参照が引き続き含まれますが、ここで報告された約1MBの Mermaid ライブラリ本体はインライン埋め込みされません。
+>
+> 解決済みとしてクローズします。最新版でも発生する場合はコメントでお知らせください。こちらで再オープンします。ご報告ありがとうございました!
+
+#### [#211](https://github.com/yzane/vscode-markdown-pdf/issues/211) 専用返信案(既存の一言から変更)
+
+````markdown
+Thanks for following up, and thank you @leb4r for adding Markdown PDF to the Eclipse Foundation’s Open VSX auto-publishing service in EclipseFdn/publish-extensions#400.
+
+Markdown PDF is now available on Open VSX:
+https://open-vsx.org/extension/yzane/markdown-pdf
+
+To clarify, it is published by the Open VSX community automation from the public GitHub repository, rather than being published directly by the maintainer. It is currently up to date with the latest release, v2.2.0.
+
+Closing as resolved.
+````
+
+和訳(確認用):
+
+> ご対応ありがとうございます。また、Eclipse Foundation の Open VSX 自動公開サービスへ、EclipseFdn/publish-extensions#400 で Markdown PDF を追加してくださった @leb4r さんに感謝します。
+>
+> Markdown PDF は現在 Open VSX から入手できます。
+> https://open-vsx.org/extension/yzane/markdown-pdf
+>
+> 補足すると、これはメンテナーが直接公開したものではなく、公開 GitHub リポジトリから Open VSX のコミュニティ自動化によって公開されています。現在、最新リリースの v2.2.0 まで追従しています。
+>
+> 解決済みとしてクローズします。
+
 - [#149](https://github.com/yzane/vscode-markdown-pdf/issues/149) はスレッド内で解決済みのため、そのままクローズで可。
 
 ### A-2. stale クローズ — 未再現・情報不足(17件・専用コメント)
