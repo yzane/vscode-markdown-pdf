@@ -41,7 +41,7 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 
 - [x] [#12](https://github.com/yzane/vscode-markdown-pdf/issues/12)(2026-08-09 クローズ確認済み)
 - [x] [#218](https://github.com/yzane/vscode-markdown-pdf/issues/218)(2026-08-10 クローズ確認済み)
-- [ ] [#69](https://github.com/yzane/vscode-markdown-pdf/issues/69)
+- [x] [#69](https://github.com/yzane/vscode-markdown-pdf/issues/69)(2026-08-10 クローズ確認済み)
 - [ ] [#387](https://github.com/yzane/vscode-markdown-pdf/issues/387)
 - [ ] [#149](https://github.com/yzane/vscode-markdown-pdf/issues/149)
 - [ ] [#164](https://github.com/yzane/vscode-markdown-pdf/issues/164)
@@ -330,6 +330,24 @@ Closing as resolved — if this still occurs on the latest version, please leave
 > この問題は、従来の checkbox 依存パッケージを内製実装へ置き換えた **v2.0.0** で修正されました。インラインコードのトークンは checkbox マーカーとして処理されなくなったため、ここで報告された3つの例は、現在すべてインラインコードのまま変更されずに出力されます。
 >
 > 解決済みとしてクローズします。最新版でも発生する場合はコメントでお知らせください。こちらで再オープンします。ご報告ありがとうございました!
+
+#### [#69](https://github.com/yzane/vscode-markdown-pdf/issues/69) 専用返信案(共通雛形から変更)
+
+````markdown
+This was fixed in **v1.6.0** by #404, which preserves underscores in generated heading IDs. In **v2.0.0**, heading ID generation was further replaced with GitHub/VS Code-compatible slug generation.
+
+Both `# Section print_forms` and ``# Section `print_forms` `` now generate `id="section-print_forms"`. TOCs generated under older slug rules may need to be regenerated.
+
+Closing as resolved for the underscore issue — if an internal link that works in the current VS Code Markdown preview still fails after export on the latest version, please leave a comment with the exact heading and link, and we'll reopen. Thanks for the report!
+````
+
+和訳(確認用):
+
+> この問題は、生成される見出し ID でアンダースコアを保持するようにした #404 により、**v1.6.0** で修正されました。さらに **v2.0.0** では、見出し ID 生成を GitHub および VS Code 互換のスラッグ生成方式へ置き換えています。
+>
+> `# Section print_forms` と ``# Section `print_forms` `` は、現在どちらも `id="section-print_forms"` を生成します。古いスラッグ生成規則で作られた TOC は、再生成が必要な場合があります。
+>
+> アンダースコアの問題は解消済みとしてクローズします。最新版で、現在の VS Code Markdown プレビューでは機能する内部リンクがエクスポート後に機能しない場合は、該当する見出しとリンクをコメントでお知らせください。こちらで再オープンします。ご報告ありがとうございました!
 
 - [#211](https://github.com/yzane/vscode-markdown-pdf/issues/211) 用の一言: `Available on Open VSX now — https://open-vsx.org/extension/yzane/markdown-pdf (currently up to date with the latest release, v2.2.0 as of 2026-08-08). Closing as resolved.`(和訳: 「Open VSX で入手可能になりました(2026-08-08 時点で最新リリースの v2.2.0 まで追従済み)。解決済みとしてクローズします。」)
 - [#149](https://github.com/yzane/vscode-markdown-pdf/issues/149) はスレッド内で解決済みのため、そのままクローズで可。
