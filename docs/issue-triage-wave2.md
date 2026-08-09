@@ -43,7 +43,7 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 - [x] [#218](https://github.com/yzane/vscode-markdown-pdf/issues/218)(2026-08-10 クローズ確認済み)
 - [x] [#69](https://github.com/yzane/vscode-markdown-pdf/issues/69)(2026-08-10 クローズ確認済み)
 - [x] [#387](https://github.com/yzane/vscode-markdown-pdf/issues/387)(2026-08-10 クローズ確認済み)
-- [ ] [#149](https://github.com/yzane/vscode-markdown-pdf/issues/149)
+- [x] [#149](https://github.com/yzane/vscode-markdown-pdf/issues/149)(2026-08-10 クローズ確認済み)
 - [ ] [#164](https://github.com/yzane/vscode-markdown-pdf/issues/164)
 - [ ] [#211](https://github.com/yzane/vscode-markdown-pdf/issues/211) — Open VSX の外部状態を投稿直前に再確認
 
