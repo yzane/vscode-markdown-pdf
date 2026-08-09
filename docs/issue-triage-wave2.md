@@ -40,7 +40,7 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 ### フェーズ1: 即クローズ(A-1・7件。返信は任意)
 
 - [x] [#12](https://github.com/yzane/vscode-markdown-pdf/issues/12)(2026-08-09 クローズ確認済み)
-- [ ] [#218](https://github.com/yzane/vscode-markdown-pdf/issues/218)
+- [x] [#218](https://github.com/yzane/vscode-markdown-pdf/issues/218)(2026-08-10 クローズ確認済み)
 - [ ] [#69](https://github.com/yzane/vscode-markdown-pdf/issues/69)
 - [ ] [#387](https://github.com/yzane/vscode-markdown-pdf/issues/387)
 - [ ] [#149](https://github.com/yzane/vscode-markdown-pdf/issues/149)
@@ -316,6 +316,20 @@ This was fixed in **v{VERSION}**. Closing as resolved — if it still occurs on 
 ````
 
 和訳(確認用): 「本件は **v{VERSION}** で修正済みです。解決済みとしてクローズします。最新版でも発生する場合はコメントでお知らせください — こちらで再オープンします。ご報告ありがとうございました!」
+
+#### [#218](https://github.com/yzane/vscode-markdown-pdf/issues/218) 専用返信案(共通雛形から変更)
+
+````markdown
+This was fixed in **v2.0.0**, which replaced the previous checkbox dependency with an in-repo implementation. Inline code tokens are no longer treated as checkbox markers, so all three examples reported here now remain unchanged as inline code.
+
+Closing as resolved — if this still occurs on the latest version, please leave a comment and we'll reopen. Thanks for the report!
+````
+
+和訳(確認用):
+
+> この問題は、従来の checkbox 依存パッケージを内製実装へ置き換えた **v2.0.0** で修正されました。インラインコードのトークンは checkbox マーカーとして処理されなくなったため、ここで報告された3つの例は、現在すべてインラインコードのまま変更されずに出力されます。
+>
+> 解決済みとしてクローズします。最新版でも発生する場合はコメントでお知らせください。こちらで再オープンします。ご報告ありがとうございました!
 
 - [#211](https://github.com/yzane/vscode-markdown-pdf/issues/211) 用の一言: `Available on Open VSX now — https://open-vsx.org/extension/yzane/markdown-pdf (currently up to date with the latest release, v2.2.0 as of 2026-08-08). Closing as resolved.`(和訳: 「Open VSX で入手可能になりました(2026-08-08 時点で最新リリースの v2.2.0 まで追従済み)。解決済みとしてクローズします。」)
 - [#149](https://github.com/yzane/vscode-markdown-pdf/issues/149) はスレッド内で解決済みのため、そのままクローズで可。
