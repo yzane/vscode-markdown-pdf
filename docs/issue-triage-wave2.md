@@ -112,8 +112,8 @@ B-2 2.0.0 のパイプライン/プラグイン刷新で解消(9件):
 
 B-3 2.1.0 の新機能で解消(2件):
 
-- [ ] [#326](https://github.com/yzane/vscode-markdown-pdf/issues/326)
-- [ ] [#354](https://github.com/yzane/vscode-markdown-pdf/issues/354)
+- [x] [#326](https://github.com/yzane/vscode-markdown-pdf/issues/326)(2026-12-12 クローズ確認済み)
+- [x] [#354](https://github.com/yzane/vscode-markdown-pdf/issues/354)(2026-12-12 クローズ確認済み)
 
 B-4 上流仕様・スコープ外(15件):
 
@@ -529,18 +529,18 @@ Please upgrade to v2.1.0 or later. Closing as resolved — if it still occurs on
 #### [#326](https://github.com/yzane/vscode-markdown-pdf/issues/326) — Docsify 互換の ```plantuml フェンス
 
 ````markdown
-Fixed in **v2.1.0** (2026-05-24): ```plantuml fenced code blocks are now rendered as PlantUML — the same fence form used by docsify, GitHub, and GitLab. Please upgrade — if it still doesn't work for your documents, leave a comment and we'll reopen.
+Markdown PDF **v2.1.0** added support for the same `plantuml` fenced code blocks you use with Docsify. Please upgrade to v2.1.0 or later and export the same Markdown file. If the diagram still appears as a code block, please leave a comment with a small Markdown example so we can reopen this issue and take a look.
 ````
 
-和訳(確認用): 「**v2.1.0**(2026-05-24)で修正済みです。` ```plantuml ` フェンスコードブロックが PlantUML として描画されるようになりました(docsify/GitHub/GitLab と同じフェンス形式)。アップデートしても動作しない場合はコメントでお知らせください — こちらで再オープンします。」
+和訳(確認用): 「Markdown PDF **v2.1.0** で、Docsify でお使いの `plantuml` フェンス付きコードブロックに対応しました。v2.1.0 以降にアップデートして、同じ Markdown ファイルをエクスポートしてください。図がまだコードブロックとして表示される場合は、短い Markdown の例をコメントでお知らせください。この Issue を再オープンして確認します。」
 
 #### [#354](https://github.com/yzane/vscode-markdown-pdf/issues/354) — KaTeX CDN の integrity 切れ
 
 ````markdown
-Fixed in **v2.1.0** (2026-05-24): math is now rendered at export time with a bundled KaTeX (the same engine as VS Code's built-in preview) — no CDN `<script>` tags or integrity hashes are emitted anymore, and the KaTeX CSS is inlined with embedded fonts so exported HTML renders math offline. Please upgrade to v2.1.0 or later; closing as resolved.
+Thanks for tracking this down. Since **v2.1.0**, Markdown PDF renders math at export time using bundled KaTeX. The exported HTML includes the rendered equations, KaTeX styles, and embedded fonts, so the equations display offline without loading the KaTeX auto-render script from a CDN. Please upgrade to v2.1.0 or later and re-export your Markdown file as HTML. Closing this as resolved.
 ````
 
-和訳(確認用): 「**v2.1.0**(2026-05-24)で修正済みです。数式はエクスポート時に同梱の KaTeX(VS Code 組み込みプレビューと同じエンジン)でレンダリングされるようになり、CDN の `<script>` タグや integrity ハッシュは出力されなくなりました。KaTeX の CSS はフォント埋め込みでインライン化されるため、エクスポートした HTML はオフラインでも数式を描画します。v2.1.0 以降へアップデートしてください。解決済みとしてクローズします。」
+和訳(確認用): 「原因を調べていただきありがとうございます。**v2.1.0** から、Markdown PDF は同梱の KaTeX でエクスポート時に数式をレンダリングします。出力 HTML にはレンダリング済みの数式、KaTeX のスタイル、埋め込みフォントが含まれるため、CDN から KaTeX の自動レンダリング用スクリプトを読み込まずに、オフラインで数式を表示できます。v2.1.0 以降にアップデートし、Markdown ファイルを HTML に再エクスポートしてください。解決済みとしてクローズします。」
 
 ### B-4. 上流仕様・スコープ外 — 説明付きクローズ(15件)
 
