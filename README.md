@@ -593,6 +593,7 @@ If you are behind a proxy, set the `http.proxy` option in settings.json and rest
 #### `markdown-pdf.headerTemplate`
   - Specifies the HTML template for outputting the header
   - To use this option, you must set `markdown-pdf.displayHeaderFooter` to `true`
+  - For custom CSS or images, see [Styles and images in PDF headers and footers](#styles-and-images-in-pdf-headers-and-footers)
   - `<span class='date'></span>` : formatted print date. The format depends on the environment
   - `<span class='title'></span>` : markdown file name
   - `<span class='url'></span>` : markdown full path name
@@ -820,6 +821,28 @@ Please use either of the following to insert a page break.
 ``` html
 <div class="page"></div>
 ```
+
+### Styles and images in PDF headers and footers
+
+Chromium renders PDF headers and footers separately from the document, so `markdown-pdf.styles` does not apply to these templates. Put CSS directly in [`markdown-pdf.headerTemplate`](#markdown-pdfheadertemplate) or [`markdown-pdf.footerTemplate`](#markdown-pdffootertemplate). The option reference shows inline styles and date placeholders. To define a class in the template itself, use a `<style>` block.
+
+```html
+<style>.hf { font-size: 9px; font-family: sans-serif; }</style>
+<div class="hf"><span class="title"></span></div>
+```
+
+The templates also do not load images referenced by HTTP(S) URLs, `file:` URLs, or relative paths.
+
+Encode your image as Base64 and paste the encoded text in place of `BASE64_PNG_DATA` in this `settings.json` example. For a JPEG, use `data:image/jpeg;base64,` instead of `data:image/png;base64,`.
+
+```json
+{
+  "markdown-pdf.displayHeaderFooter": true,
+  "markdown-pdf.headerTemplate": "<div style='margin-left: 1cm'><img src='data:image/png;base64,BASE64_PNG_DATA' alt='Logo' style='height: 16px'></div>"
+}
+```
+
+Use the same HTML in `markdown-pdf.footerTemplate` to place the image in the footer.
 
 ### Why did my heading anchors change?
 

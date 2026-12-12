@@ -48,10 +48,11 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 >
 > | # | 節 | 印 | 扱い |
 > |---|---|---|---|
+> | [#59](https://github.com/yzane/vscode-markdown-pdf/issues/59) / [#75](https://github.com/yzane/vscode-markdown-pdf/issues/75) | B-4 | クローズ前に対応要 | README FAQ の公開を確認してから、リンク付きの専用返信を投稿してクローズ |
 > | [#368](https://github.com/yzane/vscode-markdown-pdf/issues/368) | C | クローズ前に対応要 | #99 に「1つの PDF に結合」の要望を一言残してからクローズ。残さないなら open 維持(その場合は返信の締めの一文を外す) |
 > | [#423](https://github.com/yzane/vscode-markdown-pdf/issues/423) / [#412](https://github.com/yzane/vscode-markdown-pdf/issues/412) | D | 要確認 | 解消の裏付けが弱い。確認手段が無ければ文面どおりソフトクローズ |
 >
-> ※2026-12-13 の組み替えで、クローズ保留だった [#145](https://github.com/yzane/vscode-markdown-pdf/issues/145)(→ C・open 維持)と [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226)(→ E-7・返信のみ)は、クローズしないフェーズへ移した。[#93](https://github.com/yzane/vscode-markdown-pdf/issues/93) は実機確認で回避策が有効と分かり B-4 でクローズ可。したがって**フェーズ3(B)の未チェック項目はすべて判断不要でクローズ可**、フェーズ4(D)は上表の【要確認】2件以外すべて判断不要でクローズ可。
+> ※2026-12-13 の組み替えで、クローズ保留だった [#145](https://github.com/yzane/vscode-markdown-pdf/issues/145)(→ C・open 維持)と [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226)(→ E-7・返信のみ)は、クローズしないフェーズへ移した。[#93](https://github.com/yzane/vscode-markdown-pdf/issues/93) は実機確認で回避策が有効と分かり B-4 でクローズ可。フェーズ3(B)は上表のクローズ前対応を済ませてから該当項目をクローズし、フェーズ4(D)は上表の【要確認】2件以外すべて判断不要でクローズ可。
 
 <a id="phase-1"></a>
 
@@ -135,16 +136,18 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 
 - [x] [#326](https://github.com/yzane/vscode-markdown-pdf/issues/326)(2026-12-12 クローズ確認済み)
 - [x] [#354](https://github.com/yzane/vscode-markdown-pdf/issues/354)(2026-12-12 クローズ確認済み)
-- [ ] [#417](https://github.com/yzane/vscode-markdown-pdf/issues/417) — 2026-12-13 に D から移動。**【実機確認済み 2026-12-13】** 添付 main.md が v2.2.0 で全100ページ出力。専用返信案あり
+- [x] [#417](https://github.com/yzane/vscode-markdown-pdf/issues/417) — 2026-12-13 に D から移動。**【実機確認済み 2026-12-13】** 添付 main.md が v2.2.0 で全100ページ出力。専用返信案あり(2026-12-13 クローズ確認済み)
 
 [B-4](#sec-b4) 上流仕様・スコープ外(15件):
 
-- [ ] [#59](https://github.com/yzane/vscode-markdown-pdf/issues/59) — ヘッダ/フッタ隔離コンテキスト(共通テンプレ+{SPECIFIC})
-- [ ] [#75](https://github.com/yzane/vscode-markdown-pdf/issues/75) — 同上
-- [ ] [#140](https://github.com/yzane/vscode-markdown-pdf/issues/140) — 同上
-- [ ] [#171](https://github.com/yzane/vscode-markdown-pdf/issues/171) — 同上
-- [ ] [#191](https://github.com/yzane/vscode-markdown-pdf/issues/191) — 同上
-- [ ] [#208](https://github.com/yzane/vscode-markdown-pdf/issues/208) — 同上
+> [#59](https://github.com/yzane/vscode-markdown-pdf/issues/59) と [#75](https://github.com/yzane/vscode-markdown-pdf/issues/75) は README FAQ の公開待ちとして順番を保留する。次は [#140](https://github.com/yzane/vscode-markdown-pdf/issues/140)。FAQ が GitHub 上で参照可能になったら #59、#75 の順に戻る。
+
+- [ ] [#59](https://github.com/yzane/vscode-markdown-pdf/issues/59) — **【クローズ前に対応要】** ヘッダ/フッタの画像。README FAQ の公開待ち(2026-12-13 対応順を保留)
+- [ ] [#75](https://github.com/yzane/vscode-markdown-pdf/issues/75) — **【クローズ前に対応要】** ヘッダ/フッタの CSS・フォント・日付。README FAQ の公開待ち(2026-12-13 対応順を保留)
+- [ ] [#140](https://github.com/yzane/vscode-markdown-pdf/issues/140) — ヘッダ/フッタの画像(共通テンプレ+{SPECIFIC})
+- [ ] [#171](https://github.com/yzane/vscode-markdown-pdf/issues/171) — ヘッダ/フッタのリンク(共通テンプレ+{SPECIFIC})
+- [ ] [#191](https://github.com/yzane/vscode-markdown-pdf/issues/191) — ヘッダ/フッタの画像(共通テンプレ+{SPECIFIC})
+- [ ] [#208](https://github.com/yzane/vscode-markdown-pdf/issues/208) — ヘッダ/フッタのレイアウト(共通テンプレ+{SPECIFIC})
 - [ ] [#324](https://github.com/yzane/vscode-markdown-pdf/issues/324) — 個別返信あり(以下8件とも。2026-12-12 に全文化)
 - [ ] [#152](https://github.com/yzane/vscode-markdown-pdf/issues/152)
 - [ ] [#335](https://github.com/yzane/vscode-markdown-pdf/issues/335)
@@ -658,15 +661,46 @@ Closing as an upstream constraint. Documenting this in the README FAQ is a candi
 
 | # | {SPECIFIC} |
 |---|---|
-| [#59](https://github.com/yzane/vscode-markdown-pdf/issues/59) [#140](https://github.com/yzane/vscode-markdown-pdf/issues/140) [#191](https://github.com/yzane/vscode-markdown-pdf/issues/191) | Workaround: embed the image as a base64 data URI — `<img src="data:image/png;base64,..."/>` — confirmed working |
-| [#75](https://github.com/yzane/vscode-markdown-pdf/issues/75) | Put the CSS into the template itself: either inline `style` attributes as the default templates do, or a `<style>` block at the start of the template, e.g. `<style>.hf{font-size:9px;font-family:sans-serif;}</style><div class='hf'>...</div>`. Always set `font-size` explicitly (the default is effectively invisible) and set `font-family` if you don't want the serif default. For a locale-independent date, use `%%ISO-DATE%%` (v1.5.0+) instead of `<span class='date'></span>` |
+| [#140](https://github.com/yzane/vscode-markdown-pdf/issues/140) [#191](https://github.com/yzane/vscode-markdown-pdf/issues/191) | Workaround: embed the image as a base64 data URI — `<img src="data:image/png;base64,..."/>` — confirmed working |
 | [#171](https://github.com/yzane/vscode-markdown-pdf/issues/171) | Links to absolute URLs (`<a href="https://...">`) in a header/footer do become clickable with a current Chrome (v2.x uses your installed Chrome/Edge or the latest Chrome), but in-document anchors such as `href="#"` or `href="#section"` are not converted into PDF links there, so a "back to top/section" link in the header or footer cannot work |
 | [#208](https://github.com/yzane/vscode-markdown-pdf/issues/208) | Use inline styles only; `display:flex` with `width:100%` on the outer div is the most reliable layout basis |
 
-`{SPECIFIC}` 和訳(確認用・変更した2件):
+`{SPECIFIC}` 和訳(確認用):
 
-- #75: 「CSS はテンプレート自体に書いてください。既定テンプレートのようにインライン `style` 属性を使うか、テンプレート先頭に `<style>` ブロックを置きます(例: `<style>.hf{font-size:9px;font-family:sans-serif;}</style><div class='hf'>...</div>`)。`font-size` は必ず明示し(既定では実質見えないサイズです)、既定のセリフ体を避けたい場合は `font-family` も指定してください。ロケールに依存しない日付には `<span class='date'></span>` の代わりに `%%ISO-DATE%%`(v1.5.0 以降)を使えます。」(スレッド内の未回答コメント「セリフ体になる」「日付が US 形式」への回答を兼ねる)
 - #171: 「ヘッダ/フッタ内の絶対 URL へのリンク(`<a href="https://...">`)は、現行の Chrome(v2.x はインストール済みの Chrome/Edge または最新の Chrome を使用)ではクリック可能になります。しかし `href="#"` や `href="#section"` のような文書内アンカーはヘッダ/フッタでは PDF リンクに変換されないため、『先頭/セクションへ戻る』リンクは実現できません。」(報告者のケースは `<a href="#">` の文書内アンカー)
+
+##### [#59](https://github.com/yzane/vscode-markdown-pdf/issues/59) の専用返信
+
+README FAQ の「Styles and images in PDF headers and footers」が GitHub 上で参照できることを確認してから、返信を投稿してクローズする。
+
+````markdown
+Thanks for sharing and confirming the Base64 workaround. Chromium renders PDF headers and footers separately from the document, so image URLs and relative paths do not load in these templates. Embed the image directly in `markdown-pdf.headerTemplate` or `markdown-pdf.footerTemplate` as a Base64 data URI, for example `<img src="data:image/png;base64,...">`.
+
+The [README FAQ](https://github.com/yzane/vscode-markdown-pdf/blob/develop/README.md#styles-and-images-in-pdf-headers-and-footers) now includes a `settings.json` example. Closing this issue as a Chromium limitation.
+````
+
+和訳(確認用)：「Base64 の回避策を共有し、動作を確認していただきありがとうございます。Chromium は PDF のヘッダ・フッタを本文から分離して描画するため、テンプレート内では画像の URL や相対パスが読み込まれません。`<img src="data:image/png;base64,...">` のように、画像を Base64 のデータ URI として `markdown-pdf.headerTemplate` または `markdown-pdf.footerTemplate` に直接埋め込んでください。README の FAQ に `settings.json` の設定例を追加しました。Chromium の制約として、この Issue をクローズします。」
+
+##### [#75](https://github.com/yzane/vscode-markdown-pdf/issues/75) の専用返信
+
+README FAQ の「Styles and images in PDF headers and footers」が GitHub 上で参照できることを確認してから、返信を投稿してクローズする。
+
+````markdown
+Chromium renders PDF headers and footers separately from the document, so stylesheets configured through `markdown-pdf.styles` do not apply to them. Put the CSS directly in `markdown-pdf.headerTemplate` or `markdown-pdf.footerTemplate`. Both inline `style` attributes and a `<style>` block inside the template work.
+
+For a readable sans-serif header with a date in `YYYY-MM-DD` format, use this HTML in `markdown-pdf.headerTemplate`:
+
+```html
+<style>.hf { font-size: 9px; font-family: sans-serif; }</style>
+<div class="hf"><span class="title"></span> · %%ISO-DATE%%</div>
+```
+
+`%%ISO-DATE%%` is available in Markdown PDF v1.5.0 and later and uses the UTC date. Chromium's `<span class="date"></span>` uses the environment's date format.
+
+The [README FAQ](https://github.com/yzane/vscode-markdown-pdf/blob/develop/README.md#styles-and-images-in-pdf-headers-and-footers) now explains how to style the templates. Closing this issue as a Chromium print-template limitation.
+````
+
+和訳(確認用)：「Chromium は PDF のヘッダとフッタを本文から分離して描画するため、`markdown-pdf.styles` で指定したスタイルシートは適用されません。CSS は `markdown-pdf.headerTemplate` または `markdown-pdf.footerTemplate` に直接書いてください。テンプレート内では `style` 属性と `<style>` ブロックのどちらも使えます。上の HTML を `markdown-pdf.headerTemplate` に指定すると、ヘッダに文書タイトルと `YYYY-MM-DD` 形式の日付を 9px のサンセリフ体で表示できます。`%%ISO-DATE%%` は Markdown PDF v1.5.0 以降で利用でき、UTC の日付を使います。Chromium の `<span class="date"></span>` は実行環境の日付形式を使います。README の FAQ にテンプレートへスタイルを指定する方法を追加しました。Chromium の印刷テンプレートの制約として、この Issue をクローズします。」
 
 #### その他の上流仕様/スコープ外(9件)
 

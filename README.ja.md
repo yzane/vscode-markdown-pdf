@@ -590,6 +590,7 @@ Markdown PDF は PDF/PNG/JPEG エクスポートに Chromium ベースのブラ�
 #### `markdown-pdf.headerTemplate`
   - ヘッダーを出力する為のHTMLテンプレートを指定します
   - このオプションを使用するには、`markdown-pdf.displayHeaderFooter` を `true` に設定する必要があります。
+  - CSS や画像の指定方法は、[PDF のヘッダー・フッターのスタイルと画像](#styles-and-images-in-pdf-headers-and-footers)を参照してください。
   - `<span class='date'></span>` : 日付。フォーマットは環境に依存します
   - `<span class='title'></span>` : Markdown ファイル名
   - `<span class='url'></span>` : Markdown フルパスファイル名
@@ -817,6 +818,30 @@ Visual Studio Code の `files.autoGuessEncoding` オプションを使うと、�
 ``` html
 <div class="page"></div>
 ```
+
+<a id="styles-and-images-in-pdf-headers-and-footers"></a>
+
+### PDF のヘッダー・フッターのスタイルと画像
+
+Chromium は PDF のヘッダーとフッターを本文とは別に描画するため、テンプレートに `markdown-pdf.styles` は適用されません。CSS は [`markdown-pdf.headerTemplate`](#markdown-pdfheadertemplate) または [`markdown-pdf.footerTemplate`](#markdown-pdffootertemplate) に直接書いてください。インライン CSS や日付のプレースホルダーは設定欄の例を参照してください。テンプレート内でクラスを定義する場合は `<style>` ブロックが使えます。
+
+```html
+<style>.hf { font-size: 9px; font-family: sans-serif; }</style>
+<div class="hf"><span class="title"></span></div>
+```
+
+テンプレートでは、HTTP(S) URL、`file:` URL、相対パスで参照した画像も読み込まれません。
+
+画像を Base64 に変換し、次の `settings.json` の例にある `BASE64_PNG_DATA` を変換後の文字列に置き換えてください。JPEG の場合は `data:image/png;base64,` を `data:image/jpeg;base64,` に変更します。
+
+```json
+{
+  "markdown-pdf.displayHeaderFooter": true,
+  "markdown-pdf.headerTemplate": "<div style='margin-left: 1cm'><img src='data:image/png;base64,BASE64_PNG_DATA' alt='Logo' style='height: 16px'></div>"
+}
+```
+
+フッターに画像を入れる場合は、同じ HTML を `markdown-pdf.footerTemplate` に指定してください。
 
 <a id="why-did-my-heading-anchors-change"></a>
 
