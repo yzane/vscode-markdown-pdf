@@ -27,7 +27,7 @@ README が約1,020行まで伸び、新しく拡張機能を入れる人にと�
 
 ### ゴール
 
-- README(英日)が紹介に絞られ、200〜250行程度になっている。
+- README(英日)が「何が出来るか」と「基本の使い方」に絞られ、250〜300行程度になっている。
 - ガイドが `guide/` に英日で揃い、GitHub 上でそのまま読める。
 - 第2段階で、ファイル名もアンカーも変えずに GitHub Pages へ載せられる置き方になっている。
 - issue への返信から、ガイドの特定の節へ、後から変わらない URL でリンクできる。
@@ -135,13 +135,14 @@ guide/
   記法の拡張(チェックボックス、見出し ID、コンテナ、include)
   図と数式(PlantUML / Mermaid / Math)
   ※ 各項目は「数行の説明 + 最小の例 + 画像 + ガイドへのリンク」。細かい規則は書かない
-## Getting Started
-  インストール、Chromium の自動準備、コマンドパレットからの変換
+## Usage                  現行の内容をそのまま残す(Command Palette / Menu / Auto convert)
+## Extension Settings     現行の内容をそのまま残す(設定の変え方)
 ## Chromium               数行の要約 + ガイドへのリンク(出荷済みの版が案内している節なので残す)
 ## Documentation          ガイドへの入口(オプション / 使い方 / スタイル / ヘッダ・フッタ / トラブル対応)
 ## Change Log / License / Sponsor / Special thanks   現行どおり
 ```
 
+- **使い方は README に残す(ユーザー決定)**: 新しく入れた人は「何が出来るか」の次に「どう使うか」を知りたいので、現行の Usage と Extension Settings(あわせて約50行)は README に置く。同じ内容をガイドに重ねて書くと英日4か所の管理になるので、基本の使い方の正本は README とし、`usage.md` は冒頭で README の Usage へリンクしたうえで、その先の内容(R8 の使い方のコツ、front matter のキー、出力先、文字コード)を扱う。
 - 目次(Table of Contents)は、この長さなら不要なので削る(私の判断)。
 - 冒頭にある `<div class="page"/>` は削る(R4)。
 - **旧アンカーの受け皿(私の判断)**: 現行 README の見出しアンカー(`#faq`、`#options`、`#page-break`、`#markdown-pdfstyles` など、オプション約60個と FAQ の各問いを含む全部)は、過去の issue 返信や外部の記事からリンクされている。再構成後も、Documentation 節の先頭に見えない明示アンカー(`<a id="..."></a>`)を数行にまとめて置き、古いリンクで来た人がガイドへの入口に着くようにする。行数はほとんど増えない。`## Chromium` は見出しとして残すので `#chromium` はそのまま有効。日本語版も、現行 `README.ja.md` の見出しアンカーについて同じ扱いにする。
@@ -155,7 +156,7 @@ guide/
 | Features(各機能の最小の例と画像) | README に残す |
 | Features(書き方の規則、Sample files) | `features.md` |
 | Chromium | 要約を README、本文を `chromium.md` |
-| Usage / Extension Settings | 入門部分を README の Getting Started、全文を `usage.md` |
+| Usage / Extension Settings | README に残す(Usage 内の診断コマンドの案内は、リンク先を `troubleshooting.md` に張り替える) |
 | Options(一覧表と全項目) | `options.md` |
 | FAQ: emoji size / Page Break | `styling.md` |
 | FAQ: Auto guess encoding / Output directory | `usage.md` |
@@ -225,7 +226,7 @@ guide/
 
 - `src/readme-previews.ts` と関連テスト: 読み取り元を `README.md` から `guide/en/features.md` に変える。見出しの階層が変わる場合は抽出側を合わせる。
 - `test/sample/update-readme-previews.ts`: 書き出し先を `guide/images/` に変える。
-- 画像: 機能紹介の画像(`checkbox.png`、`container.png`、`PlantUML.png`、`mermaid.png`、`math.png`)と使い方の画像(`usage1.gif`、`usage2.gif`、`settings.gif`)を `guide/images/` へ移し、README からもそこを参照する。バナーとアイコンは `images/` に残す。
+- 画像: 機能紹介の画像(`checkbox.png`、`container.png`、`PlantUML.png`、`mermaid.png`、`math.png`)を `guide/images/` へ移し、README からもそこを参照する。README だけで使う画像(バナー、アイコン、使い方の `usage1.gif`、`usage2.gif`、`settings.gif`)は `images/` に残す。
 
 ### 5.9 実装中に確かめること
 
