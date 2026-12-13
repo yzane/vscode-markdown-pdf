@@ -43,6 +43,10 @@ suite('Generate Sample Files', () => {
     this.timeout(120000);
 
     fs.mkdirSync(SAMPLE_DIR, { recursive: true });
+    // A file left by an interrupted run would be picked up as this run's output.
+    for (const fmt of FORMATS) {
+      fs.rmSync(generatedPath(fmt), { force: true });
+    }
 
     try {
       const doc = await vscode.workspace.openTextDocument(SAMPLE_SOURCE_MD);
