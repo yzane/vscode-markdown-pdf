@@ -152,7 +152,8 @@
 ],
 ```
 
-  - Online CSS (https://xxx/xxx.css) is applied correctly for JPG and PNG, but problems occur with PDF [#67](https://github.com/yzane/vscode-markdown-pdf/issues/67)
+  - Online CSS
+    - A URL that starts with `https://` (https://xxx/xxx.css) can also be used
 
 ```javascript
 "markdown-pdf.styles": [
@@ -180,7 +181,7 @@
 #### `markdown-pdf.highlightStyle`
   - Set the current `highlight.js` style file name. Examples: `github.css`, `monokai.css`, `base16/solarized-dark.css`
   - [file name list](https://github.com/highlightjs/highlight.js/tree/main/src/styles)
-  - demo site : https://highlightjs.org/demo
+  - [highlight.js demo](https://highlightjs.org/demo)
 
 ```javascript
 "markdown-pdf.highlightStyle": "github.css",
@@ -201,10 +202,10 @@
 ### Configuration options
 
 #### `markdown-pdf.executablePath`
-  - Path to a Google Chrome, Microsoft Edge, or Chromium executable to run instead of the bundled Chromium
+  - Path to a Google Chrome, Microsoft Edge, or Chromium executable to run instead of the browser Markdown PDF would otherwise select
   - See [How is the Chromium browser selected?](chromium.md#how-is-the-chromium-browser-selected) for how this setting interacts with installed browser detection and the managed Chromium download
   - All `\` need to be written as `\\` (Windows)
-  - To apply the settings, you need to restart Visual Studio Code
+  - The setting is read at each export, so a change applies from the next export without restarting Visual Studio Code
 
 ```javascript
 "markdown-pdf.executablePath": "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe"
@@ -213,7 +214,7 @@
 #### `markdown-pdf.chromium.autoDownload`
   - Automatically download a managed Chromium when no installed browser is found
   - boolean. Default: true
-  - When `false`, Markdown PDF does not download Chromium and relies only on [markdown-pdf.executablePath](#markdown-pdfexecutablepath) or an installed Google Chrome / Microsoft Edge / Chromium. Export fails if none is available.
+  - When `false`, Markdown PDF does not download Chromium and uses only [markdown-pdf.executablePath](#markdown-pdfexecutablepath), an installed Google Chrome / Microsoft Edge / Chromium, or a Chromium that was already downloaded earlier and is still in the cache. Export fails if none is available.
   - See [How is the Chromium browser selected?](chromium.md#how-is-the-chromium-browser-selected) for the full resolution order
 
 ```javascript

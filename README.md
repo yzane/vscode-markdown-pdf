@@ -53,7 +53,7 @@ Changes since v2 that may affect existing behavior. See the [Migration](guide/en
 
 ### Output formats
 
-Export the Markdown file you are editing to PDF, HTML, PNG or JPEG, or to all four at once. See [Usage](guide/en/usage.md#commands).
+Export the Markdown file you are editing to PDF, HTML, PNG or JPEG, or to all four at once. See [Usage](guide/en/usage.md#usage-commands).
 
 ### Customizing the look
 
@@ -177,10 +177,10 @@ $$\int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}$$
 
 Other ways to use it:
 
-- **Right-click menu**: The same export commands are in the editor's right-click menu. See [Menu](guide/en/usage.md#menu).
-- **Other formats**: `Export (html)`, `Export (png)`, `Export (jpeg)` and `Export (all: pdf, html, png, jpeg)`. See [Commands](guide/en/usage.md#commands).
-- **Convert on save**: Set `"markdown-pdf.convertOnSave": true` and restart VS Code. See [Auto convert](guide/en/usage.md#auto-convert).
-- **Change settings**: Open **File > Preferences > Settings** (`Ctrl+,`, macOS: `Cmd+,`) and search for `markdown-pdf`. See [Extension Settings](guide/en/usage.md#extension-settings) and [Options](guide/en/options.md).
+- **Right-click menu**: The same export commands are in the editor's right-click menu. See [Menu](guide/en/usage.md#usage-menu).
+- **Other formats**: `Export (html)`, `Export (png)`, `Export (jpeg)` and `Export (all: pdf, html, png, jpeg)`. See [Commands](guide/en/usage.md#usage-commands).
+- **Convert on save**: Set `"markdown-pdf.convertOnSave": true` and restart VS Code. See [Auto convert](guide/en/usage.md#usage-auto-convert).
+- **Change settings**: Open **File > Preferences > Settings** (`Ctrl+,`, macOS: `Cmd+,`) and search for `markdown-pdf`. See [Extension Settings](guide/en/usage.md#usage-extension-settings) and [Options](guide/en/options.md).
 
 ## Chromium
 

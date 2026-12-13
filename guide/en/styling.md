@@ -54,9 +54,11 @@ Other kinds of paths:
 }
 ```
 
-## How can I change emoji size ?
+<a id="emoji-size"></a><a id="how-can-i-change-emoji-size-"></a>
 
-1. Add the following to your stylesheet which was specified in the markdown-pdf.styles
+## Change the emoji size
+
+To change the emoji size, add the following to your stylesheet in [markdown-pdf.styles](options.md#markdown-pdfstyles):
 
 ```css
 .emoji {

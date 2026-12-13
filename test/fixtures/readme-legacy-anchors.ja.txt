@@ -104,3 +104,10 @@ change-log
 license
 sponsor
 special-thanks
+why-did-my-heading-anchors-change
+why-did-my-syntax-highlight-style-stop-working
+why-is-my-front-matter-no-longer-parsed
+why-is-my-raw-html-being-escaped-or-removed
+how-do-i-troubleshoot-a-failed-export
+how-is-the-chromium-browser-selected
+where-is-chromium-downloaded

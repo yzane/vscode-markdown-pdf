@@ -29,7 +29,7 @@ Attributes:
 
 **Sanitize notification**
 
-Starting with 2.2.0, when elements are removed or attributes are stripped during an export, a notification summarizes what was neutralized: a toast with a "Show Details" button on manual export, or an entry in the "Markdown PDF" output channel on [Auto convert](usage.md#auto-convert).
+Starting with 2.2.0, when elements are removed or attributes are stripped during an export, a notification summarizes what was neutralized: a toast with a "Show Details" button on manual export, or an entry in the "Markdown PDF" output channel on [Auto convert](usage.md#usage-auto-convert).
 
 **Migrating from inline `<style>`**
 

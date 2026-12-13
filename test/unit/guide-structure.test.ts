@@ -100,22 +100,23 @@ describe('guide structure', function () {
           problems.push(`${lang}/${file}: file missing (${line})`);
           continue;
         }
-        const md = read(p);
-        const known = new Set([...extractExplicitAnchors(md), ...extractHeadingAnchors(md)]);
+        // Published anchors must be explicit: heading slugs change with the heading text and the language.
+        const known = new Set(extractExplicitAnchors(read(p)));
         if (!known.has(anchor)) {
-          problems.push(`${lang}/${file}: published anchor #${anchor} missing`);
+          problems.push(`${lang}/${file}: published anchor #${anchor} is not an explicit <a id>`);
         }
       }
     }
     assert.deepStrictEqual(problems, []);
   });
 
-  it('documents every configuration key in options.md (en and ja)', function () {
+  it('gives every configuration key its own heading in options.md (en and ja)', function () {
     const keys = Object.keys(require('../../package.json').contributes.configuration.properties);
-    for (const lang of ['en', 'ja'] as const) {
-      const text = fs.readFileSync(path.join(GUIDE_ROOT, lang, 'options.md'), 'utf-8');
-      const missing = keys.filter((k) => !text.includes(k));
-      assert.deepStrictEqual(missing, [], lang + ' options.md is missing keys');
+    for (const lang of LANGS) {
+      const headings = new Set(extractHeadingAnchors(read(path.join(GUIDE_ROOT, lang, 'options.md'))));
+      // Slug the key the same way as its "#### `key`" heading, so a key that is only a prefix of another key does not count.
+      const missing = keys.filter((k) => !headings.has(extractHeadingAnchors('#### `' + k + '`')[0]));
+      assert.deepStrictEqual(missing, [], lang + ' options.md has no heading for these keys');
     }
   });
 

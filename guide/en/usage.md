@@ -2,9 +2,11 @@
 
 [日本語](../ja/usage.md)
 
+<a id="usage-commands"></a>
+
 ## Commands
 
-Open a Markdown file, then run one of the following commands from the [Command Palette](#command-palette) or from the editor's [right-click menu](#menu). The same export commands are available in both places.
+Open a Markdown file, then run one of the following commands from the [Command Palette](#usage-command-palette) or from the editor's [right-click menu](#usage-menu). The same export commands are available in both places.
 
 | Command | Output |
 |---|---|
@@ -15,35 +17,45 @@ Open a Markdown file, then run one of the following commands from the [Command P
 | `Markdown PDF: Export (jpeg)` | jpeg |
 | `Markdown PDF: Export (all: pdf, html, png, jpeg)` | pdf, html, png and jpeg |
 
-`Markdown PDF: Output Diagnostics` is available from the Command Palette only. See [Output Diagnostics](#output-diagnostics).
+`Markdown PDF: Output Diagnostics` is available from the Command Palette only. See [Output Diagnostics](#usage-output-diagnostics).
+
+<a id="usage-command-palette"></a>
 
 ### Command Palette
 
 1. Open the Markdown file
 1. Press `F1` or `Ctrl+Shift+P` (macOS: `Cmd+Shift+P`)
-1. Type `export` and select one of the [commands](#commands)
+1. Type `export` and select one of the [commands](#usage-commands)
 
 ![usage1](../images/usage1.gif)
+
+<a id="usage-menu"></a>
 
 ### Menu
 
 1. Open the Markdown file
-1. Right click in the editor and select one of the [commands](#commands)
+1. Right click in the editor and select one of the [commands](#usage-commands)
 
 ![usage2](../images/usage2.gif)
+
+<a id="usage-output-diagnostics"></a>
 
 ## Output Diagnostics
 
 To collect environment information for a bug report, run `Markdown PDF: Output Diagnostics` from the Command Palette. The extension version, VS Code / OS information, the Chromium path and relevant settings are written to the **Markdown PDF** output channel. See [How do I troubleshoot a failed export?](troubleshooting.md#how-do-i-troubleshoot-a-failed-export).
 
+<a id="usage-auto-convert"></a>
+
 ## Auto convert
 
-1. Set `"markdown-pdf.convertOnSave": true` in your settings (see [Extension Settings](#extension-settings))
+1. Set `"markdown-pdf.convertOnSave": true` in your settings (see [Extension Settings](#usage-extension-settings))
 1. Restart Visual Studio Code. The setting is read only when the extension starts
 1. Open the Markdown file
 1. Each time you save the file, it is converted to the formats set in [markdown-pdf.type](options.md#markdown-pdftype)
 
 To exclude files from auto convert, use [markdown-pdf.convertOnSaveExclude](options.md#markdown-pdfconvertonsaveexclude).
+
+<a id="usage-extension-settings"></a>
 
 ## Extension Settings
 
@@ -85,6 +97,8 @@ math:
 
 All other settings cannot be changed in front matter. This includes the PDF layout settings such as [markdown-pdf.displayHeaderFooter](options.md#markdown-pdfdisplayheaderfooter), [markdown-pdf.headerTemplate](options.md#markdown-pdfheadertemplate) and [markdown-pdf.margin.top](options.md#markdown-pdfmargintop): set them in settings.json. To use different values for one project, put them in that folder's workspace settings (`.vscode/settings.json`).
 
+<a id="auto-guess-encoding"></a>
+
 ## Auto guess encoding of files
 
 Using `files.autoGuessEncoding` option of the Visual Studio Code is useful because it automatically guesses the character code. See [files.autoGuessEncoding](https://code.visualstudio.com/updates/v1_11#_auto-guess-encoding-of-files)
@@ -93,9 +107,11 @@ Using `files.autoGuessEncoding` option of the Visual Studio Code is useful becau
 "files.autoGuessEncoding": true,
 ```
 
+<a id="usage-output-directory"></a>
+
 ## Output directory
 
-If you always want to output to the relative path directory from the Markdown file.
+To always save the output in a directory relative to the Markdown file, set [markdown-pdf.outputDirectory](options.md#markdown-pdfoutputdirectory) and set [markdown-pdf.outputDirectoryRelativePathFile](options.md#markdown-pdfoutputdirectoryrelativepathfile) to `true`.
 
 For example, to output to the "output" directory in the same directory as the Markdown file, set it as follows.
 

@@ -54,9 +54,11 @@ my-project/
 }
 ```
 
-## 絵文字 サイズの変更方法は？
+<a id="emoji-size"></a><a id="how-can-i-change-emoji-size-"></a>
 
-1. 以下の設定を markdown-pdf.styles で指定したスタイルシートに追加します。
+## 絵文字のサイズを変える
+
+絵文字のサイズを変えるには、[markdown-pdf.styles](options.md#markdown-pdfstyles) で指定したスタイルシートに次の設定を追加します。
 
 ```css
 .emoji {

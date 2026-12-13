@@ -53,7 +53,7 @@
 
 ### 出力形式
 
-編集中の Markdown ファイルを PDF、HTML、PNG、JPEG のいずれか、または4つすべてに変換できます。詳しくは [使い方](guide/ja/usage.md#コマンド) を参照してください。
+編集中の Markdown ファイルを PDF、HTML、PNG、JPEG のいずれか、または4つすべてに変換できます。詳しくは [使い方](guide/ja/usage.md#usage-commands) を参照してください。
 
 ### 見た目のカスタマイズ
 
@@ -177,10 +177,10 @@ $$\int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}$$
 
 ほかの使い方:
 
-- **右クリックメニュー**: エディタの右クリックメニューにも同じ変換コマンドがあります。詳しくは [メニュー](guide/ja/usage.md#メニュー) を参照してください。
-- **ほかの形式**: `Export (html)`、`Export (png)`、`Export (jpeg)`、`Export (all: pdf, html, png, jpeg)` があります。詳しくは [コマンド](guide/ja/usage.md#コマンド) を参照してください。
-- **保存時の自動変換**: `"markdown-pdf.convertOnSave": true` を設定し、VS Code を再起動します。詳しくは [自動変換](guide/ja/usage.md#自動変換) を参照してください。
-- **設定の変え方**: **ファイル > 基本設定 > 設定**（`Ctrl+,`、macOS は `Cmd+,`）を開き、`markdown-pdf` で検索します。詳しくは [拡張機能 設定](guide/ja/usage.md#拡張機能-設定) と [オプション](guide/ja/options.md) を参照してください。
+- **右クリックメニュー**: エディタの右クリックメニューにも同じ変換コマンドがあります。詳しくは [メニュー](guide/ja/usage.md#usage-menu) を参照してください。
+- **ほかの形式**: `Export (html)`、`Export (png)`、`Export (jpeg)`、`Export (all: pdf, html, png, jpeg)` があります。詳しくは [コマンド](guide/ja/usage.md#usage-commands) を参照してください。
+- **保存時の自動変換**: `"markdown-pdf.convertOnSave": true` を設定し、VS Code を再起動します。詳しくは [自動変換](guide/ja/usage.md#usage-auto-convert) を参照してください。
+- **設定の変え方**: **ファイル > 基本設定 > 設定**（`Ctrl+,`、macOS は `Cmd+,`）を開き、`markdown-pdf` で検索します。詳しくは [拡張機能 設定](guide/ja/usage.md#usage-extension-settings) と [オプション](guide/ja/options.md) を参照してください。
 
 ## Chromium
 
@@ -198,6 +198,7 @@ Markdown PDF は PDF、PNG、JPEG への変換に Chromium ベースのブラウ
 <a id="markdown-pdfclipwidth"></a><a id="markdown-pdfclipheight"></a><a id="markdown-pdfomitbackground"></a><a id="plantuml-options"></a><a id="markdown-pdfplantumlopenmarker"></a><a id="markdown-pdfplantumlclosemarker"></a><a id="markdown-pdfplantumlserver"></a><a id="markdown-it-include-options"></a><a id="markdown-pdfmarkdown-it-includeenable"></a><a id="mermaid-options"></a>
 <a id="markdown-pdfmermaidserver"></a><a id="math-options"></a><a id="markdown-pdfmathenabled"></a><a id="markdown-pdfmathkatexmacros"></a><a id="sanitize-options"></a><a id="markdown-pdfsanitize"></a><a id="faq"></a><a id="絵文字-サイズの変更方法は"></a><a id="文字コードの自動判定"></a><a id="出力ディレクトリ"></a>
 <a id="見出しのアンカーが変わったのはなぜ"></a><a id="シンタックスハイライトのスタイルが効かなくなったのはなぜ"></a><a id="フロントマターが解析されなくなったのはなぜ"></a><a id="raw-html-がエスケープ除去されるのはなぜ"></a><a id="エクスポート失敗時のトラブルシューティング方法は"></a><a id="chromium-ブラウザはどのように選択されますか"></a><a id="chromium-はどこにダウンロードされますか"></a><a id="既知の問題"></a><a id="markdown-pdfstyles-option"></a>
+<a id="why-did-my-heading-anchors-change"></a><a id="why-did-my-syntax-highlight-style-stop-working"></a><a id="why-is-my-front-matter-no-longer-parsed"></a><a id="why-is-my-raw-html-being-escaped-or-removed"></a><a id="how-do-i-troubleshoot-a-failed-export"></a><a id="how-is-the-chromium-browser-selected"></a><a id="where-is-chromium-downloaded"></a>
 
 以前この README にあった詳しい説明は、ユーザーガイドに移しました。
 

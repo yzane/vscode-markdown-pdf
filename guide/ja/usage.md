@@ -2,9 +2,11 @@
 
 [English](../en/usage.md)
 
+<a id="usage-commands"></a>
+
 ## コマンド
 
-Markdown ファイルを開き、[コマンド パレット](#コマンド-パレット) またはエディタの [右クリックメニュー](#メニュー) から以下のコマンドを実行します。どちらからでも同じエクスポートのコマンドを使えます。
+Markdown ファイルを開き、[コマンド パレット](#usage-command-palette) またはエディタの [右クリックメニュー](#usage-menu) から以下のコマンドを実行します。どちらからでも同じエクスポートのコマンドを使えます。
 
 | コマンド | 出力 |
 |---|---|
@@ -15,35 +17,45 @@ Markdown ファイルを開き、[コマンド パレット](#コマンド-パ�
 | `Markdown PDF: Export (jpeg)` | jpeg |
 | `Markdown PDF: Export (all: pdf, html, png, jpeg)` | pdf、html、png、jpeg のすべて |
 
-`Markdown PDF: Output Diagnostics` はコマンド パレットからのみ実行できます。[診断情報の出力](#診断情報の出力) を参照してください。
+`Markdown PDF: Output Diagnostics` はコマンド パレットからのみ実行できます。[診断情報の出力](#usage-output-diagnostics) を参照してください。
+
+<a id="usage-command-palette"></a>
 
 ### コマンド パレット
 
 1. Markdown ファイルを開きます
 1. `F1` キーを押すか、`Ctrl+Shift+P` キー (macOS: `Cmd+Shift+P`) を入力します
-1. `export` と入力し、[コマンド](#コマンド) のいずれかを選択します
+1. `export` と入力し、[コマンド](#usage-commands) のいずれかを選択します
 
 ![usage1](../images/usage1.gif)
+
+<a id="usage-menu"></a>
 
 ### メニュー
 
 1. Markdown ファイルを開きます
-1. エディタ上で右クリックして、[コマンド](#コマンド) のいずれかを選択します
+1. エディタ上で右クリックして、[コマンド](#usage-commands) のいずれかを選択します
 
 ![usage2](../images/usage2.gif)
+
+<a id="usage-output-diagnostics"></a>
 
 ## 診断情報の出力
 
 不具合報告用の環境情報を収集するには、コマンド パレットから `Markdown PDF: Output Diagnostics` を実行します。拡張のバージョン、VS Code / OS 情報、Chromium のパス、関連設定が **Markdown PDF** 出力チャネルに出力されます。[エクスポート失敗時のトラブルシューティング方法は？](troubleshooting.md#how-do-i-troubleshoot-a-failed-export) を参照してください。
 
+<a id="usage-auto-convert"></a>
+
 ## 自動変換
 
-1. 設定で `"markdown-pdf.convertOnSave": true` を指定します ([拡張機能 設定](#拡張機能-設定) を参照)
+1. 設定で `"markdown-pdf.convertOnSave": true` を指定します ([拡張機能 設定](#usage-extension-settings) を参照)
 1. Visual Studio Code を再起動します。この設定は拡張機能の起動時にだけ読み込まれます
 1. Markdown ファイルを開きます
 1. ファイルを保存するたびに、[markdown-pdf.type](options.md#markdown-pdftype) で指定した形式に自動で変換されます
 
 自動変換から除外するファイルは [markdown-pdf.convertOnSaveExclude](options.md#markdown-pdfconvertonsaveexclude) で指定します。
+
+<a id="usage-extension-settings"></a>
 
 ## 拡張機能 設定
 
@@ -85,6 +97,8 @@ math:
 
 これ以外の設定はフロントマターでは変えられません。[markdown-pdf.displayHeaderFooter](options.md#markdown-pdfdisplayheaderfooter)、[markdown-pdf.headerTemplate](options.md#markdown-pdfheadertemplate)、[markdown-pdf.margin.top](options.md#markdown-pdfmargintop) などの PDF のレイアウトに関する設定も同じで、settings.json で指定します。プロジェクトごとに値を変えたい場合は、そのフォルダのワークスペース設定（`.vscode/settings.json`）に書きます。
 
+<a id="auto-guess-encoding"></a>
+
 ## 文字コードの自動判定
 
 Visual Studio Code の `files.autoGuessEncoding` オプションを使うと、文字コードが自動判定されるので便利です。
@@ -93,9 +107,11 @@ Visual Studio Code の `files.autoGuessEncoding` オプションを使うと、�
 "files.autoGuessEncoding": true,
 ```
 
+<a id="usage-output-directory"></a>
+
 ## 出力ディレクトリ
 
-常に Markdown ファイルからの相対パスのディレクトリに出力したい場合。
+常に Markdown ファイルからの相対パスのディレクトリに出力するには、[markdown-pdf.outputDirectory](options.md#markdown-pdfoutputdirectory) を指定し、[markdown-pdf.outputDirectoryRelativePathFile](options.md#markdown-pdfoutputdirectoryrelativepathfile) を `true` にします。
 
 例えば、Markdown ファイルと同じディレクトリの "output"ディレクトリに出力する場合、次のように設定してください。
 

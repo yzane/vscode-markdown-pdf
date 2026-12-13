@@ -152,7 +152,8 @@
 ],
 ```
 
-  - オンラインCSS (https://xxx/xxx.css) は JPG と PNG では正しく適用されますが、PDF では問題が発生します [#67](https://github.com/yzane/vscode-markdown-pdf/issues/67)
+  - オンラインCSS
+    - `https://` で始まる URL (https://xxx/xxx.css) も指定できます
 
 ```javascript
 "markdown-pdf.styles": [
@@ -200,10 +201,10 @@
 ### Configuration options
 
 #### `markdown-pdf.executablePath`
-  - バンドルされた Chromium の代わりに実行する Google Chrome / Microsoft Edge / Chromium のパスを指定します
+  - Markdown PDF が通常選ぶブラウザの代わりに実行する Google Chrome / Microsoft Edge / Chromium のパスを指定します
   - この設定がインストール済みブラウザの検出や管理済み Chromium のダウンロードとどう連携するかは、[How is the Chromium browser selected?](chromium.md#how-is-the-chromium-browser-selected) を参照してください
   - 全ての `\` は `\\` と記述する必要があります (Windows)
-  - 設定の反映には、Visual Studio Code の再起動が必要です
+  - この設定はエクスポートのたびに読み込まれるため、変更は Visual Studio Code を再起動しなくても次のエクスポートから反映されます
 
 ```javascript
 "markdown-pdf.executablePath": "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe"
@@ -212,7 +213,7 @@
 #### `markdown-pdf.chromium.autoDownload`
   - インストール済みブラウザが見つからないとき、管理済み Chromium を自動ダウンロードするかを指定します
   - boolean. Default: true
-  - `false` の場合、Markdown PDF は Chromium を自動ダウンロードせず、[markdown-pdf.executablePath](#markdown-pdfexecutablepath) または インストール済みの Google Chrome / Microsoft Edge / Chromium のみを使用します。どれも見つからない場合、エクスポートはエラーになります。
+  - `false` の場合、Markdown PDF は Chromium を自動ダウンロードせず、[markdown-pdf.executablePath](#markdown-pdfexecutablepath)、インストール済みの Google Chrome / Microsoft Edge / Chromium、または以前にダウンロード済みでキャッシュに残っている Chromium のみを使用します。どれも見つからない場合、エクスポートはエラーになります。
   - 完全な解決順序は [How is the Chromium browser selected?](chromium.md#how-is-the-chromium-browser-selected) を参照してください
 
 ```javascript
