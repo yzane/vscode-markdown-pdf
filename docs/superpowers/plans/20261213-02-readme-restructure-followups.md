@@ -4,7 +4,7 @@
 
 **Goal:** README 再構成で残した4件(`styles` の `@` バグ、プレビュー画像の自動切り抜き、sample の作り直し、`styles` の説明文)を `develop` へのマージ前に片付ける。
 
-**Architecture:** 製品コードの変更は `fixHref()` の重複分岐の削除だけ。画像の切り抜きは生成スクリプト側の純粋な関数として足し、sample は元ファイルを `guide/en/features.md` に変える。
+**Architecture:** 製品コードの変更は、`fixHref()` の重複分岐の削除と、`buildStyleTags()` での `href` の属性エスケープ。画像の切り抜きは生成スクリプト側の純粋な関数として足し、sample は元ファイルを `guide/en/features.md` に変える。
 
 **Tech Stack:** TypeScript、node:test(単体)、@vscode/test-cli + mocha(結合・生成)、pngjs(開発用の依存として追加)
 
@@ -59,14 +59,19 @@ const STYLE_URLS = [
   'https://example.com/style.css?a=1&b=2',
   'https://example.com/a"b.css',
   "https://example.com/it's.css",
+  ' https://example.com/padded.css ',          // surrounding spaces are written as set
 ];
 const MARKDOWN_STYLE_URL = 'https://example.com/markdown@1/style.css';
 ```
 
 手順:
-- 設定は `markdown-pdf.styles` = `STYLE_URLS`、`markdown.styles` = `[MARKDOWN_STYLE_URL]`(`ConfigurationTarget.Global`)。変更前の値は `config.inspect('styles')?.globalValue` で取っておき、`finally` でその値(未設定なら `undefined`)に戻す。実効値(`get`)を書き戻さない。
-- 変換の前に、前回の出力 `checkbox.html` が残っていれば消す。`executeMarkdownPdfCommand('checkbox.md', 'extension.markdown-pdf.html')` の後、既存の `waitForFile()` で出力を待ってから読む。読んだ後は既存のテストと同じ方法で消す。
+- 設定は `markdown-pdf.styles` = `STYLE_URLS`、`markdown.styles` = `[MARKDOWN_STYLE_URL]`(`ConfigurationTarget.Global`)。変更前の値は、2つとも `config.inspect('styles')?.globalValue` で `try` の前に取っておく。実効値(`get`)を書き戻さない。
+- 2つの設定の更新は、どちらも `try` の中で `await` する(2つ目の更新が失敗しても1つ目が残らないようにするため)。`finally` では、2つの復元をそれぞれ別の `try` / `catch` で囲み、片方が失敗してももう片方を必ず試す。復元の失敗は握りつぶさず、両方を試した後で投げ直す。両方の復元の完了を待ってからテストを終える。
+- 変換の前に、前回の出力 `checkbox.html` が残っていれば消す(消せなければテストを失敗させる)。`executeMarkdownPdfCommand('checkbox.md', 'extension.markdown-pdf.html')` の後、既存の `waitForFile()` で出力を待つ。
+- HTML の書き込みは非同期で(`exportHtml()` は `fs.writeFile` のコールバック式)、コマンドは完了を待たない。ファイルが出来た直後は中身が空や途中のことがあるので、読んだ内容が `</html>` を含むまで、500ms おきに最大 30 秒読み直す。
+- 出力の削除は、検査が失敗しても走るように `finally` に置く。
 - 検査: 出力 HTML から `<link rel="stylesheet" href="…" type="text/css">` を全部取り出し、`href` の値の `&quot;` `&#39;` `&lt;` `&gt;` `&amp;` を元に戻した配列を作る(`&amp;` を最後に戻す)。その配列が `STYLE_URLS` の各値と `MARKDOWN_STYLE_URL` を含むことを `assert.ok(hrefs.includes(url), url)` で確かめる。HTML 全体に対する `%40` の有無の検査はしない(利用者が書いた `%40` があるため)。
+- エスケープの検査: 読み戻す前の HTML が `href="https://example.com/style.css?a=1&amp;b=2"` を含むこと(読み戻した後の比較だけでは、`&` がエスケープされていなくても通ってしまうため)。
 
 HTML 変換はネットワークに出ない(`<link>` を書くだけ)。
 
@@ -111,13 +116,15 @@ Run: `npm run test:unit` → `escapeHtmlAttribute` と `buildStyleTags` の新�
 
 ```ts
 /*
- * Resolves a stylesheet href from the settings. URLs (http/https/data) are
- * kept as written; local paths are resolved by utils.resolveHref() against
+ * Resolves a stylesheet href from the settings via utils.resolveHref().
+ * URLs (http/https/data) are kept as written. Absolute paths and paths
+ * starting with ~ are used as they are; relative paths are resolved against
  * the workspace folder or the Markdown file.
  *
  * Originally based on fixHref() in VS Code's Markdown preview:
  * https://github.com/Microsoft/vscode/blob/0c47c04e85bc604288a288422f0a7db69302a323/extensions/markdown-language-features/src/features/previewContentProvider.ts#L95
- * VS Code itself now returns URLs unchanged and escapes the attribute value.
+ * VS Code itself now returns http:, https: and file: values unchanged and
+ * escapes the attribute value.
  */
 ```
 
@@ -149,6 +156,7 @@ git commit -m "fix: keep style URLs unchanged so that URLs containing @ work"
 
 - sample: 元は `guide/en/features.md`、出力は `sample/features.{pdf,html,png,jpeg}`、リンク元はガイドの「Sample files」。
 - プレビュー画像: 元はガイド(`guide/en/features.md`)の各機能の例、出力は `guide/images/`。余白は自動で切り落とされる。
+- 直後のビルドの説明(62 行目のあたり)にある `pretest:*` / `presample` を、実際の npm script 名(`presample` / `preupdate-readme-previews`)に直す。
 
 ```bash
 git add test/README.md test/README.ja.md
