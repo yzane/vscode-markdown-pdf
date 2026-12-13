@@ -391,6 +391,46 @@ git commit -m "docs: rewrite README as an overview that links to the user guide"
 
 ---
 
+### Task 5b: 使い方の画像を撮り直す
+
+設計書 5.2「古い画像を撮り直す」のとおり。Task 5 のあと、どの時点で行ってもよい(ほかのタスクを止めない)。
+
+**Files:**
+- Replace: `guide/images/usage1.gif`
+- Create: `guide/images/usage2.png`、`guide/images/settings.png`
+- Delete: `guide/images/usage2.gif`、`guide/images/settings.gif`
+- Modify: `README.md`、`README.ja.md`、`guide/{en,ja}/usage.md`(画像の参照)
+
+- [ ] **Step 1: 撮る内容を決めて書き出す**
+
+撮影用の Markdown は `sample/` の既存ファイルから1つ選ぶ。3つの画像それぞれについて、画面の状態と操作を箇条書きにする(「検証記録」に残す)。共通の条件: 現行の安定版 VS Code、既定の配色テーマ(ライト)、ウィンドウ幅は README で読める大きさ(横 800〜1000px 程度)、個人名やローカルのパスが写らないこと。
+
+- `usage1.gif`: Markdown を開く → コマンドパレットを開く → `export` と入力 → `Export (pdf)` を選ぶ → 完了の通知が出るまで。10秒以内。
+- `usage2.png`: エディタ上で右クリックし、Markdown PDF のコマンドが見えている状態。
+- `settings.png`: 設定画面で `markdown-pdf` を検索した状態。
+
+- [ ] **Step 2: 撮影する**
+
+まず自動での撮影を試す(画面操作のツールが使える場合)。出来なければ、Step 1 の箇条書きをユーザーに渡して撮影を依頼し、ほかのタスクを先に進める。受け取った画像は、写ってはいけないもの(個人名、パス)が無いことを確かめる。
+
+- [ ] **Step 3: 差し替える**
+
+画像を置き、古い GIF 2つを `git rm` し、README とガイドの参照を新しいファイル名に直す。GIF は 1MB 以下を目安にする。
+
+Run: `npm run test:unit`
+Expected: PASS(リンク検査が新しい画像を見つける)
+
+- [ ] **Step 4: コミット**
+
+```bash
+git add guide/images README.md README.ja.md guide/en/usage.md guide/ja/usage.md docs/superpowers/plans/20261213-01-readme-restructure.md
+git commit -m "docs: refresh usage screenshots"
+```
+
+画像が揃わないままほかのタスクが終わった場合は、このタスクを未完了として残し、その旨をユーザーに報告する。
+
+---
+
 ### Task 6: R1〜R4(誤りの訂正)
 
 内容の出典は `git show feature/issue-triage-wave2:docs/issue-triage-wave2.md` の「README 追記候補」節(アンカー `sec-readme`)。置き場所とアンカー名は設計書 5.4 の表。
@@ -606,6 +646,7 @@ git commit -m "docs: record user guide conventions and release checks"
 - Task 3 使い方の事実確認(コマンド名、自動変換の再起動、設定画面):
 - Task 3 Step 6 写し漏れの確認:
 - Task 4 プレビュー生成の実行:
+- Task 5b 撮影の内容と方法(自動 / ユーザー):
 - Task 6 R2 / R3 とコードの照合:
 - Task 7 R6 `.mermaid svg { max-height }`:
 - Task 8 R14 オンライン CSS:
