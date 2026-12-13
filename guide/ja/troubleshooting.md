@@ -51,6 +51,30 @@ PDF レイアウト調整のために Markdown 本文内で `<style>` を使っ�
 - 拡張内蔵の CSS およびテンプレート HTML
 - 拡張自身が生成する HTML（mermaid、highlight.js、emoji、PlantUML の出力）
 
+<a id="raw-html-tips"></a>
+
+## 生 HTML を書くときの注意
+
+**文中のタグ名**: `<html>` や `<head>` などのタグ名を地の文で書くときは、バッククォートで囲んでください。囲まないと生 HTML として扱われ、出力に文字として表示されないことがあります。
+
+**HTML ブロックの中の Markdown**: HTML タグの間に書いた Markdown は、タグとの間を空行で区切ったときだけ変換されます。
+
+```markdown
+<div class="note">
+
+**この文字は太字になります。**
+
+</div>
+```
+
+**ローカルファイルへのリンク**: `[sample](file:///C:/temp/sample.html)` のように Markdown のリンク記法で書いた `file:` の URL はリンクになりません。Markdown のパーサである markdown-it が `file:` のリンクを受け付けないためです。HTML で書けば、PDF でもリンクになります。
+
+```markdown
+<a href="file:///C:/temp/sample.html">sample</a>
+```
+
+PDF から `file:` のリンクを開けるかどうかは、PDF ビューアによります。
+
 <a id="how-do-i-troubleshoot-a-failed-export"></a>
 
 ## エクスポート失敗時のトラブルシューティング方法は？

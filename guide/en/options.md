@@ -247,6 +247,7 @@
   - boolean. Default: true
   - Activating this option will display both the header and footer
   - If you wish to display only one of them, set the template of the other to `"<div></div>"`. An empty string `""` does not hide it. See [Hide only the header or only the footer](headers-footers.md#hide-header-or-footer)
+  - For custom CSS, images, links and layout in the templates, see [Styles and images in PDF headers and footers](headers-footers.md#header-footer-styles-and-images) and [Header and footer recipes](headers-footers.md#header-footer-recipes)
   - To hide the header
     ```javascript
     "markdown-pdf.headerTemplate": "<div></div>",
@@ -259,6 +260,7 @@
 #### `markdown-pdf.headerTemplate`
   - Specifies the HTML template for outputting the header
   - To use this option, you must set `markdown-pdf.displayHeaderFooter` to `true`
+  - For custom CSS or images, see [Styles and images in PDF headers and footers](headers-footers.md#header-footer-styles-and-images)
   - `<span class='date'></span>` : formatted print date. The format depends on the environment
   - `<span class='title'></span>` : markdown file name
   - `<span class='url'></span>` : markdown full path name
@@ -399,6 +401,7 @@
 #### `markdown-pdf.mermaidServer`
   - mermaid server
   - Default: https://unpkg.com/mermaid/dist/mermaid.min.js
+  - The default URL always loads the latest Mermaid. To pin the version, see [Mermaid version and supported diagrams](features.md#mermaid-version)
 
 ### math options
 

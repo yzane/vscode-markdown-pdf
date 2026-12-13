@@ -172,6 +172,20 @@ Preview
 
 ![mermaid](../images/mermaid.png)
 
+<a id="mermaid-version"></a>
+
+#### Mermaid version and supported diagrams
+
+The default [markdown-pdf.mermaidServer](options.md#markdown-pdfmermaidserver) URL has no version number, so it always loads the latest Mermaid, and the output can change when a new Mermaid version is released. To keep the output the same, set a URL with a version number:
+
+```json
+{
+  "markdown-pdf.mermaidServer": "https://unpkg.com/mermaid@11/dist/mermaid.min.js"
+}
+```
+
+Markdown PDF draws Mermaid and [PlantUML](#plantuml) diagrams only. Other diagram syntaxes, such as flowchart.js (` ```flow `), are not supported.
+
 ### Math
 
 Render LaTeX math via [KaTeX](https://katex.org/). Uses [@vscode/markdown-it-katex](https://github.com/microsoft/vscode-markdown-it-katex) (the same plugin VS Code's built-in Markdown preview ships) for `$…$`, `$$…$$`, and `\begin{env}…\end{env}`, plus a small in-house plugin for `\(…\)` and `\[…\]` bracket delimiters. Rendering runs in Node, so no network access is required.

@@ -2,3 +2,10 @@ headers-footers.md#hide-header-or-footer
 usage.md#front-matter-keys
 styling.md#styles-path
 styling.md#page-break
+headers-footers.md#header-footer-styles-and-images
+headers-footers.md#header-footer-recipes
+styling.md#avoid-page-splits
+styling.md#css-recipes
+usage.md#usage-tips
+troubleshooting.md#raw-html-tips
+features.md#mermaid-version

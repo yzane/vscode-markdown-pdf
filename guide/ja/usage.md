@@ -103,3 +103,37 @@ Visual Studio Code の `files.autoGuessEncoding` オプションを使うと、�
 "markdown-pdf.outputDirectory" : "output",
 "markdown-pdf.outputDirectoryRelativePathFile": true,
 ```
+
+<a id="usage-tips"></a>
+
+## 使い方のヒント
+
+### 拡張子が .md 以外のファイルを変換する
+
+言語モードが Markdown のファイルであれば、拡張子が .md でなくてもエクスポートできます。**言語モードの変更**（ステータスバーの言語名をクリック）で言語モードを変えるか、settings.json でその拡張子を Markdown に関連付けます。
+
+```json
+{
+  "files.associations": {
+    "*.txt": "markdown"
+  }
+}
+```
+
+### コマンドがコマンド パレットに出てこない
+
+エクスポートのコマンドは、アクティブなエディタが Markdown ファイルのときだけ表示されます。Markdown のエディタをクリックしてから、もう一度コマンド パレットを開いてください。
+
+### 複数の Markdown ファイルを1つの PDF にする
+
+各ファイルを [Include](features.md#include) で並べた親文書を作り、その親文書をエクスポートします。
+
+```markdown
+:[第1章](chapter1.md)
+
+:[第2章](chapter2.md)
+```
+
+### 先にファイルをローカルフォルダに保存する
+
+変換するファイルは、ローカルフォルダに保存されている必要があります。一度も保存していない新規ファイルや、仮想ワークスペース（Azure DevOps など）のファイルはエクスポートできません。保存済みのファイルであれば、未保存の変更もエクスポートに反映されます。

@@ -172,6 +172,20 @@ Preview
 
 ![mermaid](../images/mermaid.png)
 
+<a id="mermaid-version"></a>
+
+#### Mermaid の版と対応する図
+
+[markdown-pdf.mermaidServer](options.md#markdown-pdfmermaidserver) の既定の URL には版の指定が無いため、常に最新の Mermaid が読み込まれ、Mermaid の新しい版が出ると出力が変わることがあります。出力を変えたくない場合は、版を指定した URL を設定します。
+
+```json
+{
+  "markdown-pdf.mermaidServer": "https://unpkg.com/mermaid@11/dist/mermaid.min.js"
+}
+```
+
+Markdown PDF が描画する図は Mermaid と [PlantUML](#plantuml) だけです。flowchart.js（` ```flow `）など、それ以外の図の記法には対応していません。
+
 ### Math
 
 [KaTeX](https://katex.org/) による LaTeX 数式レンダリング。`$…$` / `$$…$$` / `\begin{env}…\end{env}` は [@vscode/markdown-it-katex](https://github.com/microsoft/vscode-markdown-it-katex)（VS Code 標準の Markdown プレビューと同じプラグイン）で、`\(…\)` / `\[…\]` のブラケット区切りは自前の小さなプラグインで処理します。レンダリングは Node 上で実行され、ネットワーク接続は不要です。

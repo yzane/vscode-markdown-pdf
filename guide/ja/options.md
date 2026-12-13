@@ -246,6 +246,7 @@
   - boolean. Default: true
   - このオプションを有効にすると、ヘッダーとフッターが両方表示されます
   - 片方だけを表示したい場合は、表示しない側のテンプレートに `"<div></div>"` を指定します。空文字 `""` では消えません。[ヘッダーだけ、またはフッターだけを消す](headers-footers.md#hide-header-or-footer) を参照してください
+  - テンプレートでの CSS、画像、リンク、レイアウトの指定方法は、[PDF のヘッダー・フッターのスタイルと画像](headers-footers.md#header-footer-styles-and-images)と[ヘッダー・フッターのレシピ](headers-footers.md#header-footer-recipes)を参照してください
   - ヘッダー非表示
     ```javascript
     "markdown-pdf.headerTemplate": "<div></div>",
@@ -258,6 +259,7 @@
 #### `markdown-pdf.headerTemplate`
   - ヘッダーを出力する為のHTMLテンプレートを指定します
   - このオプションを使用するには、`markdown-pdf.displayHeaderFooter` を `true` に設定する必要があります。
+  - CSS や画像の指定方法は、[PDF のヘッダー・フッターのスタイルと画像](headers-footers.md#header-footer-styles-and-images)を参照してください。
   - `<span class='date'></span>` : 日付。フォーマットは環境に依存します
   - `<span class='title'></span>` : Markdown ファイル名
   - `<span class='url'></span>` : Markdown フルパスファイル名
@@ -398,6 +400,7 @@
 #### `markdown-pdf.mermaidServer`
   - mermaid server
   - Default: https://unpkg.com/mermaid/dist/mermaid.min.js
+  - 既定の URL は常に最新の Mermaid を読み込みます。版を固定する方法は [Mermaid の版と対応する図](features.md#mermaid-version) を参照してください
 
 ### math options
 

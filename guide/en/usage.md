@@ -103,3 +103,37 @@ For example, to output to the "output" directory in the same directory as the Ma
 "markdown-pdf.outputDirectory" : "output",
 "markdown-pdf.outputDirectoryRelativePathFile": true,
 ```
+
+<a id="usage-tips"></a>
+
+## Usage tips
+
+### Export files that do not end in .md
+
+The export commands work on any file whose language mode is Markdown. Change the language mode with **Change Language Mode** (click the language name in the status bar), or associate the file extension with Markdown in settings.json:
+
+```json
+{
+  "files.associations": {
+    "*.txt": "markdown"
+  }
+}
+```
+
+### The commands do not appear in the Command Palette
+
+The export commands appear only while the active editor is a Markdown file. Click in the Markdown editor, then open the Command Palette again.
+
+### Combine several Markdown files into one PDF
+
+Create a parent document that lists the files with [Include](features.md#include), and export the parent document:
+
+```markdown
+:[Chapter 1](chapter1.md)
+
+:[Chapter 2](chapter2.md)
+```
+
+### Save the file to a local folder first
+
+The file must be saved to a local folder. A new file that has never been saved, and files in a virtual workspace (for example, Azure DevOps), cannot be exported. Unsaved changes to a saved file are included in the export.

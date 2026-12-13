@@ -51,6 +51,30 @@ Not sanitized:
 - The extension's built-in stylesheets and HTML template
 - HTML emitted by the extension itself (mermaid, highlight.js, emoji, PlantUML)
 
+<a id="raw-html-tips"></a>
+
+## Tips for raw HTML
+
+**Tag names in text.** When you mention a tag name such as `<html>` or `<head>` in ordinary text, put it in backquotes. Without them it is treated as raw HTML and may not appear as text in the output.
+
+**Markdown inside an HTML block.** Markdown between HTML tags is converted only when blank lines separate it from the tags:
+
+```markdown
+<div class="note">
+
+**This text is bold.**
+
+</div>
+```
+
+**Links to local files.** A `file:` URL in Markdown link syntax, such as `[sample](file:///C:/temp/sample.html)`, does not become a link: markdown-it, the Markdown parser, does not accept `file:` links. Write the link in HTML instead, and it becomes a link in the PDF:
+
+```markdown
+<a href="file:///C:/temp/sample.html">sample</a>
+```
+
+Whether a `file:` link can be opened from the PDF depends on the PDF viewer.
+
 <a id="how-do-i-troubleshoot-a-failed-export"></a>
 
 ## How do I troubleshoot a failed export?
