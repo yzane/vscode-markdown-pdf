@@ -426,6 +426,13 @@ describe('utils', function () {
       );
     });
 
+    it('should keep "@" in a versioned CDN URL', function () {
+      assert.strictEqual(
+        utils.resolveHref('https://cdn.jsdelivr.net/npm/water.css@2/out/dark.css', '/home/user/doc.md', false, '/workspace'),
+        'https://cdn.jsdelivr.net/npm/water.css@2/out/dark.css'
+      );
+    });
+
     it('should return data URL unchanged', function () {
       assert.strictEqual(
         utils.resolveHref('data:text/css;base64,abc', '/home/user/doc.md', false, '/workspace'),
@@ -640,8 +647,37 @@ describe('utils', function () {
     });
   });
 
+  describe('escapeHtmlAttribute', function () {
+    it('should escape characters that are special in an attribute value', function () {
+      assert.strictEqual(utils.escapeHtmlAttribute('a&b"c<d>e'), 'a&amp;b&quot;c&lt;d&gt;e');
+      assert.strictEqual(utils.escapeHtmlAttribute("it's"), 'it&#39;s');
+    });
+
+    it('should escape an ampersand that is already part of an entity', function () {
+      assert.strictEqual(utils.escapeHtmlAttribute('&amp;'), '&amp;amp;');
+    });
+
+    it('should leave an ordinary URL unchanged', function () {
+      assert.strictEqual(utils.escapeHtmlAttribute('https://example.com/x@2.css'), 'https://example.com/x@2.css');
+    });
+  });
+
   describe('buildStyleTags', function () {
     const baseDir = require('path').join(__dirname, '..', '..');
+
+    it('should escape href values of markdown.styles and markdown-pdf.styles', function () {
+      const result = utils.buildStyleTags({
+        includeDefaultStyles: true,
+        highlight: false,
+        highlightStyle: '',
+        markdownStyles: ['https://example.com/m.css?a=1&b=2'],
+        markdownPdfStyles: ['https://example.com/a"b.css'],
+        baseDir: baseDir,
+        resolveHrefFn: function (href: string) { return href; },
+      });
+      assert.ok(result.includes('<link rel="stylesheet" href="https://example.com/m.css?a=1&amp;b=2" type="text/css">'));
+      assert.ok(result.includes('<link rel="stylesheet" href="https://example.com/a&quot;b.css" type="text/css">'));
+    });
 
     it('should include default styles when includeDefaultStyles is true', function () {
       const result = utils.buildStyleTags({

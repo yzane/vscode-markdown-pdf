@@ -742,22 +742,20 @@ function readStyles(uri: vscode.Uri, htmlBody: string | undefined): string | und
 }
 
 /*
- * vscode/extensions/markdown-language-features/src/features/previewContentProvider.ts fixHref()
- * https://github.com/Microsoft/vscode/blob/0c47c04e85bc604288a288422f0a7db69302a323/extensions/markdown-language-features/src/features/previewContentProvider.ts#L95
+ * Resolves a stylesheet href from the settings via utils.resolveHref().
+ * URLs (http/https/data) are kept as written. Absolute paths and paths
+ * starting with ~ are used as they are; relative paths are resolved against
+ * the workspace folder or the Markdown file.
  *
- * Extension Authoring: Adopting Multi Root Workspace APIs - Microsoft/vscode Wiki
- * https://github.com/Microsoft/vscode/wiki/Extension-Authoring:-Adopting-Multi-Root-Workspace-APIs
+ * Originally based on fixHref() in VS Code's Markdown preview:
+ * https://github.com/Microsoft/vscode/blob/0c47c04e85bc604288a288422f0a7db69302a323/extensions/markdown-language-features/src/features/previewContentProvider.ts#L95
+ * VS Code itself now returns http:, https: and file: values unchanged and
+ * escapes the attribute value.
  */
 function fixHref(resource: vscode.Uri, href: string): string | undefined {
   try {
     if (!href) {
       return href;
-    }
-
-    // Use href if it is already an URL
-    const hrefUri = vscode.Uri.parse(href);
-    if (['http', 'https'].indexOf(hrefUri.scheme) >= 0) {
-      return hrefUri.toString();
     }
 
     const stylesRelativePathFile = vscode.workspace.getConfiguration('markdown-pdf')['stylesRelativePathFile'];

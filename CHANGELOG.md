@@ -6,6 +6,10 @@
 
 * Slim the README down to an overview and move the detailed documentation into the new user guide (`guide/`), available in English and Japanese
 
+### Fixes
+
+* Fix: stylesheets set by URL in `markdown-pdf.styles` were not applied when the URL contained `@` (e.g. a versioned CDN URL such as `water.css@2`)
+
 ## 2.2.0 (2026/07/28)
 
 ### Breaking Changes

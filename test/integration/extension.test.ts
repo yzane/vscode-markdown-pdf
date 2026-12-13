@@ -219,3 +219,103 @@ suite('Error Handling Tests', () => {
     await new Promise<void>((resolve) => setTimeout(resolve, 2000));
   });
 });
+
+// Reads a file until it contains `marker`. The export writes asynchronously,
+// so a file that already exists can still be empty or partial.
+async function readFileUntilContains(filePath: string, marker: string, maxWait = 30000): Promise<string> {
+  const interval = 500;
+  for (let waited = 0; ; waited += interval) {
+    const content = fs.readFileSync(filePath, 'utf-8');
+    if (content.includes(marker)) {
+      return content;
+    }
+    if (waited >= maxWait) {
+      throw new Error(`"${marker}" not found in ${filePath} after ${maxWait}ms`);
+    }
+    await new Promise<void>((resolve) => setTimeout(resolve, interval));
+  }
+}
+
+function extractStylesheetHrefs(html: string): string[] {
+  const pattern = /<link rel="stylesheet" href="([^"]*)" type="text\/css">/g;
+  return Array.from(html.matchAll(pattern), (match) => match[1]);
+}
+
+// Reverses the attribute escaping; &amp; goes last so that an escaped
+// ampersand is not decoded twice.
+function unescapeHtmlAttribute(value: string): string {
+  return value
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
+}
+
+suite('Styles URL Tests', () => {
+  const STYLE_URLS = [
+    'https://cdn.jsdelivr.net/npm/water.css@2/out/dark.css',
+    'https://example.com/style.css?v=1.0',
+    'https://example.com/a%20b+c.css#frag',
+    'https://example.com/pkg%402/style.css', // user-written %40 must stay as written
+    'https://example.com/style.css?a=1&b=2',
+    'https://example.com/a"b.css',
+    "https://example.com/it's.css",
+    ' https://example.com/padded.css ', // surrounding spaces are written as set
+  ];
+  const MARKDOWN_STYLE_URL = 'https://example.com/markdown@1/style.css';
+
+  test('should write style URLs to the HTML as they are set', async function () {
+    this.timeout(90000);
+
+    const generatedHtmlPath = path.resolve(FIXTURES_DIR, 'checkbox.html');
+    const markdownPdfConfig = vscode.workspace.getConfiguration('markdown-pdf');
+    const markdownConfig = vscode.workspace.getConfiguration('markdown');
+    // Keep the global values, not the effective ones, so that a setting that
+    // was unset stays unset after the test.
+    const originalMarkdownPdfStyles = markdownPdfConfig.inspect('styles')?.globalValue;
+    const originalMarkdownStyles = markdownConfig.inspect('styles')?.globalValue;
+
+    // A leftover from an earlier run would be read as this run's output.
+    fs.rmSync(generatedHtmlPath, { force: true });
+    assert.ok(!fs.existsSync(generatedHtmlPath), 'stale checkbox.html should be removed before the test');
+
+    try {
+      await markdownPdfConfig.update('styles', STYLE_URLS, vscode.ConfigurationTarget.Global);
+      await markdownConfig.update('styles', [MARKDOWN_STYLE_URL], vscode.ConfigurationTarget.Global);
+
+      await executeMarkdownPdfCommand('checkbox.md', 'extension.markdown-pdf.html');
+      await waitForFile(generatedHtmlPath);
+      const html = await readFileUntilContains(generatedHtmlPath, '</html>');
+
+      const hrefs = extractStylesheetHrefs(html).map(unescapeHtmlAttribute);
+      for (const url of [...STYLE_URLS, MARKDOWN_STYLE_URL]) {
+        assert.ok(hrefs.includes(url), `href should be written as set: ${url}\nactual: ${JSON.stringify(hrefs)}`);
+      }
+
+      // Comparing the decoded values alone would pass with an unescaped "&".
+      assert.ok(
+        html.includes('href="https://example.com/style.css?a=1&amp;b=2"'),
+        '"&" in href should be escaped in the HTML'
+      );
+    } finally {
+      safeDelete(generatedHtmlPath);
+
+      // Try both restores even if one fails, then report the failures.
+      const restoreErrors: unknown[] = [];
+      try {
+        await markdownPdfConfig.update('styles', originalMarkdownPdfStyles, vscode.ConfigurationTarget.Global);
+      } catch (error) {
+        restoreErrors.push(error);
+      }
+      try {
+        await markdownConfig.update('styles', originalMarkdownStyles, vscode.ConfigurationTarget.Global);
+      } catch (error) {
+        restoreErrors.push(error);
+      }
+      if (restoreErrors.length > 0) {
+        throw new Error('Failed to restore the styles settings: ' + restoreErrors.map(String).join('; '));
+      }
+    }
+  });
+});
