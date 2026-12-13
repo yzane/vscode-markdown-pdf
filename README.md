@@ -6,7 +6,7 @@
 
 This VS Code extension converts Markdown files to pdf, html, png or jpeg files.
 
-[Japanese README](README.ja.md) | [User Guide](guide/en/README.md)
+[Japanese README](README.ja.md) | [User Guide](guide/en/README.md) | [Getting Started](#getting-started)
 
 ## What's New
 
@@ -70,7 +70,7 @@ Apply your own stylesheet to the output with the `markdown-pdf.styles` setting. 
 PDF pages get a header (file name and date) and a footer (page number) by default. You can change them with HTML templates, using placeholders such as the page number and the total number of pages. See [Headers and Footers](guide/en/headers-footers.md) and [markdown-pdf.headerTemplate](guide/en/options.md#markdown-pdfheadertemplate).
 
 ```json
-"markdown-pdf.footerTemplate": "<div style=\"font-size: 9px; margin: 0 auto;\"><span class='pageNumber'></span> / <span class='totalPages'></span></div>"
+"markdown-pdf.footerTemplate": "<div style=\"font-size: 10px; margin: 0 auto;\">Page <span class='pageNumber'></span> / <span class='totalPages'></span></div>"
 ```
 
 #### Page Break
@@ -137,7 +137,7 @@ Alice -[#0000FF]->Bob : ok
 
 #### Mermaid
 
-Draw diagrams with [Mermaid](https://mermaid-js.github.io/mermaid/). See [Mermaid](guide/en/features.md#mermaid).
+Draw diagrams with [Mermaid](https://mermaid.js.org/). See [Mermaid](guide/en/features.md#mermaid).
 
 ````markdown
 ```mermaid

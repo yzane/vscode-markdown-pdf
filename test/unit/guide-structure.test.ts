@@ -119,6 +119,34 @@ describe('guide structure', function () {
     }
   });
 
+  it('uses the closed form of the page-break div everywhere', function () {
+    const selfClosing = /<div class="page"\s*\/>/g;
+    for (const file of ['README.md', 'README.ja.md']) {
+      assert.ok(!selfClosing.test(read(path.join(REPO_ROOT, file))), `${file}: self-closing page break`);
+      selfClosing.lastIndex = 0;
+    }
+    // The only allowed mention is the sentence in styling.md that explains why the form is discouraged.
+    const allowed: Record<string, number> = { 'en/styling.md': 1, 'ja/styling.md': 1 };
+    const problems: string[] = [];
+    for (const file of allMarkdownUnderGuide()) {
+      const rel = path.relative(GUIDE_ROOT, file).split(path.sep).join('/');
+      const count = (read(file).match(selfClosing) || []).length;
+      const expected = allowed[rel] ?? 0;
+      if (count !== expected) {
+        problems.push(`${rel}: ${count} self-closing page breaks (expected ${expected})`);
+      }
+    }
+    assert.deepStrictEqual(problems, []);
+  });
+
+  it('does not tell users to hide the header with an empty template', function () {
+    const empty = /"markdown-pdf\.(headerTemplate|footerTemplate)"\s*:\s*""/;
+    const offenders = allMarkdownUnderGuide()
+      .filter((file) => empty.test(read(file)))
+      .map((file) => path.relative(GUIDE_ROOT, file));
+    assert.deepStrictEqual(offenders, []);
+  });
+
   it('links each page to its counterpart in the other language', function () {
     const problems: string[] = [];
     for (const f of listGuideFiles('en')) {

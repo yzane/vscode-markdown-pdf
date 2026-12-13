@@ -163,6 +163,7 @@
 #### `markdown-pdf.stylesRelativePathFile`
 
   - If `markdown-pdf.stylesRelativePathFile` option is set to `true`, the relative path set with [markdown-pdf.styles](#markdown-pdfstyles) is interpreted as relative from the file
+  - With the default `false`, a relative path is interpreted as relative from the workspace folder that contains the Markdown file, and from the Markdown file only when the file is not in an open folder. See [Paths in markdown-pdf.styles](styling.md#styles-path)
   - It can be used to avoid relative paths from folders and workspaces
   - boolean. Default: false
 
@@ -201,7 +202,7 @@
 
 #### `markdown-pdf.executablePath`
   - Path to a Google Chrome, Microsoft Edge, or Chromium executable to run instead of the bundled Chromium
-  - See [How is the Chromium browser selected?](chromium.md#how-is-the-chromium-browser-selected) in the FAQ for how this setting interacts with installed browser detection and the managed Chromium download
+  - See [How is the Chromium browser selected?](chromium.md#how-is-the-chromium-browser-selected) for how this setting interacts with installed browser detection and the managed Chromium download
   - All `\` need to be written as `\\` (Windows)
   - To apply the settings, you need to restart Visual Studio Code
 
@@ -213,7 +214,7 @@
   - Automatically download a managed Chromium when no installed browser is found
   - boolean. Default: true
   - When `false`, Markdown PDF does not download Chromium and relies only on [markdown-pdf.executablePath](#markdown-pdfexecutablepath) or an installed Google Chrome / Microsoft Edge / Chromium. Export fails if none is available.
-  - See [How is the Chromium browser selected?](chromium.md#how-is-the-chromium-browser-selected) in the FAQ for the full resolution order
+  - See [How is the Chromium browser selected?](chromium.md#how-is-the-chromium-browser-selected) for the full resolution order
 
 ```javascript
 "markdown-pdf.chromium.autoDownload": true
@@ -245,14 +246,14 @@
   - Enables header and footer display
   - boolean. Default: true
   - Activating this option will display both the header and footer
-  - If you wish to display only one of them, remove the value for the other
+  - If you wish to display only one of them, set the template of the other to `"<div></div>"`. An empty string `""` does not hide it. See [Hide only the header or only the footer](headers-footers.md#hide-header-or-footer)
   - To hide the header
     ```javascript
-    "markdown-pdf.headerTemplate": "",
+    "markdown-pdf.headerTemplate": "<div></div>",
     ```
   - To hide the footer
     ```javascript
-    "markdown-pdf.footerTemplate": "",
+    "markdown-pdf.footerTemplate": "<div></div>",
     ```
 
 #### `markdown-pdf.headerTemplate`

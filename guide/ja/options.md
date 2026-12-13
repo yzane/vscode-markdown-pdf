@@ -162,6 +162,7 @@
 
 #### `markdown-pdf.stylesRelativePathFile`
   - `markdown-pdf.stylesRelativePathFile` オプションが `true` に設定されている場合、[markdown-pdf.styles](#markdown-pdfstyles) で設定した相対パスは、ファイルからの相対パスとして解釈されます
+  - 既定の `false` では、相対パスは Markdown ファイルを含むワークスペースフォルダが基準になり、ファイルが開いたフォルダの中にないときだけ Markdown ファイルが基準になります。[markdown-pdf.styles のパス](styling.md#styles-path) を参照してください
   - フォルダやワークスペースからの相対パスを避けたい場合に使うことが出来ます
   - boolean. Default: false
 
@@ -200,7 +201,7 @@
 
 #### `markdown-pdf.executablePath`
   - バンドルされた Chromium の代わりに実行する Google Chrome / Microsoft Edge / Chromium のパスを指定します
-  - この設定がインストール済みブラウザの検出や管理済み Chromium のダウンロードとどう連携するかは、FAQ の [How is the Chromium browser selected?](chromium.md#how-is-the-chromium-browser-selected) を参照してください
+  - この設定がインストール済みブラウザの検出や管理済み Chromium のダウンロードとどう連携するかは、[How is the Chromium browser selected?](chromium.md#how-is-the-chromium-browser-selected) を参照してください
   - 全ての `\` は `\\` と記述する必要があります (Windows)
   - 設定の反映には、Visual Studio Code の再起動が必要です
 
@@ -212,7 +213,7 @@
   - インストール済みブラウザが見つからないとき、管理済み Chromium を自動ダウンロードするかを指定します
   - boolean. Default: true
   - `false` の場合、Markdown PDF は Chromium を自動ダウンロードせず、[markdown-pdf.executablePath](#markdown-pdfexecutablepath) または インストール済みの Google Chrome / Microsoft Edge / Chromium のみを使用します。どれも見つからない場合、エクスポートはエラーになります。
-  - 完全な解決順序は FAQ の [How is the Chromium browser selected?](chromium.md#how-is-the-chromium-browser-selected) を参照してください
+  - 完全な解決順序は [How is the Chromium browser selected?](chromium.md#how-is-the-chromium-browser-selected) を参照してください
 
 ```javascript
 "markdown-pdf.chromium.autoDownload": true
@@ -244,14 +245,14 @@
   - ヘッダーとフッター表示を有効にします
   - boolean. Default: true
   - このオプションを有効にすると、ヘッダーとフッターが両方表示されます
-  - 片方を表示したくない場合は、もう片方の値を削除します
+  - 片方だけを表示したい場合は、表示しない側のテンプレートに `"<div></div>"` を指定します。空文字 `""` では消えません。[ヘッダーだけ、またはフッターだけを消す](headers-footers.md#hide-header-or-footer) を参照してください
   - ヘッダー非表示
     ```javascript
-    "markdown-pdf.headerTemplate": "",
+    "markdown-pdf.headerTemplate": "<div></div>",
     ```
   - フッター非表示
     ```javascript
-    "markdown-pdf.footerTemplate": "",
+    "markdown-pdf.footerTemplate": "<div></div>",
     ```
 
 #### `markdown-pdf.headerTemplate`

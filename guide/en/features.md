@@ -44,7 +44,7 @@ Headings receive GitHub-compatible anchor IDs automatically, so internal links s
 | `# API Reference` | `#api-reference` |
 | `# 日本語見出し` | `#日本語見出し` |
 
-See also: [Why did my heading anchors change?](migration.md#why-did-my-heading-anchors-change) in the FAQ.
+See also: [Why did my heading anchors change?](migration.md#why-did-my-heading-anchors-change) on the Migration page.
 
 ## Content composition
 
@@ -153,7 +153,7 @@ See also: [markdown-pdf.plantumlServer](options.md#markdown-pdfplantumlserver).
 
 ### Mermaid
 
-Render diagrams from fenced code blocks via [Mermaid](https://mermaid-js.github.io/mermaid/). The Mermaid library is loaded from the URL configured in [markdown-pdf.mermaidServer](options.md#markdown-pdfmermaidserver) (defaults to a CDN).
+Render diagrams from fenced code blocks via [Mermaid](https://mermaid.js.org/). The Mermaid library is loaded from the URL configured in [markdown-pdf.mermaidServer](options.md#markdown-pdfmermaidserver) (defaults to a CDN).
 
 Markdown
 
@@ -217,7 +217,7 @@ See also:
 
 ## Sample files
 
-This README converted to each output format:
+The project [README](../../README.md) converted to each output format:
 
 - [pdf](../../sample/README.pdf)
 - [html](../../sample/README.html)

@@ -33,9 +33,10 @@ A valid front matter must be a YAML mapping (object) at the top level, for examp
 ``` yaml
 ---
 title: My Document
-"markdown-pdf":
-  displayHeaderFooter: true
+breaks: true
 ---
 ```
+
+Only a few keys in front matter change how the document is converted (here, `breaks`). See [Front matter keys](usage.md#front-matter-keys).
 
 BOM-prefixed files are still supported.

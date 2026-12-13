@@ -47,12 +47,43 @@ To exclude files from auto convert, use [markdown-pdf.convertOnSaveExclude](opti
 
 ## Extension Settings
 
-Markdown PDF settings start with `markdown-pdf.`. See [Options](options.md) for the full list. See also [Visual Studio Code User and Workspace Settings](https://code.visualstudio.com/docs/customization/userandworkspace).
+Markdown PDF settings start with `markdown-pdf.`. See [Options](options.md) for the full list. See also [Visual Studio Code User and Workspace Settings](https://code.visualstudio.com/docs/configure/settings).
 
 - **Settings editor**: Select **File > Preferences > Settings** (`Ctrl+,`, macOS: `Cmd+,`) and type `markdown-pdf` in the search box.
 - **settings.json**: Run `Preferences: Open User Settings (JSON)` (or `Preferences: Open Workspace Settings (JSON)`) from the Command Palette, and add `markdown-pdf.*` settings.
 
 ![demo](../images/settings.gif)
+
+<a id="front-matter-keys"></a>
+
+## Front matter keys
+
+YAML front matter at the top of a Markdown file can override a few settings for that document only. Only these six keys are read:
+
+| Front matter key | Overrides | Value |
+|---|---|---|
+| `breaks` | [markdown-pdf.breaks](options.md#markdown-pdfbreaks) | `true` or `false` |
+| `emoji` | [markdown-pdf.emoji](options.md#markdown-pdfemoji) | `true` or `false` |
+| `plantumlOpenMarker` | [markdown-pdf.plantumlOpenMarker](options.md#markdown-pdfplantumlopenmarker) | text |
+| `plantumlCloseMarker` | [markdown-pdf.plantumlCloseMarker](options.md#markdown-pdfplantumlclosemarker) | text |
+| `math.enabled` | [markdown-pdf.math.enabled](options.md#markdown-pdfmathenabled) | `true` or `false` |
+| `math.katex.macros` | [markdown-pdf.math.katex.macros](options.md#markdown-pdfmathkatexmacros) | macro name to definition; added to the macros in the setting, and a front matter macro wins when the names are the same |
+
+Write the keys at the top level, without the `markdown-pdf.` prefix. `math.enabled` and `math.katex.macros` are nested:
+
+``` yaml
+---
+breaks: true
+emoji: false
+math:
+  enabled: true
+  katex:
+    macros:
+      "\\RR": "\\mathbb{R}"
+---
+```
+
+All other settings cannot be changed in front matter. This includes the PDF layout settings such as [markdown-pdf.displayHeaderFooter](options.md#markdown-pdfdisplayheaderfooter), [markdown-pdf.headerTemplate](options.md#markdown-pdfheadertemplate) and [markdown-pdf.margin.top](options.md#markdown-pdfmargintop): set them in settings.json. To use different values for one project, put them in that folder's workspace settings (`.vscode/settings.json`).
 
 ## Auto guess encoding of files
 

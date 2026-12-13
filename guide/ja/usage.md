@@ -47,12 +47,43 @@ Markdown ファイルを開き、[コマンド パレット](#コマンド-パ�
 
 ## 拡張機能 設定
 
-Markdown PDF の設定は `markdown-pdf.` で始まります。すべての設定は [オプション](options.md) を参照してください。[Visual Studio Code User and Workspace Settings](https://code.visualstudio.com/docs/customization/userandworkspace) も参照してください。
+Markdown PDF の設定は `markdown-pdf.` で始まります。すべての設定は [オプション](options.md) を参照してください。[Visual Studio Code User and Workspace Settings](https://code.visualstudio.com/docs/configure/settings) も参照してください。
 
 - **設定エディタ**: メニューから **ファイル > 基本設定 > 設定** を選択し (`Ctrl+,`、macOS: `Cmd+,`)、検索欄に `markdown-pdf` と入力します。
 - **settings.json**: コマンド パレットから `Preferences: Open User Settings (JSON)` (または `Preferences: Open Workspace Settings (JSON)`) を実行し、`markdown-pdf.*` の設定を追加します。
 
 ![demo](../images/settings.gif)
+
+<a id="front-matter-keys"></a>
+
+## フロントマターで変えられる設定
+
+Markdown ファイルの先頭に YAML フロントマターを書くと、その文書に限っていくつかの設定を上書きできます。読み取られるのは次の6つのキーだけです。
+
+| フロントマターのキー | 上書きする設定 | 値 |
+|---|---|---|
+| `breaks` | [markdown-pdf.breaks](options.md#markdown-pdfbreaks) | `true` または `false` |
+| `emoji` | [markdown-pdf.emoji](options.md#markdown-pdfemoji) | `true` または `false` |
+| `plantumlOpenMarker` | [markdown-pdf.plantumlOpenMarker](options.md#markdown-pdfplantumlopenmarker) | 文字列 |
+| `plantumlCloseMarker` | [markdown-pdf.plantumlCloseMarker](options.md#markdown-pdfplantumlclosemarker) | 文字列 |
+| `math.enabled` | [markdown-pdf.math.enabled](options.md#markdown-pdfmathenabled) | `true` または `false` |
+| `math.katex.macros` | [markdown-pdf.math.katex.macros](options.md#markdown-pdfmathkatexmacros) | マクロ名と定義の組。設定のマクロに追加され、同じ名前があればフロントマター側が優先されます |
+
+キーは `markdown-pdf.` を付けずにトップレベルに書きます。`math.enabled` と `math.katex.macros` は入れ子にします。
+
+``` yaml
+---
+breaks: true
+emoji: false
+math:
+  enabled: true
+  katex:
+    macros:
+      "\\RR": "\\mathbb{R}"
+---
+```
+
+これ以外の設定はフロントマターでは変えられません。[markdown-pdf.displayHeaderFooter](options.md#markdown-pdfdisplayheaderfooter)、[markdown-pdf.headerTemplate](options.md#markdown-pdfheadertemplate)、[markdown-pdf.margin.top](options.md#markdown-pdfmargintop) などの PDF のレイアウトに関する設定も同じで、settings.json で指定します。プロジェクトごとに値を変えたい場合は、そのフォルダのワークスペース設定（`.vscode/settings.json`）に書きます。
 
 ## 文字コードの自動判定
 

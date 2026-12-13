@@ -8,7 +8,7 @@ Markdown PDF uses a Chromium-based browser for PDF/PNG/JPEG export. It tries the
 2. An installed Google Chrome, Microsoft Edge, or Chromium on your system
 3. A managed Chromium automatically downloaded on first use and refreshed to track the latest Chrome Stable on subsequent VS Code launches (can be disabled with [markdown-pdf.chromium.autoDownload](options.md#markdown-pdfchromiumautodownload))
 
-See [How is the Chromium browser selected?](#how-is-the-chromium-browser-selected) and [Where is Chromium downloaded?](#where-is-chromium-downloaded) in the FAQ for details.
+See [How is the Chromium browser selected?](#how-is-the-chromium-browser-selected) and [Where is Chromium downloaded?](#where-is-chromium-downloaded) below for details.
 
 If you are behind a proxy, set the `http.proxy` option in settings.json and restart Visual Studio Code.
 

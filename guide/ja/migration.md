@@ -33,9 +33,10 @@
 ``` yaml
 ---
 title: My Document
-"markdown-pdf":
-  displayHeaderFooter: true
+breaks: true
 ---
 ```
+
+フロントマターで変換の動作を変えられるキーは一部だけです（この例では `breaks`）。[フロントマターで変えられる設定](usage.md#front-matter-keys) を参照してください。
 
 BOM 付きファイルは引き続きサポートされます。

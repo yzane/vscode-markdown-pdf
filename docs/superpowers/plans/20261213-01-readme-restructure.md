@@ -657,6 +657,9 @@ git commit -m "docs: record user guide conventions and release checks"
 - Task 4 プレビュー生成の実行: `npm run update-readme-previews` は無人で実行でき、成功した(1 passing、約10秒)。5画像が `guide/images/` に書き出され、`images/` に新しいファイルは出来なかった。ただし再生成した画像は現行のものと見た目が違った(PlantUML は 160px 前後に切り詰めた画像が 800x600 の余白付きになり、checkbox は 1841 → 4185 バイトなど)。現行の画像は手で切り詰めたものと見られるため、再生成した画像はコミットせず `git checkout` で戻した。
 - Task 5b 撮影の内容と方法(自動 / ユーザー):
 - Task 6 R2 / R3 とコードの照合:
+  - R2: `src/extension.ts` の `convertMarkdownToHtml()` が `utils.parseFrontMatter()`(js-yaml)の結果から読むキーは、トップレベルの `breaks` / `emoji`(boolean)、`plantumlOpenMarker` / `plantumlCloseMarker`(string)、`math.enabled`(boolean)、`math.katex.macros`(mapping)の6つだけで、棚卸し文書と一致。`markdown-pdf.` 接頭辞付きや `"markdown-pdf":` の入れ子は読まれない。PDF のオプションは `getConfiguration('markdown-pdf', uri)` からだけ作られ、front matter は使われない。補足: `math.katex.macros` は設定のマクロに追加される形で、同じ名前は front matter が優先(`usage.md` に記載)。
+  - R3: `fixHref()` → `utils.resolveHref()`。http/https/data はそのまま、`~` はホームディレクトリ、絶対パス(POSIX / Windows とも)はそのまま、`stylesRelativePathFile === false` かつ `vscode.workspace.getWorkspaceFolder(resource)` があればそのワークスペースフォルダ基準、それ以外は Markdown ファイルのフォルダ基準。棚卸し文書の「フォルダ未オープン時のみファイル基準」との差: 正確には「Markdown ファイルがどのワークスペースフォルダにも含まれないとき」(フォルダを開いていても、その外のファイルならファイル基準)。マルチルートでは、そのファイルを含むルートフォルダ。ガイドはコードの挙動で書いた。`file://` で包んだ値は URL として扱われず(`file:` は素通し対象外、`path.isAbsolute` も偽)ワークスペースパスと連結されて見つからない。
+  - R1: `src/extension.ts` は `headerTemplate` / `footerTemplate` を設定値(未設定は `''`)のまま `utils.buildPdfOptions()` に渡し、`transformTemplate()` は `%%ISO-*%%` を置換するだけで、空文字はそのまま `page.pdf()`(puppeteer-core → CDP `Page.printToPDF`)に届く。空のテンプレートで Chromium 既定のヘッダー/フッターが出るのは Chromium 側の挙動(棚卸し文書で Chrome 158 にて確認済みとの記載。本タスクでは再実行していない)。
 - Task 7 R6 `.mermaid svg { max-height }`:
 - Task 8 R14 オンライン CSS:
 - Task 9 パッケージ内 README の URL:

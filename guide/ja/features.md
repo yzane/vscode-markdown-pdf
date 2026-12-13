@@ -44,7 +44,7 @@ Preview
 | `# API Reference` | `#api-reference` |
 | `# 日本語見出し` | `#日本語見出し` |
 
-See also: FAQ の [見出しのアンカーが変わったのはなぜ？](migration.md#why-did-my-heading-anchors-change)
+See also: 移行ページの [見出しのアンカーが変わったのはなぜ？](migration.md#why-did-my-heading-anchors-change)
 
 ## Content composition
 
@@ -153,7 +153,7 @@ See also: [markdown-pdf.plantumlServer](options.md#markdown-pdfplantumlserver)
 
 ### Mermaid
 
-[Mermaid](https://mermaid-js.github.io/mermaid/) によってフェンスドコードブロックから図をレンダリングします。Mermaid のライブラリは [markdown-pdf.mermaidServer](options.md#markdown-pdfmermaidserver) で指定された URL から読み込まれます（既定値は CDN）。
+[Mermaid](https://mermaid.js.org/) によってフェンスドコードブロックから図をレンダリングします。Mermaid のライブラリは [markdown-pdf.mermaidServer](options.md#markdown-pdfmermaidserver) で指定された URL から読み込まれます（既定値は CDN）。
 
 Markdown
 
@@ -217,7 +217,7 @@ See also:
 
 ## Sample files
 
-この README を各形式に変換したサンプル:
+プロジェクトの [README](../../README.md) を各形式に変換したサンプル:
 
 - [pdf](../../sample/README.pdf)
 - [html](../../sample/README.html)

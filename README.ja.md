@@ -6,7 +6,7 @@
 
 この VS Code 拡張機能は Markdown ファイルを pdf、html、png、jpeg ファイルに変換します。
 
-[English README](README.md) | [ユーザーガイド](guide/ja/README.md)
+[English README](README.md) | [ユーザーガイド](guide/ja/README.md) | [はじめかた](#はじめかた)
 
 ## What's New
 
@@ -67,15 +67,15 @@
 
 #### ヘッダーとフッター
 
-PDF の各ページには、既定でヘッダー(ファイル名と日付)とフッター(ページ番号)が付きます。内容は HTML のテンプレートで変えられ、ページ番号や総ページ数などを差し込めます。詳しくは [ヘッダーとフッター](guide/ja/headers-footers.md) と [markdown-pdf.headerTemplate](guide/ja/options.md#markdown-pdfheadertemplate) を参照してください。
+PDF の各ページには、既定でヘッダー（ファイル名と日付）とフッター（ページ番号）が付きます。内容は HTML のテンプレートで変えられ、ページ番号や総ページ数などを差し込めます。詳しくは [ヘッダーとフッター](guide/ja/headers-footers.md) と [markdown-pdf.headerTemplate](guide/ja/options.md#markdown-pdfheadertemplate) を参照してください。
 
 ```json
-"markdown-pdf.footerTemplate": "<div style=\"font-size: 9px; margin: 0 auto;\"><span class='pageNumber'></span> / <span class='totalPages'></span></div>"
+"markdown-pdf.footerTemplate": "<div style=\"font-size: 10px; margin: 0 auto;\">Page <span class='pageNumber'></span> / <span class='totalPages'></span></div>"
 ```
 
 #### 改ページ
 
-次の行を置いた位置で改ページします。詳しくは [改ページ](guide/ja/styling.md#改ページ) を参照してください。
+次の行を置いた位置で改ページします。詳しくは [改ページ](guide/ja/styling.md#page-break) を参照してください。
 
 ```html
 <div class="page"></div>
@@ -137,7 +137,7 @@ Alice -[#0000FF]->Bob : ok
 
 #### Mermaid
 
-[Mermaid](https://mermaid-js.github.io/mermaid/) で図を描けます。詳しくは [Mermaid](guide/ja/features.md#mermaid) を参照してください。
+[Mermaid](https://mermaid.js.org/) で図を描けます。詳しくは [Mermaid](guide/ja/features.md#mermaid) を参照してください。
 
 ````markdown
 ```mermaid
@@ -170,8 +170,8 @@ $$\int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}$$
 
 1. VS Code の拡張機能ビューで `Markdown PDF` を検索してインストールします。
 1. 保存済みの Markdown ファイルを開きます。
-1. `F1` または `Ctrl+Shift+P`(macOS は `Cmd+Shift+P`)を押し、`export` と入力して `Markdown PDF: Export (pdf)` を選びます。
-1. Markdown ファイルと同じフォルダに PDF が出来ます。最初の変換は時間がかかることがあります。Google Chrome、Microsoft Edge、Chromium のどれもインストールされていない場合、先に Chromium をダウンロードするためです([Chromium](#chromium) を参照)。
+1. `F1` または `Ctrl+Shift+P`（macOS は `Cmd+Shift+P`）を押し、`export` と入力して `Markdown PDF: Export (pdf)` を選びます。
+1. Markdown ファイルと同じフォルダに PDF が出来ます。最初の変換は時間がかかることがあります。Google Chrome、Microsoft Edge、Chromium のどれもインストールされていない場合、先に Chromium をダウンロードするためです（[Chromium](#chromium) を参照）。
 
 ![usage1](guide/images/usage1.gif)
 
@@ -180,7 +180,7 @@ $$\int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}$$
 - **右クリックメニュー**: エディタの右クリックメニューにも同じ変換コマンドがあります。詳しくは [メニュー](guide/ja/usage.md#メニュー) を参照してください。
 - **ほかの形式**: `Export (html)`、`Export (png)`、`Export (jpeg)`、`Export (all: pdf, html, png, jpeg)` があります。詳しくは [コマンド](guide/ja/usage.md#コマンド) を参照してください。
 - **保存時の自動変換**: `"markdown-pdf.convertOnSave": true` を設定し、VS Code を再起動します。詳しくは [自動変換](guide/ja/usage.md#自動変換) を参照してください。
-- **設定の変え方**: **ファイル > 基本設定 > 設定**(`Ctrl+,`、macOS は `Cmd+,`)を開き、`markdown-pdf` で検索します。詳しくは [拡張機能 設定](guide/ja/usage.md#拡張機能-設定) と [オプション](guide/ja/options.md) を参照してください。
+- **設定の変え方**: **ファイル > 基本設定 > 設定**（`Ctrl+,`、macOS は `Cmd+,`）を開き、`markdown-pdf` で検索します。詳しくは [拡張機能 設定](guide/ja/usage.md#拡張機能-設定) と [オプション](guide/ja/options.md) を参照してください。
 
 ## Chromium
 
