@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- 作業ブランチは `feature/readme-restructure`(worktree: `.worktrees/feature-readme-restructure`)。ブランチの切り替え・マージ・プッシュ・stash・reset をしない。
+- 作業ブランチ: Task 1 は `bugfix/style-url-at-sign`、Task 2〜4 は `feature/guide-previews-and-sample`(どちらも `.worktrees/` 配下の worktree。`feature/readme-restructure` は 2026-12-13 に `develop` へマージ済み)。ブランチの切り替え・マージ・プッシュ・stash・reset をしない。
 - コミットメッセージは conventional commits(`fix:` / `docs:` / `chore:` / `test:`)。`Co-Authored-By` などの帰属行を付けない。
 - コードのコメントは英語。
 - `guide/en/` と `guide/ja/` は同じコミットで直す。公開済みアンカー(`test/fixtures/guide-published-anchors.txt`)とファイル名を変えない。
