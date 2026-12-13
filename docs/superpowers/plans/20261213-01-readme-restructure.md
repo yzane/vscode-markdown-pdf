@@ -654,7 +654,7 @@ git commit -m "docs: record user guide conventions and release checks"
   - 日本語: `README.ja.md` と `guide/ja/*.md` で150行。内訳: バナーと冒頭の説明 5、目次 16、What's New 10、仕様変更 17、Change Log / License / Sponsor / Special thanks 17、節見出し(機能 / Chromium / 使い方 / オプション / FAQ)5、見出しの階層 24、リンクや画像パス 28、使い方と拡張機能 設定 28。それ以外は無し。
   - 区切り用の `<div class="page"/>`(英日とも3行)は写していない。`styling.md` の改ページの説明のコードブロックに同じ文字列があるため、行の比較では残りに出ない。
   - `usage.md` に全コマンド名(7つ)と `convertOnSave` / `convertOnSaveExclude` / `markdown-pdf.type` が出ていることを目で確認した。
-- Task 4 プレビュー生成の実行:
+- Task 4 プレビュー生成の実行: `npm run update-readme-previews` は無人で実行でき、成功した(1 passing、約10秒)。5画像が `guide/images/` に書き出され、`images/` に新しいファイルは出来なかった。ただし再生成した画像は現行のものと見た目が違った(PlantUML は 160px 前後に切り詰めた画像が 800x600 の余白付きになり、checkbox は 1841 → 4185 バイトなど)。現行の画像は手で切り詰めたものと見られるため、再生成した画像はコミットせず `git checkout` で戻した。
 - Task 5b 撮影の内容と方法(自動 / ユーザー):
 - Task 6 R2 / R3 とコードの照合:
 - Task 7 R6 `.mermaid svg { max-height }`:
