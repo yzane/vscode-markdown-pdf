@@ -44,7 +44,7 @@
 - Modify: `test/README.md`、`test/README.ja.md`
 
 **Interfaces:**
-- Produces: `export function escapeHtmlAttribute(value: string): string`(`&` → `&amp;`、`"` → `&quot;`、`<` → `&lt;`、`>` → `&gt;`。`&` を最初に置き換える)
+- Produces: `export function escapeHtmlAttribute(value: string): string`(`&` → `&amp;`、`"` → `&quot;`、`'` → `&#39;`、`<` → `&lt;`、`>` → `&gt;`。`&` を最初に置き換える。VS Code の `escapeAttribute` が置き換える3文字に `<` `>` を足したもの)
 
 - [ ] **Step 1: 結合テストを書く(失敗するはず)**
 
@@ -58,6 +58,7 @@ const STYLE_URLS = [
   'https://example.com/pkg%402/style.css',      // user-written %40 must stay as written
   'https://example.com/style.css?a=1&b=2',
   'https://example.com/a"b.css',
+  "https://example.com/it's.css",
 ];
 const MARKDOWN_STYLE_URL = 'https://example.com/markdown@1/style.css';
 ```
@@ -65,7 +66,7 @@ const MARKDOWN_STYLE_URL = 'https://example.com/markdown@1/style.css';
 手順:
 - 設定は `markdown-pdf.styles` = `STYLE_URLS`、`markdown.styles` = `[MARKDOWN_STYLE_URL]`(`ConfigurationTarget.Global`)。変更前の値は `config.inspect('styles')?.globalValue` で取っておき、`finally` でその値(未設定なら `undefined`)に戻す。実効値(`get`)を書き戻さない。
 - 変換の前に、前回の出力 `checkbox.html` が残っていれば消す。`executeMarkdownPdfCommand('checkbox.md', 'extension.markdown-pdf.html')` の後、既存の `waitForFile()` で出力を待ってから読む。読んだ後は既存のテストと同じ方法で消す。
-- 検査: 出力 HTML から `<link rel="stylesheet" href="…" type="text/css">` を全部取り出し、`href` の値の `&quot;` `&lt;` `&gt;` `&amp;` を元に戻した配列を作る(`&amp;` を最後に戻す)。その配列が `STYLE_URLS` の各値と `MARKDOWN_STYLE_URL` を含むことを `assert.ok(hrefs.includes(url), url)` で確かめる。HTML 全体に対する `%40` の有無の検査はしない(利用者が書いた `%40` があるため)。
+- 検査: 出力 HTML から `<link rel="stylesheet" href="…" type="text/css">` を全部取り出し、`href` の値の `&quot;` `&#39;` `&lt;` `&gt;` `&amp;` を元に戻した配列を作る(`&amp;` を最後に戻す)。その配列が `STYLE_URLS` の各値と `MARKDOWN_STYLE_URL` を含むことを `assert.ok(hrefs.includes(url), url)` で確かめる。HTML 全体に対する `%40` の有無の検査はしない(利用者が書いた `%40` があるため)。
 
 HTML 変換はネットワークに出ない(`<link>` を書くだけ)。
 
@@ -87,6 +88,7 @@ assert.strictEqual(
 
 // escapeHtmlAttribute
 assert.strictEqual(utils.escapeHtmlAttribute('a&b"c<d>e'), 'a&amp;b&quot;c&lt;d&gt;e');
+assert.strictEqual(utils.escapeHtmlAttribute("it's"), 'it&#39;s');
 assert.strictEqual(utils.escapeHtmlAttribute('&amp;'), '&amp;amp;');
 assert.strictEqual(utils.escapeHtmlAttribute('https://example.com/x@2.css'), 'https://example.com/x@2.css');
 
@@ -105,6 +107,19 @@ Run: `npm run test:unit` → `escapeHtmlAttribute` と `buildStyleTags` の新�
 
 - `src/utils.ts`: `escapeHtmlAttribute()` を追加し、`buildStyleTags()` の2か所の `<link>` で `href` の値に使う。
 - `src/extension.ts` の `fixHref()` から、`vscode.Uri.parse(href)` で http / https を判定して `hrefUri.toString()` を返す分岐とそのコメントを削除する。http / https / data の素通しは `utils.resolveHref()` が行う。関数のシグネチャと、それ以外の処理は変えない。
+- `fixHref()` の前のコメントを次の内容に書き換える(コミットの URL は今のコメントにあるものをそのまま使う)。
+
+```ts
+/*
+ * Resolves a stylesheet href from the settings. URLs (http/https/data) are
+ * kept as written; local paths are resolved by utils.resolveHref() against
+ * the workspace folder or the Markdown file.
+ *
+ * Originally based on fixHref() in VS Code's Markdown preview:
+ * https://github.com/Microsoft/vscode/blob/0c47c04e85bc604288a288422f0a7db69302a323/extensions/markdown-language-features/src/features/previewContentProvider.ts#L95
+ * VS Code itself now returns URLs unchanged and escapes the attribute value.
+ */
+```
 
 - [ ] **Step 5: 通ることを確かめる**
 
