@@ -6,8 +6,8 @@ import * as vscode from 'vscode';
 import { extractReadmePreviewSources, resolveReadmePreviewExportPath } from '../../src/readme-previews';
 
 const WORKSPACE_ROOT = path.resolve(__dirname, '..', '..');
-const README_MD = path.resolve(WORKSPACE_ROOT, 'README.md');
-const IMAGES_DIR = path.resolve(WORKSPACE_ROOT, 'images');
+const PREVIEW_SOURCE_MD = path.resolve(WORKSPACE_ROOT, 'guide', 'en', 'features.md');
+const IMAGES_DIR = path.resolve(WORKSPACE_ROOT, 'guide', 'images');
 // Write intermediate files inside the workspace (not /tmp) so snap-confined
 // Chromium can read them via file:// URLs.
 const TEMP_ROOT = path.resolve(WORKSPACE_ROOT, '.tmp-readme-previews');
@@ -69,7 +69,7 @@ async function exportDiagramPng(
     fs.mkdirSync(IMAGES_DIR, { recursive: true });
     fs.copyFileSync(generatedPng, finalPng);
 
-    assert.ok(fs.existsSync(finalPng), `${outputName}.png should exist in images/`);
+    assert.ok(fs.existsSync(finalPng), `${outputName}.png should exist in guide/images/`);
     assert.ok(fs.statSync(finalPng).size > 0, `${outputName}.png should not be empty`);
   } finally {
     if (stylesChanged) {
@@ -95,10 +95,10 @@ function writeContainerStylesheet(): string {
 }
 
 suite('Update README Preview Images', () => {
-  test('export README preview snippets to images/', async function () {
+  test('export README preview snippets to guide/images/', async function () {
     this.timeout(300000);
 
-    const markdown = fs.readFileSync(README_MD, 'utf-8');
+    const markdown = fs.readFileSync(PREVIEW_SOURCE_MD, 'utf-8');
     const { plantuml, mermaid, checkbox, container, math } = extractReadmePreviewSources(markdown);
 
     await exportDiagramPng(plantuml, 'PlantUML');

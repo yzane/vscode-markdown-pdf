@@ -1,5 +1,11 @@
 # Change Log
 
+## X.Y.Z (YYYY/MM/DD)
+
+### Changes
+
+* Slim the README down to an overview and move the detailed documentation into the new user guide (`guide/`), available in English and Japanese
+
 ## 2.2.0 (2026/07/28)
 
 ### Breaking Changes

@@ -14,10 +14,19 @@ These rules apply only to plan/spec files managed by the `superpowers` plugin un
 - `CHANGELOG.md` is the single source of truth for release history. Each version groups entries under `### Breaking Changes` / `### Changes` / `### Fixes` subheadings. VS Code Marketplace renders this file directly.
 - GitHub Release body: paste the `CHANGELOG.md` entry for the released version verbatim.
 - `README.md` / `README.ja.md` upper sections surface a short excerpt:
-  - `## What's New`: one-line bullets scoped to **v2 and later**, each ending with a link to the existing Features / Options / FAQ section for detail. No prose blocks.
-  - `## Breaking Changes`: entries scoped to **v2 and later**, each linking to the FAQ entry that explains the migration.
+  - `## What's New`: one-line bullets scoped to **v2 and later**, each ending with a link to the matching section of the user guide (`guide/<lang>/`) for detail. No prose blocks.
+  - `## Breaking Changes`: entries scoped to **v2 and later**, each linking to the guide section that explains the change (`guide/<lang>/migration.md`, `troubleshooting.md` or `chromium.md`).
 - README bottom section is `## [Change Log](CHANGELOG.md)` with only a pointer sentence — no CHANGELOG excerpts.
 - Do not introduce a separate `RELEASE_NOTES.md` layer (a 2026-04-20 design attempt was rejected; see `docs/superpowers/specs/20260420-03-release-notes-file-design.md`).
+
+# User Guide
+
+- `guide/` holds user-facing documentation; `docs/` is for development only.
+- Write details in the guide and link to them from the README. Keep the README an overview; do not add detailed explanations to it.
+- `guide/en/` and `guide/ja/` use the same file names and the same explicit anchors (`<a id="..."></a>` right before the heading). Update both in the same commit.
+- File names and explicit anchors that have reached `master` are never renamed or deleted. When moving a section, leave the anchor in its original place with a link to the new location. When adding a section that issue replies will link to, append its anchor to `test/fixtures/guide-published-anchors.txt`.
+- URL form for issue replies: `https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/<en|ja>/<file>.md#<anchor>`. A `blob/master` link resolves only after the change has been released to `master`.
+- Do not remove the `<a id>` anchors under the README `## Getting Started` and `## Documentation` sections (`## はじめかた` and `## ドキュメント` in `README.ja.md`); they catch the old README anchors.
 
 # Development Workflow
 

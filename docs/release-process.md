@@ -113,13 +113,16 @@ npm install --no-audit --no-fund   # if main tree node_modules is stale
 npm run package
 ls -la markdown-pdf-x.x.x.vsix
 unzip -l markdown-pdf-x.x.x.vsix | head -30
-unzip -p markdown-pdf-x.x.x.vsix extension/readme.md | grep -E "banner|raw/HEAD"
+unzip -p markdown-pdf-x.x.x.vsix extension/readme.md | grep -E "banner|raw/HEAD|blob/HEAD"
 ```
 
 Expected:
 
 - File count ~1.5K, size ~7-8 MB. If it is 10K+ files / 70+ MB, `.worktrees/` or `.superpowers/` leaked in — fix `.vscodeignore` (see Gotchas).
 - README contains `https://github.com/yzane/vscode-markdown-pdf/raw/HEAD/images/banner.png` (rewritten by vsce).
+- README images under `guide/images/` are rewritten to `https://github.com/yzane/vscode-markdown-pdf/raw/HEAD/guide/images/…`.
+- README links to the user guide are rewritten to `https://github.com/yzane/vscode-markdown-pdf/blob/HEAD/guide/…` (e.g. `…/blob/HEAD/guide/en/options.md#…`), not left as relative paths.
+- No `guide/` entries in `unzip -l` (the guide is excluded by `.vscodeignore`).
 - No `.worktrees/` or `.superpowers/` entries in `unzip -l`.
 
 ## Step 4 — GitHub Release
@@ -187,6 +190,7 @@ Run through this **before** Step 3 to avoid wasting a publication cycle. Full ba
 | Remote tag exists | `git ls-remote origin refs/tags/x.x.x` |
 | Production vsix content | `unzip -l markdown-pdf-x.x.x.vsix \| head -30` |
 | README image base URL | `unzip -p markdown-pdf-x.x.x.vsix extension/readme.md \| grep raw/HEAD` |
+| README guide link base URL | `unzip -p markdown-pdf-x.x.x.vsix extension/readme.md \| grep blob/HEAD/guide` |
 | GitHub Release | `gh release view x.x.x` |
 | Marketplace listing | https://marketplace.visualstudio.com/items?itemName=yzane.markdown-pdf |
 

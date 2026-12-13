@@ -1,0 +1,239 @@
+# Features
+
+[日本語](../ja/features.md)
+
+Markdown PDF adds the following authoring features on top of the default Markdown renderer when converting to PDF, HTML, PNG, or JPEG.
+
+## List
+
+| Category | Feature | Description | Example |
+|---|---|---|---|
+| [Basic syntax extensions](#basic-syntax-extensions) | [Syntax highlighting](https://highlightjs.org/demo) | Code block highlighting via highlight.js | ` ```js ` |
+| | [Emoji](https://www.webfx.com/tools/emoji-cheat-sheet/) | Emoji shortcodes | `:smile:` |
+| | [Checkbox](#checkbox) | GitHub-style task lists | `- [ ]` / `- [x]` |
+| | [Heading IDs](#heading-ids) | GitHub-compatible heading anchors | `# Heading` → `#heading` |
+| [Content composition](#content-composition) | [Container](#container) | Admonition-like blocks | `::: warning` |
+| | [Include](#include) | Embed Markdown fragments | `:[label](path.md)` |
+| [Diagrams & math](#diagrams--math) | [PlantUML](#plantuml) | UML diagrams from code blocks | `@startuml` … `@enduml` |
+| | [Mermaid](#mermaid) | Diagrams from fenced code blocks | ` ```mermaid ` |
+| | [Math](#math) | LaTeX math via KaTeX | `$E = mc^2$` |
+
+## Basic syntax extensions
+
+### Checkbox
+
+Render `- [ ]` / `- [x]` task-list items as disabled checkboxes, mirroring GitHub's task list rendering. Useful for status reports and checklists that should stay visible in the exported output.
+
+Markdown
+```
+- [ ] Task A
+- [x] Task B
+```
+
+Preview
+
+![checkbox](../images/checkbox.png)
+
+### Heading IDs
+
+Headings receive GitHub-compatible anchor IDs automatically, so internal links such as `[Section](#section)` resolve the same way they do on GitHub. ASCII headings are lowercased with spaces replaced by hyphens; non-ASCII headings keep their original characters.
+
+| Heading | Generated ID |
+|---|---|
+| `# My Heading` | `#my-heading` |
+| `# API Reference` | `#api-reference` |
+| `# 日本語見出し` | `#日本語見出し` |
+
+See also: [Why did my heading anchors change?](migration.md#why-did-my-heading-anchors-change) on the Migration page.
+
+## Content composition
+
+### Container
+
+Admonition-like blocks via [markdown-it-container](https://github.com/markdown-it/markdown-it-container). The identifier after `:::` becomes the block's CSS class, so you can style warnings, tips, and notes by pairing it with [markdown-pdf.styles](options.md#markdown-pdfstyles).
+
+Markdown
+```
+::: warning
+**Warning:** here be dragons
+:::
+```
+
+Stylesheet (for example `markdown-pdf.css`)
+```css
+.warning {
+  border-left: 4px solid #f0ad4e;
+  background: #fff8e1;
+  padding: 12px 16px;
+  margin: 8px 0;
+}
+```
+
+Settings
+```json
+"markdown-pdf.styles": ["markdown-pdf.css"]
+```
+
+Preview
+
+![container](../images/container.png)
+
+See also: [markdown-pdf.styles](options.md#markdown-pdfstyles).
+
+### Include
+
+Embed the content of another Markdown file inline using `:[alternate-text](relative-path-to-file.md)`. If a referenced fragment cannot be read (missing file, permission error, etc.), the extension reports the error at the include site and continues exporting the rest of the document.
+
+Given the following directory layout (where `README.md` is the document being exported):
+
+```
+├── [plugins]
+│  └── README.md
+├── CHANGELOG.md
+└── README.md
+```
+
+Markdown
+```
+README Content
+
+:[Plugins](./plugins/README.md)
+
+:[Changelog](CHANGELOG.md)
+```
+
+Preview
+```
+Content of README.md
+
+Content of plugins/README.md
+
+Content of CHANGELOG.md
+```
+
+See also: [markdown-pdf.markdown-it-include.enable](options.md#markdown-pdfmarkdown-it-includeenable).
+
+## Diagrams & math
+
+### PlantUML
+
+Render UML diagrams via [PlantUML](https://plantuml.com/) using [markdown-it-plantuml](https://github.com/gmunguia/markdown-it-plantuml). Two equivalent syntaxes are supported; both produce the same `<img>` tag and share the [markdown-pdf.plantumlServer](options.md#markdown-pdfplantumlserver) setting.
+
+#### Fenced code block
+
+A ```` ```plantuml ```` fenced code block. This is the common fence convention used across the PlantUML ecosystem (for example, [GitLab renders this form natively](https://docs.gitlab.com/administration/integration/plantuml/) when the PlantUML integration is enabled).
+
+Markdown
+
+````
+```plantuml
+Bob -[#red]> Alice : hello
+Alice -[#0000FF]->Bob : ok
+```
+````
+
+#### Block markers
+
+`@startuml` / `@enduml` block markers. The markers can be customized via [markdown-pdf.plantumlOpenMarker](options.md#markdown-pdfplantumlopenmarker) and [markdown-pdf.plantumlCloseMarker](options.md#markdown-pdfplantumlclosemarker).
+
+Markdown
+
+```
+@startuml
+Bob -[#red]> Alice : hello
+Alice -[#0000FF]->Bob : ok
+@enduml
+```
+
+Preview (either form produces the same image)
+
+![PlantUML](../images/PlantUML.png)
+
+See also: [markdown-pdf.plantumlServer](options.md#markdown-pdfplantumlserver).
+
+### Mermaid
+
+Render diagrams from fenced code blocks via [Mermaid](https://mermaid.js.org/). The Mermaid library is loaded from the URL configured in [markdown-pdf.mermaidServer](options.md#markdown-pdfmermaidserver) (defaults to a CDN).
+
+Markdown
+
+<pre>
+```mermaid
+stateDiagram
+    [*] --> First
+    state First {
+        [*] --> second
+        second --> [*]
+    }
+```
+</pre>
+
+Preview
+
+![mermaid](../images/mermaid.png)
+
+<a id="mermaid-version"></a>
+
+#### Mermaid version and supported diagrams
+
+The default [markdown-pdf.mermaidServer](options.md#markdown-pdfmermaidserver) URL has no version number, so it always loads the latest Mermaid, and the output can change when a new Mermaid version is released. To keep the output the same, set a URL with a version number:
+
+```json
+{
+  "markdown-pdf.mermaidServer": "https://unpkg.com/mermaid@11/dist/mermaid.min.js"
+}
+```
+
+Markdown PDF draws Mermaid and [PlantUML](#plantuml) diagrams only. Other diagram syntaxes, such as flowchart.js (` ```flow `), are not supported.
+
+### Math
+
+Render LaTeX math via [KaTeX](https://katex.org/). Uses [@vscode/markdown-it-katex](https://github.com/microsoft/vscode-markdown-it-katex) (the same plugin VS Code's built-in Markdown preview ships) for `$…$`, `$$…$$`, and `\begin{env}…\end{env}`, plus a small in-house plugin for `\(…\)` and `\[…\]` bracket delimiters. Rendering runs in Node, so no network access is required.
+
+Supported notations:
+
+- Inline: `$E = mc^2$`, `\(E = mc^2\)`
+- Display: `$$\int_0^\infty f(x)\,dx$$`, `\[\alpha\]`
+- LaTeX environments: `\begin{aligned}a &= b\\c &= d\end{aligned}`
+- Fenced code block:
+
+    ````
+    ```math
+    \sum_{i=1}^{n} i = \frac{n(n+1)}{2}
+    ```
+    ````
+
+Markdown
+
+<pre>
+Inline: $E = mc^2$
+
+Display:
+
+$$\int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}$$
+
+LaTeX environment:
+
+\begin{aligned}
+x + y &= 10 \\
+x - y &= 4
+\end{aligned}
+</pre>
+
+Preview
+
+![math](../images/math.png)
+
+See also:
+
+- [markdown-pdf.math.enabled](options.md#markdown-pdfmathenabled) — disable math rendering
+- [markdown-pdf.math.katex.macros](options.md#markdown-pdfmathkatexmacros) — custom KaTeX macros
+
+## Sample files
+
+The project [README](../../README.md) converted to each output format:
+
+- [pdf](../../sample/README.pdf)
+- [html](../../sample/README.html)
+- [png](../../sample/README.png)
+- [jpeg](../../sample/README.jpeg)

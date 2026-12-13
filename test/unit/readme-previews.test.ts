@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'assert';
+import fs from 'fs';
 import path from 'path';
 import {
   buildMermaidRenderHtml,
@@ -17,7 +18,7 @@ describe('readme-previews', function () {
     '',
     '### Basic syntax extensions',
     '',
-    '#### Checkbox',
+    '### Checkbox',
     '',
     'Markdown',
     '```',
@@ -27,7 +28,7 @@ describe('readme-previews', function () {
     '',
     '### Content composition',
     '',
-    '#### Container',
+    '### Container',
     '',
     'Markdown',
     '```',
@@ -38,7 +39,7 @@ describe('readme-previews', function () {
     '',
     '### Diagrams & math',
     '',
-    '#### PlantUML',
+    '### PlantUML',
     '',
     'Markdown',
     '',
@@ -54,7 +55,7 @@ describe('readme-previews', function () {
     '@enduml',
     '```',
     '',
-    '#### Mermaid',
+    '### Mermaid',
     '',
     'Markdown',
     '',
@@ -65,7 +66,7 @@ describe('readme-previews', function () {
     '```',
     '</pre>',
     '',
-    '#### Math',
+    '### Math',
     '',
     'Markdown',
     '',
@@ -78,13 +79,13 @@ describe('readme-previews', function () {
   ].join('\n');
 
   it('extractReadmeSection should return heading body until next heading', function () {
-    const section = extractReadmeSection(README_SNIPPET, '#### PlantUML');
+    const section = extractReadmeSection(README_SNIPPET, '### PlantUML');
     assert.ok(section.includes('@startuml'));
-    assert.ok(!section.includes('#### Mermaid'));
+    assert.ok(!section.includes('### Mermaid'));
   });
 
   it('extractFirstFencedBlock should skip 4-backtick meta wrappers and return the next 3-backtick block', function () {
-    const section = extractReadmeSection(README_SNIPPET, '#### PlantUML');
+    const section = extractReadmeSection(README_SNIPPET, '### PlantUML');
     assert.strictEqual(
       extractFirstFencedBlock(section),
       '@startuml\nAlice -> Bob: hello\n@enduml'
@@ -92,12 +93,12 @@ describe('readme-previews', function () {
   });
 
   it('extractFirstFencedBlock should filter by language when specified', function () {
-    const section = extractReadmeSection(README_SNIPPET, '#### Mermaid');
+    const section = extractReadmeSection(README_SNIPPET, '### Mermaid');
     assert.strictEqual(extractFirstFencedBlock(section, 'mermaid'), 'graph TD\n  A-->B');
   });
 
   it('extractFirstPreBlock should return the <pre> block body', function () {
-    const section = extractReadmeSection(README_SNIPPET, '#### Math');
+    const section = extractReadmeSection(README_SNIPPET, '### Math');
     assert.strictEqual(extractFirstPreBlock(section), 'Inline: $E = mc^2$');
   });
 
@@ -109,6 +110,15 @@ describe('readme-previews', function () {
       container: '::: warning\n*here be dragons*\n:::',
       math: 'Inline: $E = mc^2$',
     });
+  });
+
+  it('extracts all preview sources from the real guide/en/features.md', function () {
+    const markdown = fs.readFileSync(path.resolve(__dirname, '..', '..', 'guide', 'en', 'features.md'), 'utf-8');
+    const sources = extractReadmePreviewSources(markdown);
+    for (const key of ['plantuml', 'mermaid', 'checkbox', 'container', 'math'] as const) {
+      assert.ok(sources[key].trim().length > 0, key + ' source is empty');
+    }
+    assert.match(sources.plantuml, /@startuml/);
   });
 
   it('buildPlantumlImageUrl should return plantuml server png url', function () {

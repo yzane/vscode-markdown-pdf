@@ -1,0 +1,294 @@
+# スタイル
+
+[English](../en/styling.md)
+
+<a id="styles-path"></a>
+
+## markdown-pdf.styles のパス
+
+[markdown-pdf.styles](options.md#markdown-pdfstyles) に書いた相対パスは、次のように解釈されます。
+
+- **既定**（`"markdown-pdf.stylesRelativePathFile": false`）: Markdown ファイルを含むワークスペースフォルダ、つまり VS Code で開いたフォルダが基準です（マルチルート ワークスペースでは、そのファイルを含むルートフォルダ）。Markdown ファイルが開いたフォルダの中にないとき（ファイルだけを開いた場合など）に限り、Markdown ファイルのあるフォルダが基準になります。
+- **`"markdown-pdf.stylesRelativePathFile": true`**: 常に Markdown ファイルのあるフォルダが基準です。
+
+たとえば次の構成で、`my-project` を VS Code で開いているとします。
+
+```text
+my-project/
+├── css/
+│   └── pdf.css
+└── docs/
+    └── manual.md
+```
+
+既定の設定では、`manual.md` から `css/pdf.css` を使うには次のように書きます。
+
+```json
+{
+  "markdown-pdf.styles": ["css/pdf.css"]
+}
+```
+
+`stylesRelativePathFile` を `true` にした場合は、同じファイルを `docs/` からの相対パスで書きます。
+
+```json
+{
+  "markdown-pdf.styles": ["../css/pdf.css"],
+  "markdown-pdf.stylesRelativePathFile": true
+}
+```
+
+相対パス以外の書き方:
+
+- `~` で始まるパスは、ホームディレクトリが基準になります。
+- 絶対パスはそのまま使えます。
+- パスはそのまま書き、`file://` で包まないでください。`file://` の URL はパスとして扱われず、スタイルシートが見つかりません。
+- Windows では、settings.json が JSON なので `\` を `\\` と書きます。
+
+```json
+{
+  "markdown-pdf.styles": [
+    "~/markdown-pdf/common.css",
+    "C:\\Users\\<USERNAME>\\Documents\\markdown-pdf.css"
+  ]
+}
+```
+
+<a id="emoji-size"></a><a id="how-can-i-change-emoji-size-"></a>
+
+## 絵文字のサイズを変える
+
+絵文字のサイズを変えるには、[markdown-pdf.styles](options.md#markdown-pdfstyles) で指定したスタイルシートに次の設定を追加します。
+
+```css
+.emoji {
+  height: 2em;
+}
+```
+
+<a id="page-break"></a>
+
+## 改ページ
+
+改ページを入れたい位置に、次の行を単独で書きます。
+
+``` html
+<div class="page"></div>
+```
+
+自己終了形式の `<div class="page"/>` も PDF では動きますが、HTML 出力では正しく閉じられず、後に続く内容がこの要素の中に取り込まれてしまうため、おすすめしません。
+
+<a id="avoid-page-splits"></a>
+
+## ブロックがページをまたいで分かれないようにする
+
+コードブロックや表は、ページの境界で分かれます。ページの残りに収まらないコードブロックや表を、分けずに次のページへ送るには、[markdown-pdf.styles](options.md#markdown-pdfstyles) で指定したスタイルシートに次の行を追加します。
+
+```css
+pre, table {
+  page-break-inside: avoid;
+}
+```
+
+1ページより高いブロックは、それでも分かれます。
+
+図と画像は扱いが異なります。ページの残りに収まらない図や画像は次のページへ送られ、元のページに空白が残ります。また1ページより高いものは、ページの境界で切れます。図や画像を1ページに収めるには、高さを制限します。
+
+```css
+.mermaid svg,
+img {
+  max-height: 22cm;
+}
+```
+
+`22cm` は A4 で余白が既定値の場合に収まる値です。用紙サイズや余白が異なる場合は、ページの印刷範囲の高さより少し小さい値を指定してください。
+
+<a id="css-recipes"></a>
+
+## CSS レシピ
+
+拡張機能のフォルダにある CSS ファイルは編集しないでください。拡張機能を更新すると置き換えられます。自分の CSS ファイルにルールを書き、[markdown-pdf.styles](options.md#markdown-pdfstyles) に指定します（[markdown-pdf.styles のパス](#styles-path)を参照）。
+
+```json
+{
+  "markdown-pdf.styles": ["css/pdf.css"]
+}
+```
+
+指定したスタイルシートは組み込みのスタイルの後に読み込まれるため、同じセレクタのルールは既定のスタイルを上書きします。
+
+### コードのフォントとサイズ
+
+```css
+/* Code blocks */
+pre code {
+  font-family: "Courier New", monospace;
+  font-size: 12px;
+}
+
+/* Inline code */
+:not(pre):not(.hljs) > code {
+  font-family: "Courier New", monospace;
+  font-size: 0.9em;
+}
+```
+
+インラインコードには `:not(pre):not(.hljs) > code` というセレクタが必要です。組み込みのインラインコードのスタイルがこのセレクタを使っているため、単なる `code` のルールでは上書きできません。
+
+### インラインコードの色
+
+```css
+:not(pre):not(.hljs) > code {
+  color: #A31515;
+}
+```
+
+### 用紙全体の背景色
+
+```css
+@page {
+  background-color: #f5f0e6;
+}
+```
+
+余白を含めた用紙全体に色が付きます。`body { background-color: ... }` では本文の領域にしか色が付きません。[markdown-pdf.printBackground](options.md#markdown-pdfprintbackground) は `true`（既定値）のままにしてください。
+
+### 全ページの枠線
+
+```css
+@page {
+  border: 2px solid #000;
+  padding: 5mm;
+}
+```
+
+枠線は `markdown-pdf.margin.*` で指定した余白に沿って描かれます。
+
+### 見出しの行間
+
+```css
+h2 {
+  line-height: 1.5;
+}
+```
+
+### 表の縦罫線
+
+組み込みのスタイルは、VS Code の Markdown プレビューと同じく、表に横罫線だけを引きます。GitHub のようにすべてのセルに罫線を引くには、次のようにします。
+
+```css
+table > thead > tr > th,
+table > tbody > tr > td,
+table > tbody > tr + tr > td {
+  border: 1px solid #d0d7de;
+}
+```
+
+### キーボードのキー
+
+`<kbd>` タグは出力に残りますが、組み込みのスタイルがありません。キーのように見せるには、次のようにします。
+
+```css
+kbd {
+  display: inline-block;
+  padding: 2px 5px;
+  font-family: monospace;
+  font-size: 0.85em;
+  border: 1px solid #c6cbd1;
+  border-bottom-color: #959da5;
+  border-radius: 3px;
+  box-shadow: inset 0 -1px 0 #959da5;
+  background-color: #fafbfc;
+}
+```
+
+### チェックボックス
+
+タスクリストのチェックボックスの色だけを変えるには、次のようにします。
+
+```css
+input[type="checkbox"] {
+  accent-color: #d73a49;
+}
+```
+
+チェックボックスを独自に描くには、`appearance: none` で標準の見た目を消し、両方の状態にスタイルを指定します。標準のチェックマークも消えるため、チェック済みの状態は自分でスタイルを指定してください。
+
+```css
+input[type="checkbox"] {
+  appearance: none;
+  width: 1em;
+  height: 1em;
+  border: 1px solid #555;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+
+input[type="checkbox"]:checked {
+  background-color: #555;
+}
+```
+
+タスクリストの項目だけ、リストの行頭記号を消すには、次のようにします。
+
+```css
+li:has(> input[type="checkbox"]),
+li:has(> p > input[type="checkbox"]) {
+  list-style: none;
+}
+```
+
+### 透かし
+
+透かしの文字を[コンテナ](features.md#container)ブロックに書きます。
+
+```markdown
+::: watermark
+CONFIDENTIAL
+:::
+```
+
+`position: fixed` の要素は全ページに印刷されます。
+
+```css
+.watermark {
+  position: fixed;
+  top: 40%;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font-size: 80px;
+  color: rgba(0, 0, 0, 0.1);
+  transform: rotate(-30deg);
+  z-index: -1;
+}
+```
+
+### 2段組
+
+文章を[コンテナ](features.md#container)ブロックで囲みます。
+
+```markdown
+::: two-columns
+2段組で表示する文章。
+:::
+```
+
+```css
+.two-columns {
+  column-count: 2;
+  column-gap: 2em;
+}
+```
+
+### github-markdown.css を使う
+
+[github-markdown.css](https://github.com/sindresorhus/github-markdown-css) は、クラス `markdown-body` を持つ要素の中にある要素にしかスタイルを適用しません。一方、出力される文書の `<body>` にはクラスが付いていません。CSS ファイルを `markdown-pdf.styles` に指定し、文書全体を[コンテナ](features.md#container)ブロックで囲んでください。このブロックは `<div class="markdown-body">` として出力されます。
+
+```markdown
+::: markdown-body
+# タイトル
+
+本文。
+:::
+```
