@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** README(英日)を新規ユーザー向けの紹介と基本の使い方に絞り、詳細を `guide/en/` と `guide/ja/` の Markdown に分け、R1〜R14 を取り込む。
+**Goal:** README(英日)を新規ユーザー向けの紹介と最初の変換までの手順に絞り、詳細を `guide/en/` と `guide/ja/` の Markdown に分け、R1〜R14 を取り込む。
 
 **Architecture:** 文書の移動が中心。先に「構造を検査する単体テスト」(英日の一致、リンク切れ、設定キーの掲載、旧アンカーの受け皿)を作り、そのテストを通しながら内容を移す。README の見出しに依存していたプレビュー画像の生成は、読み取り元をガイドに切り替える。
 
@@ -18,7 +18,7 @@
 - コードコメントは英語。
 - ガイドの内容を変えるときは、英語版と日本語版を同じコミットで更新する。
 - `docs/` 配下の既存ファイルは、`docs/release-process.md` と本計画・設計書を除いて変更しない。`src/extension.ts` のエラーメッセージ内の URL は変えない。
-- 内容は原則そのまま移す。文章の訂正・追記は R1〜R14 に限る。
+- 内容は原則そのまま移す。文章の訂正・追記は R1〜R14 と、使い方の説明の書き直し(設計書 5.2)に限る。
 - 明示アンカーは `<a id="名前"></a>` の形で見出しの直前に置く。名前は英小文字・数字・ハイフンのみで、英日共通。
 - 改ページの記法は `<div class="page"></div>` に統一する。
 - 返信用の URL の形: `https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/<en|ja>/<ファイル名>.md#<アンカー>`。
@@ -211,7 +211,7 @@ git commit -m "docs: scaffold user guide with structure checks"
 
 **Files:**
 - Modify: `guide/en/<8ファイル>`、`guide/ja/<8ファイル>`
-- Move: `images/{checkbox.png,container.png,PlantUML.png,mermaid.png,math.png}` → `guide/images/`(`git mv`)
+- Move: `images/{checkbox.png,container.png,PlantUML.png,mermaid.png,math.png,usage1.gif,usage2.gif,settings.gif}` → `guide/images/`(`git mv`)
 - Modify: `README.md`、`README.ja.md`(画像パスのみ)、`test/unit/guide-structure.test.ts`
 
 **Interfaces:**
@@ -239,16 +239,16 @@ Expected: FAIL(43キーすべてが missing)
 
 - [ ] **Step 2: 画像を移し、README の画像パスを直す**
 
-`git mv` で上記5ファイルを `guide/images/` へ移す。`README.md` / `README.ja.md` の該当の `images/…` を `guide/images/…` に書き換える。`images/banner*.png|svg`、`images/icon.*`、`images/usage1.gif`、`images/usage2.gif`、`images/settings.gif` は動かさない。
+`git mv` で上記8ファイルを `guide/images/` へ移す。`README.md` / `README.ja.md` の該当の `images/…` を `guide/images/…` に書き換える。`images/banner*.png|svg`、`images/icon.*` は動かさない。
 
 - [ ] **Step 3: 英語の内容を移す**
 
-設計書 5.3 の表のとおりに `README.md` の各節を `guide/en/` の各ファイルへ写す。Usage と Extension Settings は README に残すので写さない。`usage.md` は冒頭に「基本の使い方は README の Usage を参照」という1文とリンク(`../../README.md#usage`、日本語版は `../../README.ja.md` の該当アンカー)を置き、設計書 5.3 で `usage.md` 行きとなっている FAQ(Auto guess encoding、Output directory)を写す。そのとき:
+設計書 5.3 の表のとおりに `README.md` の各節を `guide/en/` の各ファイルへ写す。そのとき:
 
 - README 内リンク(`#markdown-pdfstyles` など)は、移動先に合わせて `options.md#markdown-pdfstyles` のような相対リンクに直す。同じファイル内なら `#…` のまま。
 - 画像は `../images/…` で参照する。
 - `features.md` の Checkbox / Container / PlantUML / Mermaid / Math の見出しは `###` にし、その上の分類見出し(Basic syntax extensions など)を `##` にする。
-- 文章は変えない(R の訂正は Task 6 以降)。ただし `<div class="page"/>` を区切りとして置いている箇所(節と節の間の改ページ用)は写さない。改ページ機能の説明として書かれている箇所はそのまま写す。
+- 文章は変えない(R の訂正は Task 6 以降)。例外は `usage.md` で、現行の Usage と Extension Settings をもとに重複を整理して書く。全コマンドの一覧は1回だけ載せ、コマンドパレットとメニューのどちらからも同じコマンドが使えると説明する。自動変換、設定の変え方、診断コマンドも載せる。書く前に、コマンドの表示名(`package.json` の `contributes.commands`)、`convertOnSave` の反映に再起動が要るか(`src/` で設定を読むタイミング)、設定画面の開き方を確かめ、現行と違う点は「検証記録」に書く。ただし `<div class="page"/>` を区切りとして置いている箇所(節と節の間の改ページ用)は写さない。改ページ機能の説明として書かれている箇所はそのまま写す。
 - 現行の Options 冒頭の一覧表(`### List`)は `options.md` の先頭に置き、リンクを同ファイル内のアンカーに保つ。
 
 - [ ] **Step 4: 日本語の内容を移す**
@@ -264,8 +264,9 @@ Expected: PASS(設定キーの掲載、リンク切れ、英日の一致を含�
 
 その場かぎりのスクリプトで、`git show 617d2ff:README.md` の空でない行のうち、`guide/en/*.md` のどこにも無い行を列挙する(前後の空白は無視)。`README.ja.md` と `guide/ja/*.md` についても同じ。残ってよいのは次だけ:
 
-- 目次、What's New、Breaking Changes、バナー、冒頭の説明、Usage、Extension Settings、Change Log / License / Sponsor / Special thanks(README に残る部分)
+- 目次、What's New、Breaking Changes、バナー、冒頭の説明、Change Log / License / Sponsor / Special thanks(README に残る部分)
 - リンクや画像パスを書き換えた行、見出しの階層を変えた行、区切り用の `<div class="page"/>`
+- Usage と Extension Settings の行(`usage.md` で書き直したもの。コマンド名・設定名が `usage.md` にすべて出ていることは目で確かめる)
 
 それ以外の行が出たら写し漏れなので直す。残った行の件数と内訳を、本計画の末尾「検証記録」に書く。
 
@@ -359,16 +360,16 @@ Expected: 2つ目(`#### \`markdown-pdf.` が残っている)が FAIL。1つ目�
 
 - [ ] **Step 2: `README.md` を書き直す**
 
-構成は設計書 5.2 のとおり(見出しは `## What's New` `## Breaking Changes` `## Features` `## Usage` `## Extension Settings` `## Chromium` `## Documentation` `## [Change Log](CHANGELOG.md)` `## License` `## Sponsor` `## Special thanks`)。
+構成は設計書 5.2 のとおり(見出しは `## What's New` `## Breaking Changes` `## Features` `## Getting Started` `## Chromium` `## Documentation` `## [Change Log](CHANGELOG.md)` `## License` `## Sponsor` `## Special thanks`)。
 
 - What's New / Breaking Changes: 現行の項目を保ち、各行末のリンクをガイドの該当節へ張り替える(Breaking Changes は `guide/en/migration.md` の該当節)。
 - Features: 4つの分類(出力形式、見た目のカスタマイズ、記法の拡張、図と数式)。各機能は「1〜3行の説明、最小の例(コードブロック1つまで)、画像(あるもの)、ガイドへのリンク」。書き方の細かい規則、オプション名の羅列は書かない。
-- Usage / Extension Settings: 現行の内容と小見出し(Command Palette / Menu / Auto convert)をそのまま残す。変えるのは、診断コマンドの案内のリンク先(`guide/en/troubleshooting.md` の該当節へ)と、Usage の末尾に足す `guide/en/usage.md` への1行のリンクだけ。
+- Getting Started: 設計書 5.2 の流れで新しく書く。番号付きの4手順(インストール、Markdown を開く、コマンドパレットで `Export (pdf)`、同じフォルダに PDF が出来て初回は Chromium が自動で用意される)と `usage1.gif`。続けて「ほかの方法」(右クリックメニュー、ほかの形式、保存時の自動変換、設定の変え方)を1〜2行ずつ書き、`guide/en/usage.md` の該当節へリンクする。事実関係は Task 3 で確かめた内容に合わせる。節の先頭に、旧アンカー `usage` `command-palette` `menu` `auto-convert` `extension-settings` の受け皿(`<a id>`)を置く(日本語版は `.ja.txt` の対応するアンカー)。
 - Chromium: 3〜5行の要約と `guide/en/chromium.md` へのリンク。
-- Documentation: ガイドの8ファイルへのリンク一覧。先頭に旧アンカーの受け皿を置く。新しい README で見出しとして残らない旧アンカーすべてについて `<a id="…"></a>` を1行に10個程度ずつ並べる。直後に「以前この README にあった詳細はガイドへ移した」という1文を置く。
+- Documentation: ガイドの8ファイルへのリンク一覧。先頭に旧アンカーの受け皿を置く。新しい README で見出しとして残らない旧アンカー(Getting Started に置いたものを除く)すべてについて `<a id="…"></a>` を1行に10個程度ずつ並べる。直後に「以前この README にあった詳細はガイドへ移した」という1文を置く。
 - 目次、区切り用の `<div class="page"/>`、Known Issues 節は置かない(Known Issues の内容は Task 3 で `troubleshooting.md` に写してある。扱いは Task 8)。
 - ガイドへのリンクは相対パス(`guide/en/options.md#…`)。
-- 目安は 250〜300 行。330 行を超えたら Features を削る。
+- 目安は 200〜250 行。300 行を超えたら Features を削る。
 
 - [ ] **Step 3: `README.ja.md` を同じ構成で書き直す**
 
@@ -379,7 +380,7 @@ Expected: 2つ目(`#### \`markdown-pdf.` が残っている)が FAIL。1つ目�
 Run: `npm run test:unit`
 Expected: PASS
 
-確認: `README.md` と `README.ja.md` の行数が 330 以下。`#chromium` が見出しとして、`#markdown-pdfhighlightstyle` が明示アンカーとして両方にあること(旧アンカーのテストが保証する)。
+確認: `README.md` と `README.ja.md` の行数が 300 以下。`#chromium` が見出しとして、`#markdown-pdfhighlightstyle` が明示アンカーとして両方にあること(旧アンカーのテストが保証する)。
 
 - [ ] **Step 5: コミット**
 
@@ -602,6 +603,7 @@ git commit -m "docs: record user guide conventions and release checks"
 
 (実装中に追記する)
 
+- Task 3 使い方の事実確認(コマンド名、自動変換の再起動、設定画面):
 - Task 3 Step 6 写し漏れの確認:
 - Task 4 プレビュー生成の実行:
 - Task 6 R2 / R3 とコードの照合:

@@ -27,7 +27,7 @@ README が約1,020行まで伸び、新しく拡張機能を入れる人にと�
 
 ### ゴール
 
-- README(英日)が「何が出来るか」と「基本の使い方」に絞られ、250〜300行程度になっている。
+- README(英日)が「何が出来るか」と「最初の変換までの手順」に絞られ、200〜250行程度になっている。
 - ガイドが `guide/` に英日で揃い、GitHub 上でそのまま読める。
 - 第2段階で、ファイル名もアンカーも変えずに GitHub Pages へ載せられる置き方になっている。
 - issue への返信から、ガイドの特定の節へ、後から変わらない URL でリンクできる。
@@ -36,7 +36,7 @@ README が約1,020行まで伸び、新しく拡張機能を入れる人にと�
 
 ### 対象外
 
-- オプション説明の文章の全面的な書き直し(移動と R1〜R4 の訂正にとどめる)。
+- オプション説明の文章の全面的な書き直し(移動と R1〜R4 の訂正にとどめる)。使い方の説明は例外で、5.2 のとおり読みやすく書き直す。
 - コードの不具合修正(例: #405 のヘッダ非表示。ガイドには現時点で有効な回避策を書く)。
 - GitHub Pages での公開(第2段階。8 章)。
 - 【README待ち】45件への返信そのもの(ガイドが `master` に載った後に棚卸し側で行う)。
@@ -135,14 +135,21 @@ guide/
   記法の拡張(チェックボックス、見出し ID、コンテナ、include)
   図と数式(PlantUML / Mermaid / Math)
   ※ 各項目は「数行の説明 + 最小の例 + 画像 + ガイドへのリンク」。細かい規則は書かない
-## Usage                  現行の内容をそのまま残す(Command Palette / Menu / Auto convert)
-## Extension Settings     現行の内容をそのまま残す(設定の変え方)
+## Getting Started        最初の PDF が出来るまでの最短の手順(下記)
 ## Chromium               数行の要約 + ガイドへのリンク(出荷済みの版が案内している節なので残す)
 ## Documentation          ガイドへの入口(オプション / 使い方 / スタイル / ヘッダ・フッタ / トラブル対応)
 ## Change Log / License / Sponsor / Special thanks   現行どおり
 ```
 
-- **使い方は README に残す(ユーザー決定)**: 新しく入れた人は「何が出来るか」の次に「どう使うか」を知りたいので、現行の Usage と Extension Settings(あわせて約50行)は README に置く。同じ内容をガイドに重ねて書くと英日4か所の管理になるので、基本の使い方の正本は README とし、`usage.md` は冒頭で README の Usage へリンクしたうえで、その先の内容(R8 の使い方のコツ、front matter のキー、出力先、文字コード)を扱う。
+- **Getting Started を新しく書く(ユーザー決定: 利用者の読みやすさを最優先し、書き直しの手間は考慮しない)**。現行の Usage は同じコマンド一覧をコマンドパレットとメニューで2回並べ、Extension Settings は古い設定画面の手順のままで、初めての人が「まず何をすればよいか」を読み取りにくい。README では次の流れに書き直す。
+  1. インストールする。
+  2. Markdown ファイルを開く。
+  3. コマンドパレット(`F1` または `Ctrl+Shift+P`)で `Markdown PDF: Export (pdf)` を選ぶ(`usage1.gif`)。
+  4. 同じフォルダに PDF が出来る。初回は Chromium が自動で用意される。
+  - そのあとに「ほかの方法」として、右クリックメニュー、ほかの形式(html / png / jpeg)、保存時の自動変換、設定の変え方を1〜2行ずつ紹介し、詳細は `usage.md` へリンクする。
+  - 書く内容(コマンドの表示名、自動変換に再起動が要るか、設定画面の開き方、初回の Chromium の挙動)は、現行のコードと `package.json` で確かめてから書く。
+- **使い方の全体は `usage.md` に置く**。全コマンドの一覧、メニュー、自動変換、設定の変え方、診断コマンドを、現行の内容をもとに重複を整理して載せる。README の Getting Started は最短の手順だけなので、同じ事柄が README と `usage.md` の両方に出るのは構わない(読む人の目的が違う)。
+- 旧アンカーのうち `#usage` `#command-palette` `#menu` `#auto-convert` `#extension-settings`(日本語版は対応するもの)の受け皿は、Documentation 節ではなく Getting Started 節に置く。古いリンクで来た人が使い方の説明に着くようにする。
 - 目次(Table of Contents)は、この長さなら不要なので削る(私の判断)。
 - 冒頭にある `<div class="page"/>` は削る(R4)。
 - **旧アンカーの受け皿(私の判断)**: 現行 README の見出しアンカー(`#faq`、`#options`、`#page-break`、`#markdown-pdfstyles` など、オプション約60個と FAQ の各問いを含む全部)は、過去の issue 返信や外部の記事からリンクされている。再構成後も、Documentation 節の先頭に見えない明示アンカー(`<a id="..."></a>`)を数行にまとめて置き、古いリンクで来た人がガイドへの入口に着くようにする。行数はほとんど増えない。`## Chromium` は見出しとして残すので `#chromium` はそのまま有効。日本語版も、現行 `README.ja.md` の見出しアンカーについて同じ扱いにする。
@@ -156,7 +163,7 @@ guide/
 | Features(各機能の最小の例と画像) | README に残す |
 | Features(書き方の規則、Sample files) | `features.md` |
 | Chromium | 要約を README、本文を `chromium.md` |
-| Usage / Extension Settings | README に残す(Usage 内の診断コマンドの案内は、リンク先を `troubleshooting.md` に張り替える) |
+| Usage / Extension Settings | 最短の手順を README の Getting Started に新しく書く。全体は整理して `usage.md` |
 | Options(一覧表と全項目) | `options.md` |
 | FAQ: emoji size / Page Break | `styling.md` |
 | FAQ: Auto guess encoding / Output directory | `usage.md` |
@@ -165,7 +172,7 @@ guide/
 | FAQ: Chromium の選択 / ダウンロード先 | `chromium.md` |
 | Known Issues | `troubleshooting.md` または削除(R14) |
 
-内容は原則としてそのまま移す。訂正と追記は 5.4 の R1〜R14 に限る。
+内容は原則としてそのまま移す。訂正と追記は 5.4 の R1〜R14 と、使い方の説明の書き直し(5.2)に限る。
 
 ### 5.4 R1〜R14 の取り込み
 
@@ -226,7 +233,7 @@ guide/
 
 - `src/readme-previews.ts` と関連テスト: 読み取り元を `README.md` から `guide/en/features.md` に変える。見出しの階層が変わる場合は抽出側を合わせる。
 - `test/sample/update-readme-previews.ts`: 書き出し先を `guide/images/` に変える。
-- 画像: 機能紹介の画像(`checkbox.png`、`container.png`、`PlantUML.png`、`mermaid.png`、`math.png`)を `guide/images/` へ移し、README からもそこを参照する。README だけで使う画像(バナー、アイコン、使い方の `usage1.gif`、`usage2.gif`、`settings.gif`)は `images/` に残す。
+- 画像: 機能紹介の画像(`checkbox.png`、`container.png`、`PlantUML.png`、`mermaid.png`、`math.png`)と使い方の画像(`usage1.gif`、`usage2.gif`、`settings.gif`)を `guide/images/` へ移し、README からもそこを参照する。バナーとアイコンは `images/` に残す。
 
 ### 5.9 実装中に確かめること
 
