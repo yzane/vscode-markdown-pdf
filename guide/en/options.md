@@ -120,7 +120,7 @@
 ### Styles options
 
 #### `markdown-pdf.styles`
-  - A list of local paths to the stylesheets to use from the markdown-pdf
+  - A list of stylesheets to use from the markdown-pdf, given as local paths or URLs
   - If the file does not exist, it will be skipped
   - All `\` need to be written as `\\` (Windows)
 

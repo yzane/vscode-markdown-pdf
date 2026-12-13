@@ -5,7 +5,9 @@ import * as vscode from 'vscode';
 
 const WORKSPACE_ROOT = path.resolve(__dirname, '..', '..');
 const SAMPLE_DIR = path.resolve(WORKSPACE_ROOT, 'sample');
-const README_MD = path.resolve(WORKSPACE_ROOT, 'README.md');
+// The features page holds every feature example with its rendered image.
+const SAMPLE_SOURCE_MD = path.resolve(WORKSPACE_ROOT, 'guide', 'en', 'features.md');
+const SAMPLE_NAME = 'features';
 
 function waitForFile(filePath: string, maxWait = 30000): Promise<void> {
   return new Promise<void>((resolve, reject) => {
@@ -32,24 +34,41 @@ function waitForFile(filePath: string, maxWait = 30000): Promise<void> {
 suite('Generate Sample Files', () => {
   const FORMATS = ['pdf', 'html', 'png', 'jpeg'];
 
-  test('convert README.md to all formats and copy to sample/', async function () {
+  // The export writes next to the source file.
+  function generatedPath(fmt: string): string {
+    return path.resolve(path.dirname(SAMPLE_SOURCE_MD), `${SAMPLE_NAME}.${fmt}`);
+  }
+
+  test('convert guide/en/features.md to all formats and copy to sample/', async function () {
     this.timeout(120000);
 
-    const doc = await vscode.workspace.openTextDocument(README_MD);
-    await vscode.window.showTextDocument(doc);
-    await vscode.commands.executeCommand('extension.markdown-pdf.all');
-
+    fs.mkdirSync(SAMPLE_DIR, { recursive: true });
+    // A file left by an interrupted run would be picked up as this run's output.
     for (const fmt of FORMATS) {
-      const generated = path.resolve(WORKSPACE_ROOT, `README.${fmt}`);
-      await waitForFile(generated);
+      fs.rmSync(generatedPath(fmt), { force: true });
+    }
 
-      const dest = path.resolve(SAMPLE_DIR, `README.${fmt}`);
-      fs.copyFileSync(generated, dest);
-      fs.unlinkSync(generated);
+    try {
+      const doc = await vscode.workspace.openTextDocument(SAMPLE_SOURCE_MD);
+      await vscode.window.showTextDocument(doc);
+      await vscode.commands.executeCommand('extension.markdown-pdf.all');
 
-      assert.ok(fs.existsSync(dest), `sample/README.${fmt} should exist`);
-      const stat = fs.statSync(dest);
-      assert.ok(stat.size > 0, `sample/README.${fmt} should not be empty`);
+      for (const fmt of FORMATS) {
+        const generated = generatedPath(fmt);
+        await waitForFile(generated);
+
+        const dest = path.resolve(SAMPLE_DIR, `${SAMPLE_NAME}.${fmt}`);
+        fs.copyFileSync(generated, dest);
+
+        assert.ok(fs.existsSync(dest), `sample/${SAMPLE_NAME}.${fmt} should exist`);
+        const stat = fs.statSync(dest);
+        assert.ok(stat.size > 0, `sample/${SAMPLE_NAME}.${fmt} should not be empty`);
+      }
+    } finally {
+      // Never leave exported files in the guide folder, even on failure.
+      for (const fmt of FORMATS) {
+        fs.rmSync(generatedPath(fmt), { force: true });
+      }
     }
   });
 });

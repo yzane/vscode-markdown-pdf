@@ -4,6 +4,7 @@ import path from 'path';
 import * as vscode from 'vscode';
 
 import { extractReadmePreviewSources, resolveReadmePreviewExportPath } from '../../src/readme-previews';
+import { trimPngWhitespace } from './trim-png';
 
 const WORKSPACE_ROOT = path.resolve(__dirname, '..', '..');
 const PREVIEW_SOURCE_MD = path.resolve(WORKSPACE_ROOT, 'guide', 'en', 'features.md');
@@ -67,7 +68,8 @@ async function exportDiagramPng(
     await vscode.commands.executeCommand('extension.markdown-pdf.png');
     await waitForFile(generatedPng, 60000);
     fs.mkdirSync(IMAGES_DIR, { recursive: true });
-    fs.copyFileSync(generatedPng, finalPng);
+    // The export is a full-page screenshot; keep only the rendered snippet.
+    fs.writeFileSync(finalPng, trimPngWhitespace(fs.readFileSync(generatedPng)));
 
     assert.ok(fs.existsSync(finalPng), `${outputName}.png should exist in guide/images/`);
     assert.ok(fs.statSync(finalPng).size > 0, `${outputName}.png should not be empty`);
@@ -79,30 +81,44 @@ async function exportDiagramPng(
   }
 }
 
+function writePreviewStylesheet(fileName: string, lines: string[]): string {
+  const cssPath = path.join(TEMP_ROOT, fileName);
+  fs.mkdirSync(TEMP_ROOT, { recursive: true });
+  fs.writeFileSync(cssPath, lines.join('\n'), 'utf-8');
+  return cssPath;
+}
+
 function writeContainerStylesheet(): string {
-  const cssPath = path.join(TEMP_ROOT, 'container-preview.css');
-  const css = [
+  return writePreviewStylesheet('container-preview.css', [
     '.warning {',
     '  border-left: 4px solid #f0ad4e;',
     '  background: #fff8e1;',
     '  padding: 12px 16px;',
     '  margin: 8px 0;',
     '}',
-  ].join('\n');
-  fs.mkdirSync(TEMP_ROOT, { recursive: true });
-  fs.writeFileSync(cssPath, css, 'utf-8');
-  return cssPath;
+  ]);
 }
 
-suite('Update README Preview Images', () => {
-  test('export README preview snippets to guide/images/', async function () {
+// Shrinks the full-width block around the diagram to the diagram itself, so
+// that trimming leaves no empty area beside it.
+function writeMermaidStylesheet(): string {
+  return writePreviewStylesheet('mermaid-preview.css', [
+    'pre {',
+    '  display: inline-block;',
+    '  border: 0 !important;',
+    '}',
+  ]);
+}
+
+suite('Update Guide Preview Images', () => {
+  test('export guide preview snippets to guide/images/', async function () {
     this.timeout(300000);
 
     const markdown = fs.readFileSync(PREVIEW_SOURCE_MD, 'utf-8');
     const { plantuml, mermaid, checkbox, container, math } = extractReadmePreviewSources(markdown);
 
     await exportDiagramPng(plantuml, 'PlantUML');
-    await exportDiagramPng('```mermaid\n' + mermaid + '\n```', 'mermaid');
+    await exportDiagramPng('```mermaid\n' + mermaid + '\n```', 'mermaid', [writeMermaidStylesheet()]);
     await exportDiagramPng(checkbox, 'checkbox');
     await exportDiagramPng(container, 'container', [writeContainerStylesheet()]);
     await exportDiagramPng(math, 'math');
