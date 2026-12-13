@@ -23,7 +23,6 @@ README 再構成(第1段階)の実装で「今回は直さない」とした4件
   - C: `sample/` の中身と、ガイドの「Sample files」の説明が一致する。
   - D: `styles` の説明の1行目から、ローカルパスと URL の両方を書けることが分かる。
 - 非ゴール
-  - `<link href>` に入れる値の HTML エスケープ(`"` を含むパスなど)。今回見つけたバグとは別の話で、報告も無い。
   - 使い方の画像3つの撮り直し(`20261213-01` の Task 5b。実画面の撮影が必要)。
   - GitHub Pages(第2段階)。
 
@@ -53,7 +52,12 @@ README 再構成(第1段階)の実装で「今回は直さない」とした4件
 2. `toString(true)`(符号化を省く指定)に変える。`@` は直るが、VS Code 側の書き換えが残り、ほかの文字で同じことが起きうる。
 3. `%40` を `@` に戻す置換を足す。原因を残したままの後付けになる。
 
-`Uri.parse().toString()` を通さなくなることで、空白を `%20` にするなどの書き換えも無くなる。ブラウザは `href` の空白などを自分で処理するので、実害は無いと判断した(作り手の判断)。
+`Uri.parse().toString()` を通さなくなることで、これまで副作用として行われていた書き換えも無くなる。Codex(gpt-6.2-sol)のレビュー(2026-12-13)を受けて、差が出る点を次のとおり扱う。
+
+- **`"`、`&`、`<` などを含む URL**: 旧経路では `"` が `%22` になっていたので、`href="..."` が途中で切れなかった。書き換えをやめると生の `"` が属性を閉じてしまう。そこで `<link>` を組み立てる `buildStyleTags()` で、`href` の値を HTML の属性値としてエスケープする(`&` → `&amp;`、`"` → `&quot;`、`<` → `&lt;`、`>` → `&gt;`)。URL そのものは変えず、ブラウザが読み戻したときに元の文字列になる。ローカルパスから作った `file://` の値にも同じ処理がかかる(`&` を含むパスが正しく扱われるようになる)。
+- **前後の空白**: 旧経路では末尾の空白が `%20` になり、先頭の空白は URI のエラーになっていた。今後はブラウザの解釈どおり、前後の空白は無視される(`"https://example.com/style.css "` は `style.css` を取りに行く)。設定の書き損じを救う方向の変化なので、これを仕様とする(作り手の判断)。
+- **途中の空白・非 ASCII 文字**: ブラウザが自分で符号化するので変わらない。
+- **`new URL()` が受け付けない値**(範囲外のポートなど): http / https と判定されず、ローカルパスとして扱われて見つからない。旧経路でも読み込めない値なので、対応しない。
 
 ### B. プレビュー画像
 
@@ -80,10 +84,13 @@ README 再構成(第1段階)の実装で「今回は直さない」とした4件
 ### A
 
 - `src/extension.ts` の `fixHref()` から http / https の分岐(`vscode.Uri.parse` を使う部分)を削除する。
+- `src/utils.ts` の `buildStyleTags()` で、`<link>` の `href` に入れる値(`markdown.styles` と `markdown-pdf.styles` の両方)を属性値としてエスケープする。エスケープは `utils.ts` 内の小さな関数 `escapeHtmlAttribute(value: string): string` にまとめる。
 - テスト
   - 単体: `utils.resolveHref()` が `@` を含む https の URL をそのまま返すこと。
-  - 結合(`test/integration/`): `markdown-pdf.styles` に `@` を含む https の URL を設定して HTML に変換し、出力に同じ文字列の `href` が入ること。直す前は `%40` になって失敗する。
+  - 単体: `escapeHtmlAttribute()` と、`buildStyleTags()` が `"` や `&` を含む値をエスケープして `href` に入れること。
+  - 結合(`test/integration/`): `markdown-pdf.styles` に、`@`、`?v=1.0`、`#`、`%20`、`+`、利用者が最初から書いた `%40`、`&`、`"` を含む https の URL を設定して HTML に変換し、出力の `<link>` から読み戻した `href` が設定した URL と一致すること。直す前は `@` が `%40`、`=` が `%3D` になって失敗する。`markdown.styles` 側の経路も1件確かめる。
 - `CHANGELOG.md` の次の版の欄に `### Fixes` を足し、1行書く。
+- あわせて、B・C の実装で古くなった `test/README.md` / `test/README.ja.md` の記述(生成元 `README.md`、生成先 `sample/README.*`、`images/`)を、`guide/en/features.md`、`sample/features.*`、`guide/images/` に直す(Codex の指摘。文章だけ)。
 
 ### B
 

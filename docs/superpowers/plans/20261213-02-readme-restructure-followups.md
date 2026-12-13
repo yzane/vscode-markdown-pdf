@@ -21,7 +21,9 @@
 
 ## Review Focus
 
-- `@` 以外の文字(`?`、`#`、`%20`、`+`)を含む https の URL も書いたとおりに `href` に入ること → Task 1 の結合テストに `?v=1.0` 付きの URL を含める。
+- `@` 以外の文字(`?`、`=`、`#`、`%20`、`+`、利用者が書いた `%40`)を含む https の URL も書いたとおりに `href` に入ること → Task 1 の結合テスト。
+- `"` や `&` を含む URL で `<link>` が壊れないこと → Task 1 の単体テスト(`escapeHtmlAttribute`、`buildStyleTags`)と結合テスト。
+- `markdown.styles` 側の経路でも同じ結果になること → Task 1 の結合テスト。
 - ローカルパスの解決(`~`、絶対パス、相対パス)が変わっていないこと → 既存の `resolveHref` 単体テストと HTML スナップショットが通ること(Task 1)。
 - 全面が背景色の PNG、背景と違う画素が端に接している PNG で切り抜きが壊れないこと → Task 2 の単体テスト。
 - 透明な背景の PNG(アルファ 0)を背景として扱えること → Task 2 の単体テスト。
@@ -31,54 +33,83 @@
 
 ### Task 1: `styles` の URL の `@` が壊れるバグを直す
 
+> 2026-12-13、Codex(gpt-6.2-sol)のレビューを受けて改訂。`href` の属性エスケープ、結合テストの待機と設定の復元、テストする URL の追加、`test/README` の修正を加えた。
+
 **Files:**
 - Modify: `src/extension.ts`(`fixHref()`)
-- Modify: `test/unit/utils.test.ts`(`resolveHref` の節)
+- Modify: `src/utils.ts`(`escapeHtmlAttribute()` を追加、`buildStyleTags()`)
+- Modify: `test/unit/utils.test.ts`
 - Modify: `test/integration/extension.test.ts`
 - Modify: `CHANGELOG.md`
+- Modify: `test/README.md`、`test/README.ja.md`
+
+**Interfaces:**
+- Produces: `export function escapeHtmlAttribute(value: string): string`(`&` → `&amp;`、`"` → `&quot;`、`<` → `&lt;`、`>` → `&gt;`。`&` を最初に置き換える)
 
 - [ ] **Step 1: 結合テストを書く(失敗するはず)**
 
-`test/integration/extension.test.ts` に suite `Styles URL Tests` を足す。既存の `executeMarkdownPdfCommand` と fixture(既存の小さな `.md` を1つ使う)で HTML に変換する前に、`markdown-pdf.styles` を次の値に設定し(`ConfigurationTarget.Global`)、`finally` で元に戻す。
+`test/integration/extension.test.ts` に suite `Styles URL Tests` を足す。fixture は `checkbox.md` を使う。
 
 ```ts
 const STYLE_URLS = [
   'https://cdn.jsdelivr.net/npm/water.css@2/out/dark.css',
   'https://example.com/style.css?v=1.0',
+  'https://example.com/a%20b+c.css#frag',
+  'https://example.com/pkg%402/style.css',      // user-written %40 must stay as written
+  'https://example.com/style.css?a=1&b=2',
+  'https://example.com/a"b.css',
 ];
-// for each url:
-assert.ok(html.includes('<link rel="stylesheet" href="' + url + '" type="text/css">'));
-assert.ok(!html.includes('%40'));
+const MARKDOWN_STYLE_URL = 'https://example.com/markdown@1/style.css';
 ```
 
-HTML 変換はネットワークに出ない(`<link>` を書くだけ)。生成した HTML は既存のテストと同じ方法で消す。
+手順:
+- 設定は `markdown-pdf.styles` = `STYLE_URLS`、`markdown.styles` = `[MARKDOWN_STYLE_URL]`(`ConfigurationTarget.Global`)。変更前の値は `config.inspect('styles')?.globalValue` で取っておき、`finally` でその値(未設定なら `undefined`)に戻す。実効値(`get`)を書き戻さない。
+- 変換の前に、前回の出力 `checkbox.html` が残っていれば消す。`executeMarkdownPdfCommand('checkbox.md', 'extension.markdown-pdf.html')` の後、既存の `waitForFile()` で出力を待ってから読む。読んだ後は既存のテストと同じ方法で消す。
+- 検査: 出力 HTML から `<link rel="stylesheet" href="…" type="text/css">` を全部取り出し、`href` の値の `&quot;` `&lt;` `&gt;` `&amp;` を元に戻した配列を作る(`&amp;` を最後に戻す)。その配列が `STYLE_URLS` の各値と `MARKDOWN_STYLE_URL` を含むことを `assert.ok(hrefs.includes(url), url)` で確かめる。HTML 全体に対する `%40` の有無の検査はしない(利用者が書いた `%40` があるため)。
+
+HTML 変換はネットワークに出ない(`<link>` を書くだけ)。
 
 - [ ] **Step 2: 失敗を確かめる**
 
 Run: `npm run test:integration`
-Expected: `Styles URL Tests` が `%40` を含む href のために失敗する。ほかは通る。
+Expected: `Styles URL Tests` が失敗する(`@` が `%40`、`?v=1.0` が `?v%3D1.0` になっている)。ほかは通る。
 
 - [ ] **Step 3: 単体テストを足す**
 
-`test/unit/utils.test.ts` の `resolveHref` の節に:
+`test/unit/utils.test.ts`:
 
 ```ts
+// resolveHref keeps URLs as written (passes before the fix; pins the contract)
 assert.strictEqual(
   utils.resolveHref('https://cdn.jsdelivr.net/npm/water.css@2/out/dark.css', '/home/user/doc.md', false, '/workspace'),
   'https://cdn.jsdelivr.net/npm/water.css@2/out/dark.css'
 );
+
+// escapeHtmlAttribute
+assert.strictEqual(utils.escapeHtmlAttribute('a&b"c<d>e'), 'a&amp;b&quot;c&lt;d&gt;e');
+assert.strictEqual(utils.escapeHtmlAttribute('&amp;'), '&amp;amp;');
+assert.strictEqual(utils.escapeHtmlAttribute('https://example.com/x@2.css'), 'https://example.com/x@2.css');
+
+// buildStyleTags escapes href values (both markdown.styles and markdown-pdf.styles)
+// with resolveHrefFn = (href) => href, includeDefaultStyles true, highlight false:
+//   markdownStyles ['https://example.com/m.css?a=1&b=2'], markdownPdfStyles ['https://example.com/a"b.css']
+assert.ok(style.includes('<link rel="stylesheet" href="https://example.com/m.css?a=1&amp;b=2" type="text/css">'));
+assert.ok(style.includes('<link rel="stylesheet" href="https://example.com/a&quot;b.css" type="text/css">'));
 ```
 
-(これは直す前から通る。`resolveHref` が URL を変えないことを固定するためのもの。)
+`buildStyleTags` の既存テストの呼び出し方(`baseDir` など)に合わせる。
 
-- [ ] **Step 4: `fixHref()` を直す**
+Run: `npm run test:unit` → `escapeHtmlAttribute` と `buildStyleTags` の新しいテストが失敗する。
 
-`src/extension.ts` の `fixHref()` から、`vscode.Uri.parse(href)` で http / https を判定して `hrefUri.toString()` を返す分岐とそのコメントを削除する。http / https / data の素通しは `utils.resolveHref()` が行う。関数のシグネチャと、それ以外の処理は変えない。
+- [ ] **Step 4: 実装する**
+
+- `src/utils.ts`: `escapeHtmlAttribute()` を追加し、`buildStyleTags()` の2か所の `<link>` で `href` の値に使う。
+- `src/extension.ts` の `fixHref()` から、`vscode.Uri.parse(href)` で http / https を判定して `hrefUri.toString()` を返す分岐とそのコメントを削除する。http / https / data の素通しは `utils.resolveHref()` が行う。関数のシグネチャと、それ以外の処理は変えない。
 
 - [ ] **Step 5: 通ることを確かめる**
 
 Run: `npm run test:unit` → 全件通過
-Run: `npm run test:integration` → 全件通過(HTML スナップショットに差分が出ないこと)
+Run: `npm run test:integration` → 全件通過(既存の HTML スナップショットに差分が出ないこと)
 
 - [ ] **Step 6: CHANGELOG**
 
@@ -93,8 +124,20 @@ Run: `npm run test:integration` → 全件通過(HTML スナップショット�
 - [ ] **Step 7: コミット**
 
 ```bash
-git add src/extension.ts test/unit/utils.test.ts test/integration/extension.test.ts CHANGELOG.md
+git add src/extension.ts src/utils.ts test/unit/utils.test.ts test/integration/extension.test.ts CHANGELOG.md
 git commit -m "fix: keep style URLs unchanged so that URLs containing @ work"
+```
+
+- [ ] **Step 8: `test/README` を今の生成物に合わせる**
+
+`test/README.md` と `test/README.ja.md` の、`npm run sample` / `npm run update-readme-previews` を説明している箇所(それぞれ 13〜14 行目、30〜31 行目、57〜60 行目のあたり)を直す。
+
+- sample: 元は `guide/en/features.md`、出力は `sample/features.{pdf,html,png,jpeg}`、リンク元はガイドの「Sample files」。
+- プレビュー画像: 元はガイド(`guide/en/features.md`)の各機能の例、出力は `guide/images/`。余白は自動で切り落とされる。
+
+```bash
+git add test/README.md test/README.ja.md
+git commit -m "docs: update test README for the guide-based sample and preview images"
 ```
 
 ---
