@@ -10,8 +10,8 @@
 - `npm run test:unit` — ユニットテストのみ（`tsx --test`）。
 - `npm run test:integration` — 統合テストのみ（VS Code テストハーネス。先に `npm run build` を実行）。
 - `npm test` — `test:unit` の後に `test:integration` を実行。
-- `npm run sample` — `sample/README.{pdf,html,png,jpeg}` を再生成。
-- `npm run update-readme-previews` — README が参照する `images/` 配下のプレビュー PNG を再生成。
+- `npm run sample` — `sample/features.{pdf,html,png,jpeg}` を再生成。
+- `npm run update-readme-previews` — ユーザーガイドが参照する `guide/images/` 配下のプレビュー PNG を再生成。
 
 ## テスト構成
 
@@ -27,8 +27,8 @@
 - `test/integration/extension.test.ts` は VS Code テストハーネスを使って拡張機能をドライブし、生成されたマークアップ、バイナリ、エラー出力を信頼済みフィクスチャと比較します。
 - `test/integration/fixtures/` には統合テストで用いる Markdown 入力を置きます。
 - `test/integration/expected/` には比較用の正規化済み HTML スナップショットを保管します。
-- `test/sample/generate-sample.ts` は VS Code テストハーネス上で `README.md` を pdf/html/png/jpeg にエクスポートし、`sample/` ディレクトリへ書き出します。
-- `test/sample/update-readme-previews.ts` は VS Code テストハーネス上で README から参照される `images/` 配下のプレビュー PNG を再生成します。
+- `test/sample/generate-sample.ts` は VS Code テストハーネス上で `guide/en/features.md` を pdf/html/png/jpeg にエクスポートし、`sample/` ディレクトリへ書き出します。
+- `test/sample/update-readme-previews.ts` は VS Code テストハーネス上でユーザーガイドから参照される `guide/images/` 配下のプレビュー PNG を再生成します。各画像の周囲の余白は `test/sample/trim-png.ts` が切り落とします。
 
 ## ユニットテスト
 
@@ -54,12 +54,12 @@ PlantUML 系 fixture は例外フィルターを使い、ローカルに Java VM
 
 ## サンプル／プレビュー生成
 
-統合スイートと同じ VS Code テストハーネス上で動くヘルパータスクが 2 つあります。これらはトラッキング対象のアーティファクト（`sample/`, `images/`）を書き換えるため、`npm test` には含めていません。
+統合スイートと同じ VS Code テストハーネス上で動くヘルパータスクが 2 つあります。これらはトラッキング対象のアーティファクト（`sample/`, `guide/images/`）を書き換えるため、`npm test` には含めていません。
 
-- `npm run sample` は `test/sample/generate-sample.ts` を呼び、テストワークスペース上で `README.md` を開いて全形式（`sample/README.pdf` / `README.html` / `README.png` / `README.jpeg`）に出力します。README の "Sample files" セクションからリンクされている成果物です。
-- `npm run update-readme-previews` は `test/sample/update-readme-previews.ts` を呼び、README 内の各プレビュー元（Mermaid ブロック / PlantUML ブロック / 数式ブロック / Checkbox サンプル / Container サンプルなど）を抽出して `.tmp-readme-previews/` の一時ワークスペースで PNG 化し、README が参照している `images/` 配下に書き出します。機能セクションのプレビュー画像を更新したいときに使用します。
+- `npm run sample` は `test/sample/generate-sample.ts` を呼び、テストワークスペース上で `guide/en/features.md` を開いて全形式（`sample/features.pdf` / `features.html` / `features.png` / `features.jpeg`）に出力します。ユーザーガイドの機能ページにある "Sample files" セクションからリンクされている成果物です。
+- `npm run update-readme-previews` は `test/sample/update-readme-previews.ts` を呼び、`guide/en/features.md` 内の各プレビュー元（Mermaid ブロック / PlantUML ブロック / 数式ブロック / Checkbox サンプル / Container サンプルなど）を抽出して `.tmp-readme-previews/` の一時ワークスペースで PNG 化し、周囲の余白を切り落として、ユーザーガイドが参照している `guide/images/` 配下に書き出します。機能セクションのプレビュー画像を更新したいときに使用します。
 
-どちらのタスクも実行時拡張と同じ解決ロジックで Chromium/Chrome 実行ファイルを必要とし、`dist/` のバンドルを通して動くため、`pretest:*` / `presample` の npm script から自動的に `npm run build` が先行します。
+どちらのタスクも実行時拡張と同じ解決ロジックで Chromium/Chrome 実行ファイルを必要とし、`dist/` のバンドルを通して動くため、`presample` / `preupdate-readme-previews` の npm script から自動的に `npm run build` が先行します。
 
 ## 注意点と制約
 
