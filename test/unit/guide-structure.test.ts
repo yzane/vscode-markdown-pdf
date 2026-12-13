@@ -132,3 +132,32 @@ describe('guide structure', function () {
     assert.deepStrictEqual(problems, []);
   });
 });
+
+describe('README', function () {
+  const cases = [
+    ['README.md', 'readme-legacy-anchors.en.txt'],
+    ['README.ja.md', 'readme-legacy-anchors.ja.txt'],
+  ] as const;
+  for (const [file, fixture] of cases) {
+    it(file + ' keeps every anchor the pre-restructure README had', function () {
+      const text = read(path.join(REPO_ROOT, file));
+      const legacy = read(path.join(__dirname, '..', 'fixtures', fixture))
+        .split(/\r?\n/).map((l) => l.trim()).filter((l) => l !== '');
+      const known = new Set([...extractHeadingAnchors(text), ...extractExplicitAnchors(text)]);
+      assert.deepStrictEqual(legacy.filter((a) => !known.has(a)), []);
+    });
+
+    it(file + ' has no page-break divider and stays an overview', function () {
+      const text = read(path.join(REPO_ROOT, file));
+      assert.ok(!/<div class="page"\s*\/>/.test(text), 'page-break divider found');
+      assert.ok(!/^#### `markdown-pdf\./m.test(text), 'option reference belongs in guide/');
+    });
+
+    it(file + ' does not duplicate an anchor', function () {
+      const text = read(path.join(REPO_ROOT, file));
+      const all = [...extractHeadingAnchors(text), ...extractExplicitAnchors(text)];
+      const dup = all.filter((a, i) => all.indexOf(a) !== i);
+      assert.deepStrictEqual(dup, []);
+    });
+  }
+});
