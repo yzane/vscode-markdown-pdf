@@ -9,12 +9,11 @@ export const GUIDE_ROOT: string = path.join(REPO_ROOT, 'guide');
 // a line like "```` ```plantuml ```` text" is inline code, not a fence opener.
 const FENCE_OPEN = /^ {0,3}(?:(`{3,})(?![^\n]*`)|(~{3,}))/;
 
-/** Removes fenced code blocks and inline code; normalizes line endings to LF. */
-export function stripCode(markdown: string): string {
-  const lines = markdown.replace(/\r\n?/g, '\n').split('\n');
+/** Returns the lines that are outside fenced code blocks (LF-normalized). */
+function linesOutsideFences(markdown: string): string[] {
   const out: string[] = [];
   let fence: { char: string; len: number } | null = null;
-  for (const line of lines) {
+  for (const line of markdown.replace(/\r\n?/g, '\n').split('\n')) {
     if (fence) {
       const close = /^ {0,3}(`{3,}|~{3,})\s*$/.exec(line);
       if (close && close[1][0] === fence.char && close[1].length >= fence.len) {
@@ -30,7 +29,17 @@ export function stripCode(markdown: string): string {
     }
     out.push(line);
   }
-  return out.join('\n').replace(/(`+)[\s\S]*?\1/g, '');
+  return out;
+}
+
+/** Removes fenced code blocks and inline code; normalizes line endings to LF. */
+export function stripCode(markdown: string): string {
+  // Inline code never spans paragraphs, so strip it per paragraph.
+  return linesOutsideFences(markdown)
+    .join('\n')
+    .split(/\n[ \t]*\n/)
+    .map((p) => p.replace(/(`+)[\s\S]*?\1/g, ''))
+    .join('\n\n');
 }
 
 export function extractExplicitAnchors(markdown: string): string[] {
@@ -44,33 +53,26 @@ export function extractExplicitAnchors(markdown: string): string[] {
   return result;
 }
 
+/** Reduces heading markdown to the plain text GitHub feeds into its slugger. */
+function headingPlainText(text: string): string {
+  return text
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/<[^>]+>/g, '')
+    .replace(/\*+/g, '')
+    .replace(/(^|\W)_+([^_]+?)_+(?=\W|$)/g, '$1$2');
+}
+
 /** Heading anchors in order of appearance; repeated names get -1, -2, ... like GitHub. */
 export function extractHeadingAnchors(markdown: string): string[] {
-  // Headings are read from the original text with fences removed, but inline code
-  // must stay because heading text such as `markdown-pdf.x` contributes to the slug.
-  const lines = markdown.replace(/\r\n?/g, '\n').split('\n');
+  // Inline code is kept on purpose: `markdown-pdf.x` contributes to the slug.
   const seen = new Map<string, number>();
   const result: string[] = [];
-  let fence: { char: string; len: number } | null = null;
-  for (const line of lines) {
-    if (fence) {
-      const close = /^ {0,3}(`{3,}|~{3,})\s*$/.exec(line);
-      if (close && close[1][0] === fence.char && close[1].length >= fence.len) {
-        fence = null;
-      }
-      continue;
-    }
-    const open = FENCE_OPEN.exec(line);
-    if (open) {
-      const marker = open[1] ?? open[2];
-      fence = { char: marker[0], len: marker.length };
-      continue;
-    }
+  for (const line of linesOutsideFences(markdown)) {
     const h = /^ {0,3}#{1,6}[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/.exec(line);
     if (!h) {
       continue;
     }
-    const base = Slug(h[1].trim());
+    const base = Slug(headingPlainText(h[1].trim()));
     const count = seen.get(base) ?? 0;
     seen.set(base, count + 1);
     result.push(count === 0 ? base : `${base}-${count}`);
@@ -86,7 +88,8 @@ export interface GuideLink {
 export function extractLinks(markdown: string): GuideLink[] {
   const text = stripCode(markdown);
   const found: { index: number; raw: string }[] = [];
-  const mdRe = /!?\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g;
+  // Every "](target)" is a link target; this also catches [![alt](img)](page) nesting.
+  const mdRe = /\]\(\s*<?([^)\s>]+)>?(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/g;
   const imgRe = /<img\b[^>]*?\bsrc="([^"]+)"/gi;
   let m: RegExpExecArray | null;
   while ((m = mdRe.exec(text)) !== null) {

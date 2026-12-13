@@ -100,7 +100,7 @@ chromium-ブラウザはどのように選択されますか
 chromium-はどこにダウンロードされますか
 既知の問題
 markdown-pdfstyles-option
-change-logchangelogmd
+change-log
 license
 sponsor
 special-thanks

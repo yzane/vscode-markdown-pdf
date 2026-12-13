@@ -100,7 +100,7 @@ how-is-the-chromium-browser-selected
 where-is-chromium-downloaded
 known-issues
 markdown-pdfstyles-option
-change-logchangelogmd
+change-log
 license
 sponsor
 special-thanks

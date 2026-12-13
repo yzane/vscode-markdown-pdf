@@ -38,4 +38,23 @@ describe('guide-docs helpers', function () {
     const md = '```` ```plantuml ```` text\n\n## After\n';
     assert.deepStrictEqual(extractHeadingAnchors(md), ['after']);
   });
+
+  it('uses link text only when computing heading anchors', function () {
+    assert.deepStrictEqual(
+      extractHeadingAnchors('## [Change Log](CHANGELOG.md)\n## **Bold** and <b>tag</b>\n## Why?\n'),
+      ['change-log', 'bold-and-tag', 'why']
+    );
+  });
+
+  it('returns both the image and the outer link of a linked image', function () {
+    assert.deepStrictEqual(extractLinks('[![alt](img.png)](page.md#a)\n[t](x.md \'title\')\n'), [
+      { target: 'img.png', anchor: null },
+      { target: 'page.md', anchor: 'a' },
+      { target: 'x.md', anchor: null },
+    ]);
+  });
+
+  it('does not let an unmatched backtick swallow later paragraphs', function () {
+    assert.deepStrictEqual(extractLinks('a ` b\n\n[ok](x.md)\n\nc ` d\n'), [{ target: 'x.md', anchor: null }]);
+  });
 });
