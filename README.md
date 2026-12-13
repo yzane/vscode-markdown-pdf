@@ -469,7 +469,7 @@ To collect environment information for a bug report, run `Markdown PDF: Output D
   - If you set a directory with an `absolute path`, an error occurs if the directory does not exist
 
 #### `markdown-pdf.outputDirectoryRelativePathFile`
-  - If `markdown-pdf.outputDirectoryRelativePathFile` option is set to `true`, the relative path set with [markdown-pdf.outputDirectory](#markdown-pdfoutputDirectory) is interpreted as relative from the file
+  - If `markdown-pdf.outputDirectoryRelativePathFile` option is set to `true`, the relative path set with [markdown-pdf.outputDirectory](#markdown-pdfoutputdirectory) is interpreted as relative from the file
   - It can be used to avoid relative paths from folders and workspaces
   - boolean. Default: false
 

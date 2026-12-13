@@ -467,7 +467,7 @@ Markdown PDF は PDF/PNG/JPEG エクスポートに Chromium ベースのブラ�
   - `絶対パス`でディレクトリを設定した場合、ディレクトリが存在しなければエラーになります
 
 #### `markdown-pdf.outputDirectoryRelativePathFile`
-  - `markdown-pdf.outputDirectoryRelativePathFile` オプションが `true` に設定されている場合、[markdown-pdf.outputDirectory](#markdown-pdfoutputDirectory) で設定した相対パスは、ファイルからの相対パスとして解釈されます
+  - `markdown-pdf.outputDirectoryRelativePathFile` オプションが `true` に設定されている場合、[markdown-pdf.outputDirectory](#markdown-pdfoutputdirectory) で設定した相対パスは、ファイルからの相対パスとして解釈されます
   - フォルダやワークスペースからの相対パスを避けたい場合に使うことが出来ます
   - boolean. Default: false
 

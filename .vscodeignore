@@ -14,6 +14,7 @@ tsconfig.json
 docs/**
 work/**
 sample/**
+guide/**
 
 # images/ — VS Code extensions view fetches README images from GitHub (via
 # vsce's URL rewriting). Only icon.png (extension logo) is read from the vsix.
