@@ -10,8 +10,8 @@ The tests are split into unit tests for helper behavior, integration tests for V
 - `npm run test:unit` — unit tests only (`tsx --test`).
 - `npm run test:integration` — integration tests only (VS Code test harness; runs `npm run build` first).
 - `npm test` — `test:unit` followed by `test:integration`.
-- `npm run sample` — regenerate `sample/README.{pdf,html,png,jpeg}`.
-- `npm run update-readme-previews` — regenerate preview PNGs under `images/` referenced by the README.
+- `npm run sample` — regenerate `sample/features.{pdf,html,png,jpeg}`.
+- `npm run update-readme-previews` — regenerate the preview PNGs under `guide/images/` referenced by the user guide.
 
 ## Test Structure
 
@@ -27,8 +27,8 @@ The tests are split into unit tests for helper behavior, integration tests for V
 - `test/integration/extension.test.ts` drives the extension through the VS Code test harness, comparing generated markup, binaries, and error responses with trusted fixtures.
 - `test/integration/fixtures/` contains the Markdown inputs used by the integration suite.
 - `test/integration/expected/` stores the normalized HTML snapshots used for deterministic comparisons.
-- `test/sample/generate-sample.ts` runs under the VS Code test harness to export `README.md` into `sample/` as pdf/html/png/jpeg.
-- `test/sample/update-readme-previews.ts` runs under the VS Code test harness to regenerate the preview PNGs referenced from `README.md` under `images/`.
+- `test/sample/generate-sample.ts` runs under the VS Code test harness to export `guide/en/features.md` into `sample/` as pdf/html/png/jpeg.
+- `test/sample/update-readme-previews.ts` runs under the VS Code test harness to regenerate the preview PNGs under `guide/images/` referenced from the user guide; `test/sample/trim-png.ts` crops the surrounding whitespace off each image.
 
 ## Unit Tests
 
@@ -54,12 +54,12 @@ Error-handling tests run the commands against a non-Markdown file and an untitle
 
 ## Sample and Preview Generation
 
-Two helper tasks run on the same VS Code test harness as the integration suite. They are not part of `npm test` because they mutate tracked artifacts (`sample/`, `images/`).
+Two helper tasks run on the same VS Code test harness as the integration suite. They are not part of `npm test` because they mutate tracked artifacts (`sample/`, `guide/images/`).
 
-- `npm run sample` invokes `test/sample/generate-sample.ts`, which opens `README.md` in the test workspace and exports the full set of formats into `sample/` (`README.pdf`, `README.html`, `README.png`, `README.jpeg`). These are the artifacts linked from the "Sample files" section of the README.
-- `npm run update-readme-previews` invokes `test/sample/update-readme-previews.ts`, which extracts each preview source from the README (Mermaid block, PlantUML block, math block, checkbox sample, container sample, etc.), exports it as a standalone PNG under a transient `.tmp-readme-previews/` workspace, and writes the result into `images/` where the README references it. Use this whenever a feature section's preview asset needs to be refreshed.
+- `npm run sample` invokes `test/sample/generate-sample.ts`, which opens `guide/en/features.md` in the test workspace and exports the full set of formats into `sample/` (`features.pdf`, `features.html`, `features.png`, `features.jpeg`). These are the artifacts linked from the "Sample files" section of the features page in the user guide.
+- `npm run update-readme-previews` invokes `test/sample/update-readme-previews.ts`, which extracts each preview source from `guide/en/features.md` (Mermaid block, PlantUML block, math block, checkbox sample, container sample, etc.), exports it as a standalone PNG under a transient `.tmp-readme-previews/` workspace, trims the surrounding whitespace, and writes the result into `guide/images/` where the user guide references it. Use this whenever a feature section's preview asset needs to be refreshed.
 
-Both tasks require a working Chromium/Chrome executable (the same resolution path as the runtime extension) and run through the bundled `dist/` build, so a `npm run build` precedes them automatically via the `pretest:*` / `presample` npm scripts.
+Both tasks require a working Chromium/Chrome executable (the same resolution path as the runtime extension) and run through the bundled `dist/` build, so a `npm run build` precedes them automatically via the `presample` / `preupdate-readme-previews` npm scripts.
 
 ## Notes and Limitations
 

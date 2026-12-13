@@ -303,6 +303,19 @@ interface BuildStyleTagsOptions {
   resolveHrefFn: (href: string) => string;
 }
 
+/**
+ * Escapes a value for use inside a double- or single-quoted HTML attribute.
+ * The ampersand is replaced first so that the entities added here are not escaped again.
+ */
+export function escapeHtmlAttribute(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
 /** Builds the concatenated <style> and <link> tags for default, highlight, and user styles. */
 export function buildStyleTags(options: BuildStyleTagsOptions): string {
   let style = '';
@@ -317,7 +330,7 @@ export function buildStyleTags(options: BuildStyleTagsOptions): string {
     if (options.markdownStyles && Array.isArray(options.markdownStyles) && options.markdownStyles.length > 0) {
       for (let i = 0; i < options.markdownStyles.length; i++) {
         const markdownHref = options.resolveHrefFn(options.markdownStyles[i]);
-        style += '<link rel="stylesheet" href="' + markdownHref + '" type="text/css">';
+        style += '<link rel="stylesheet" href="' + escapeHtmlAttribute(markdownHref) + '" type="text/css">';
       }
     }
   }
@@ -344,7 +357,7 @@ export function buildStyleTags(options: BuildStyleTagsOptions): string {
   if (options.markdownPdfStyles && Array.isArray(options.markdownPdfStyles) && options.markdownPdfStyles.length > 0) {
     for (let i = 0; i < options.markdownPdfStyles.length; i++) {
       const markdownPdfHref = options.resolveHrefFn(options.markdownPdfStyles[i]);
-      style += '<link rel="stylesheet" href="' + markdownPdfHref + '" type="text/css">';
+      style += '<link rel="stylesheet" href="' + escapeHtmlAttribute(markdownPdfHref) + '" type="text/css">';
     }
   }
 
