@@ -110,6 +110,15 @@ describe('guide structure', function () {
     assert.deepStrictEqual(problems, []);
   });
 
+  it('documents every configuration key in options.md (en and ja)', function () {
+    const keys = Object.keys(require('../../package.json').contributes.configuration.properties);
+    for (const lang of ['en', 'ja'] as const) {
+      const text = fs.readFileSync(path.join(GUIDE_ROOT, lang, 'options.md'), 'utf-8');
+      const missing = keys.filter((k) => !text.includes(k));
+      assert.deepStrictEqual(missing, [], lang + ' options.md is missing keys');
+    }
+  });
+
   it('links each page to its counterpart in the other language', function () {
     const problems: string[] = [];
     for (const f of listGuideFiles('en')) {

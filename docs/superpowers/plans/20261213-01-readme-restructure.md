@@ -644,7 +644,16 @@ git commit -m "docs: record user guide conventions and release checks"
 (実装中に追記する)
 
 - Task 3 使い方の事実確認(コマンド名、自動変換の再起動、設定画面):
+  - コマンドの表示名(`package.json` の `contributes.commands`)は `Markdown PDF: Export (settings.json)` / `(pdf)` / `(html)` / `(png)` / `(jpeg)` / `(all: pdf, html, png, jpeg)` と `Markdown PDF: Output Diagnostics`。現行 README の `markdown-pdf: Export (...)`(小文字・ハイフン)は古い表記で、今の表示名と違う。`usage.md` は今の表示名で書いた。
+  - メニュー: `contributes.menus` の `editor/context` にあるのはエクスポートの6コマンドだけで、`Output Diagnostics` はコマンドパレット(`commandPalette`)にしか無い。`usage.md` にその旨を書いた。`Export (settings.json)` は `markdown-pdf.type` の形式(未設定なら pdf)で出力する(`src/utils.ts` の `resolveExportTypes`)。
+  - `convertOnSave`: `src/extension.ts` の `activate()` で1回だけ読み、真なら `onDidSaveTextDocument` を登録する。設定変更を監視する処理は無いので、反映には VS Code の再起動が要る(現行の記述どおり)。保存時は `markdownPdf('settings', true)` なので `markdown-pdf.type` の形式で出力される。
+  - 設定画面: VS Code の公式文書(code.visualstudio.com/docs/configure/settings)で、**File > Preferences > Settings**、`Ctrl+,`(macOS は `Cmd+,`)、`Preferences: Open User Settings (JSON)` / `Preferences: Open Workspace Settings (JSON)` を確認。現行 README の「Default Settings からコピーして settings.json に貼る」手順は古い設定画面のもので、今は設定エディタで `markdown-pdf` を検索する。日本語のメニュー名は VS Code 日本語言語パック(microsoft/vscode-loc の main.i18n.json)で「ファイル > 基本設定 > 設定」を確認。
+  - 文書に無かった設定キー: `markdown-pdf.StatusbarMessageTimeout`(number、既定 10000、`src/extension.ts` でステータスバーのメッセージ表示時間に使用)は現行 README に節が無く、設定キーの掲載テストが通らないため、`options.md`(英日)の Configuration options に節と一覧表の行を足した。
 - Task 3 Step 6 写し漏れの確認:
+  - 英語: `git show 617d2ff:README.md` の空でない行のうち `guide/en/*.md` に無い行は151行。内訳: バナーと冒頭の説明 6、目次 16、What's New 10、Breaking Changes 17、Change Log / License / Sponsor / Special thanks 17、話題ファイルの題に置き換えた節見出し(Features / Chromium / Usage / Options / FAQ)5、見出しの階層を変えた行 24(Features 13、FAQ 11)、リンクや画像パスを書き換えた行 28(Features 19、Chromium 2、Options 3(うち1行は Task 2 のアンカー修正)、FAQ 4)、Usage と Extension Settings を書き直した行 28。それ以外は無し。
+  - 日本語: `README.ja.md` と `guide/ja/*.md` で150行。内訳: バナーと冒頭の説明 5、目次 16、What's New 10、仕様変更 17、Change Log / License / Sponsor / Special thanks 17、節見出し(機能 / Chromium / 使い方 / オプション / FAQ)5、見出しの階層 24、リンクや画像パス 28、使い方と拡張機能 設定 28。それ以外は無し。
+  - 区切り用の `<div class="page"/>`(英日とも3行)は写していない。`styling.md` の改ページの説明のコードブロックに同じ文字列があるため、行の比較では残りに出ない。
+  - `usage.md` に全コマンド名(7つ)と `convertOnSave` / `convertOnSaveExclude` / `markdown-pdf.type` が出ていることを目で確認した。
 - Task 4 プレビュー生成の実行:
 - Task 5b 撮影の内容と方法(自動 / ユーザー):
 - Task 6 R2 / R3 とコードの照合:

@@ -100,7 +100,7 @@ Markdown
 
 Preview
 
-![checkbox](images/checkbox.png)
+![checkbox](guide/images/checkbox.png)
 
 #### Heading IDs
 
@@ -144,7 +144,7 @@ Markdown
 
 Preview
 
-![container](images/container.png)
+![container](guide/images/container.png)
 
 See also: [markdown-pdf.styles](#markdown-pdfstyles)
 
@@ -215,7 +215,7 @@ Alice -[#0000FF]->Bob : ok
 
 Preview (either form produces the same image)
 
-![PlantUML](images/PlantUML.png)
+![PlantUML](guide/images/PlantUML.png)
 
 See also: [markdown-pdf.plantumlServer](#markdown-pdfplantumlserver)
 
@@ -238,7 +238,7 @@ stateDiagram
 
 Preview
 
-![mermaid](images/mermaid.png)
+![mermaid](guide/images/mermaid.png)
 
 #### Math
 
@@ -276,7 +276,7 @@ x - y &= 4
 
 Preview
 
-![math](images/math.png)
+![math](guide/images/math.png)
 
 See also:
 
@@ -322,7 +322,7 @@ Markdown PDF は PDF/PNG/JPEG エクスポートに Chromium ベースのブラ�
 
 不具合報告用の環境情報を収集するには `Markdown PDF: Output Diagnostics` を実行します。FAQ の [エクスポート失敗時のトラブルシューティング方法は？](#how-do-i-troubleshoot-a-failed-export) を参照してください。
 
-![usage1](images/usage1.gif)
+![usage1](guide/images/usage1.gif)
 
 ### メニュー
 
@@ -335,7 +335,7 @@ Markdown PDF は PDF/PNG/JPEG エクスポートに Chromium ベースのブラ�
    * `markdown-pdf: Export (jpeg)`
    * `markdown-pdf: Export (all: pdf, html, png, jpeg)`
 
-![usage2](images/usage2.gif)
+![usage2](guide/images/usage2.gif)
 
 ### 自動変換
 
@@ -353,7 +353,7 @@ Markdown PDF は PDF/PNG/JPEG エクスポートに Chromium ベースのブラ�
 1. `markdown-pdf.*` の設定をコピーします
 1. **settings.json** に貼り付け、値を変更します
 
-![demo](images/settings.gif)
+![demo](guide/images/settings.gif)
 
 ## オプション
 

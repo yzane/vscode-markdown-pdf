@@ -1,3 +1,69 @@
 # Troubleshooting
 
 [日本語](../ja/troubleshooting.md)
+
+<a id="why-is-my-raw-html-being-escaped-or-removed"></a>
+
+## Why is my raw HTML being escaped or removed?
+
+Earlier versions of this extension passed all raw HTML in Markdown through to the renderer without validation. Tags such as `<script>` and `<iframe>` could therefore execute during preview or PDF rendering, creating XSS-like risk when opening untrusted Markdown files ([#411](https://github.com/yzane/vscode-markdown-pdf/issues/411)).
+
+Starting with 2.1.0, raw HTML inside the Markdown body is sanitized by default per the [GFM Disallowed Raw HTML extension](https://github.github.com/gfm/#disallowed-raw-html-extension-). Behavior is controlled by `markdown-pdf.sanitize`:
+
+| Mode | Behavior |
+| --- | --- |
+| `"gfm"` (default) | Strip GFM's disallowed tags and dangerous attributes. Recommended when opening Markdown files authored by others. |
+| `"gfm-allow-style"` | Same as `"gfm"` but keeps `<style>` so you can embed CSS directly in a Markdown file to produce a self-contained PDF. **Use only with content you trust** — even without `<script>`, CSS can issue requests to attacker-controlled URLs via `url(...)` / `@import` / `@font-face` and leak information (known as CSS exfiltration). |
+| `"none"` | Disable sanitization. Legacy behavior. Not recommended. |
+
+**What `"gfm"` removes**
+
+Disallowed tags:
+`<title>`, `<textarea>`, `<style>`, `<xmp>`, `<iframe>`, `<noembed>`, `<noframes>`, `<script>`, `<plaintext>`
+
+Starting with 2.2.0, block-level `<style>` / `<script>` / `<iframe>` elements are removed together with their content, so CSS or JavaScript source no longer appears as literal text in the output. All other cases — the remaining disallowed tags, and inline occurrences of any disallowed tag — have their opening `<` escaped to `&lt;` (content preserved as visible text). In 2.1.0, everything was escaped.
+
+Attributes:
+- `on*` event handlers (`onclick`, `onload`, …)
+- `href` / `src` whose value starts with `javascript:`
+
+**Sanitize notification**
+
+Starting with 2.2.0, when elements are removed or attributes are stripped during an export, a notification summarizes what was neutralized: a toast with a "Show Details" button on manual export, or an entry in the "Markdown PDF" output channel on [Auto convert](usage.md#auto-convert).
+
+**Migrating from inline `<style>`**
+
+If you used to customize PDF layout by writing `<style>` directly inside a Markdown file, move that CSS into a `.css` file and reference it via `markdown-pdf.styles`. External stylesheets are loaded from your VS Code settings, not from the Markdown body, so they are not affected by sanitization.
+
+Caveats for external CSS:
+
+- CSS can still make outbound network requests through `@import url(...)`, `background: url(...)`, attribute selectors with `url(...)`, etc. Only reference stylesheet files you trust.
+- When `markdown-pdf.stylesRelativePathFile` is `true`, the stylesheet path is resolved relative to the opened Markdown file. Be cautious about opening Markdown from untrusted locations that may ship a malicious sibling `.css`.
+
+**Sanitization scope**
+
+Sanitized:
+- Raw HTML written inside the Markdown body (rendered via markdown-it's `html_block` / `html_inline`)
+- Content pulled in by the Include feature (`:[label](path.md)`) — it goes through the same renderer
+
+Not sanitized:
+- External CSS loaded via `markdown-pdf.styles` (by design — user-configured trust boundary)
+- The extension's built-in stylesheets and HTML template
+- HTML emitted by the extension itself (mermaid, highlight.js, emoji, PlantUML)
+
+<a id="how-do-i-troubleshoot-a-failed-export"></a>
+
+## How do I troubleshoot a failed export?
+
+Starting with 2.2.0, the extension writes detailed logs to the **Markdown PDF** output channel. Open it via **View** > **Output** and select **Markdown PDF** in the dropdown.
+
+- When an export fails, the error toast describes what failed and, for common causes (Chromium launch failure, locked output file, permission denied, disk full, invalid output directory), adds a one-line hint. The **Show Details** button opens the log with the full context, error message, and stack trace.
+- Every export logs an environment snapshot and conversion context block at the start, so the log alone is usually enough to see what happened.
+- Run `Markdown PDF: Output Diagnostics` from the Command Palette to print environment and configuration diagnostics: extension version, VS Code / OS information, the Chromium path and how it was selected, and relevant settings. Home directory paths are masked.
+
+When filing an issue, please attach the output of `Markdown PDF: Output Diagnostics` and the log shown by **Show Details**.
+
+## Known Issues
+
+### `markdown-pdf.styles` option
+* Online CSS (https://xxx/xxx.css) is applied correctly for JPG and PNG, but problems occur with PDF. [#67](https://github.com/yzane/vscode-markdown-pdf/issues/67)

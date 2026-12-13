@@ -102,7 +102,7 @@ Markdown
 
 Preview
 
-![checkbox](images/checkbox.png)
+![checkbox](guide/images/checkbox.png)
 
 #### Heading IDs
 
@@ -146,7 +146,7 @@ Settings
 
 Preview
 
-![container](images/container.png)
+![container](guide/images/container.png)
 
 See also: [markdown-pdf.styles](#markdown-pdfstyles).
 
@@ -217,7 +217,7 @@ Alice -[#0000FF]->Bob : ok
 
 Preview (either form produces the same image)
 
-![PlantUML](images/PlantUML.png)
+![PlantUML](guide/images/PlantUML.png)
 
 See also: [markdown-pdf.plantumlServer](#markdown-pdfplantumlserver).
 
@@ -240,7 +240,7 @@ stateDiagram
 
 Preview
 
-![mermaid](images/mermaid.png)
+![mermaid](guide/images/mermaid.png)
 
 #### Math
 
@@ -278,7 +278,7 @@ x - y &= 4
 
 Preview
 
-![math](images/math.png)
+![math](guide/images/math.png)
 
 See also:
 
@@ -324,7 +324,7 @@ If you are behind a proxy, set the `http.proxy` option in settings.json and rest
 
 To collect environment information for a bug report, run `Markdown PDF: Output Diagnostics`. See [How do I troubleshoot a failed export?](#how-do-i-troubleshoot-a-failed-export) in the FAQ.
 
-![usage1](images/usage1.gif)
+![usage1](guide/images/usage1.gif)
 
 ### Menu
 
@@ -337,7 +337,7 @@ To collect environment information for a bug report, run `Markdown PDF: Output D
    * `markdown-pdf: Export (jpeg)`
    * `markdown-pdf: Export (all: pdf, html, png, jpeg)`
 
-![usage2](images/usage2.gif)
+![usage2](guide/images/usage2.gif)
 
 ### Auto convert
 
@@ -355,7 +355,7 @@ To collect environment information for a bug report, run `Markdown PDF: Output D
 1. Copy `markdown-pdf.*` settings
 1. Paste to the **settings.json**, and change the value
 
-![demo](images/settings.gif)
+![demo](guide/images/settings.gif)
 
 ## Options
 
