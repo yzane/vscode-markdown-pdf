@@ -9,3 +9,6 @@ styling.md#css-recipes
 usage.md#usage-tips
 troubleshooting.md#raw-html-tips
 features.md#mermaid-version
+chromium.md#proxy
+troubleshooting.md#fonts
+troubleshooting.md#pdf-viewers

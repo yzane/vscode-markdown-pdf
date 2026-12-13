@@ -87,7 +87,25 @@ PDF から `file:` のリンクを開けるかどうかは、PDF ビューアに
 
 issue を発行する際は、`Markdown PDF: Output Diagnostics` の出力と **Show Details** で表示されるログを添付してください。
 
-## 既知の問題
+<a id="fonts"></a>
 
-### `markdown-pdf.styles` option
-* オンラインCSS (https://xxx/xxx.css) は JPG と PNG では正しく適用されますが、PDF では問題が発生します [#67](https://github.com/yzane/vscode-markdown-pdf/issues/67)
+## フォント
+
+**Linux で CJK の文字が四角(豆腐)になる**: PDF には、エクスポートするマシンに入っているフォントが使われます。日本語・中国語・韓国語の文字が四角で表示される場合は、そのマシンに CJK フォント(Debian や Ubuntu なら `fonts-noto-cjk` など)を入れて、もう一度エクスポートしてください。
+
+**macOS のプレビューや Pages でコピーした文字が逆順になる**: 一部の可変フォントで起こる現象で、Chrome 自身の「PDF に保存」でも同じように起こります。既定のスタイルシートが使う macOS のシステムフォントも影響を受けるようです。スタイルシート([markdown-pdf.styles](options.md#markdown-pdfstyles))で可変でないフォントを指定するか、ほかの PDF ビューアからコピーしてください。
+
+```css
+body {
+  font-family: Arial, Helvetica, sans-serif;
+}
+```
+
+<a id="pdf-viewers"></a>
+
+## PDF ビューアでのリンクと注釈
+
+PDF のリンクをクリックできるか、PDF に注釈(コメント)を付けられるかは、PDF ビューアによります。Markdown PDF はリンクを標準的な PDF のリンク注釈として書き込み、PDF に制限は一切かけていません。
+
+- あるビューアではリンクが効き、別のビューア(Kindle アプリなど)では効かない場合、そのビューアがリンクに対応していません。別のビューアで開いてください。
+- ビューアが注釈を許可しない(「Commenting: Not Allowed」などと表示される)場合(古い Adobe Reader で起こります)は、現行の Adobe Acrobat Reader か、注釈に対応したほかの PDF ビューアを使ってください。

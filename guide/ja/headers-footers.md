@@ -74,7 +74,7 @@ Chromium は PDF のヘッダーとフッターを本文とは別に描画する
 ```json
 {
   "markdown-pdf.displayHeaderFooter": true,
-  "markdown-pdf.headerTemplate": "<div style='width: 100%; margin: 0 1cm; padding-bottom: 2px; border-bottom: 1px solid #000;'><img src='data:image/png;base64,BASE64_PNG_DATA' alt='Logo' style='height: 16px'></div>"
+  "markdown-pdf.headerTemplate": "<div style='margin: 0 1cm; width: calc(100% - 2cm); padding-bottom: 2px; border-bottom: 1px solid #000;'><img src='data:image/png;base64,BASE64_PNG_DATA' alt='Logo' style='height: 16px'></div>"
 }
 ```
 

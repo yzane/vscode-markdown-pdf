@@ -10,7 +10,7 @@ Markdown PDF は PDF/PNG/JPEG エクスポートに Chromium ベースのブラ�
 
 詳細は下記の [How is the Chromium browser selected?](#how-is-the-chromium-browser-selected) および [Where is Chromium downloaded?](#where-is-chromium-downloaded) を参照してください。
 
-プロキシ経由で接続している場合は、settings.json に `http.proxy` オプションを設定し、Visual Studio Code を再起動してください。
+プロキシ経由で接続している場合は、settings.json に `http.proxy` オプションを設定し、Visual Studio Code を再起動してください。証明書のエラーやその他の回避策は[プロキシ配下での利用](#proxy)を参照してください。
 
 <a id="how-is-the-chromium-browser-selected"></a>
 
@@ -76,3 +76,18 @@ API に到達できない場合は、以下の順にフォールバックしま�
 **自動ダウンロードの無効化**
 
 [markdown-pdf.chromium.autoDownload](options.md#markdown-pdfchromiumautodownload) を `false` に設定すると、自動ダウンロードを完全にスキップします。その場合、Markdown PDF は [markdown-pdf.executablePath](options.md#markdown-pdfexecutablepath) または インストール済みの Google Chrome / Microsoft Edge / Chromium のみに依存し、どれも見つからないとエクスポートはエラーになります。
+
+<a id="proxy"></a>
+
+## プロキシ配下での利用
+
+Chromium のダウンロードは、環境変数 `HTTPS_PROXY`、`HTTP_PROXY`、`NO_PROXY` に従います。VS Code で `http.proxy` を設定していると、Markdown PDF はダウンロードの前にその値を `HTTPS_PROXY` と `HTTP_PROXY` にコピーします。`http.proxy` を設定して VS Code を再起動してください。
+
+**証明書のエラー**: プロキシが HTTPS の証明書を独自のものに差し替える環境では、`http.proxy` を設定してもダウンロードに失敗することがあります。VS Code を起動する環境(ユーザー環境変数など)で、環境変数 `NODE_EXTRA_CA_CERTS` にプロキシの CA 証明書のパスを設定し、VS Code を起動し直してください。この環境変数は Markdown PDF からは設定できません。
+
+**ダウンロードを使わない**: それでもダウンロードに失敗する場合は、手元にあるブラウザを使います。
+
+- Google Chrome か Microsoft Edge をインストールします。[標準の場所](#how-is-the-chromium-browser-selected)にあれば Markdown PDF が自動で見つけ、ダウンロードは行いません。
+- または、[markdown-pdf.executablePath](options.md#markdown-pdfexecutablepath) に Chromium ベースのブラウザのパスを指定します。
+
+あわせて [markdown-pdf.chromium.autoDownload](options.md#markdown-pdfchromiumautodownload) を `false` にすると、Markdown PDF はダウンロードを試みなくなります。

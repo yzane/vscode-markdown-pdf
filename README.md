@@ -207,7 +207,7 @@ The details that used to be in this README are now in the user guide:
 - [Styling](guide/en/styling.md): CSS, page breaks, emoji size
 - [Headers and Footers](guide/en/headers-footers.md): PDF header and footer templates
 - [Chromium](guide/en/chromium.md): how the browser is chosen and downloaded
-- [Troubleshooting](guide/en/troubleshooting.md): failed exports, raw HTML, known issues
+- [Troubleshooting](guide/en/troubleshooting.md): failed exports, raw HTML, fonts, PDF viewers
 - [Migration](guide/en/migration.md): changes when upgrading to v2.x
 
 ## [Change Log](CHANGELOG.md)

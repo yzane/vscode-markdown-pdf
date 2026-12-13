@@ -8,5 +8,5 @@
 - [Migration](migration.md): changes when upgrading to v2.x
 - [Options](options.md): all settings
 - [Styling](styling.md): CSS, page breaks, recipes
-- [Troubleshooting](troubleshooting.md): failed exports, raw HTML, fonts
+- [Troubleshooting](troubleshooting.md): failed exports, raw HTML, fonts, PDF viewers
 - [Usage](usage.md): commands, auto convert, tips

@@ -10,7 +10,7 @@ Markdown PDF uses a Chromium-based browser for PDF/PNG/JPEG export. It tries the
 
 See [How is the Chromium browser selected?](#how-is-the-chromium-browser-selected) and [Where is Chromium downloaded?](#where-is-chromium-downloaded) below for details.
 
-If you are behind a proxy, set the `http.proxy` option in settings.json and restart Visual Studio Code.
+If you are behind a proxy, set the `http.proxy` option in settings.json and restart Visual Studio Code. See [Behind a proxy](#proxy) for certificate errors and other workarounds.
 
 <a id="how-is-the-chromium-browser-selected"></a>
 
@@ -76,3 +76,18 @@ If the API is unreachable, it falls back in this order:
 **Disabling the auto-download**
 
 Set [markdown-pdf.chromium.autoDownload](options.md#markdown-pdfchromiumautodownload) to `false` to skip the download entirely. Markdown PDF will then rely only on [markdown-pdf.executablePath](options.md#markdown-pdfexecutablepath) or an installed Google Chrome / Microsoft Edge / Chromium, and export will fail with an error if none is available.
+
+<a id="proxy"></a>
+
+## Behind a proxy
+
+The Chromium download uses the `HTTPS_PROXY`, `HTTP_PROXY` and `NO_PROXY` environment variables. If `http.proxy` is set in VS Code, Markdown PDF copies it to `HTTPS_PROXY` and `HTTP_PROXY` before the download, so set `http.proxy` and restart VS Code.
+
+**Certificate errors.** If your proxy replaces HTTPS certificates with its own, the download can fail even with `http.proxy` set. Set the `NODE_EXTRA_CA_CERTS` environment variable to the path of the proxy's CA certificate in the environment that VS Code is started from (for example, your user environment variables), then start VS Code again. Markdown PDF cannot set this variable for you.
+
+**Skip the download.** If the download still fails, use a browser that is already on your machine:
+
+- Install Google Chrome or Microsoft Edge. Markdown PDF finds them in the [standard locations](#how-is-the-chromium-browser-selected) and then does not download anything.
+- Or set [markdown-pdf.executablePath](options.md#markdown-pdfexecutablepath) to the path of a Chromium-based browser.
+
+Also set [markdown-pdf.chromium.autoDownload](options.md#markdown-pdfchromiumautodownload) to `false` so that Markdown PDF does not try the download again.

@@ -230,7 +230,8 @@ input[type="checkbox"]:checked {
 To hide the list bullets of task list items only:
 
 ```css
-li:has(> input[type="checkbox"]) {
+li:has(> input[type="checkbox"]),
+li:has(> p > input[type="checkbox"]) {
   list-style: none;
 }
 ```

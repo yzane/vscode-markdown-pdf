@@ -207,7 +207,7 @@ Markdown PDF は PDF、PNG、JPEG への変換に Chromium ベースのブラウ
 - [スタイル](guide/ja/styling.md): CSS、改ページ、絵文字のサイズ
 - [ヘッダーとフッター](guide/ja/headers-footers.md): PDF のヘッダーとフッターのテンプレート
 - [Chromium](guide/ja/chromium.md): ブラウザの選ばれ方とダウンロード
-- [トラブルシューティング](guide/ja/troubleshooting.md): 変換の失敗、Raw HTML、既知の問題
+- [トラブルシューティング](guide/ja/troubleshooting.md): 変換の失敗、Raw HTML、フォント、PDF ビューア
 - [移行](guide/ja/migration.md): v2.x へのアップグレードでの変更点
 
 ## [Change Log](CHANGELOG.md)

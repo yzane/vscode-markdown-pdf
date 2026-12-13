@@ -87,7 +87,25 @@ Starting with 2.2.0, the extension writes detailed logs to the **Markdown PDF** 
 
 When filing an issue, please attach the output of `Markdown PDF: Output Diagnostics` and the log shown by **Show Details**.
 
-## Known Issues
+<a id="fonts"></a>
 
-### `markdown-pdf.styles` option
-* Online CSS (https://xxx/xxx.css) is applied correctly for JPG and PNG, but problems occur with PDF. [#67](https://github.com/yzane/vscode-markdown-pdf/issues/67)
+## Fonts
+
+**CJK characters show as boxes on Linux.** The PDF uses the fonts installed on the machine that exports it. If Chinese, Japanese or Korean characters show as boxes, install a CJK font on that machine (for example, `fonts-noto-cjk` on Debian or Ubuntu) and export again.
+
+**Copied text comes out in reverse order in macOS Preview or Pages.** This happens with some variable fonts, and Chrome's own "Save as PDF" has the same problem. The default stylesheet uses the macOS system font, which seems to be affected. Specify a non-variable font in your stylesheet ([markdown-pdf.styles](options.md#markdown-pdfstyles)), or copy the text from another PDF viewer:
+
+```css
+body {
+  font-family: Arial, Helvetica, sans-serif;
+}
+```
+
+<a id="pdf-viewers"></a>
+
+## Links and comments in PDF viewers
+
+Whether links in the PDF can be clicked, and whether you can add comments to it, depends on the PDF viewer. Markdown PDF writes links as standard PDF link annotations and does not restrict the PDF in any way.
+
+- If links work in one viewer but not in another (for example, the Kindle app), that viewer does not support them. Open the PDF in another viewer.
+- If a viewer reports "Commenting: Not Allowed" (older Adobe Reader versions do this), use a current Adobe Acrobat Reader or another PDF viewer that supports comments.

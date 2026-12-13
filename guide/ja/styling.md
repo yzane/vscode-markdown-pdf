@@ -230,7 +230,8 @@ input[type="checkbox"]:checked {
 タスクリストの項目だけ、リストの行頭記号を消すには、次のようにします。
 
 ```css
-li:has(> input[type="checkbox"]) {
+li:has(> input[type="checkbox"]),
+li:has(> p > input[type="checkbox"]) {
   list-style: none;
 }
 ```
