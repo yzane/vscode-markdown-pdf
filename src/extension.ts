@@ -743,9 +743,10 @@ function readStyles(uri: vscode.Uri, htmlBody: string | undefined): string | und
 
 /*
  * Resolves a stylesheet href from the settings via utils.resolveHref().
- * URLs (http/https/data) are kept as written. Absolute paths and paths
- * starting with ~ are used as they are; relative paths are resolved against
- * the workspace folder or the Markdown file.
+ * URLs (http/https/data) are kept as written. Local paths become file://
+ * URLs: absolute paths and paths starting with ~ point to that location,
+ * relative paths are resolved against the workspace folder or the Markdown
+ * file.
  *
  * Originally based on fixHref() in VS Code's Markdown preview:
  * https://github.com/Microsoft/vscode/blob/0c47c04e85bc604288a288422f0a7db69302a323/extensions/markdown-language-features/src/features/previewContentProvider.ts#L95
