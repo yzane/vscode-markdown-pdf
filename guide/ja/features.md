@@ -231,9 +231,9 @@ See also:
 
 ## Sample files
 
-プロジェクトの [README](../../README.md) を各形式に変換したサンプル:
+このページの英語版を各形式に変換したものです。
 
-- [pdf](../../sample/README.pdf)
-- [html](../../sample/README.html)
-- [png](../../sample/README.png)
-- [jpeg](../../sample/README.jpeg)
+- [pdf](../../sample/features.pdf)
+- [html](../../sample/features.html)
+- [png](../../sample/features.png)
+- [jpeg](../../sample/features.jpeg)

@@ -231,9 +231,9 @@ See also:
 
 ## Sample files
 
-The project [README](../../README.md) converted to each output format:
+This page converted to each output format:
 
-- [pdf](../../sample/README.pdf)
-- [html](../../sample/README.html)
-- [png](../../sample/README.png)
-- [jpeg](../../sample/README.jpeg)
+- [pdf](../../sample/features.pdf)
+- [html](../../sample/features.html)
+- [png](../../sample/features.png)
+- [jpeg](../../sample/features.jpeg)
