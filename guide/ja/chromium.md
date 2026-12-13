@@ -75,7 +75,7 @@ API に到達できない場合は、以下の順にフォールバックしま�
 
 **自動ダウンロードの無効化**
 
-[markdown-pdf.chromium.autoDownload](options.md#markdown-pdfchromiumautodownload) を `false` に設定すると、自動ダウンロードを完全にスキップします。その場合、Markdown PDF は [markdown-pdf.executablePath](options.md#markdown-pdfexecutablepath) または インストール済みの Google Chrome / Microsoft Edge / Chromium のみに依存し、どれも見つからないとエクスポートはエラーになります。
+[markdown-pdf.chromium.autoDownload](options.md#markdown-pdfchromiumautodownload) を `false` に設定すると、自動ダウンロードを完全にスキップします。その場合、Markdown PDF は [markdown-pdf.executablePath](options.md#markdown-pdfexecutablepath)、インストール済みの Google Chrome / Microsoft Edge / Chromium、または以前にダウンロード済みでキャッシュに残っている Chromium のみを使い、どれも見つからないとエクスポートはエラーになります。
 
 <a id="proxy"></a>
 

@@ -93,7 +93,7 @@ When filing an issue, please attach the output of `Markdown PDF: Output Diagnost
 
 **CJK characters show as boxes on Linux.** The PDF uses the fonts installed on the machine that exports it. If Chinese, Japanese or Korean characters show as boxes, install a CJK font on that machine (for example, `fonts-noto-cjk` on Debian or Ubuntu) and export again.
 
-**Copied text comes out in reverse order in macOS Preview or Pages.** This happens with some variable fonts, and Chrome's own "Save as PDF" has the same problem. The default stylesheet uses the macOS system font, which seems to be affected. Specify a non-variable font in your stylesheet ([markdown-pdf.styles](options.md#markdown-pdfstyles)), or copy the text from another PDF viewer:
+**Copied text comes out in reverse order in macOS Preview or Pages.** This happens with some variable fonts, and the same problem has been reported with Chrome's own "Save as PDF". The default stylesheet uses the macOS system font, which seems to be affected. Specify a non-variable font in your stylesheet ([markdown-pdf.styles](options.md#markdown-pdfstyles)), or copy the text from another PDF viewer:
 
 ```css
 body {
@@ -107,5 +107,5 @@ body {
 
 Whether links in the PDF can be clicked, and whether you can add comments to it, depends on the PDF viewer. Markdown PDF writes links as standard PDF link annotations and does not restrict the PDF in any way.
 
-- If links work in one viewer but not in another (for example, the Kindle app), that viewer does not support them. Open the PDF in another viewer.
-- If a viewer reports "Commenting: Not Allowed" (older Adobe Reader versions do this), use a current Adobe Acrobat Reader or another PDF viewer that supports comments.
+- If links work in one viewer but not in another, that viewer may not support them (some viewers, for example the Kindle app, do not support links). Open the PDF in another viewer.
+- If a viewer reports "Commenting: Not Allowed" (some older Adobe Reader versions have been reported to do this), use a current Adobe Acrobat Reader or another PDF viewer that supports comments.

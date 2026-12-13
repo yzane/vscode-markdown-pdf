@@ -75,7 +75,7 @@ If the API is unreachable, it falls back in this order:
 
 **Disabling the auto-download**
 
-Set [markdown-pdf.chromium.autoDownload](options.md#markdown-pdfchromiumautodownload) to `false` to skip the download entirely. Markdown PDF will then rely only on [markdown-pdf.executablePath](options.md#markdown-pdfexecutablepath) or an installed Google Chrome / Microsoft Edge / Chromium, and export will fail with an error if none is available.
+Set [markdown-pdf.chromium.autoDownload](options.md#markdown-pdfchromiumautodownload) to `false` to skip the download entirely. Markdown PDF will then use only [markdown-pdf.executablePath](options.md#markdown-pdfexecutablepath), an installed Google Chrome / Microsoft Edge / Chromium, or a Chromium that was already downloaded earlier and is still in the cache, and export will fail with an error if none is available.
 
 <a id="proxy"></a>
 
