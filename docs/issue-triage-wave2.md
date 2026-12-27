@@ -26,11 +26,13 @@
 
 ## 対応進捗
 
-> 対応を実行したらチェックを入れ、末尾に完了日を追記する(例: `…(2026-08-08 クローズ確認済み)`)。**実行フェーズ順**(全208件)。次の対象は、現在のフェーズの詳細表を上から確認したときの最初の未チェック項目とする。返信文面は各セクションのドラフトを使用し、投稿は生 Markdown で行う。E-1〜E-6 の44件はバックログとして open のまま維持するため対応不要。E-7 の3件のみ「返信のみ・クローズしない」のアクションあり(フェーズ5)。
+> 対応を実行したらチェックを入れ、末尾に完了日を追記する(例: `…(2026-08-08 クローズ確認済み)`)。**実行フェーズ順**(全208件)。次の対象は、現在のフェーズの詳細表を上から確認したときの最初の未チェック項目とする。返信文面は各セクションのドラフトを使用し、投稿は生 Markdown で行う。E-1〜E-6 は原則バックログとして open のまま維持するため対応不要(#408 は2026-12-27 に #226 への重複クローズ対象へ変更)。E-7 の3件に個別アクションあり(フェーズ5。#135 は2026-12-27 に検証結果を踏まえてクローズへ変更)。
 
 ### 1件ごとの確認・実行手順(別セッションでも必須)
 
 Issue は一括処理せず、現在のフェーズの詳細表で先頭にある未チェック項目から **必ず1件ずつ** 次の手順で対応する。
+
+**2026-12-27 方針:** 今回のトリアージでクローズしない Issue は返信せず open のまま維持する。修正・検討対象は残課題として明記し、方針確定後に進捗だけチェックする。GitHub への投稿は最終返信文面と操作の明示的な承認後に限る。
 
 処理順は Issue 番号の昇順ではない。各セクションの詳細表を上から行単位でたどり、同じ行に複数の Issue がある場合は記載された左から右の順に連続して確認する。これにより、同じ原因・機能・返信方針の Issue をまとめて続ける。進捗チェックリストとコピー用一覧もこの順序に合わせ、記載が食い違う場合は詳細表の行順を優先する。
 
@@ -152,12 +154,12 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 - [ ] [#171](https://github.com/yzane/vscode-markdown-pdf/issues/171) — ヘッダ/フッタのリンク(共通テンプレ+{SPECIFIC}) **【README待ち: R5】**
 - [ ] [#191](https://github.com/yzane/vscode-markdown-pdf/issues/191) — ヘッダ/フッタの画像(共通テンプレ+{SPECIFIC}) **【README待ち: R5】**
 - [ ] [#208](https://github.com/yzane/vscode-markdown-pdf/issues/208) — ヘッダ/フッタのレイアウト(共通テンプレ+{SPECIFIC}) **【README待ち: R5】**
-- [ ] [#324](https://github.com/yzane/vscode-markdown-pdf/issues/324) — 個別返信あり(以下8件とも。2026-12-12 に全文化)
-- [ ] [#152](https://github.com/yzane/vscode-markdown-pdf/issues/152)
-- [ ] [#335](https://github.com/yzane/vscode-markdown-pdf/issues/335)
-- [ ] [#344](https://github.com/yzane/vscode-markdown-pdf/issues/344)
-- [ ] [#439](https://github.com/yzane/vscode-markdown-pdf/issues/439)
-- [ ] [#116](https://github.com/yzane/vscode-markdown-pdf/issues/116)
+- [x] [#324](https://github.com/yzane/vscode-markdown-pdf/issues/324) — 個別返信あり(以下8件とも。2026-12-12 に全文化)(2026-12-13 #100 の重複としてクローズ確認済み)
+- [x] [#152](https://github.com/yzane/vscode-markdown-pdf/issues/152)(2026-12-13 クローズ確認済み)
+- [x] [#335](https://github.com/yzane/vscode-markdown-pdf/issues/335)(2026-12-13 クローズ確認済み)
+- [x] [#344](https://github.com/yzane/vscode-markdown-pdf/issues/344)(2026-12-13 クローズ確認済み)
+- [x] [#439](https://github.com/yzane/vscode-markdown-pdf/issues/439)(2026-12-13 クローズ確認済み)
+- [x] [#116](https://github.com/yzane/vscode-markdown-pdf/issues/116)(2026-12-13 クローズ確認済み)
 - [ ] [#273](https://github.com/yzane/vscode-markdown-pdf/issues/273) **【README待ち: R10】**
 - [ ] [#430](https://github.com/yzane/vscode-markdown-pdf/issues/430) **【README待ち: R6】**
 - [ ] [#93](https://github.com/yzane/vscode-markdown-pdf/issues/93) — 2026-12-13 に D から移動。**【実機確認済み 2026-12-13】** 生 HTML リンクの回避策が PDF リンク注釈になることを確認。専用返信案あり **【README待ち: R9】**
@@ -166,9 +168,9 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 
 - [ ] [#96](https://github.com/yzane/vscode-markdown-pdf/issues/96) **【README待ち: R8】**
 - [ ] [#98](https://github.com/yzane/vscode-markdown-pdf/issues/98) **【README待ち: R8】**
-- [ ] [#130](https://github.com/yzane/vscode-markdown-pdf/issues/130)
-- [ ] [#201](https://github.com/yzane/vscode-markdown-pdf/issues/201)
-- [ ] [#309](https://github.com/yzane/vscode-markdown-pdf/issues/309)
+- [x] [#130](https://github.com/yzane/vscode-markdown-pdf/issues/130)(2026-12-13 クローズ確認済み)
+- [x] [#201](https://github.com/yzane/vscode-markdown-pdf/issues/201)(2026-12-13 クローズ確認済み)
+- [x] [#309](https://github.com/yzane/vscode-markdown-pdf/issues/309)(2026-12-13 クローズ確認済み)
 - [ ] [#91](https://github.com/yzane/vscode-markdown-pdf/issues/91) **【README待ち: R8】**
 - [ ] [#300](https://github.com/yzane/vscode-markdown-pdf/issues/300) **【README待ち: R7】**
 - [ ] [#297](https://github.com/yzane/vscode-markdown-pdf/issues/297) **【README待ち: R7/R9】**
@@ -176,8 +178,8 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 - [ ] [#102](https://github.com/yzane/vscode-markdown-pdf/issues/102) **【README待ち: R7】**
 - [ ] [#132](https://github.com/yzane/vscode-markdown-pdf/issues/132) **【README待ち: R7】**
 - [ ] [#133](https://github.com/yzane/vscode-markdown-pdf/issues/133) **【README待ち: R3】**
-- [ ] [#316](https://github.com/yzane/vscode-markdown-pdf/issues/316)
-- [ ] [#240](https://github.com/yzane/vscode-markdown-pdf/issues/240)
+- [x] [#316](https://github.com/yzane/vscode-markdown-pdf/issues/316)(2026-12-13 クローズ確認済み)
+- [x] [#240](https://github.com/yzane/vscode-markdown-pdf/issues/240)(2026-12-13 クローズ確認済み)
 - [ ] [#361](https://github.com/yzane/vscode-markdown-pdf/issues/361) **【README待ち: R5】**
 - [ ] [#331](https://github.com/yzane/vscode-markdown-pdf/issues/331) **【README待ち: R1】**
 - [ ] [#377](https://github.com/yzane/vscode-markdown-pdf/issues/377) **【README待ち: R7】**
@@ -185,26 +187,26 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 - [ ] [#256](https://github.com/yzane/vscode-markdown-pdf/issues/256) **【README待ち: R7】**
 - [ ] [#257](https://github.com/yzane/vscode-markdown-pdf/issues/257) **【README待ち: R2】**
 - [ ] [#159](https://github.com/yzane/vscode-markdown-pdf/issues/159) **【README待ち: R7】**
-- [ ] [#278](https://github.com/yzane/vscode-markdown-pdf/issues/278)
+- [x] [#278](https://github.com/yzane/vscode-markdown-pdf/issues/278)(2026-12-13 クローズ確認済み)
 - [ ] [#32](https://github.com/yzane/vscode-markdown-pdf/issues/32) **【README待ち: R7】**
-- [ ] [#146](https://github.com/yzane/vscode-markdown-pdf/issues/146)
-- [ ] [#24](https://github.com/yzane/vscode-markdown-pdf/issues/24)
+- [x] [#146](https://github.com/yzane/vscode-markdown-pdf/issues/146)(2026-12-13 クローズ確認済み)
+- [x] [#24](https://github.com/yzane/vscode-markdown-pdf/issues/24)(2026-12-13 クローズ確認済み)
 
 [B-6](#sec-b6) 重複統合クローズ(15件・共通テンプレ。→ は集約先):
 
 - [ ] [#385](https://github.com/yzane/vscode-markdown-pdf/issues/385) → [#405](https://github.com/yzane/vscode-markdown-pdf/issues/405) **【README待ち: R1】**
-- [ ] [#396](https://github.com/yzane/vscode-markdown-pdf/issues/396) → [#367](https://github.com/yzane/vscode-markdown-pdf/issues/367)
-- [ ] [#193](https://github.com/yzane/vscode-markdown-pdf/issues/193) → [#367](https://github.com/yzane/vscode-markdown-pdf/issues/367)
-- [ ] [#158](https://github.com/yzane/vscode-markdown-pdf/issues/158) → [#209](https://github.com/yzane/vscode-markdown-pdf/issues/209)
-- [ ] [#391](https://github.com/yzane/vscode-markdown-pdf/issues/391) → [#109](https://github.com/yzane/vscode-markdown-pdf/issues/109)
-- [ ] [#70](https://github.com/yzane/vscode-markdown-pdf/issues/70) → [#87](https://github.com/yzane/vscode-markdown-pdf/issues/87)+[#109](https://github.com/yzane/vscode-markdown-pdf/issues/109)
-- [ ] [#200](https://github.com/yzane/vscode-markdown-pdf/issues/200) → [#219](https://github.com/yzane/vscode-markdown-pdf/issues/219)
-- [ ] [#143](https://github.com/yzane/vscode-markdown-pdf/issues/143) → [#402](https://github.com/yzane/vscode-markdown-pdf/issues/402)
-- [ ] [#332](https://github.com/yzane/vscode-markdown-pdf/issues/332) → [#99](https://github.com/yzane/vscode-markdown-pdf/issues/99)
-- [ ] [#304](https://github.com/yzane/vscode-markdown-pdf/issues/304) → [#128](https://github.com/yzane/vscode-markdown-pdf/issues/128)
-- [ ] [#253](https://github.com/yzane/vscode-markdown-pdf/issues/253) → [#128](https://github.com/yzane/vscode-markdown-pdf/issues/128)
-- [ ] [#165](https://github.com/yzane/vscode-markdown-pdf/issues/165) → [#128](https://github.com/yzane/vscode-markdown-pdf/issues/128)
-- [ ] [#220](https://github.com/yzane/vscode-markdown-pdf/issues/220) → [#272](https://github.com/yzane/vscode-markdown-pdf/issues/272)
+- [x] [#396](https://github.com/yzane/vscode-markdown-pdf/issues/396) → [#367](https://github.com/yzane/vscode-markdown-pdf/issues/367)(2026-12-14 #367 の重複としてクローズ確認済み)
+- [x] [#193](https://github.com/yzane/vscode-markdown-pdf/issues/193) → [#367](https://github.com/yzane/vscode-markdown-pdf/issues/367)(2026-12-14 #367 の重複としてクローズ確認済み)
+- [x] [#158](https://github.com/yzane/vscode-markdown-pdf/issues/158) → [#209](https://github.com/yzane/vscode-markdown-pdf/issues/209)(2026-12-14 #209 の重複としてクローズ確認済み)
+- [x] [#391](https://github.com/yzane/vscode-markdown-pdf/issues/391) → [#109](https://github.com/yzane/vscode-markdown-pdf/issues/109)(2026-12-14 #109 の重複としてクローズ確認済み)
+- [x] [#70](https://github.com/yzane/vscode-markdown-pdf/issues/70) → [#87](https://github.com/yzane/vscode-markdown-pdf/issues/87)+[#109](https://github.com/yzane/vscode-markdown-pdf/issues/109)(2026-12-14 #87 の重複としてクローズ確認済み。#109 も案内)
+- [x] [#200](https://github.com/yzane/vscode-markdown-pdf/issues/200) → [#219](https://github.com/yzane/vscode-markdown-pdf/issues/219)(2026-12-14 #219 の重複としてクローズ確認済み)
+- [x] [#143](https://github.com/yzane/vscode-markdown-pdf/issues/143) → [#402](https://github.com/yzane/vscode-markdown-pdf/issues/402)(2026-12-15 #402 の重複としてクローズ確認済み)
+- [x] [#332](https://github.com/yzane/vscode-markdown-pdf/issues/332) → [#99](https://github.com/yzane/vscode-markdown-pdf/issues/99)(2026-12-15 統合クローズ確認済み。[#99 で #332 と #402 を案内](https://github.com/yzane/vscode-markdown-pdf/issues/99#issuecomment-7706529083))
+- [x] [#304](https://github.com/yzane/vscode-markdown-pdf/issues/304) → [#128](https://github.com/yzane/vscode-markdown-pdf/issues/128)(2026-12-15 #128 の重複としてクローズ確認済み)
+- [x] [#253](https://github.com/yzane/vscode-markdown-pdf/issues/253) → [#128](https://github.com/yzane/vscode-markdown-pdf/issues/128)(2026-12-15 #128 の重複としてクローズ確認済み)
+- [x] [#165](https://github.com/yzane/vscode-markdown-pdf/issues/165) → [#128](https://github.com/yzane/vscode-markdown-pdf/issues/128)(2026-12-15 #128 の重複としてクローズ確認済み)
+- [x] [#220](https://github.com/yzane/vscode-markdown-pdf/issues/220) → [#272](https://github.com/yzane/vscode-markdown-pdf/issues/272)(2026-12-15 #272 の重複としてクローズ確認済み)
 - [ ] [#82](https://github.com/yzane/vscode-markdown-pdf/issues/82) → [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) — 2026-12-13 に C から移動。専用返信案あり(#173 への返信と同時投稿が望ましい) **【README待ち: R2】**
 - [ ] [#147](https://github.com/yzane/vscode-markdown-pdf/issues/147) → [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) — 同上 **【README待ち: R2】**
 
@@ -212,12 +214,12 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 
 - [ ] [#126](https://github.com/yzane/vscode-markdown-pdf/issues/126) **【README待ち: R3】**
 - [ ] [#134](https://github.com/yzane/vscode-markdown-pdf/issues/134) **【README待ち: R3】**
-- [ ] [#210](https://github.com/yzane/vscode-markdown-pdf/issues/210)
+- [x] [#210](https://github.com/yzane/vscode-markdown-pdf/issues/210) (2026-12-26 クローズ確認済み)
 
 [B-8](#sec-b8) 2.2.0 の修正で解消(2件):
 
-- [ ] [#374](https://github.com/yzane/vscode-markdown-pdf/issues/374)
-- [ ] [#293](https://github.com/yzane/vscode-markdown-pdf/issues/293) — 冒頭に `Same fix as #374:` を付ける
+- [x] [#374](https://github.com/yzane/vscode-markdown-pdf/issues/374) (2026-12-26 クローズ確認済み)
+- [x] [#293](https://github.com/yzane/vscode-markdown-pdf/issues/293) — 冒頭に `Same fix as #374:` を付ける (2026-12-26 クローズ確認済み)
 
 [B-9](#sec-b9) 外部要因(mermaid 更新)で解消・実機確認済み(1件):
 
@@ -229,60 +231,61 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 
 [D-1](#sec-d1) 共通テンプレート+{CAUSE}/{ASK}表(12件):
 
-- [ ] [#58](https://github.com/yzane/vscode-markdown-pdf/issues/58)
-- [ ] [#192](https://github.com/yzane/vscode-markdown-pdf/issues/192)
-- [ ] [#233](https://github.com/yzane/vscode-markdown-pdf/issues/233)
-- [ ] [#299](https://github.com/yzane/vscode-markdown-pdf/issues/299)
-- [ ] [#325](https://github.com/yzane/vscode-markdown-pdf/issues/325)
-- [ ] [#343](https://github.com/yzane/vscode-markdown-pdf/issues/343)
-- [ ] [#348](https://github.com/yzane/vscode-markdown-pdf/issues/348)
-- [ ] [#352](https://github.com/yzane/vscode-markdown-pdf/issues/352)
-- [ ] [#373](https://github.com/yzane/vscode-markdown-pdf/issues/373)
-- [ ] [#392](https://github.com/yzane/vscode-markdown-pdf/issues/392)
-- [ ] [#394](https://github.com/yzane/vscode-markdown-pdf/issues/394)
-- [ ] [#423](https://github.com/yzane/vscode-markdown-pdf/issues/423) **【要確認】** 解消の裏付けが弱い(v2.2.0 でも macOS 起動失敗の新規報告 #461 あり・エラー内容は別)。Apple Silicon 実機が無ければ文面どおりソフトクローズ
+- [x] [#58](https://github.com/yzane/vscode-markdown-pdf/issues/58) (2026-12-26 クローズ確認済み)
+- [x] [#192](https://github.com/yzane/vscode-markdown-pdf/issues/192) — PDF 生成処理単体で `/Alt` 保持を確認 (2026-12-26 クローズ確認済み)
+- [x] [#233](https://github.com/yzane/vscode-markdown-pdf/issues/233) — PDF 生成処理単体で SVG の埋め込み方法別にリンク注釈を確認 (2026-12-26 クローズ確認済み)
+- [ ] [#299](https://github.com/yzane/vscode-markdown-pdf/issues/299) **【クローズ保留】** 現行の PDF 生成処理で関連する Unicode マッピングの問題を確認 (2026-12-26)。起票者の字形の問題と同一か未確認のため open 維持・返信未投稿。
+- [x] [#325](https://github.com/yzane/vscode-markdown-pdf/issues/325) (2026-12-26 クローズ確認済み)
+- [x] [#343](https://github.com/yzane/vscode-markdown-pdf/issues/343) — PDF 生成処理単体でテーブル内画像3種類の出力を確認 (2026-12-26 クローズ確認済み)
+- [x] [#348](https://github.com/yzane/vscode-markdown-pdf/issues/348) — 同一フォントでの解消未確認 (2026-12-26 ソフトクローズ確認済み)
+- [x] [#352](https://github.com/yzane/vscode-markdown-pdf/issues/352) — 起票サンプルの左右 float を PDF 生成処理単体で確認 (2026-12-26 クローズ確認済み)
+- [x] [#373](https://github.com/yzane/vscode-markdown-pdf/issues/373) — pypdf 6.15.0 で報告の文章を正常に抽出 (2026-12-26 クローズ確認済み)
+- [x] [#392](https://github.com/yzane/vscode-markdown-pdf/issues/392) — 起票例と画像記法2種類で段落順保持を確認 (2026-12-26 クローズ確認済み)
+- [x] [#394](https://github.com/yzane/vscode-markdown-pdf/issues/394) — Windows で起票 CSS と PDF 埋め込み Meiryo を確認 (2026-12-26 クローズ確認済み)
+- [x] [#423](https://github.com/yzane/vscode-markdown-pdf/issues/423) — Apple Silicon 実機での解消未確認、専用返信案で対応 (2026-12-26 ソフトクローズ確認済み)
 
 [D-2](#sec-d2) 個別(5件):
 
-- [ ] [#425](https://github.com/yzane/vscode-markdown-pdf/issues/425)
-- [ ] [#412](https://github.com/yzane/vscode-markdown-pdf/issues/412) **【要確認】** 解消の裏付けが弱い(v2.2.0 でも「Finished と出るが PDF が無い」報告 #451 あり)。文面は断定を弱め済み
+- [x] [#425](https://github.com/yzane/vscode-markdown-pdf/issues/425) (2026-12-26 ソフトクローズ確認済み)
+- [x] [#412](https://github.com/yzane/vscode-markdown-pdf/issues/412) — 原因・解消未確認 (2026-12-26 ソフトクローズ確認済み)
 - [ ] [#424](https://github.com/yzane/vscode-markdown-pdf/issues/424) **【README待ち: R3】**
-- [ ] [#369](https://github.com/yzane/vscode-markdown-pdf/issues/369)
-- [ ] [#403](https://github.com/yzane/vscode-markdown-pdf/issues/403)
+- [x] [#369](https://github.com/yzane/vscode-markdown-pdf/issues/369) — 機能追加要望として #406 と同じ話題に集約 (2026-12-26 クローズ確認済み)
+- [x] [#403](https://github.com/yzane/vscode-markdown-pdf/issues/403) — 未対応の拡張記法と代替方法を案内 (2026-12-26 クローズ確認済み)
 
 <a id="phase-5"></a>
 
-### [フェーズ5: 継続報告への返信](#sec-e7)(E-7・3件 — 返信のみ、クローズしない)
+### [フェーズ5: 継続報告への返信](#sec-e7)(E-7・3件 + #408 の重複整理 — 原則は返信のみ、#135 は検証結果を踏まえクローズ)
 
 - [ ] [#113](https://github.com/yzane/vscode-markdown-pdf/issues/113) — 返信案あり(クローズしない) **【README待ち: R8】**
-- [ ] [#135](https://github.com/yzane/vscode-markdown-pdf/issues/135) — 返信案あり(クローズしない)
-- [ ] [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) — 2026-12-13 に B-6 から移動。返信案あり(クローズしない)。2026-09-21 の「`.md` でも発生」報告への応答
+- [x] [#135](https://github.com/yzane/vscode-markdown-pdf/issues/135) — 現行で数 MB 単位の増加は未再現、Noto Color Emoji で検証 (2026-12-27 クローズ確認済み)
+- [x] [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) — 実機でパス誤生成を再現、代表 Issue として返信せず open 維持 (2026-12-27 確認済み)
+- [x] [#408](https://github.com/yzane/vscode-markdown-pdf/issues/408) — #226 への重複統合 (2026-12-27 クローズ確認済み)
 
 <a id="phase-6"></a>
 
 ### [フェーズ6: 要判断](#sec-c)(C・22件 — クローズは任意。方針決定後に返信)
 
 - [ ] [#431](https://github.com/yzane/vscode-markdown-pdf/issues/431) **【README待ち: R8】**
-- [ ] [#181](https://github.com/yzane/vscode-markdown-pdf/issues/181)
+- [x] [#181](https://github.com/yzane/vscode-markdown-pdf/issues/181) — include 誤検出を再現、修正対象として E-1 に記録、返信せず open 維持 (2026-12-27 確認済み)
 - [ ] [#372](https://github.com/yzane/vscode-markdown-pdf/issues/372) — 返信は #213 と共通(PR #427 マージ待ち)
 - [ ] [#213](https://github.com/yzane/vscode-markdown-pdf/issues/213) — 同上
 - [ ] [#103](https://github.com/yzane/vscode-markdown-pdf/issues/103) **【README待ち: R7】**
 - [ ] [#123](https://github.com/yzane/vscode-markdown-pdf/issues/123) **【README待ち: R1】**
-- [ ] [#263](https://github.com/yzane/vscode-markdown-pdf/issues/263)
-- [ ] [#370](https://github.com/yzane/vscode-markdown-pdf/issues/370)
-- [ ] [#295](https://github.com/yzane/vscode-markdown-pdf/issues/295)
+- [ ] [#263](https://github.com/yzane/vscode-markdown-pdf/issues/263) **【README待ち: R15】**
+- [x] [#370](https://github.com/yzane/vscode-markdown-pdf/issues/370) — 見出し内 checkbox 誤変換を再現、修正対象として E-1 に記録、返信せず open 維持 (2026-12-27 確認済み)
+- [x] [#295](https://github.com/yzane/vscode-markdown-pdf/issues/295) — エスケープ誤変換を再現、修正対象として E-1 に記録、返信せず open 維持 (2026-12-27 確認済み)
 - [ ] [#129](https://github.com/yzane/vscode-markdown-pdf/issues/129) **【README待ち: R7】**
-- [ ] [#169](https://github.com/yzane/vscode-markdown-pdf/issues/169)
+- [x] [#169](https://github.com/yzane/vscode-markdown-pdf/issues/169) — PDF 用画像パス変換でフラグメント消失を確認、E-4 に修正検討対象として記録、返信せず open 維持 (2026-12-27 確認済み)
 - [ ] [#368](https://github.com/yzane/vscode-markdown-pdf/issues/368) — #338 とは別文面 **【クローズ前に対応要】** 統合先 #99 は「個別ファイルの一括出力」で結合 PDF を含まないため、#99 に結合版の要望を一言残してからクローズ(残さないなら open 維持) **【README待ち: R8】**
-- [ ] [#338](https://github.com/yzane/vscode-markdown-pdf/issues/338) — 専用文面(open 維持/クローズは任意)
+- [x] [#338](https://github.com/yzane/vscode-markdown-pdf/issues/338) — Markdown/HTML の取り込み対応を確認、CSV 等の拡張要望を E-6 に記録、返信せず open 維持 (2026-12-27 確認済み)
 - [ ] [#438](https://github.com/yzane/vscode-markdown-pdf/issues/438) **【README待ち: R8】**
 - [ ] [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) — front matter 設定の追跡 issue として open 維持(#82/#147 は B-6 でここへ統合) **【README待ち: R2】**
 - [ ] [#131](https://github.com/yzane/vscode-markdown-pdf/issues/131) **【README待ち: R2】**
-- [ ] [#115](https://github.com/yzane/vscode-markdown-pdf/issues/115)
+- [x] [#115](https://github.com/yzane/vscode-markdown-pdf/issues/115) — C# 補間部分の既定 CSS 不足を確認、修正対象として E-1 に記録、返信せず open 維持 (2026-12-27 確認済み)
 - [ ] [#248](https://github.com/yzane/vscode-markdown-pdf/issues/248) **【README待ち: R4】**
-- [ ] [#269](https://github.com/yzane/vscode-markdown-pdf/issues/269)
+- [x] [#269](https://github.com/yzane/vscode-markdown-pdf/issues/269) — Web 対応の設計検討対象として E-6 に記録、返信せず open 維持 (2026-12-27 確認済み)
 - [ ] [#274](https://github.com/yzane/vscode-markdown-pdf/issues/274) **【README待ち: R7】**
-- [ ] [#441](https://github.com/yzane/vscode-markdown-pdf/issues/441)
+- [x] [#441](https://github.com/yzane/vscode-markdown-pdf/issues/441) — プロキシ/CA のドキュメント課題 R11 と最新バージョン確認の改善検討を E-6 に記録、返信せず open 維持 (2026-12-27 確認済み)
 - [ ] [#145](https://github.com/yzane/vscode-markdown-pdf/issues/145) — 2026-12-13 に B-4 から移動。回避策なしのため機能要望として open 維持(返信のみ) **【README待ち: R5】**
 
 <a id="phase-0"></a>
@@ -710,10 +713,10 @@ The [README FAQ](https://github.com/yzane/vscode-markdown-pdf/blob/develop/READM
 
 | # | 判定理由と返信骨子 |
 |---|---|
-| [#324](https://github.com/yzane/vscode-markdown-pdf/issues/324) | クローズ済み [#100](https://github.com/yzane/vscode-markdown-pdf/issues/100) の重複。素の Chrome の Print to PDF でも再現=上流問題(可変フォント×macOS プレビューア)。※2026-12-12 訂正: 既定 CSS の system font stack は 1.4.4 当時から同一で、報告者はその状態で発症している(=「既定 CSS が解決策を適用済み」は誤り)。回避策は非可変フォントへの上書き |
-| [#152](https://github.com/yzane/vscode-markdown-pdf/issues/152) | 他のリーダーでは動作すると報告者自身が確認済み=リンク注釈は正しく生成されており、Kindle アプリの PDF ビューア側の制限 |
-| [#335](https://github.com/yzane/vscode-markdown-pdf/issues/335) | ※2026-12-12 訂正: 報告者は「権限を付けたい」のではなく「注釈(コメント)が無効なのはなぜか」を尋ねている。添付画像は "Security Method: No Security" かつ "Commenting: Not Allowed" = PDF は無制限で、制限は旧 Adobe Reader 側(Reader 拡張されていない PDF には注釈不可)。qpdf/pdftk での後処理案内は的外れなので削除し、現行ビューアの利用を案内 |
-| [#344](https://github.com/yzane/vscode-markdown-pdf/issues/344) | 本拡張は印刷アイコン/印刷コマンドを提供していない(エクスポートコマンドのみ)。他拡張の機能 |
+| [#324](https://github.com/yzane/vscode-markdown-pdf/issues/324) | クローズ済み [#100](https://github.com/yzane/vscode-markdown-pdf/issues/100) の重複。報告者は Chrome の Print to PDF でも再現を確認。#100 ではフォントの変更で解消し、可変フォントが関係した事例も報告されている。#324 の添付 PDF で実際に影響したフォントは未特定。回避策は別の PDF ビューアの利用、または `markdown-pdf.styles` で通常版の Arial などを指定して再出力すること |
+| [#152](https://github.com/yzane/vscode-markdown-pdf/issues/152) | 報告者によると同じ PDF のリンクは別のリーダーで動作する。報告時の Kindle アプリでの PDF 互換性の問題として扱う。現行 Kindle アプリの挙動は未検証 |
+| [#335](https://github.com/yzane/vscode-markdown-pdf/issues/335) | 添付画像の確認記録では "Security Method: No Security" と "Commenting: Not Allowed" が併記。v2.2.0 の PDF 出力に権限を変更する設定はない。同じ出力経路で生成した PDF は非暗号化と確認済み。報告時のビューア名・バージョンや原因は未特定のため、注釈に対応する別のビューアを案内し、Acrobat の Reader 向け注釈権限は参考情報として示す |
+| [#344](https://github.com/yzane/vscode-markdown-pdf/issues/344) | v2.2.0 の拡張は PDF ファイルを出力するが、印刷アイコンや物理プリンターへの印刷機能は提供していない。報告されたアイコンの提供元は未特定。PDF をエクスポートしてビューアから印刷する手順を案内 |
 | [#439](https://github.com/yzane/vscode-markdown-pdf/issues/439) | docx 変換は Chromium 印刷ベースの本拡張のスコープ外。報告者は関連拡張(markdown-docx)へのリンクを示し「PDF に集中するのも良い選択」と述べている(※「自己完結済み」とまでは言っていないため、返信でそう断定しない) |
 | [#116](https://github.com/yzane/vscode-markdown-pdf/issues/116) | git 統合はスコープ外(wontfix)。front matter 変数([#367](https://github.com/yzane/vscode-markdown-pdf/issues/367)・未実装)が入れば運用で代替可能(実装を約束する書き方はしない) |
 | [#273](https://github.com/yzane/vscode-markdown-pdf/issues/273) | ` ```flow ` は Markdown Preview Enhanced 独自機能(flowchart.js)。本拡張は mermaid/PlantUML のみで、mermaid の `graph LR` で代替可能 |
@@ -725,50 +728,68 @@ The [README FAQ](https://github.com/yzane/vscode-markdown-pdf/blob/develop/READM
 [#324](https://github.com/yzane/vscode-markdown-pdf/issues/324):
 
 ````markdown
-Duplicate of #100 (closed): reversed copy in macOS Preview/Pages was traced there to specific (variable) fonts, and as you noted it also reproduces with Chrome's own "Print to PDF", so it is upstream of this extension (Chromium's PDF output combined with the macOS viewer). As a workaround, override the body font with a non-variable font via `markdown-pdf.styles`, e.g. `body { font-family: Arial, Helvetica, sans-serif; }` — the default stylesheet uses the macOS system font, which appears to be affected — or copy from a viewer other than Preview/Pages. Closing as duplicate/upstream — if it still happens on the latest version (v2.2.0+) with a non-variable font, please leave a comment and we'll reopen.
+Duplicate of #100
+
+Thanks for confirming that the same behavior occurs with Chrome's own Print to PDF. In #100, users reported reversed text when copying from macOS Preview and found that switching fonts helped. One report specifically involved a variable font.
+
+Try copying from another PDF viewer. If you need to use Preview, try exporting again with a non-variable font such as Arial. Add `body { font-family: Arial, Helvetica, sans-serif; }` to a CSS file configured through `markdown-pdf.styles`.
+
+If the text still copies in reverse after exporting with a non-variable font on Markdown PDF v2.2.0 or later, please leave a comment with the font and PDF viewer you used so we can take another look.
 ````
 
-和訳(確認用): 「クローズ済みの #100 の重複です。macOS のプレビュー/Pages でのコピー逆順は #100 で特定の(可変)フォントが原因と判明しており、ご指摘のとおり Chrome 自身の『PDF に保存』でも再現するため、本拡張の上流(Chromium の PDF 出力と macOS ビューアの組み合わせ)の問題です。回避策として、`markdown-pdf.styles` で本文フォントを非可変フォントに上書きしてください(例: `body { font-family: Arial, Helvetica, sans-serif; }`)。既定スタイルシートは macOS のシステムフォントを使っており、これが影響を受けているようです。または、プレビュー/Pages 以外のビューアからコピーしてください。重複/上流としてクローズします。最新版(v2.2.0 以降)で非可変フォントを使っても再発する場合は、コメントでお知らせください — こちらで再オープンします。」
+和訳(確認用): 「#100 の重複です。Chrome 自体の『PDF に保存』でも同じ挙動が起きることを確認いただき、ありがとうございます。#100 では、macOS のプレビューでコピーした文字が逆順になることと、フォントを変更すると解消したことが報告されています。そのうち1件は可変フォントを使ったときに発生していました。別の PDF ビューアでコピーしてみてください。プレビューを使う必要があれば、Arial などの非可変フォントを指定して再エクスポートしてください。`markdown-pdf.styles` で指定する CSS ファイルに `body { font-family: Arial, Helvetica, sans-serif; }` を追加できます。Markdown PDF v2.2.0 以降で非可変フォントを使って出力してもコピー結果が逆順になる場合は、使用したフォントと PDF ビューアをコメントでお知らせください。あらためて確認します。」
 
 [#152](https://github.com/yzane/vscode-markdown-pdf/issues/152):
 
 ````markdown
-Thanks for the detailed screenshots. As you confirmed, the links work in other PDF readers, which means the exported PDF contains proper link annotations; the Kindle app's PDF viewer simply doesn't make them clickable. That is a limitation of the reader, not something the extension can change in the PDF. Closing as an external limitation — if links fail in a standard PDF viewer on the latest version (v2.2.0+), please leave a comment and we'll reopen.
+Thanks for the screenshots and for checking the same PDF in another reader. Since the links work there, this looks like a PDF compatibility issue with the Kindle app you tested. You can use the other PDF reader when you need to follow those links.
+
+I'm closing this as a viewer compatibility issue. If a link also fails in another PDF reader after exporting with Markdown PDF v2.2.0 or later, please leave a comment with the Markdown for that link and the name and version of the reader so we can take another look.
 ````
 
-和訳(確認用): 「詳細なスクリーンショットをありがとうございます。ご確認のとおり他の PDF リーダーではリンクが動作しており、出力 PDF には正しいリンク注釈が含まれています。Kindle アプリの PDF ビューアがそれをクリック可能にしていないだけです。これはリーダー側の制限で、拡張側が PDF で変えられるものではありません。外部要因の制限としてクローズします。最新版(v2.2.0 以降)で、標準的な PDF ビューアでもリンクが動作しない場合は、コメントでお知らせください — こちらで再オープンします。」
+和訳(確認用): 「スクリーンショットを共有し、同じ PDF を別のリーダーでも確認していただき、ありがとうございます。そちらではリンクが動作するため、今回お使いの Kindle アプリとの PDF 互換性の問題と考えられます。リンクを開く必要がある場合は、動作を確認できた PDF リーダーをお使いください。ビューアの互換性の問題としてクローズします。Markdown PDF v2.2.0 以降でエクスポートした PDF のリンクが別のリーダーでも動作しない場合は、該当リンクの Markdown と、リーダーの名前・バージョンをコメントでお知らせください。あらためて確認します。」
 
 [#335](https://github.com/yzane/vscode-markdown-pdf/issues/335):
 
 ````markdown
-The exported PDF has no security settings at all — your screenshot shows "Security Method: No Security" — and the extension (Chromium's print-to-PDF) cannot set or remove PDF permissions. The "Commenting: Not Allowed" line comes from the viewer: older Adobe Reader versions only allow commenting on PDFs that were "Reader-enabled" with Adobe Acrobat. A current Acrobat Reader or another PDF annotator (e.g. Okular, Xournal++, or a browser's PDF viewer) can comment on the file as is. Closing as a viewer-side limitation — if a current viewer also refuses to annotate a PDF exported with the latest version (v2.2.0+), please leave a comment and we'll reopen.
+Thanks for the screenshot. The properties show **Security Method: No Security** and **Commenting: Not Allowed**. Markdown PDF uses Chromium to export PDFs and has no setting for PDF security or commenting permissions.
+
+Try opening the same PDF in a viewer with annotation support, such as [Okular](https://docs.kde.org/stable_kf6/en/okular/okular/annotations.html). If you specifically need PDF commenting in an Adobe Reader workflow, Adobe documents [how to enable commenting rights in Acrobat Pro](https://helpx.adobe.com/acrobat/desktop/share-and-review-documents/share-documents/reader-users-commenting.html).
+
+I'm closing this because setting PDF permissions is outside the scope of the extension. If you still cannot add comments in a current annotation-capable viewer after exporting directly with Markdown PDF v2.2.0 or later, please share the viewer name and version and a small sample PDF so we can investigate.
 ````
 
-和訳(確認用): 「出力 PDF にはセキュリティ設定が一切ありません(スクリーンショットにも "Security Method: No Security" と表示されています)。また本拡張(Chromium の PDF 出力)は PDF の権限を設定も解除もできません。"Commenting: Not Allowed" はビューア側に由来します。古い Adobe Reader は、Adobe Acrobat で『Reader 拡張』された PDF にしか注釈を付けられません。現行の Acrobat Reader や他の PDF 注釈ツール(Okular、Xournal++、ブラウザの PDF ビューア等)なら、そのままのファイルに注釈できます。ビューア側の制限としてクローズします。最新版(v2.2.0 以降)で出力した PDF に現行のビューアでも注釈できない場合は、コメントでお知らせください — こちらで再オープンします。」(※「旧 Adobe Reader は Reader 拡張 PDF のみ注釈可」は一般知識に基づく推定。PDF が非暗号化であることは同一コード経路の出力で確認済み)
+和訳(確認用): 「スクリーンショットをありがとうございます。プロパティには『Security Method: No Security』と『Commenting: Not Allowed』が表示されています。Markdown PDF は Chromium で PDF を出力しており、PDF のセキュリティやコメント権限を設定する項目はありません。同じ PDF を Okular など、注釈に対応するビューアで開いてみてください。Adobe Reader での注釈が必要な場合は、Adobe が Acrobat Pro でコメント権限を有効にする手順を案内しています。PDF の権限設定は拡張の対象外なのでクローズします。Markdown PDF v2.2.0 以降で直接エクスポートした PDF に、現行の注釈対応ビューアでもコメントを追加できない場合は、ビューア名・バージョンと小さなサンプル PDF を共有してください。調査します。」
 
 [#344](https://github.com/yzane/vscode-markdown-pdf/issues/344):
 
 ````markdown
-Markdown PDF doesn't provide a printer icon or a print command — it only contributes the `Markdown PDF: Export (...)` commands (Command Palette / editor context menu), which write a file next to your Markdown file. The printer icon you clicked comes from another extension (a print or PDF-viewer extension), so the printer connection problem needs to be reported there. To print with this extension, export to PDF and print the file from your PDF viewer. Closing as not related to this extension — if we misunderstood, please leave a comment and we'll reopen.
+With your Markdown file open in VS Code, run `Markdown PDF: Export (pdf)` from the Command Palette. Open the exported PDF in your PDF viewer and use the viewer's Print command to select your printer.
+
+Markdown PDF exports files and does not provide a printer icon or connect to a printer. I'm closing this because the reported printing action falls outside the extension's scope. If `Markdown PDF: Export (pdf)` itself fails to create a PDF, please comment with the error shown in the **Markdown PDF** output channel.
 ````
 
-和訳(確認用): 「Markdown PDF は印刷アイコンや印刷コマンドを提供していません。提供しているのは `Markdown PDF: Export (...)` コマンド(コマンドパレット/エディタの右クリックメニュー)のみで、Markdown ファイルの隣にファイルを出力します。クリックされた印刷アイコンは別の拡張(印刷系または PDF ビューア系)のもので、プリンタ接続の問題はそちらへ報告する必要があります。本拡張で印刷する場合は、PDF にエクスポートして PDF ビューアから印刷してください。本拡張とは無関係としてクローズします。誤解があればコメントでお知らせください — こちらで再オープンします。」
+和訳(確認用): 「VS Code で Markdown ファイルを開き、コマンドパレットから `Markdown PDF: Export (pdf)` を実行してください。エクスポートした PDF を PDF ビューアで開き、ビューアの印刷コマンドからプリンターを選択してください。Markdown PDF はファイルを出力する拡張で、印刷アイコンの提供やプリンターへの接続は行いません。報告された印刷操作は拡張の対象外のためクローズします。`Markdown PDF: Export (pdf)` 自体で PDF が生成されない場合は、**Markdown PDF** 出力チャンネルに表示されたエラーをコメントでお知らせください。」
 
 [#439](https://github.com/yzane/vscode-markdown-pdf/issues/439):
 
 ````markdown
-Thanks for the suggestion and the offer to contribute. Markdown PDF is built around Chromium's rendering/print pipeline (PDF, HTML, PNG, JPEG), and docx/odt would need a completely separate conversion engine, so it is out of scope for this extension. As you noted, dedicated extensions such as the one you linked, or Pandoc, already cover that use case well, and we'd like to stay focused on PDF. Closing as out of scope — if you have further thoughts, please leave a comment.
+Thanks for suggesting DOCX and ODT export and for offering to contribute. Markdown PDF generates HTML and uses Chromium to export PDF and images. Writing editable Word and OpenDocument files would require a separate conversion path. We plan to keep the extension focused on its current export formats, so I'm closing this request as out of scope.
+
+For DOCX, the [Markdown Docx extension](https://github.com/toramameseven/markdown-docx) you linked is an option. [Pandoc](https://pandoc.org/MANUAL.html) supports converting Markdown to both DOCX and ODT.
 ````
 
-和訳(確認用): 「ご提案とコントリビュートのお申し出をありがとうございます。Markdown PDF は Chromium の描画/印刷パイプライン(PDF・HTML・PNG・JPEG)を前提に作られており、docx/odt にはまったく別の変換エンジンが必要になるため、本拡張のスコープ外です。ご指摘のとおり、リンクいただいたような専用拡張や Pandoc がその用途を十分にカバーしており、本拡張は PDF に注力したいと考えています。スコープ外としてクローズします。ご意見があればコメントでお知らせください。」
+和訳(確認用): 「DOCX と ODT へのエクスポートのご提案と、実装への協力のお申し出をありがとうございます。Markdown PDF は HTML を生成し、Chromium で PDF や画像を出力します。編集可能な Word や OpenDocument のファイルを生成するには、別の変換処理が必要です。本拡張は現在の出力形式に注力する方針のため、この要望は対象外としてクローズします。DOCX には、リンクしていただいた Markdown Docx 拡張が選択肢になります。Pandoc は Markdown から DOCX と ODT の両方への変換に対応しています。」
 
 [#116](https://github.com/yzane/vscode-markdown-pdf/issues/116):
 
 ````markdown
-Thanks for the request. Reading git metadata (author, age, commit) is outside the scope of this extension, which only converts the Markdown file it is given. Header/footer templates currently support the file name, page numbers and date placeholders; user-defined values from front matter are tracked as a separate request in #367, and if that lands you could inject git information with your own script. Closing as out of scope — if you have a use case this doesn't cover, please leave a comment and we'll reopen.
+Thanks for the request. The PDF header and footer templates support values such as the document title, page numbers, and export date. Reading Git history to populate the commit author, commit age, or commit hash is outside the scope of Markdown PDF, so I'm closing this request.
+
+#367 tracks a separate request to use values from the document's YAML front matter in headers and footers. If that feature is added, it could let you display Git metadata that your own script writes to the Markdown file.
 ````
 
-和訳(確認用): 「ご要望ありがとうございます。git のメタデータ(作者・経過時間・コミット)の読み取りは、渡された Markdown ファイルを変換するだけの本拡張のスコープ外です。ヘッダ/フッタテンプレートが現在サポートするのはファイル名・ページ番号・日付のプレースホルダです。front matter のユーザー定義値は別の要望 #367 で扱っており、それが実装されれば、ご自身のスクリプトで git 情報を差し込めるようになります。スコープ外としてクローズします。これでカバーできないユースケースがあればコメントでお知らせください — こちらで再オープンします。」
+和訳(確認用): 「ご要望ありがとうございます。PDF のヘッダ・フッタテンプレートでは、文書タイトル、ページ番号、エクスポート日などを表示できます。Git の履歴を読み取ってコミットの作者・経過時間・ハッシュを差し込む機能は Markdown PDF の対象外のため、この要望はクローズします。文書の YAML front matter の値をヘッダ・フッタに使う機能は、別の要望 #367 で扱っています。もし追加されれば、ご自身のスクリプトで Markdown ファイルに書き込んだ Git の情報を表示できる可能性があります。」
 
 [#273](https://github.com/yzane/vscode-markdown-pdf/issues/273):
 
@@ -823,7 +844,7 @@ Since this is the parser's intended behavior, I'm closing this. If the raw-HTML 
 | [#98](https://github.com/yzane/vscode-markdown-pdf/issues/98) | The extension keys off the VS Code language mode, not the extension: add `"files.associations": { "*.txt": "markdown" }` and the export commands work for .txt |
 | [#130](https://github.com/yzane/vscode-markdown-pdf/issues/130) | `Markdown PDF: Export (pdf)` exports directly; `Export (settings.json)` doesn't open settings — it exports using the `markdown-pdf.type` formats |
 | [#201](https://github.com/yzane/vscode-markdown-pdf/issues/201) | convertOnSave uses `markdown-pdf.type`, which accepts an array: `["pdf","html","png"]` or `["html"]` |
-| [#309](https://github.com/yzane/vscode-markdown-pdf/issues/309) | Use `markdown-pdf.outputDirectory` (absolute, `~`, or relative; `outputDirectoryRelativePathFile` controls the base) — answered in the thread. `${workspaceFolder}` is not expanded in this setting; a relative path such as `"_.out"` is already resolved against the workspace folder |
+| [#309](https://github.com/yzane/vscode-markdown-pdf/issues/309) | Use `markdown-pdf.outputDirectory` (absolute, `~`, or relative; `outputDirectoryRelativePathFile` controls the base) — answered in the thread. `${workspaceFolder}` is not expanded in this setting. A relative path such as `"_.out"` is resolved against the Markdown file's workspace folder when `markdown-pdf.outputDirectoryRelativePathFile` is `false` (the default) and the file belongs to a workspace. See the dedicated reply below |
 | [#91](https://github.com/yzane/vscode-markdown-pdf/issues/91) | "File name does not get!" was shown when the extension could not find the document as a file on the local disk — typically a virtual/remote file system, or a file that was moved or deleted. Never-saved (untitled) documents get "Please save the file!" instead. Since v2.2.0 the message is explicit: "Cannot determine the file path. Virtual or remote workspaces (e.g. Azure DevOps) are not supported. Save the file to a local folder." Please update to v2.2.0 or later and export from a file saved in a local folder; if it still fails there, run `Markdown PDF: Output Diagnostics` and post the output |
 | [#300](https://github.com/yzane/vscode-markdown-pdf/issues/300) | Put the CSS in a file and register it with `markdown-pdf.styles`. `body { background-color: ... }` colors the content area only (the page margins stay white). To color the whole sheet including the margins, use `@page { background-color: #f5f0e6; }` — supported by current Chrome (v2.x uses your installed Chrome/Edge or downloads the latest Chrome). `markdown-pdf.printBackground` must stay `true` (default) |
 | [#297](https://github.com/yzane/vscode-markdown-pdf/issues/297) | On v2.x (which renders with a current Chrome) you can draw a border on every page with plain CSS in your `markdown-pdf.styles` stylesheet: `@page { border: 2px solid #000; padding: 5mm; }` — the frame follows `markdown-pdf.margin.*`, and no fixed-size `.page` wrapper is needed. The old Chromium bundled with 1.x did not support this. About the heading rendered as plain text: inside a raw HTML block, Markdown is only parsed when it is separated from the tags by blank lines |
@@ -831,7 +852,7 @@ Since this is the parser's intended behavior, I'm closing this. If the raw-HTML 
 | [#102](https://github.com/yzane/vscode-markdown-pdf/issues/102) | Stylesheets listed in `markdown-pdf.styles` are loaded after all built-in styles, so a rule such as `code { font-size: 10px; }` overrides the default for fenced code blocks without editing files in the extension folder (those are overwritten on update). Inline code is the exception: the default rule is `:not(pre):not(.hljs) > code { font-size: inherit; }`, so use the same selector in your CSS to change it. If your rules have no effect at all, export with `Markdown PDF: Export (html)` and check that the `<link>` to your CSS points to the right file |
 | [#132](https://github.com/yzane/vscode-markdown-pdf/issues/132) | Online (https) CSS has been supported since v1.0.1 and is loaded; the styles don't apply because `github-markdown.css` only targets descendants of `.markdown-body`, and the exported HTML has a plain `<body>`. Either use a stylesheet that targets plain elements, or wrap your document in a container block (`::: markdown-body` … `:::`), which renders `<div class="markdown-body">`. To tell task lists from normal lists: task items render as `<li><input type="checkbox" ...><label>…`, so `li:has(> input[type="checkbox"]) { list-style: none; }` selects them (v2.x uses a current Chrome, which supports `:has()`) |
 | [#133](https://github.com/yzane/vscode-markdown-pdf/issues/133) | `~/path.css` works (home expansion, unit-tested); don't wrap paths in `file://` — the setting expects plain paths |
-| [#316](https://github.com/yzane/vscode-markdown-pdf/issues/316) | What was pasted is a PDF opened as text (normal binary). If glyphs show as boxes in a viewer, install CJK fonts on the Linux host (e.g. fonts-noto-cjk) |
+| [#316](https://github.com/yzane/vscode-markdown-pdf/issues/316) | What was pasted is a PDF opened as text (normal binary). If CJK characters show as boxes in a PDF viewer, install CJK fonts on the Linux host that generates the PDF (e.g. fonts-noto-cjk). See the dedicated reply below |
 | [#240](https://github.com/yzane/vscode-markdown-pdf/issues/240) | Working as intended: `page.pdf()` renders with print media, so `@media print { * { color:black !important } }` legitimately overrides highlight colors — scope the rule or exclude `pre *`/`code *` |
 | [#361](https://github.com/yzane/vscode-markdown-pdf/issues/361) | `text-decoration` doesn't draw under images; use `border-bottom` on the wrapping div in the header template |
 | [#331](https://github.com/yzane/vscode-markdown-pdf/issues/331) | Set `"markdown-pdf.headerTemplate": "<div></div>"` to remove the date/filename header while keeping the footer (empty string doesn't work — tracked in #405) |
@@ -842,8 +863,50 @@ Since this is the parser's intended behavior, I'm closing this. If the raw-HTML 
 | [#159](https://github.com/yzane/vscode-markdown-pdf/issues/159) | Two-column output works via markdown-it-container blocks or `column-count: 2` CSS in `markdown-pdf.styles`; note inline `<style>` is sanitized by default since v2.1.0 (`gfm-allow-style` to keep it) |
 | [#278](https://github.com/yzane/vscode-markdown-pdf/issues/278) | `clip.*` defines the capture rectangle for png/jpeg screenshot exports only (the descriptions now say "png and jpeg only"); it doesn't affect PDF |
 | [#32](https://github.com/yzane/vscode-markdown-pdf/issues/32) | Chromium draws native checkboxes as OS widgets; add `appearance: none; -webkit-appearance: none;` in your CSS rule to make custom styles apply, then style the checked state yourself (`input[type=checkbox]:checked { … }`) since this also removes the native check mark; if you only want a different color, `accent-color: red;` recolors the native checkbox. Inspect HTML via `"markdown-pdf.type": "html"` |
-| [#146](https://github.com/yzane/vscode-markdown-pdf/issues/146) | Thanks for sharing the line-number workaround; closing as an info-sharing thread (a built-in option is noted as a potential enhancement) |
-| [#24](https://github.com/yzane/vscode-markdown-pdf/issues/24) | `<img width/height>` works and survives the v2.1.0 sanitizer; blurry output was the old Chromium (gone since v2.0.0, see also `markdown-pdf.scale`); override the default `img { max-width:100% }` via `markdown-pdf.styles` if needed |
+| [#146](https://github.com/yzane/vscode-markdown-pdf/issues/146) | Thanks for sharing the line-number workaround; closing as an info-sharing thread. Follow [#426](https://github.com/yzane/vscode-markdown-pdf/issues/426) for discussion of built-in support. See the dedicated reply below |
+| [#24](https://github.com/yzane/vscode-markdown-pdf/issues/24) | `<img>` の `width`・`height` は v2.1.0 以降のサニタイズでも保持される。既定 CSS の `max-width`・`max-height` は `markdown-pdf.styles` で上書きできる。ぼやけの原因と修正の有無は未確認。現行版でも再現する場合は画像と最小の Markdown を依頼する。専用返信は下記 |
+
+#### [#309](https://github.com/yzane/vscode-markdown-pdf/issues/309) の専用返信
+
+````markdown
+As noted above, use `markdown-pdf.outputDirectory` to set the output directory for `convertOnSave`. It accepts an absolute path, a path starting with `~`, or a relative path.
+
+`${workspaceFolder}` is not expanded in this setting. For a Markdown file in a workspace, `"markdown-pdf.outputDirectory": "_.out"` resolves to `_.out` under that file's workspace folder when `markdown-pdf.outputDirectoryRelativePathFile` is `false` (the default). If the setting is `true` or the file is outside a workspace, the path is relative to the Markdown file's directory.
+
+Closing as answered — if this doesn't cover your case, please leave a comment and we'll reopen.
+````
+
+和訳(確認用): 「スレッドで案内されているとおり、保存時の変換先は `markdown-pdf.outputDirectory` で指定できます。絶対パス、`~` で始まるパス、相対パスを指定できます。この設定では `${workspaceFolder}` は展開されません。Markdown ファイルがワークスペース内にあり、`markdown-pdf.outputDirectoryRelativePathFile` が `false`（既定値）の場合、`"markdown-pdf.outputDirectory": "_.out"` はそのファイルが属するワークスペースフォルダーの直下の `_.out` を指します。この設定が `true` の場合や、ファイルがワークスペース外にある場合は、Markdown ファイルがあるディレクトリからの相対パスになります。回答済みとしてクローズします。これで解決しない場合はコメントでお知らせください。こちらで再オープンします。」
+
+#### [#316](https://github.com/yzane/vscode-markdown-pdf/issues/316) の専用返信
+
+````markdown
+What you pasted is the raw PDF data displayed as text. Open the exported file in a PDF viewer, as suggested above.
+
+If CJK characters show as boxes in the PDF viewer, install a CJK font on the Linux host that generates the PDF (for example, the `fonts-noto-cjk` package on Debian) and export it again.
+
+Closing as answered — if this doesn't cover your case, please leave a comment and we'll reopen.
+````
+
+和訳(確認用): 「貼り付けられた内容は、PDF のデータをテキストとして表示したものです。上のコメントのとおり、出力したファイルを PDF ビューアで開いてください。PDF ビューアで中国語・日本語・韓国語の文字が四角で表示される場合は、PDF を生成する Linux 環境に対応するフォント（Debian なら `fonts-noto-cjk` パッケージなど）を入れてから再エクスポートしてください。回答済みとしてクローズします。これで解決しない場合はコメントでお知らせください。こちらで再オープンします。」
+
+#### [#146](https://github.com/yzane/vscode-markdown-pdf/issues/146) の専用返信
+
+````markdown
+Thanks for sharing the line-number workaround. I'm closing this as an info-sharing thread. Please follow #426 for discussion of built-in line numbering for code blocks.
+````
+
+和訳(確認用): 「行番号を表示する回避策を共有していただき、ありがとうございます。情報共有のスレッドとしてクローズします。コードブロックの行番号を組み込み機能としてサポートする件は、#426 の議論をご覧ください。」
+
+#### [#24](https://github.com/yzane/vscode-markdown-pdf/issues/24) の専用返信
+
+````markdown
+You can set an image's size with the `width` and `height` attributes on `<img>`. The HTML sanitizer introduced in v2.1.0 preserves both attributes. If the default `max-width: 100%` or `max-height: 100%` limits the displayed size, you can override those rules in a stylesheet configured through `markdown-pdf.styles`.
+
+Closing as answered — if images still look blurry in PDFs exported with v2.2.0 or later, please leave a comment with a sample image and a minimal Markdown file so we can reopen and investigate.
+````
+
+和訳(確認用): 「画像のサイズは `<img>` の `width` と `height` 属性で指定できます。v2.1.0 で導入された HTML サニタイズでも、両方の属性が保持されます。既定の `max-width: 100%` や `max-height: 100%` で表示サイズが制限される場合は、`markdown-pdf.styles` に指定したスタイルシートで上書きできます。回答済みとしてクローズします。v2.2.0 以降で出力した PDF でも画像がぼやける場合は、サンプル画像と最小限の Markdown ファイルをコメントで共有してください。再オープンして調査します。」
 
 <a id="sec-b6"></a>
 
@@ -862,21 +925,123 @@ Consolidating: this is the same request / root cause as #{N}. {EXTRA} Closing as
 | # | 集約先 {N} | {EXTRA}(英語・任意) |
 |---|---|---|
 | [#385](https://github.com/yzane/vscode-markdown-pdf/issues/385) | [#405](https://github.com/yzane/vscode-markdown-pdf/issues/405) | You are right — verified. Until the fix, `"<div></div>"` is the correct way to hide the header. |
-| [#396](https://github.com/yzane/vscode-markdown-pdf/issues/396) | [#367](https://github.com/yzane/vscode-markdown-pdf/issues/367) | A `<script>`-based mechanism conflicts with the sanitization enabled by default since v2.1.0 (script blocks are removed); the direction we plan to take is YAML front matter, tracked in #367. |
+| [#396](https://github.com/yzane/vscode-markdown-pdf/issues/396) | [#367](https://github.com/yzane/vscode-markdown-pdf/issues/367) | v2.1.0 の既定サニタイズは生の `<script>` タグをエスケープし、v2.2.0 ではブロックを内容ごと削除する。YAML front matter を利用する要望は #367 で追跡。専用返信は下記 |
 | [#193](https://github.com/yzane/vscode-markdown-pdf/issues/193) | [#367](https://github.com/yzane/vscode-markdown-pdf/issues/367) | Current behavior is as documented (`class='title'` = file name); front-matter title injection is tracked there. |
 | [#158](https://github.com/yzane/vscode-markdown-pdf/issues/158) | [#209](https://github.com/yzane/vscode-markdown-pdf/issues/209) | Interim workaround: hard-code the desired text in `headerTemplate` instead of `<span class='title'>`. |
 | [#391](https://github.com/yzane/vscode-markdown-pdf/issues/391) | [#109](https://github.com/yzane/vscode-markdown-pdf/issues/109) | Now technically feasible: puppeteer-core 24 supports an experimental `outline` option, and community PRs #453 / #454 proposing it are open. |
-| [#70](https://github.com/yzane/vscode-markdown-pdf/issues/70) | [#87](https://github.com/yzane/vscode-markdown-pdf/issues/87) + [#109](https://github.com/yzane/vscode-markdown-pdf/issues/109) | Meanwhile: generate a TOC with "Markdown All in One" — since v2.0.0 its anchors match our heading IDs and work in the PDF. |
+| [#70](https://github.com/yzane/vscode-markdown-pdf/issues/70) | [#87](https://github.com/yzane/vscode-markdown-pdf/issues/87) (重複クローズ先) + [#109](https://github.com/yzane/vscode-markdown-pdf/issues/109) (PDF しおりの案内先) | 報告者の添付画像は本文内目次とビューアのしおりを両方示している。本文内のリンク付き目次は Markdown All in One の GitHub モードで生成できる。専用返信は下記 |
 | [#200](https://github.com/yzane/vscode-markdown-pdf/issues/200) | [#219](https://github.com/yzane/vscode-markdown-pdf/issues/219) | Current workaround: author links as `another-file.html` in the source Markdown. |
-| [#143](https://github.com/yzane/vscode-markdown-pdf/issues/143) | [#402](https://github.com/yzane/vscode-markdown-pdf/issues/402) | Confirmed: the commands take no arguments and act on the active editor only. |
-| [#332](https://github.com/yzane/vscode-markdown-pdf/issues/332) | [#99](https://github.com/yzane/vscode-markdown-pdf/issues/99) | Thanks for sharing your fork — noted there as a reference implementation. |
-| [#304](https://github.com/yzane/vscode-markdown-pdf/issues/304) [#253](https://github.com/yzane/vscode-markdown-pdf/issues/253) [#165](https://github.com/yzane/vscode-markdown-pdf/issues/165) | [#128](https://github.com/yzane/vscode-markdown-pdf/issues/128) | No official CLI (the extension requires the VS Code editor context); the third-party tool `markdown-to-file` (npm, based on the 1.x engine of this extension, not maintained here) is an alternative for pipelines. |
-| [#220](https://github.com/yzane/vscode-markdown-pdf/issues/220) | [#272](https://github.com/yzane/vscode-markdown-pdf/issues/272) | Same root cause: included files' relative image paths resolve against the top-level document. Workaround: write image paths relative to the root document you export. |
+| [#143](https://github.com/yzane/vscode-markdown-pdf/issues/143) | [#402](https://github.com/yzane/vscode-markdown-pdf/issues/402) | PDF 出力コマンドはアクティブエディタを対象とし、ファイルパス引数は受け取らない。`tasks.json` の例がある #402 へ案内。専用返信は下記 |
+| [#332](https://github.com/yzane/vscode-markdown-pdf/issues/332) | [#99](https://github.com/yzane/vscode-markdown-pdf/issues/99) | ワークスペース全体を HTML・PDF に一括出力するフォークの紹介。#99 に #332 の実装例と #402 のタスク設定例を記録して統合クローズ。専用返信は下記 |
+| [#304](https://github.com/yzane/vscode-markdown-pdf/issues/304) | [#128](https://github.com/yzane/vscode-markdown-pdf/issues/128) | 公式 CLI は未提供。PDF 出力コマンドはアクティブな Markdown 文書を対象とする。専用返信は下記 |
+| [#253](https://github.com/yzane/vscode-markdown-pdf/issues/253) | [#128](https://github.com/yzane/vscode-markdown-pdf/issues/128) | 公式 CLI・Docker イメージは未提供。PR #215 は未マージの CLI 試作。専用返信は下記 |
+| [#165](https://github.com/yzane/vscode-markdown-pdf/issues/165) | [#128](https://github.com/yzane/vscode-markdown-pdf/issues/128) | 公式 CLI は未提供。スレッド内の Ubuntu での動作報告と CI 向けのコミュニティ製 Docker イメージの共有に謝意を伝える。専用返信は下記 |
+| [#220](https://github.com/yzane/vscode-markdown-pdf/issues/220) | [#272](https://github.com/yzane/vscode-markdown-pdf/issues/272) | PDF 出力では相対画像パスを出力元の Markdown から解決する。パスを書き換える回避策と子文書単体のプレビューへの影響は専用返信を参照 |
 | [#82](https://github.com/yzane/vscode-markdown-pdf/issues/82) [#147](https://github.com/yzane/vscode-markdown-pdf/issues/147) | [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) | (共通テンプレートは使わない。本節末尾の専用返信案を使用) |
 
 > **2026-12-12 再検証:** 14件と集約先11件([#408](https://github.com/yzane/vscode-markdown-pdf/issues/408) [#405](https://github.com/yzane/vscode-markdown-pdf/issues/405) [#367](https://github.com/yzane/vscode-markdown-pdf/issues/367) [#209](https://github.com/yzane/vscode-markdown-pdf/issues/209) [#109](https://github.com/yzane/vscode-markdown-pdf/issues/109) [#87](https://github.com/yzane/vscode-markdown-pdf/issues/87) [#219](https://github.com/yzane/vscode-markdown-pdf/issues/219) [#402](https://github.com/yzane/vscode-markdown-pdf/issues/402) [#99](https://github.com/yzane/vscode-markdown-pdf/issues/99) [#128](https://github.com/yzane/vscode-markdown-pdf/issues/128) [#272](https://github.com/yzane/vscode-markdown-pdf/issues/272))はすべて open のまま。変更点: (1) [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) は専用返信へ(下記)。(2) [#396](https://github.com/yzane/vscode-markdown-pdf/issues/396) の「we'll go with YAML front matter」は確約に読めるため、PR [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) が未マージである現状に合わせて「予定の方向」に弱めた。(3) [#391](https://github.com/yzane/vscode-markdown-pdf/issues/391) にアウトライン実装 PR [#453](https://github.com/yzane/vscode-markdown-pdf/pull/453)/[#454](https://github.com/yzane/vscode-markdown-pdf/pull/454) の存在を追記。(4) CLI 系3件の `markdown-to-file`(npm v1.5.4、wll8 氏作)は実在するが依存が puppeteer-core 2.x / markdown-it 10 = 本拡張 1.x エンジンベースのため、その旨を明記。
 
 > **2026-12-13 組み替え:** [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) は 2026-09-21 の継続報告が未解決のため **E-7(返信のみ・クローズしない)へ移動**。代わりに、統合先を [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) と決めた [#82](https://github.com/yzane/vscode-markdown-pdf/issues/82)/[#147](https://github.com/yzane/vscode-markdown-pdf/issues/147) を C から受け入れた(14件 → 15件)。
+
+#### [#396](https://github.com/yzane/vscode-markdown-pdf/issues/396) の専用返信
+
+````markdown
+Duplicate of #367
+
+A `<script>`-based approach conflicts with the default HTML sanitization. v2.1.0 escaped raw `<script>` tags in Markdown, and v2.2.0 removes block-level `<script>` elements along with their contents.
+
+#367 tracks using YAML front matter to supply per-document metadata for PDF headers and footers. Please follow that issue for updates.
+````
+
+和訳(確認用): 「#367 の重複です。`<script>` を使う方法は、既定の HTML サニタイズと競合します。v2.1.0 では Markdown 内の生の `<script>` タグをエスケープし、v2.2.0 ではブロックレベルの `<script>` 要素を中身ごと削除します。PDF のヘッダ・フッタに文書ごとのメタデータを YAML front matter から渡す要望は #367 で追跡しています。進捗はそちらをご覧ください。」
+
+#### [#70](https://github.com/yzane/vscode-markdown-pdf/issues/70) の専用返信
+
+````markdown
+The screenshot shows both a table of contents in the document and bookmarks in the PDF viewer's sidebar. A built-in table of contents is tracked in #87, and PDF bookmarks are tracked in #109. Closing this as a duplicate of #87.
+
+Meanwhile, you can use Markdown All in One to generate a linked table of contents in your Markdown, then export it to PDF. Markdown PDF v2.0.0 and later generate GitHub-compatible heading IDs, so use Markdown All in One's default `github` mode for the links.
+````
+
+和訳(確認用): 「スクリーンショットには、本文内の目次と PDF ビューアのサイドバーにあるしおりの両方が写っています。組み込みの目次生成は #87、PDF のしおりは #109 で追跡しています。本件は #87 の重複としてクローズします。当面は Markdown All in One を使って Markdown 本文にリンク付きの目次を生成し、そのファイルを PDF にエクスポートできます。Markdown PDF v2.0.0 以降は GitHub 互換の見出し ID を生成するため、リンクの生成には Markdown All in One の既定の `github` モードを使ってください。」
+
+#### [#143](https://github.com/yzane/vscode-markdown-pdf/issues/143) の専用返信
+
+````markdown
+Thanks for the suggestion. The PDF export command currently works on the active editor and does not accept file paths as arguments. #402 tracks the same request to export multiple Markdown files from a VS Code task and includes a `tasks.json` example. I’m closing this as a duplicate. Please follow #402 for updates.
+````
+
+和訳(確認用)
+
+> ご提案ありがとうございます。現在の PDF 出力コマンドは、アクティブなエディタの文書を対象とし、ファイルパスを引数に指定することはできません。VS Code タスクから複数の Markdown ファイルを出力したいという同じ要望は、`tasks.json` の例がある #402 で追跡しています。本件は重複としてクローズします。今後の進捗は #402 をご確認ください。
+
+#### [#332](https://github.com/yzane/vscode-markdown-pdf/issues/332) の専用返信
+
+````markdown
+Thanks for sharing your fork. We’re gathering related work on exporting multiple Markdown files in one operation under #99. Your workspace-wide HTML and PDF export is a useful implementation reference. #402 has a related example of trying to run bulk export from a VS Code task.
+````
+
+和訳(確認用)
+
+> フォークを共有していただき、ありがとうございます。複数の Markdown ファイルを一度にエクスポートする話題は #99 に集約しています。ワークスペース全体を HTML・PDF に変換する今回の実装は、その参考になります。関連する #402 には、VS Code タスクから一括出力を試した具体例があります。
+
+集約先 [#99](https://github.com/yzane/vscode-markdown-pdf/issues/99) へのコメント
+
+````markdown
+Two related references for bulk export:
+
+- #332 shares a fork that exports Markdown files across a VS Code workspace to HTML or PDF.
+- #402 shows a `tasks.json` example for trying to export multiple Markdown files from a VS Code task. The current export command uses the active editor and does not accept a file path argument.
+````
+
+和訳(確認用)
+
+> 一括出力に関する参考情報が2件あります。
+>
+> - #332 は、VS Code ワークスペース内の Markdown ファイルを HTML または PDF に一括出力するフォークを紹介しています。
+> - #402 は、VS Code タスクから複数の Markdown ファイルの出力を試した `tasks.json` の例を示しています。現行の出力コマンドはアクティブなエディタを対象とし、ファイルパス引数には対応していません。
+
+#### [#304](https://github.com/yzane/vscode-markdown-pdf/issues/304) の専用返信
+
+````markdown
+Markdown PDF does not currently provide a CLI. The `Markdown PDF: Export (pdf)` command runs inside VS Code and exports the active Markdown document. CLI support is tracked in #128, so I’m closing this as a duplicate. Please follow #128 for updates.
+````
+
+和訳(確認用)
+
+> 現在、Markdown PDF は CLI を提供していません。`Markdown PDF: Export (pdf)` は VS Code 内で実行され、アクティブな Markdown 文書を出力します。CLI 対応は #128 で追跡しているため、本件は重複としてクローズします。今後の進捗は #128 をご確認ください。
+
+2026-12-15 確認。`markdown-to-file` の公開ソースに CLI の登録があることと、作者が #128 で紹介していることを確認した。現行環境でのインストールや PDF 出力は未確認のため、返信では案内しない。
+
+#### [#253](https://github.com/yzane/vscode-markdown-pdf/issues/253) の専用返信
+
+````markdown
+Markdown PDF currently offers no official CLI or Docker image. PR #215 is an unmerged CLI proof of concept. Closing as a duplicate of #128, which tracks CLI support for CI/CD.
+````
+
+和訳(確認用)
+
+> 現在、Markdown PDF は公式 CLI や Docker イメージを提供していません。PR #215 は CLI の試作で、まだマージされていません。CI/CD 向けの CLI 対応は #128 で追跡しているため、本件は重複としてクローズします。
+
+#### [#165](https://github.com/yzane/vscode-markdown-pdf/issues/165) の専用返信
+
+````markdown
+Markdown PDF currently has no official CLI. Thanks for sharing your experience with `markdown-to-file` on Ubuntu and the community Docker image for CI. I’m closing this as a duplicate of #128, where we’re tracking official CLI support.
+````
+
+和訳(確認用)
+
+> 現在、Markdown PDF は公式 CLI を提供していません。Ubuntu での `markdown-to-file` の動作報告と、CI 向けのコミュニティ製 Docker イメージの共有をありがとうございます。公式 CLI 対応は #128 で追跡しているため、本件は重複としてクローズします。
+
+#### [#220](https://github.com/yzane/vscode-markdown-pdf/issues/220) の専用返信
+
+````markdown
+Thanks for the clear example. When exporting `index.md` to PDF, image paths in the included Markdown are resolved relative to `index.md`. In your layout, `assets/item1.png` points to the image in the combined export, but that path can break when previewing `subfolder/item1.md` on its own. I’m closing this as a duplicate of #272, which tracks resolving image paths relative to the included file.
+````
+
+和訳(確認用)
+
+> 分かりやすい例をありがとうございます。`index.md` を PDF に出力するとき、include された Markdown 内の画像パスは `index.md` を基準に解決されます。ご提示の構成では、`assets/item1.png` と書けば結合後の PDF で画像を参照できますが、`subfolder/item1.md` を単体でプレビューすると画像が表示されなくなる場合があります。include されたファイルを基準に画像パスを解決する件は #272 で追跡しているため、本件は重複としてクローズします。
 
 #### [#82](https://github.com/yzane/vscode-markdown-pdf/issues/82) / [#147](https://github.com/yzane/vscode-markdown-pdf/issues/147) 専用返信案(→ [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) へ統合。2026-12-13 に C から移動)
 
@@ -899,14 +1064,34 @@ Per-document settings are tracked in #173 — closing this one in favor of it.
 | # | 修正 | 返信骨子(英語) |
 |---|---|---|
 | [#126](https://github.com/yzane/vscode-markdown-pdf/issues/126) [#134](https://github.com/yzane/vscode-markdown-pdf/issues/134) | 1.4.2([#170](https://github.com/yzane/vscode-markdown-pdf/pull/170)) | The "BAD uri lacks scheme" regression came from a VS Code 1.33 `Uri.parse` behavior change and was fixed in v1.4.2 (#170); v2.0.0 replaced the resolution logic entirely with a unit-tested implementation. Note how a relative path in `markdown-pdf.styles` is resolved: with the default `"markdown-pdf.stylesRelativePathFile": false` it is relative to the workspace folder (or to the Markdown file when no folder is open); set it to `true` to resolve it relative to the Markdown file. Closing — if the latest version (v2.2.0+) still misbehaves, leave a comment with your settings and the generated `<link>` href and we'll reopen |
-| [#210](https://github.com/yzane/vscode-markdown-pdf/issues/210) | 1.5.0 | Since v1.5.0 the default header uses `%%ISO-DATE%%` (renders as `YYYY-MM-DD`); `%%ISO-DATETIME%%` / `%%ISO-TIME%%` are also available, so the original request is covered. A setting to control the locale used by `<span class='date'></span>` is planned (based on PR #267) but not released yet; that work is tracked in #267. Closing this one as resolved |
+| [#210](https://github.com/yzane/vscode-markdown-pdf/issues/210) | 1.5.0 | Since v1.5.0, the default header uses `%%ISO-DATE%%` (renders as `YYYY-MM-DD`). `%%ISO-DATETIME%%` and `%%ISO-TIME%%` are also available. Locale configuration is a separate enhancement proposed in PRs #267 and #418. Closing this issue as the original request has been resolved. |
 
 > **2026-12-12 再検証:** (1) [#126](https://github.com/yzane/vscode-markdown-pdf/issues/126)/[#134](https://github.com/yzane/vscode-markdown-pdf/issues/134) の旧文面は `stylesRelativePathFile` の意味が**逆**だった。既定は `false` = ワークスペースフォルダ基準(フォルダ未オープン時のみファイル基準)、`true` = Markdown ファイル基準(master `src/utils.ts:232-236`、`package.json:197-200`)。#126 には 1.4.2 以降も「同じ問題」コメント(2022-12/2024-01)があり、この既定の誤解が原因と推定されるため、正しい説明が重要。(2) [#210](https://github.com/yzane/vscode-markdown-pdf/issues/210) の旧文面「Locale control ... is addressed separately (adopted from PR #267)」は対応済みに読めるが、PR [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) は open・未マージで、master も `--lang=vscode.env.language` 固定のまま(計画のみ)。「計画中・未リリース」と明記した。なお `%%ISO-*%%` は `toISOString()` 由来のため UTC 基準(返信には含めていないが、日付境界の質問が来た場合の参考)。
 
 和訳(確認用):
 
 - #126 / #134: 「『BAD uri lacks scheme』のリグレッションは VS Code 1.33 の `Uri.parse` の挙動変更が原因で、v1.4.2(#170)で修正されました。v2.0.0 では解決ロジック全体をユニットテスト付きの実装に置き換えています。`markdown-pdf.styles` の相対パスの解決方法にご注意ください: 既定の `"markdown-pdf.stylesRelativePathFile": false` ではワークスペースフォルダ基準(フォルダを開いていない場合は Markdown ファイル基準)、`true` にすると Markdown ファイル基準で解決されます。クローズします。最新版(v2.2.0 以降)でも正しく動作しない場合は、設定内容と生成された `<link>` の href を添えてコメントしてください — 再オープンします。」
-- #210: 「v1.5.0 以降、既定のヘッダは `%%ISO-DATE%%`(`YYYY-MM-DD` で表示)を使用しており、`%%ISO-DATETIME%%` / `%%ISO-TIME%%` も利用できるため、元の要望は満たされています。`<span class='date'></span>` が使うロケールを制御する設定は(PR #267 をベースに)計画中ですが未リリースで、その作業は #267 で追跡します。本件は解決済みとしてクローズします。」
+- #210: 以下の専用返信案を参照。
+
+#### [#210](https://github.com/yzane/vscode-markdown-pdf/issues/210) 専用返信案(2026-12-26)
+
+ロケール設定に関する実装・採用の予定は未定のため、関連する提案 PR #267 / #418 の存在のみを説明する。元の要望は v1.5.0 で解決済み。
+
+```markdown
+Since v1.5.0, the default header uses `%%ISO-DATE%%` (renders as `YYYY-MM-DD`). `%%ISO-DATETIME%%` and `%%ISO-TIME%%` are also available.
+
+Locale configuration is a separate enhancement proposed in PRs #267 and #418.
+
+Closing this issue as the original request has been resolved.
+```
+
+和訳(確認用):
+
+v1.5.0以降、既定のヘッダーは `%%ISO-DATE%%`（`YYYY-MM-DD` 形式）を使用しています。`%%ISO-DATETIME%%` と `%%ISO-TIME%%` も利用できます。
+
+ロケール設定については、PR #267 と #418 で別の機能改善として提案されています。
+
+元の要望は解決済みであるため、本Issueをクローズします。
 
 <a id="sec-b8"></a>
 
@@ -973,6 +1158,8 @@ Virtual workspaces that don't expose a real filesystem path (like the Azure DevO
 
 #### [#181](https://github.com/yzane/vscode-markdown-pdf/issues/181) — include 記法の誤検出(クラッシュは 2.0.0 で解消、誤検出は残存)
 
+> **2026-12-27 判定:** 現行 Markdown 変換処理で誤検出を実行確認したため、E-1 の修正対象として記録。返信せず open 維持。以下の返信案は投稿しない。
+
 > 検証: 2.0.0 以降、include のファイル不在は例外でなく「INCLUDE ERROR」置換+警告で変換継続(`src/markdown-it-include.ts`、`extension.ts:335-339` 相当)。ただし `INCLUDE_RE = /:\[.+?\]\(\s*(.+?\..+?)\s*\)/`(`src/markdown-it-include.ts:13`)は `text:[link](url)` 形の通常リンクに依然マッチする。
 
 ````markdown
@@ -1025,6 +1212,8 @@ Since v2.0.0, heading IDs intentionally follow GitHub / VS Code slug rules, and 
 
 #### [#370](https://github.com/yzane/vscode-markdown-pdf/issues/370) — 記号スキップ見出しへのアンカー(絵文字は解消、`[ ]` は残存)
 
+> **2026-12-27 判定:** 現行 Markdown 変換処理で checkbox のケースを実行確認したため、E-1 の修正対象として記録。返信せず open 維持。以下の返信案は投稿しない。
+
 > 検証: 絵文字ケースは 2.0.0 で解消(実測 `⬜ 1.2.3 Title`→`-123-title`)。`## [ ] Title` は checkbox プラグインが見出し内の `[ ]` も変換するため GitHub 流スラッグと不一致のまま。修正候補: 見出し内では checkbox 変換をスキップ(GitHub はリスト項目のみ checkbox 化)。
 
 ````markdown
@@ -1034,6 +1223,8 @@ Partially fixed in v2.0.0: the emoji case (`## ⬜ 1.2.3 Title` + `#-123-title`)
 和訳(確認用): 「v2.0.0 で部分的に修正済みです。絵文字ケース(`## ⬜ 1.2.3 Title` + `#-123-title`)は GitHub 互換スラッグで動作します。`## [ ] 1.2.3 Title` のケースはまだ異なります。checkbox プラグインが見出し内の `[ ]` も変換するため、ID が GitHub の `--123-title` ではなく `123-title` になります。修正候補(追跡中): GitHub はリスト項目のみタスクリスト化するため、見出し内では checkbox 変換をスキップすることです。」
 
 #### [#295](https://github.com/yzane/vscode-markdown-pdf/issues/295) — エスケープ `\[ ]` の checkbox 誤変換(テキスト消失は解消、エスケープ無効は現存)
+
+> **2026-12-27 判定:** 現行 Markdown 変換処理で報告例3種を実行確認。E-1 に修正対象として記録し #370 と併せて扱う。返信せず open 維持。以下の返信案は投稿しない。
 
 > 検証(実行確認済み): `preceding text \[ ]` → テキスト保持で解消。ただし行頭の `\[ ]` は依然 checkbox 化される。原因は checkbox ルールが `md.core.ruler.push`(`src/markdown-it-checkbox.ts:124-127`)で `text_join` 後に走り、エスケープ由来トークンが判別不能になること。
 
@@ -1063,6 +1254,8 @@ Two separate causes here: (1) the exporter percent-encodes `#` in local image pa
 
 和訳(確認用): 「原因は2つあります。(1) エクスポータがローカル画像パスの `#` をパーセントエンコードするため、`#icon` フラグメント技法は原理的に使えません。(2) v2.1.0 以降、インライン `<style>` ブロックは既定でサニタイズ除去されます。回避策: `<img class="icon" src="...">` + `markdown-pdf.styles` の外部 CSS を使ってください(または `markdown-pdf.sanitize` を `"gfm-allow-style"` に)。ローカル画像パスの `#fragment` サフィックス対応は設計判断で、改善案件として追跡します。」
 
+> 2026-12-27: v2.2.0 の変換処理で PDF 用の `#icon` が `%23icon` に変換されることを確認。HTML 用変換では保持される。`gfm-allow-style` は検証上 `<style>` を保持し、CHANGELOG の記載と実装に不一致あり。既定モードで中身ごと除去する挙動は v2.2.0。返信せず open を維持し、E-4 に記録。
+
 #### [#368](https://github.com/yzane/vscode-markdown-pdf/issues/368) / [#338](https://github.com/yzane/vscode-markdown-pdf/issues/338) — フォルダ一括/ファイル取り込み(include で部分対応)
 
 > 検証: `:[label](path.md)` include(1.3.0、2.0.0 で自前実装化・再帰対応)で「複数 md → 1 PDF」は手動列挙により可能。フォルダ自動走査([#368](https://github.com/yzane/vscode-markdown-pdf/issues/368))・CSV 変換/presentation([#338](https://github.com/yzane/vscode-markdown-pdf/issues/338))は未対応。
@@ -1080,10 +1273,12 @@ Partially available today: create an index.md listing `:[label](file.md)` includ
 [#338](https://github.com/yzane/vscode-markdown-pdf/issues/338) 向け:
 
 ````markdown
-Partially available today: Markdown fragments can be imported with `:[label](file.md)` include directives (recursive; hardened in v2.0.0). Non-Markdown imports (e.g. CSV-to-table) are not currently implemented — feel free to open a focused request for CSV import if still needed. Presentation mode is out of scope for this extension (dedicated tools like Marp cover it).
+Partially available today: Markdown and HTML fragments can already be imported with `:[label](file.md)` or `:[label](file.html)` include directives (recursive; hardened in v2.0.0). CSV can be included as text, but CSV-to-table conversion is not currently implemented — feel free to open a focused request for CSV import if still needed. Presentation mode is out of scope for this extension (dedicated tools like Marp cover it).
 ````
 
-和訳(確認用): 「部分的には今日でも可能です。Markdown 断片は `:[label](file.md)` の include ディレクティブで取り込めます(再帰対応・v2.0.0 で堅牢化)。非 Markdown の取り込み(CSV→表など)は現状未実装です。引き続き必要でしたら、焦点を絞った要望として別 issue を立ててください。presentation モードは本拡張のスコープ外です(Marp など専用ツールの領分です)。」
+和訳(確認用): 「部分的には今日でも可能です。Markdown/HTML 断片は `:[label](file.md)` / `:[label](file.html)` の include ディレクティブで取り込めます(再帰対応・v2.0.0 で堅牢化)。CSV はテキストとして取り込めますが、CSV→表の変換は現状未実装です。引き続き必要でしたら、焦点を絞った要望として別 issue を立ててください。presentation モードは本拡張のスコープ外です(Marp など専用ツールの領分です)。」
+
+> 2026-12-27: v2.2.0 の include 処理を実行し、Markdown/HTML の取り込みと CSV のプレーンテキスト展開を確認(PDF 生成は未検証)。CSV 等の取り込み拡張の検討対象として E-6 に記録し、返信せず open 維持。
 
 #### [#438](https://github.com/yzane/vscode-markdown-pdf/issues/438) — 保存せずに変換(dirty は反映済み・untitled のみ要保存)
 
@@ -1238,9 +1433,243 @@ Given the age of this report, I'm closing it as presumed resolved by those relea
 | [#192](https://github.com/yzane/vscode-markdown-pdf/issues/192) | The current stack generates tagged (accessible) PDFs by default, embedding alt text in the structure tree | the result of an accessibility checker (e.g. Acrobat) — hover tooltips are viewer-dependent |
 | [#325](https://github.com/yzane/vscode-markdown-pdf/issues/325) | Same text-layer family as #194/#363, which were traced to Chromium 80 | a PDF regenerated with v2.2.0 and whether the misaligned selection also shows in a second viewer (e.g. Acrobat or Chrome) besides the macOS default one |
 | [#373](https://github.com/yzane/vscode-markdown-pdf/issues/373) | Kerning offsets emitted by the old Chromium are interpreted as spaces by pypdf | a PDF regenerated with v2.2.0 together with the pypdf output for it |
-| [#58](https://github.com/yzane/vscode-markdown-pdf/issues/58) | `:shortcode:` emoji are PNG-embedded (font-independent); raw Unicode emoji rely on Chromium's emoji font rendering, much improved in current builds | your OS and a sample file if raw emoji still render blank |
+| [#58](https://github.com/yzane/vscode-markdown-pdf/issues/58) | `:shortcode:` emoji are PNG-embedded (font-independent); raw Unicode emoji rely on Chromium's font rendering and the fonts available on the system | your OS and a sample file if raw emoji still render blank |
 | [#392](https://github.com/yzane/vscode-markdown-pdf/issues/392) | The removed HTML re-serialization step could move content when inline HTML/unclosed tags were involved (same root cause as #353/#384) | a minimal markdown sample if it still reorders |
 | [#423](https://github.com/yzane/vscode-markdown-pdf/issues/423) | Error -86 (EBADARCH) = an Intel-only Chromium launched on Apple Silicon; v2.x detects mac_arm and downloads the ARM64 build | the Output panel log, plus try `markdown-pdf.executablePath` pointing at your installed Chrome (a separate macOS launch failure on v2.2.0 is tracked in #461) |
+
+#### [#58](https://github.com/yzane/vscode-markdown-pdf/issues/58) 専用返信案(2026-12-26)
+
+macOS での再現・解消は未確認のため、現行の Chromium での改善を断定せず、フォント依存性を説明する。
+
+```markdown
+This report predates the v2.x releases: **v2.0.0** (2026-04-13) replaced the bundled ~v80 Chromium with an installed Chrome/Edge or (as of **v2.1.0**) the latest Chrome Stable, and rewrote the HTML pipeline. `:shortcode:` emoji are PNG-embedded (font-independent); raw Unicode emoji rely on Chromium's font rendering and the fonts available on the system.
+
+Given the age of this report, I'm closing it as presumed resolved by those releases. If you still see this on v2.2.0 or later with default settings, please leave a comment with your OS and a sample file if raw emoji still render blank — attaching the output of the `Markdown PDF: Output Diagnostics` command (added in v2.2.0) also helps — and we'll reopen and investigate.
+```
+
+和訳(確認用):
+
+本報告はv2.x以前のものです。v2.0.0で同梱のChromium 80系をインストール済みのChrome/Edge（v2.1.0以降は最新のChrome Stableも利用可能）に置き換え、HTML処理も書き直しました。
+
+`:shortcode:` 形式の絵文字はPNG画像として埋め込まれるため、フォントに依存しません。Unicode絵文字はChromiumのフォント描画処理とシステムで利用可能なフォントに依存します。
+
+報告から時間が経過しているため、これらのリリースで解消したと推定し、クローズします。v2.2.0以降の既定設定でも絵文字が表示されない場合は、OSとサンプルファイルをコメントで共有してください。`Markdown PDF: Output Diagnostics` コマンドの出力も添付いただけると助かります。再オープンして調査します。
+
+#### [#192](https://github.com/yzane/vscode-markdown-pdf/issues/192) 専用返信案(2026-12-26)
+
+v2.2.0 と同じ Puppeteer 24.40.0 + Chrome 159 で Markdown 画像を PDF に変換し、pypdf で `/MarkInfo` の `/Marked: true`、`/StructTreeRoot` と `/Figure` の `/Alt` に代替テキストが保持されることを確認した。PDF 生成処理単体の検証であり、Section 508 全体への準拠やビューアでのホバー表示は検証していない。共通テンプレートではなく以下の専用返信案を使用する。
+
+```markdown
+The current version generates tagged PDFs by default. I verified that image alt text is preserved in the PDF structure tree using v2.2.0's rendering stack.
+
+Whether alt text appears on hover depends on the PDF viewer. The presence of alt text alone does not guarantee Section 508 compliance.
+
+Please upgrade to v2.2.0 or later and check the generated PDF using an accessibility checker.
+
+Closing as resolved. If alt text is still missing from the PDF structure, please leave a comment with a sample file and we'll reopen and investigate.
+```
+
+和訳(確認用):
+
+現行バージョンでは、既定でタグ付きPDFが生成されます。v2.2.0の描画処理を使用して、画像の代替テキストがPDFの構造ツリーに保持されることを確認しました。
+
+マウスオーバー時に代替テキストが表示されるかどうかはPDFビューアに依存します。また、代替テキストが存在するだけでSection 508への準拠が保証されるわけではありません。
+
+v2.2.0以降へアップデートし、アクセシビリティチェックツールで生成されたPDFを確認してください。
+
+解決済みとしてクローズします。PDFの構造に代替テキストが含まれていない場合は、サンプルファイルを添えてコメントしてください。再オープンして調査します。
+
+#### [#233](https://github.com/yzane/vscode-markdown-pdf/issues/233) 専用返信案(2026-12-26)
+
+v2.2.0 と同じ Puppeteer 24.40.0 + Chrome 159 の PDF 生成処理で、Markdown 画像構文、インライン SVG、画像全体をリンクで囲む構文を比較した。pypdf でリンク注釈 `/Link` と `/URI` を確認した結果、画像として埋め込んだ SVG 内部のリンクは出力されず、インライン SVG と画像外側のリンクは保持された。PDF ビューアでの実際のクリック操作は未確認。共通テンプレートではなく以下の専用返信案を使用する。
+
+```markdown
+This depends on how the SVG is embedded.
+
+- `![](file.svg)`: Links inside the SVG are not interactive because the SVG is treated as an image.
+- Inline `<svg>`: Links inside the SVG are preserved in the PDF. I verified this using v2.2.0's rendering stack.
+- `[![](file.svg)](URL)`: You can also make the entire SVG image clickable.
+
+Closing this issue. If links inside an inline SVG are still missing on v2.2.0 or later, please leave a comment with a minimal sample and we'll reopen and investigate.
+```
+
+和訳(確認用):
+
+これはSVGの埋め込み方法によって異なります。
+
+- `![](file.svg)`：SVGは画像として扱われるため、内部のリンクは機能しません。
+- インライン `<svg>`：SVG内部のリンクはPDFに保持されます。v2.2.0の描画処理で確認しました。
+- `[![](file.svg)](URL)`：SVG画像全体をクリック可能にすることもできます。
+
+本Issueをクローズします。v2.2.0以降でもインラインSVG内のリンクが保持されない場合は、最小限のサンプルを添えてコメントしてください。再オープンして調査します。
+
+#### [#299](https://github.com/yzane/vscode-markdown-pdf/issues/299) 再検証・クローズ保留(2026-12-26)
+
+Puppeteer 24.40.0 + Chrome 159 の PDF 生成処理単体で「使用者」を出力したところ、既定の sans-serif、Meiryo、Yu Gothic のいずれも PDF の ToUnicode マッピングで「用」(U+7528) が康熙部首「⽤」(U+2F64) に対応付けられた。pypdf では U+2F64、PyMuPDF では U+7528 として抽出された。起票者が報告した見た目の字形の違いは未確認で、同一の原因とは断定できない。既存の共通返信案ではクローズせず、ユーザーの判断により open を維持する。コメント未投稿。
+
+#### [#343](https://github.com/yzane/vscode-markdown-pdf/issues/343) 専用返信案(2026-12-26)
+
+master の画像変換・サニタイズ処理および標準 CSS と Puppeteer 24.40.0 + Chrome 159 を用い、Markdown テーブル内の Markdown 画像・インライン HTML 画像・HTML テーブル内の HTML 画像を検証した。3件ともブラウザで読み込まれ、PDF 内の画像として PyMuPDF で確認した。報告時のサンプルがないため原因および同一条件での解消は未確認。共通テンプレートより以下の専用返信案を優先する。
+
+```markdown
+I tested images in both Markdown and HTML tables using v2.2.0's rendering stack and confirmed that they are included in the exported PDF.
+
+Please upgrade to v2.2.0 or later.
+
+Closing as presumed resolved. If the issue persists, please leave a comment with a minimal Markdown file and the referenced images, and we'll reopen and investigate.
+```
+
+和訳(確認用):
+
+v2.2.0の描画処理を使用してMarkdownテーブルとHTMLテーブル内の画像を検証し、PDFに正常に含まれることを確認しました。
+
+v2.2.0以降へアップデートしてください。
+
+解消したと推定し、クローズします。問題が継続する場合は、最小限のMarkdownファイルと参照画像を添えてコメントしてください。再オープンして調査します。
+
+#### [#348](https://github.com/yzane/vscode-markdown-pdf/issues/348) 専用返信案(2026-12-26)
+
+起票者の Markdown、PDF、TTF へのリンクはあるが、今回の実行環境からアクセスできず、同一フォントでの再現・解消は未確認。旧 Skia/PDF のサブセット化処理が原因との断定を避け、以下の専用返信案を使用する。
+
+```markdown
+Since the glyph renders correctly in HTML, PNG and JPEG, the issue may be related to Chromium's PDF font embedding or subsetting.
+
+The Chromium rendering stack has been substantially updated since v2.0.0.
+
+Closing as presumed resolved. If the issue still occurs on v2.2.0 or later, please leave a comment with the Markdown sample and TTF file, and we'll reopen and investigate.
+```
+
+和訳(確認用):
+
+HTML、PNG、JPEGではグリフが正常に描画されるため、ChromiumのPDFフォント埋め込み処理やサブセット化処理に関連している可能性があります。
+
+v2.0.0以降、Chromiumの描画環境は大幅に更新されています。
+
+解消したと推定し、クローズします。v2.2.0以降でも発生する場合は、MarkdownサンプルとTTFファイルを添えてコメントしてください。再オープンして調査します。
+
+#### [#352](https://github.com/yzane/vscode-markdown-pdf/issues/352) 専用返信案(2026-12-26)
+
+起票者の Markdown サンプルを master のサニタイズ処理・標準 CSS・既定の PDF 設定と Puppeteer 24.40.0 + Chrome 159 で検証した。左右の float はページ1で正しく配置されることを PyMuPDF のテキスト座標で確認。`height: 100vh` の区切り線は印刷可能領域を超え、2ページ目にも線の一部が出力された。拡張機能全体の E2E ではなく PDF 生成処理単体の検証。共通テンプレートではなく以下の専用返信案を使用する。
+
+```markdown
+I tested your exact Markdown example using v2.2.0's rendering stack and confirmed that both left and right floats are rendered correctly in the exported PDF.
+
+One thing to note: `height: 100vh` can cause an extra page when the element exceeds the printable area.
+
+Please upgrade to v2.2.0 or later.
+
+Closing as resolved. If the issue persists, please leave a comment and we'll reopen and investigate.
+```
+
+和訳(確認用):
+
+提示いただいたMarkdownのサンプルをv2.2.0の描画処理で検証し、左右のfloatがPDFで正常に描画されることを確認しました。
+
+なお、`height: 100vh` は要素が印刷可能領域を超える場合、余分なページが生成される原因となることがあります。
+
+v2.2.0以降へアップデートしてください。
+
+解決済みとしてクローズします。問題が継続する場合はコメントでお知らせください。再オープンして調査します。
+
+#### [#373](https://github.com/yzane/vscode-markdown-pdf/issues/373) 専用返信案(2026-12-26)
+
+報告の文章を再作成し、master の標準 CSS と既定 PDF 設定、Puppeteer 24.40.0 + Chrome 159 で PDF を生成した。pypdf 6.15.0 と PyMuPDF で `A Lot Of Capitalized Words Like Switzerland For Example. Where Is Robert?` を正常に抽出でき、余分な空白は再現しなかった。起票者の添付 PDF および pypdf 4.2.0 での検証は未実施であり、Chromium と pypdf のどちらの更新で解消したかは特定できない。共通テンプレートに代えて以下を使用する。
+
+```markdown
+I tested the example text from your report using v2.2.0's rendering stack (Puppeteer 24.40.0 and Chrome 159) and pypdf 6.15.0.
+
+The text was extracted correctly without any extra spaces after capital letters.
+
+Please upgrade Markdown PDF and pypdf to their latest versions.
+
+Closing as resolved. If the issue persists, please leave a comment with the generated PDF and the extracted text, and we'll reopen and investigate.
+```
+
+和訳(確認用):
+
+報告いただいた文章をv2.2.0の描画処理（Puppeteer 24.40.0、Chrome 159）とpypdf 6.15.0を使用して検証しました。
+
+大文字の後に余分な空白が入ることなく、テキストが正常に抽出されました。
+
+Markdown PDFとpypdfを最新版へアップデートしてください。
+
+解決済みとしてクローズします。問題が継続する場合は、生成されたPDFと抽出されたテキストを添えてコメントしてください。再オープンして調査します。
+
+#### [#392](https://github.com/yzane/vscode-markdown-pdf/issues/392) 専用返信案(2026-12-26)
+
+master の画像変換・サニタイズ処理と標準 CSS、Puppeteer 24.40.0 + Chrome 159 で起票例を検証した。記載どおりの `![](some image.png)` は未エンコードの空白により画像でなくリテラルとなるため、空白を URL エンコードした実在画像への参照および HTML の `img` タグでも検証し、3パターンとも PyMuPDF で段落順が正常であることを確認した。後者2パターンは画像出力も確認済み。#353 / #384 と同一原因だったかは未確定。以下の専用返信案を使用する。
+
+```markdown
+The HTML processing pipeline was rewritten in v2.0.0, removing the HTML re-serialization step that caused related issues such as #353 and #384.
+
+I tested your example with v2.2.0's rendering stack, including Markdown and HTML image syntax, and confirmed that the content order is preserved.
+
+Please upgrade to v2.2.0 or later.
+
+Closing as resolved. If the issue persists, please leave a comment with a reproducible sample and we'll reopen and investigate.
+```
+
+和訳(確認用):
+
+v2.0.0でHTML変換処理が書き直され、#353や#384などの関連問題の原因となっていたHTML再シリアライズ処理が廃止されました。
+
+提示いただいたサンプルについて、MarkdownとHTMLの両方の画像記法を用いてv2.2.0の描画処理で検証し、コンテンツの順序が保持されることを確認しました。
+
+v2.2.0以降へアップデートしてください。
+
+解決済みとしてクローズします。問題が継続する場合は、再現可能なサンプルを添えてコメントしてください。再オープンして調査します。
+
+#### [#394](https://github.com/yzane/vscode-markdown-pdf/issues/394) 専用返信案(2026-12-26)
+
+master のスタイルシート参照生成と標準 CSS、Puppeteer 24.40.0 + Chrome 159 を用いて起票者の外部 CSS を Windows 上で検証。通常のファイルパスでは指定された Meiryo、32pt、29px が反映され、CDP の実使用フォントと PDF の `/BaseFont` で Meiryo を確認した。起票者の OS・フォントのインストール有無は不明。なお、検証環境の `#` を含む一時ディレクトリの CSS 参照は読み込まれなかったが、font-size と line-height も反映されない別症状である。#299 の Unicode マッピング問題とは区別し、以下の専用返信案を使用する。
+
+```markdown
+I tested your CSS with v2.2.0's rendering stack on Windows and confirmed that Meiryo is correctly embedded in the exported PDF.
+
+Please make sure Meiryo is installed in the environment where Markdown PDF runs. If the specified font is unavailable, Chromium may fall back to another font.
+
+Please upgrade to v2.2.0 or later.
+
+Closing as presumed resolved. If the issue persists, please leave a comment with your OS and a sample PDF, and we'll reopen and investigate.
+```
+
+和訳(確認用):
+
+Windows環境でv2.2.0の描画処理を使用して提示いただいたCSSを検証し、Meiryoが出力PDFに正しく埋め込まれることを確認しました。
+
+Markdown PDFが実行される環境にMeiryoがインストールされていることを確認してください。指定フォントが利用できない場合、Chromiumは別のフォントを使用することがあります。
+
+v2.2.0以降へアップデートしてください。
+
+解消したと推定し、クローズします。問題が継続する場合は、OSとサンプルPDFを添えてコメントしてください。再オープンして調査します。
+
+#### [#423](https://github.com/yzane/vscode-markdown-pdf/issues/423) 専用返信案(2026-12-26)
+
+EBADARCH は実行ファイルと CPU アーキテクチャの不整合を示す。master の `chromium-resolver.ts` が Puppeteer の `detectBrowserPlatform()` を利用し、darwin/arm64 では ARM64 用のブラウザを選択する実装を確認した。起票時の実行ファイルの種類と Apple Silicon 実機での解消は未確認。別の v2.2.0 macOS 起動エラー #461 は open。以下の専用返信案を使用する。
+
+```markdown
+Error -86 (EBADARCH) indicates an incompatible executable architecture.
+
+Since v2.0.0, Markdown PDF uses a new Chromium resolver that supports Apple Silicon (ARM64).
+
+Please upgrade to v2.2.0 or later. If the issue persists, try specifying your installed Chrome via `markdown-pdf.executablePath`.
+
+Closing as presumed resolved. If the error still occurs, please leave a comment with the output of the `Markdown PDF: Output Diagnostics` command, and we'll reopen and investigate.
+
+A separate macOS browser launch issue on v2.2.0 is reported in #461.
+```
+
+和訳(確認用):
+
+エラー -86（EBADARCH）は、実行ファイルのアーキテクチャに互換性がないことを示しています。
+
+v2.0.0以降、Markdown PDFはApple Silicon（ARM64）に対応した新しいChromium解決処理を使用しています。
+
+v2.2.0以降へアップデートしてください。問題が継続する場合は、`markdown-pdf.executablePath` でインストール済みのChromeを指定してみてください。
+
+解消したと推定し、クローズします。エラーが継続する場合は、`Markdown PDF: Output Diagnostics` コマンドの出力を添えてコメントしてください。再オープンして調査します。
+
+なお、v2.2.0における別のmacOSブラウザ起動問題が #461 で報告されています。
 
 <a id="sec-d2"></a>
 
@@ -1253,10 +1682,16 @@ Given the age of this report, I'm closing it as presumed resolved by those relea
 #### [#425](https://github.com/yzane/vscode-markdown-pdf/issues/425) — 有効化しているだけでフリーズ(v1.5.0 報告)
 
 ````markdown
-The report is against v1.5.0, where opening any markdown file activated the extension and could trigger a background download of the old pinned Chromium — a likely load source on a low-memory machine. The extension still activates on markdown files, but since v2.0.0 the Chromium resolution was rewritten: an installed Chrome/Chromium/Edge (or an already-cached download) is used, so the download is skipped whenever one is available. Given the age of this report, I'm closing it as presumed resolved. If the freeze still occurs on v2.2.0 or later, please leave a comment — running extension bisect again and telling us what you were doing when it froze would help — and we'll reopen and investigate.
+This was reported against v1.5.0. Since v2.0.0, Chromium resolution has been rewritten to use an installed Chrome/Chromium/Edge or an existing cached browser when available.
+
+Please upgrade to v2.2.0 or later.
+
+Closing as presumed resolved. If the freeze still occurs, please leave a comment with the output of the `Markdown PDF: Output Diagnostics` command and describe what you were doing when it occurred. We'll reopen and investigate.
 ````
 
-和訳(確認用): 「この報告は v1.5.0 に対するものです。当時は markdown ファイルを開くだけで拡張が activate され、バックグラウンドで旧固定 Chromium のダウンロードが走ることがあり、メモリの少ないマシンでは負荷源になり得ました。markdown ファイルでの activate 自体は現在もありますが、v2.0.0 以降は Chromium の解決が書き直され、インストール済みの Chrome/Chromium/Edge(またはキャッシュ済みダウンロード)があればダウンロードはスキップされます。報告から時間が経っているため、解消見込みとしてクローズします。v2.2.0 以降でもフリーズが再発する場合はコメントでお知らせください — extension bisect を再実行し、フリーズ時に何をしていたか教えていただけると助かります — 再オープンして調査します。」
+和訳(確認用): 「これはv1.5.0に対する報告です。v2.0.0以降、Chromiumの解決処理が書き直され、インストール済みのChrome/Chromium/Edgeやキャッシュ済みのブラウザが利用可能な場合は、それらを使用するようになりました。v2.2.0以降へアップデートしてください。解消したと推定し、クローズします。フリーズが継続する場合は、`Markdown PDF: Output Diagnostics` コマンドの出力と、フリーズ発生時に行っていた操作をコメントでお知らせください。再オープンして調査します。」
+
+> **2026-12-26 再検証:** v1.5.0 と master の起動時処理・Chromium 解決処理を確認した。フリーズの原因は未特定のためダウンロードによる負荷との推測を除き、再発時の診断出力を依頼する文面に変更。自動ダウンロードの無効化は案内しない。
 
 #### [#412](https://github.com/yzane/vscode-markdown-pdf/issues/412) — 形式選択後に何も起きない(v1.x 報告)
 
@@ -1276,25 +1711,31 @@ Absolute paths are supported and documented — the README's `markdown-pdf.style
 
 和訳(確認用): 「絶対パスはサポート済みで、ドキュメントにも記載されています。README の `markdown-pdf.styles` の例は絶対パスを使っており、v2.0.0 の解決ロジックはドライブレター / UNC / posix の絶対パスをユニットテストでカバーしています。Windows では settings.json 内のバックスラッシュをエスケープしてください(`"C:\\path\\to\\style.css"`)。機能自体はサポート済みでテストにも覆われているため、クローズします。v2.2.0 以降でもまだ失敗する場合は、使用した正確なパス・OS・何が起きたかを添えてコメントしてください — 再オープンして調査します。」
 
-#### [#369](https://github.com/yzane/vscode-markdown-pdf/issues/369) / [#403](https://github.com/yzane/vscode-markdown-pdf/issues/403) — スクリーンショットのみで対象記法が不明(GitHub アラート記法の可能性)
+#### [#369](https://github.com/yzane/vscode-markdown-pdf/issues/369) / [#403](https://github.com/yzane/vscode-markdown-pdf/issues/403) — プレビューの拡張記法(#369 は GitHub アラート記法の可能性、#403 は別記法)
 
 > ※2026-12-12: [#364](https://github.com/yzane/vscode-markdown-pdf/issues/364) は 2026-11-12 に起票者自身が not planned でクローズしたため(メンテナ判断ではなく、コメントもなし)、アラート記法の追跡先は open の [#406](https://github.com/yzane/vscode-markdown-pdf/issues/406) のみとし、実装提案 PR [#459](https://github.com/yzane/vscode-markdown-pdf/pull/459)(open)に言及する形へ両返信を更新した。
 
 [#369](https://github.com/yzane/vscode-markdown-pdf/issues/369) 向け:
 
 ````markdown
-Without the exact markdown text (not just screenshots) we can't tell which syntax is involved, so I'm closing this for now. If it's the GitHub alert syntax (`> [!NOTE]` etc.), that's a known gap tracked in #406 (an implementation is proposed in PR #459). If you still see the difference on v2.2.0 or later — the v2.x releases changed the rendering pipeline significantly — please leave a comment with the exact markdown text and we'll reopen and investigate.
+Thank you for the feature request. This appears to be the same topic as #406, so I'll close this issue and keep the discussion there. If you're referring to a different syntax, please provide a Markdown example.
 ````
 
-和訳(確認用): 「Markdown の原文(スクリーンショットではなく)が無いとどの記法が対象か特定できないため、いったんクローズします。GitHub アラート記法(`> [!NOTE]` 等)であれば、#406 で追跡中の既知の未対応です(実装は PR #459 で提案されています)。v2.2.0 以降 — v2.x でレンダリングパイプラインが大きく変わっています — でも差異が出る場合は、Markdown の原文を添えてコメントしてください。再オープンして調査します。」
+和訳(確認用): 「機能追加のご要望ありがとうございます。#406 と同じ話題と思われるため、今後はそちらで扱うこととし、この Issue はクローズします。別の記法についてのご要望であれば、Markdown の記述例をお知らせください。」
 
 [#403](https://github.com/yzane/vscode-markdown-pdf/issues/403) 向け:
 
+> ※2026-12-26: 添付画像で `==text==` と `!!! info Objective` を確認。GitHub アラート記法とは異なり現行コードでは未対応。実エクスポートでの再現確認は行っていない。仕様と代替方法を案内する。
+
 ````markdown
-Note that `markdown-pdf.highlightStyle` only affects code-block syntax highlighting — VS Code's preview may render extra syntax contributed by other extensions (e.g. Markdown All in One), which doesn't apply to this extension's export. Without the exact markdown text (not just screenshots) of the highlighted text and annotation boxes we can't tell which syntax is involved, so I'm closing this for now. If it's the GitHub alert syntax (`> [!NOTE]` etc.), that's a known gap tracked in #406 (an implementation is proposed in PR #459). If you still see the difference on v2.2.0 or later — the v2.x releases changed the rendering pipeline significantly — please leave a comment with the exact markdown text and we'll reopen and investigate.
+The `==text==` highlighting and `!!! info` admonition syntax shown in your screenshots are not currently supported by Markdown PDF. The `markdown-pdf.highlightStyle` setting only affects code-block syntax highlighting.
+
+As a workaround, you can use `<mark>text</mark>` for highlighted text and standard Markdown blockquotes with custom CSS for annotation boxes.
+
+I'm closing this issue as this is a limitation of the supported Markdown syntax rather than an export bug.
 ````
 
-和訳(確認用): 「なお `markdown-pdf.highlightStyle` はコードブロックのシンタックスハイライトにのみ作用します。VS Code のプレビューは他拡張(Markdown All in One 等)が寄与する追加記法を描画することがあり、それは本拡張のエクスポートには適用されません。ハイライトテキストと注釈ボックスの Markdown 原文(スクリーンショットではなく)が無いとどの記法が対象か特定できないため、いったんクローズします。GitHub アラート記法(`> [!NOTE]` 等)であれば、#406 で追跡中の既知の未対応です(実装は PR #459 で提案されています)。v2.2.0 以降 — v2.x でレンダリングパイプラインが大きく変わっています — でも差異が出る場合は、Markdown の原文を添えてコメントしてください。再オープンして調査します。」
+和訳(確認用): 「スクリーンショットにある `==text==` のハイライト記法と `!!! info` の注釈記法は、現在の Markdown PDF ではサポートされていません。`markdown-pdf.highlightStyle` はコードブロックのシンタックスハイライトにのみ適用されます。代替方法として、テキストのハイライトには `<mark>text</mark>`、注釈ボックスには標準の Markdown 引用記法とカスタム CSS を使用できます。エクスポートの不具合ではなく、対応している Markdown 記法の制約であるため、この Issue はクローズします。」
 
 ---
 <a id="sec-e"></a>
@@ -1303,18 +1744,22 @@ Note that `markdown-pdf.highlightStyle` only affects code-block syntax highlight
 
 [↑ 対応進捗(対応不要)に戻る](#phase-0)
 
-### E-1. 現存バグ(コードで裏取り済み・修正候補)(6件)
+### E-1. 現存バグ(コードで裏取り済み・修正候補)(6件 + C の #181/#370/#295/#115)
 
 > いずれも本棚卸しでコード照合(必要に応じ実行/実機)により**検証基準の 2.1.0(`bd0296c`)で再現する**ことを確認済み。v2.2.0 の CHANGELOG にもこれらの修正は入っていないため、現行 v2.2.0 でも残存している。修正 issue として優先度高。
 
 | # | 内容と根拠 | 修正候補 |
 |---|---|---|
-| [#408](https://github.com/yzane/vscode-markdown-pdf/issues/408) | **出力パス破壊バグ(canonical)**: 拡張子なしの md ファイルで `path.extname()==''` となり、`filename = mdfilename.replace(ext, '.' + type)`(master `src/extension.ts:124`)が**先頭に `.pdf` を挿入**して出力/一時パスを破壊。パス途中に拡張子文字列を含むディレクトリ名でも誤置換する。[#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) と同根(当初は B-6 で重複クローズ予定 → 継続報告のため E-7 で継続調査)。※調査メモ: issue 本文はファイル名を `fadsfa.md` と記載しているが、提示された破損パスと実装挙動は拡張子なし(`ext === ''`)の症状と一致する(canonical 選定はこの実装挙動に基づく)。※2026-12-12: [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) に「`.md` ファイルでも発生」の新コメント(2026-09-21)。`exportHtml` が一時 HTML を await なしの `fs.writeFile` で書いてから `page.goto` する点(master `src/extension.ts:475-482`)が別原因の可能性あり — 修正時に併せて確認 | `path.parse` ベースで basename のみ拡張子付替え |
+| [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) | **出力パス破壊バグ([#408](https://github.com/yzane/vscode-markdown-pdf/issues/408) を集約済み、2026-12-27)**: 拡張子なしの md ファイルで `path.extname()==''` となり、`filename = mdfilename.replace(ext, '.' + type)`(master `src/extension.ts:124`)が**先頭に `.pdf` を挿入**して出力/一時パスを破壊。パス途中に拡張子文字列を含むディレクトリ名でも誤置換する。代表 Issue #226 は E-7 でトリアージ対応済みだが、修正は未実施のため本節の残課題として扱う。※調査メモ: issue 本文はファイル名を `fadsfa.md` と記載しているが、提示された破損パスと実装挙動は拡張子なし(`ext === ''`)の症状と一致する(当初の canonical 選定はこの実装挙動に基づくが、2026-12-27 に #226 を代表とする方針へ変更)。※2026-12-12: [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) に「`.md` ファイルでも発生」の新コメント(2026-09-21)。`exportHtml` が一時 HTML を await なしの `fs.writeFile` で書いてから `page.goto` する点(master `src/extension.ts:475-482`)が別原因の可能性あり — 修正時に併せて確認 | `path.parse` ベースで basename のみ拡張子付替え |
 | [#405](https://github.com/yzane/vscode-markdown-pdf/issues/405) | **空 headerTemplate が Chrome 既定ヘッダにフォールバック(canonical)**: `transformTemplate(config.headerTemplate \|\| '')`(`src/utils.ts:378`)が空文字を素通しし、Chromium printToPDF が既定ヘッダ(日時)を印字することを実機再現。README の「空にすれば隠せる」記述(README.md:584-591 付近)も誤り。[#385](https://github.com/yzane/vscode-markdown-pdf/issues/385) は重複、[#123](https://github.com/yzane/vscode-markdown-pdf/issues/123)/[#331](https://github.com/yzane/vscode-markdown-pdf/issues/331) にも波及 | 明示的な空設定を `'<div></div>'` に置換+README 修正 |
 | [#329](https://github.com/yzane/vscode-markdown-pdf/issues/329) | **include パスの URL エンコード未デコード**: `src/markdown-it-include.ts` に `decodeURIComponent` が皆無(grep 0件)で、VS Code が挿入する `%20` 入りパスが解決不能。画像側(`src/utils.ts:163`)はデコード済みで include 側だけ欠落 | `existsSync` 失敗時に `decodeURIComponent` を試すフォールバック |
 | [#287](https://github.com/yzane/vscode-markdown-pdf/issues/287) | **HTML エクスポート経路でリモート URL を decodeURIComponent が破壊**: HTML 出力時の `transformImageHref`(`src/utils.ts:564`)が `%2B`→`+` 等の変換をリモート URL にも適用しリンク切れを生む。デコードはローカルパス解決用でリモートには適用すべきでない。※`convertImgPath`(`:162-189`)は冒頭でデコードするもののリモート URL には元の `src` を返すため、PDF 等の経路では破壊しない — バグは HTML 出力経路に限定 | HTML 経路でもリモート URL(http/https)はデコードをスキップ |
 | [#301](https://github.com/yzane/vscode-markdown-pdf/issues/301) | **設定説明の typo**: `package.json:891` に `"Oppening delimiter used for the plantuml parser."` が現存 | 1行修正(修正後 B クローズ) |
 | [#163](https://github.com/yzane/vscode-markdown-pdf/issues/163) | **タスクリストにリストの黒丸が併存**: `- [x]` が `<ul><li><input...>` になり、`li` へのクラス付与も `list-style` 抑制 CSS も無いため bullet が表示される(GitHub/VS Code プレビューは非表示)。実行確認済み | checkbox プラグインで `task-list-item` クラス付与+既定 CSS に `list-style-type: none` |
+| [#181](https://github.com/yzane/vscode-markdown-pdf/issues/181) (C から修正対象として参照) | **include 記法の誤検出**: 2026-12-27、master (v2.2.0) の Markdown 変換処理で報告例 `USB-IF:[Compliance](https://www.usb.org/compliance)` が `INCLUDE ERROR` に置換されることを再現。コロン直後の空白または include 無効化で正常。PDF 全体の実エクスポートは未実施。 | 正常リンクを include と誤認しないよう判定を修正。PR #351 は未マージ。既存 include 構文の互換性と回帰テストを確認 |
+| [#370](https://github.com/yzane/vscode-markdown-pdf/issues/370) (C から修正対象として参照) | **見出し内 checkbox 誤変換による ID 不一致**: 2026-12-27、master (v2.2.0) の Markdown 変換処理で `## [ ] 1.2.3 Title` が `id="123-title"` を生成しリンク先の `#--123-title` と不一致になることを再現。checkbox プラグインを外すと `--123-title` となる。絵文字 `⬜` のケースは期待どおり `-123-title`。PDF 全体の実エクスポートは未実施。 | 見出し内で checkbox 変換をスキップし、見出し ID と既存の checkbox 記法の回帰テストを追加 |
+| [#295](https://github.com/yzane/vscode-markdown-pdf/issues/295) (C から修正対象として参照) | **エスケープされた checkbox 記法の誤変換**: 2026-12-27、master (v2.2.0) の Markdown 変換処理で行頭の `\[ ]`、`\[ \]`、`\[&nbsp;\]` がすべて checkbox に変換されることを再現。前置テキストの消失は解消済み。checkbox 処理が `text_join` 後のためエスケープ由来トークンを判別できない。 | エスケープ情報を保持する処理位置・判定を検討し、#370 と併せて checkbox プラグインの回帰テストを追加 |
+| [#115](https://github.com/yzane/vscode-markdown-pdf/issues/115) (C から修正対象として参照) | **C# 補間文字列の色指定不足**: 2026-12-27、highlight.js 11.11.1 の C# 変換で `{name}` 等に `hljs-subst` が付くこと、v2.2.0 の既定 `styles/tomorrow.css` には同クラスの色指定がないこと、`github.css` にはあることを確認。ブラウザ描画は未検証。 | 既定 CSS に `.hljs-subst` の適切な色指定を追加して補間部分が文字列色を継承しないようにする |
 
 ### E-2. 実装候補として有望(低コスト・高価値)(10件)
 
@@ -1327,7 +1772,7 @@ Note that `markdown-pdf.highlightStyle` only affects code-block syntax highlight
 | [#261](https://github.com/yzane/vscode-markdown-pdf/issues/261) | PDF プロパティ(Title/Subject/Author/Keywords)。Chromium は `document.title`→`/Title` のみ(実機確認) | /Title は title 系対応で改善。他フィールドは pdf-lib 等の後処理が必要=設計判断 |
 | [#108](https://github.com/yzane/vscode-markdown-pdf/issues/108) | 定義リスト(markdown-it-deflist) | 公式プラグイン追加のみ |
 | [#229](https://github.com/yzane/vscode-markdown-pdf/issues/229) | 脚注(markdown-it-footnote)。[#131](https://github.com/yzane/vscode-markdown-pdf/issues/131) の脚注分の集約先 | 公式プラグイン追加のみ |
-| [#364](https://github.com/yzane/vscode-markdown-pdf/issues/364) / [#406](https://github.com/yzane/vscode-markdown-pdf/issues/406) | GitHub アラート記法(`> [!NOTE]`)。完全に同一要望のため 1 本に統合推奨(賛同コメントあり・需要高)。[#369](https://github.com/yzane/vscode-markdown-pdf/issues/369)/[#403](https://github.com/yzane/vscode-markdown-pdf/issues/403)(D)も同件の可能性。※2026-12-12: #364 は 2026-11-12 に起票者自身が not planned でクローズ済み → 追跡先は open の #406 のみ。実装提案 PR [#459](https://github.com/yzane/vscode-markdown-pdf/pull/459) が open | markdown-it-github-alerts 等で実装可能 |
+| [#364](https://github.com/yzane/vscode-markdown-pdf/issues/364) / [#406](https://github.com/yzane/vscode-markdown-pdf/issues/406) | GitHub アラート記法(`> [!NOTE]`)。完全に同一要望のため 1 本に統合推奨(賛同コメントあり・需要高)。[#369](https://github.com/yzane/vscode-markdown-pdf/issues/369)(D)は同じ話題として集約済み。#403 は別記法と確認。※2026-12-12: #364 は 2026-11-12 に起票者自身が not planned でクローズ済み → 追跡先は open の #406 のみ。実装提案 PR [#459](https://github.com/yzane/vscode-markdown-pdf/pull/459) が open | markdown-it-github-alerts 等で実装可能 |
 
 ### E-3. リンク/パス変換系(4件)
 
@@ -1336,7 +1781,7 @@ Note that `markdown-pdf.highlightStyle` only affects code-block syntax highlight
 - **[#379](https://github.com/yzane/vscode-markdown-pdf/issues/379)** — 相対リンクへの URL プレフィックス付加オプション(PR 協力の申し出あり)。適用対象(a/img)の設計要検討。
 - **[#311](https://github.com/yzane/vscode-markdown-pdf/issues/311)** — include 済みファイルへのリンクを文書内アンカーに変換。ニッチな要望。
 
-### E-4. 画像系(6件)
+### E-4. 画像系(6件 + C の #169)
 
 - **[#272](https://github.com/yzane/vscode-markdown-pdf/issues/272)**(canonical)— include された子文書内の相対画像パスがリベースされない(`src/markdown-it-include.ts` はテキスト展開のみ。画像は親文書基準で解決)。[#220](https://github.com/yzane/vscode-markdown-pdf/issues/220) は B-6 で重複クローズ。
 - **[#393](https://github.com/yzane/vscode-markdown-pdf/issues/393)** — 大きい画像がページ境界で分断。既定 CSS への `img { break-inside: avoid }` 追加+FAQ 記載を検討([#430](https://github.com/yzane/vscode-markdown-pdf/issues/430) の空白ページと表裏の関係で、1件にまとめて設計可)。
@@ -1345,13 +1790,15 @@ Note that `markdown-pdf.highlightStyle` only affects code-block syntax highlight
 - **[#236](https://github.com/yzane/vscode-markdown-pdf/issues/236)** — HTML 出力の画像 base64 埋め込みオプション。フォントは既に data URI 埋め込み実装があり技術的下地あり。[#427](https://github.com/yzane/vscode-markdown-pdf/pull/427)(stylesInline)と合わせ「自己完結 HTML」路線で設計可。
 - **[#90](https://github.com/yzane/vscode-markdown-pdf/issues/90)** — `/` 始まりパスのワークスペースルート基準解決(VS Code プレビュー互換)。`resolveHref` に類似分岐が既にあり実装容易。
 
+- **[#169](https://github.com/yzane/vscode-markdown-pdf/issues/169)** — PDF 用画像パス変換で `image.png#icon` が `image.png%23icon` になり、フラグメントとして扱えないことを v2.2.0 の変換処理で確認(HTML 出力用変換では保持、PDF 生成自体は未検証)。実ファイル名中の `#` との互換性を考慮して修正方法を検討する。
+
 ### E-5. 一括出力/CLI/自動化(3件・いずれも canonical)
 
 - **[#99](https://github.com/yzane/vscode-markdown-pdf/issues/99)** — フォルダ/プロジェクト一括エクスポート([#332](https://github.com/yzane/vscode-markdown-pdf/issues/332)/[#368](https://github.com/yzane/vscode-markdown-pdf/issues/368) の集約先)。
 - **[#128](https://github.com/yzane/vscode-markdown-pdf/issues/128)** — CLI 対応([#165](https://github.com/yzane/vscode-markdown-pdf/issues/165)/[#253](https://github.com/yzane/vscode-markdown-pdf/issues/253)/[#304](https://github.com/yzane/vscode-markdown-pdf/issues/304) の集約先)。変換パイプラインが vscode API に密結合のため大規模な分離リファクタが必要。
 - **[#402](https://github.com/yzane/vscode-markdown-pdf/issues/402)** — コマンドへの URI 引数対応([#143](https://github.com/yzane/vscode-markdown-pdf/issues/143) の集約先)。ハンドラが引数を無視することをコードで確認済み(`src/extension.ts:58-63`)。CLI 化より小規模で実現可能な独立機能。
 
-### E-6. その他の機能要望(15件)
+### E-6. その他の機能要望・改善検討(15件 + C の #338/#269/#441)
 
 | # | 内容(1行) |
 |---|---|
@@ -1368,6 +1815,9 @@ Note that `markdown-pdf.highlightStyle` only affects code-block syntax highlight
 | [#388](https://github.com/yzane/vscode-markdown-pdf/issues/388) | front matter からの表紙ページ生成(回避策: 先頭 HTML+`<div class="page"></div>`+ユーザー CSS) |
 | [#398](https://github.com/yzane/vscode-markdown-pdf/issues/398) | 出力形式ごとの highlightStyle(設定スキーマ拡張で可能) |
 | [#426](https://github.com/yzane/vscode-markdown-pdf/issues/426) | コードブロックの行番号(パッチ提案は 1.x の template 直改造ベースで 2.x には直接適用不可。オプトイン設定として再設計要。[#146](https://github.com/yzane/vscode-markdown-pdf/issues/146) の後継) |
+| [#338](https://github.com/yzane/vscode-markdown-pdf/issues/338) | ファイル取り込みの拡張要望。Markdown/HTML 取り込みは v2.2.0 の include 処理で確認済み、CSV はテキストとして取り込み可能だが表変換は未対応。プレゼンテーション機能は対象外。 |
+| [#269](https://github.com/yzane/vscode-markdown-pdf/issues/269) | VS Code on the Web 対応。現行は Node.js のファイルアクセスとローカル Chromium に依存。HTML のみの対応も含め設計検討対象(対応予定は未定)。 |
+| [#441](https://github.com/yzane/vscode-markdown-pdf/issues/441) | 企業プロキシ環境での Chromium ダウンロード。最新版確認の `fetch` でプロキシが明示的に指定されていない点を改善検討(拡張ホストによる処理は未検証)。企業プロキシ実環境での再現・解消は未確認。設定方法は R11 に記載する。 |
 | [#359](https://github.com/yzane/vscode-markdown-pdf/issues/359) | GitHub Discussions の有効化(コード外・オーナー判断) |
 | [#440](https://github.com/yzane/vscode-markdown-pdf/issues/440) | Marketplace パブリッシャのドメイン検証(コード外・オーナー任意判断) |
 
@@ -1379,7 +1829,7 @@ Note that `markdown-pdf.highlightStyle` only affects code-block syntax highlight
 
 > 2026-07-13 の検証時点ではクローズ候補(A-1 / D-1 / B-6)だったが、その後スレッドに**再発・継続の報告**が付いたもの。v2.2.0 の CHANGELOG に該当する修正は無く、コードでの再現裏取りもできていない(= E-1 とは性質が異なる)ため、クローズせず**継続調査**として残す。返信は「解消済み」と断定せず、切り分けに必要な情報を求める形にする。
 
-| # | 継続報告の内容 | 未クローズとする根拠 |
+| # | 継続報告の内容 | 対応判断の根拠 |
 |---|---|---|
 | [#113](https://github.com/yzane/vscode-markdown-pdf/issues/113) | 2026-07-20 のコメントで、macOS 26.5.2 / VS Code 2.129.1 でも「拡張は active になっているのにコマンドが出ない」「既知の回避策も効かない」と再発報告 | 当初は「VS Code 1.31(2019)で解消」としていたが、この報告はそれを否定する。v2.2.0 CHANGELOG に該当修正なし。`package.json` のコマンドパレット表示は現在も export 系 6 コマンドすべてが `"when": "resourceLangId == markdown"` 条件付き(`extension.markdown-pdf.diagnostics` のみ無条件)で、Markdown 以外にフォーカスがあると出ない構造は残っている |
 | [#135](https://github.com/yzane/vscode-markdown-pdf/issues/135) | 2026-07-27 のコメントで、「emoji を除くと生成 PDF が >4MB から <700KB(ある文書では 200KB)まで減った」「`:balloon` も動かなかった」と継続報告 | 当初は D-1(新しい PDF backend のフォントサブセットで解消見込み)としていたが、この報告はそれを否定する。v2.2.0 CHANGELOG に emoji / フォントサブセット関連の修正なし。なお報告中の `:balloon` は短縮記法として不正で、正しくは前後をコロンで挟む `:balloon:`(※2026-12-12 訂正: `balloon` は同梱データに存在するため「データセット未収録」の可能性は無い。記法ミスか `markdown-pdf.emoji` 無効かを返信で確認する) |
@@ -1405,50 +1855,49 @@ With that we can tell whether this is the `resourceLangId` filter behaving as de
 
 和訳(確認用): 「ご報告ありがとうございます。現行ビルドで発生しているとのことなので、古い VS Code 1.31 の修正で決着したものとは扱わず、調査を再開します。切り分けのため、以下を教えてください。(1) Markdown PDF 拡張の正確なバージョン(拡張ビューの Markdown PDF に表示される版数)と、VS Code の正確なバージョン(Code → Visual Studio Code について)。(2) コマンドパレットを開いたとき、**アクティブなエディタが Markdown ファイルかどうか**。エクスポート系コマンド(`Markdown PDF: Export (pdf)` 等)は `"when": "resourceLangId == markdown"` 条件付きで登録されているため、Markdown 文書にフォーカスが無い場合(`.txt`/`.mdx`/未保存ファイル、差分ビュー、設定タブなど)は意図的に非表示になります。(Markdown の*プレビュー*タブにフォーカスがある場合は、コマンドは表示されても「No active Editor!」で失敗することがあります — これは別件 #456 です。)ファイルは Markdown なのに言語モードが別になっている場合は、ステータスバーの言語表示を教えてください。(3) **v2.2.0 以降**であれば、コマンドパレットからの `Markdown PDF: Output Diagnostics` の出力。このコマンドは `when` 条件なしで登録されているため、エクスポート系が絞り込まれていても表示されます。これが実行できてエクスポート系だけ出ないのであれば、言語モードのフィルタが原因だと確定できます。(4) Markdown エディタ上での**右クリックのコンテキストメニュー**にコマンドが出るかどうか(同じ条件を使っています)。(5) **ヘルプ → 開発者ツールの切り替え → コンソール**および「Markdown PDF」出力チャンネルのエラー。これらが分かれば、設定どおりの `resourceLangId` フィルタなのか、実際の activate/登録の失敗なのかを判別できます。」
 
-#### [#135](https://github.com/yzane/vscode-markdown-pdf/issues/135) 返信案(クローズしない)
+#### [#135](https://github.com/yzane/vscode-markdown-pdf/issues/135) 返信案(検証後クローズ)
+
+> **2026-12-27 対応方針変更:** 公開済み v2.2.0、Windows 11、VS Code 1.151.1、Chrome 159.0.8154.113 で実エクスポートを検証。既定フォントでは絵文字なし 25,193 bytes、Unicode 絵文字1個 57,778 bytes、短縮記法1個 30,188 bytes、20段落の絵文字なし 30,985 bytes、Unicode 20個(9種類) 377,622 bytes、短縮記法20個 92,630 bytes。Noto Color Emoji をインストールし、各絵文字にインラインでフォントを明示した比較では Segoe UI Emoji 1個 58,088 bytes / 20個 382,661 bytes、Noto Color Emoji 1個 28,976 bytes / 20個 90,542 bytes。20個の PDF の Form XObject は Segoe UI Emoji 195 個、Noto Color Emoji 10 個。Chrome 単体でも再現し、CDP で Noto Color Emoji の使用を確認した。フォント全体の埋め込みは確認されず、数 MB の増加も今回の環境では再現せず。外部 CSS での切り替えは確認できなかったので、インライン指定の結果を採用。起票者と同一バージョンのフォント・環境までは未確認。現行での検証結果を伝えてクローズする。
 
 ````markdown
-Thanks for the follow-up — a 4MB+ → <700KB (200KB in one document) difference purely from removing emoji is a concrete signal, so we'll keep this open and investigate rather than assume the newer browser stack fixed it.
+I tested this with Markdown PDF v2.2.0, Chrome 159, and Noto Color Emoji on Windows 11.
 
-A few things that would help:
+The generated PDF was approximately 29 KB with one Unicode emoji and 91 KB with 20 emoji (9 distinct characters).
 
-1. Your **Markdown PDF extension version** and **OS / OS version** (emoji glyphs come from an OS-provided color font, so the embedded font differs per platform).
-2. A **minimal reproduction** — the smallest .md that still shows the size jump, plus the two resulting PDF sizes (with and without emoji).
-3. Whether the emoji in question are **raw Unicode emoji** (🎈 typed directly) or **`:shortcode:` form**. The two take different paths: shortcodes are substituted with small PNG images, while raw Unicode emoji are rendered by the browser using the system color-emoji font, which is what can get embedded into the PDF.
-4. On **v2.2.0 or later**, the output of `Markdown PDF: Output Diagnostics` from the Command Palette (it reports the Chromium build actually used and where it came from).
+Although emoji can increase the PDF size depending on the font and Chromium's rendering behavior, I could not reproduce the reported multi-megabyte increase in the current version.
 
-On `:balloon` — note that shortcodes need a **closing colon** as well: `:balloon:`. That shortcode is part of the bundled emoji set, so with both colons it should render (as a small embedded PNG that does not inflate the PDF) as long as `markdown-pdf.emoji` is enabled, which is the default. Could you confirm whether `:balloon:` renders for you? If it doesn't, please tell us your `markdown-pdf.emoji` setting and whether the document's front matter sets `emoji: false`.
+I'm therefore closing this issue.
 ````
 
-和訳(確認用): 「追加のご報告ありがとうございます。絵文字を外すだけで 4MB 超 → 700KB 未満(ある文書では 200KB)という差は具体的な手がかりなので、新しいブラウザスタックで直ったとは決めつけず、open のまま調査します。以下をいただけると助かります。(1) **Markdown PDF 拡張のバージョン**と **OS / OS バージョン**(絵文字の字形は OS 提供のカラーフォント由来のため、埋め込まれるフォントはプラットフォームごとに異なります)。(2) **最小再現** — サイズ増加が再現する最小の .md と、絵文字あり/なしそれぞれの PDF サイズ。(3) 対象の絵文字が **生の Unicode 絵文字**(🎈 を直接入力)なのか **`:shortcode:` 形式**なのか。両者は経路が異なり、shortcode は小さな PNG 画像に置換されるのに対し、生の Unicode 絵文字はブラウザがシステムのカラー絵文字フォントで描画するため、そのフォントが PDF に埋め込まれ得ます。(4) **v2.2.0 以降**であれば、コマンドパレットからの `Markdown PDF: Output Diagnostics` の出力(実際に使用された Chromium のビルドと入手元が分かります)。なお `:balloon` について — 短縮記法は**閉じるコロンも必要**で、正しくは `:balloon:` です。この短縮記法は同梱の絵文字セットに含まれているため、両側にコロンを付ければ、`markdown-pdf.emoji` が有効(既定)である限り描画されるはずです(小さな埋め込み PNG になり、PDF サイズは膨らみません)。`:balloon:` が描画されるかご確認いただけますか? 描画されない場合は、`markdown-pdf.emoji` の設定値と、文書の front matter に `emoji: false` が無いかを教えてください。」
+和訳(確認用): 「Windows 11 上で Markdown PDF v2.2.0、Chrome 159、Noto Color Emoji を使用して検証しました。生成された PDF は、Unicode 絵文字1個の場合で約29 KB、20個（9種類）の場合で約91 KBでした。フォントや Chromium の描画処理によって PDF サイズが増加することはありますが、現行バージョンでは報告されている数MB単位の増加は再現しませんでした。そのため、この Issue はクローズします。」
 
-#### [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) 返信案(クローズしない)
+#### [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) (返信なし・open 維持)
+
+> **2026-12-27 実エクスポート検証・集約先変更:** 公開済み v2.2.0 / Windows 11 / VS Code 1.151.1 / Chrome 159.0.8154.113 で `control.md` は PDF 出力成功、拡張子なしの `no-extension` (Markdown 言語モード) と `notes.md/test.md` は出力失敗。前者は `.pdf` がフルパス先頭に挿入され、後者は `notes.pdf/test.md` に誤変換され、いずれも一時 HTML 書き込み時の `ENOENT` と Chromium の `net::ERR_FILE_NOT_FOUND` をログで確認した。`mdfilename.replace(ext, '.' + type)` が原因。通常の `.md` での一時 HTML 書き込み競合は未再現。#226 は起票が古くコメント4件(うち #408 と同一報告および一時 HTML 処理の提案)、#408 はコメントなしのため、#226 を代表 Issue として open 維持し #408 を重複クローズする方針に変更した。
+
+> ユーザー判断により #226 への返信は不要。代表 Issue として現状を維持し、#408 は個別承認を得て重複クローズ済み。
+
+#### [#408](https://github.com/yzane/vscode-markdown-pdf/issues/408) 返信案(#226 へ重複統合)
 
 ````markdown
-Thanks for the reports. Two of the cases in this thread (a source file saved without the `.md` extension, and the temp path that starts with `.pdf` followed by the full path) match a bug in how the output / temporary file path is derived from the source file name. It is still present in v2.2.0 and is tracked in #408. Workaround for that case: make sure the file has a `.md` extension and that no folder name in its path contains the same extension string (e.g. a folder named `something.md`).
-
-@AdamBridges — a failure with a regular `.md` file may be a different problem. Could you share the extension version, the full error message, the file path, and the output of the `Markdown PDF: Output Diagnostics` command here? Thanks for the suggestions about the temporary file handling; we'll look into them.
-
-I'm keeping this issue open for now until we know whether the failure with a regular `.md` file is the same problem or a separate one.
+This is the same issue as #226, so I'll close this as a duplicate and keep the discussion there.
 ````
 
-和訳(確認用): 「ご報告ありがとうございます。このスレッドの報告のうち2件(`.md` 拡張子なしで保存されたファイル、および `.pdf` の後にフルパスが続く一時ファイルパス)は、出力/一時ファイルのパスを元ファイル名から導出する処理のバグと一致します。v2.2.0 でも残っており、#408 で追跡しています。この場合の回避策: ファイルに `.md` 拡張子を付け、パス中のフォルダ名に同じ拡張子文字列(例: `something.md` というフォルダ)が含まれないようにしてください。@AdamBridges — 通常の `.md` ファイルで失敗する場合は別の問題の可能性があります。拡張機能のバージョン、エラーメッセージ全文、ファイルパス、`Markdown PDF: Output Diagnostics` コマンドの出力をここに共有いただけますか。一時ファイルの扱いに関するご提案ありがとうございます。こちらで検討します。通常の `.md` ファイルでの失敗が同じ問題か別の問題かが分かるまで、本件はいったん open のままにします。」
-
-> 応答が無いまま長期間経過した場合、または別原因が #408 の修正で併せて解消した場合は、あらためて #408 への重複としてクローズする。
+和訳(確認用): 「#226 と同じ問題のため、重複としてクローズし、今後はそちらで扱います。」
 
 ### 重複統合マップ(Wave 2 全体)
 
-- 出力パス破壊: **[#408](https://github.com/yzane/vscode-markdown-pdf/issues/408)**(アンカー)(関連: [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) — 当初は重複クローズ予定だったが、`.md` ファイルでも発生との継続報告があり E-7 で継続調査)
+- 出力パス破壊・一時 HTML 処理: **[#226](https://github.com/yzane/vscode-markdown-pdf/issues/226)**(アンカー) ← [#408](https://github.com/yzane/vscode-markdown-pdf/issues/408)(2026-12-27 方針変更。パス誤生成は実機確認済み、一時 HTML 書き込み競合は未再現)
 - 空テンプレート: **[#405](https://github.com/yzane/vscode-markdown-pdf/issues/405)**(アンカー)← [#385](https://github.com/yzane/vscode-markdown-pdf/issues/385)(関連: [#123](https://github.com/yzane/vscode-markdown-pdf/issues/123) [#331](https://github.com/yzane/vscode-markdown-pdf/issues/331))
 - front matter 変数: **[#367](https://github.com/yzane/vscode-markdown-pdf/issues/367)**(アンカー)← [#193](https://github.com/yzane/vscode-markdown-pdf/issues/193) [#396](https://github.com/yzane/vscode-markdown-pdf/issues/396)(関連: per-file 設定 [#82](https://github.com/yzane/vscode-markdown-pdf/issues/82)/[#147](https://github.com/yzane/vscode-markdown-pdf/issues/147)/[#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) → [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) を canonical 推奨)。※2026-12-13: [#82](https://github.com/yzane/vscode-markdown-pdf/issues/82)/[#147](https://github.com/yzane/vscode-markdown-pdf/issues/147) は [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) への重複統合として B-6 でクローズ、[#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) は C で open 維持
 - title 改善: **[#209](https://github.com/yzane/vscode-markdown-pdf/issues/209)**(アンカー)← [#158](https://github.com/yzane/vscode-markdown-pdf/issues/158)(関連: [#382](https://github.com/yzane/vscode-markdown-pdf/issues/382) [#261](https://github.com/yzane/vscode-markdown-pdf/issues/261))
 - PDF しおり: **[#109](https://github.com/yzane/vscode-markdown-pdf/issues/109)**(アンカー)← [#391](https://github.com/yzane/vscode-markdown-pdf/issues/391) [#70](https://github.com/yzane/vscode-markdown-pdf/issues/70)(実装は [#378](https://github.com/yzane/vscode-markdown-pdf/issues/378) と同件)
 - リンク拡張子変換: **[#219](https://github.com/yzane/vscode-markdown-pdf/issues/219)**(アンカー)← [#200](https://github.com/yzane/vscode-markdown-pdf/issues/200)(関連: [#142](https://github.com/yzane/vscode-markdown-pdf/issues/142))
 - include 画像パス: **[#272](https://github.com/yzane/vscode-markdown-pdf/issues/272)**(アンカー)← [#220](https://github.com/yzane/vscode-markdown-pdf/issues/220)
-- 一括エクスポート: **[#99](https://github.com/yzane/vscode-markdown-pdf/issues/99)**(アンカー)← [#332](https://github.com/yzane/vscode-markdown-pdf/issues/332)(重複クローズ)/ [#368](https://github.com/yzane/vscode-markdown-pdf/issues/368)(C 判定: include による部分解消を説明したうえで #99 へ統合クローズ。C 節参照)
+- 一括エクスポート: **[#99](https://github.com/yzane/vscode-markdown-pdf/issues/99)**(アンカー)← [#332](https://github.com/yzane/vscode-markdown-pdf/issues/332)(フォークを実装例として参照し、統合クローズ)/ [#368](https://github.com/yzane/vscode-markdown-pdf/issues/368)(C 判定: include による部分解消を説明したうえで #99 へ統合クローズ。C 節参照)。VS Code タスクからの起動とファイル指定は [#402](https://github.com/yzane/vscode-markdown-pdf/issues/402) を参照。
 - CLI: **[#128](https://github.com/yzane/vscode-markdown-pdf/issues/128)**(アンカー)← [#165](https://github.com/yzane/vscode-markdown-pdf/issues/165) [#253](https://github.com/yzane/vscode-markdown-pdf/issues/253) [#304](https://github.com/yzane/vscode-markdown-pdf/issues/304)
 - タスク/引数: **[#402](https://github.com/yzane/vscode-markdown-pdf/issues/402)**(アンカー)← [#143](https://github.com/yzane/vscode-markdown-pdf/issues/143)
-- GitHub アラート記法: **[#406](https://github.com/yzane/vscode-markdown-pdf/issues/406)**(アンカー。[#364](https://github.com/yzane/vscode-markdown-pdf/issues/364) は 2026-11-12 に起票者が not planned でクローズ済み。実装提案 PR [#459](https://github.com/yzane/vscode-markdown-pdf/pull/459) open。[#369](https://github.com/yzane/vscode-markdown-pdf/issues/369)/[#403](https://github.com/yzane/vscode-markdown-pdf/issues/403) も同件の可能性 → D-2 でソフトクローズ)
+- GitHub アラート記法: **[#406](https://github.com/yzane/vscode-markdown-pdf/issues/406)**(アンカー。[#364](https://github.com/yzane/vscode-markdown-pdf/issues/364) は 2026-11-12 に起票者が not planned でクローズ済み。実装提案 PR [#459](https://github.com/yzane/vscode-markdown-pdf/pull/459) open。[#369](https://github.com/yzane/vscode-markdown-pdf/issues/369) は同じ話題として集約済み。#403 は別記法のため対象外)
 - 画像サイズ記法: **[#390](https://github.com/yzane/vscode-markdown-pdf/issues/390)** ⇔ [#303](https://github.com/yzane/vscode-markdown-pdf/issues/303)(統合推奨)
 - 脚注: **[#229](https://github.com/yzane/vscode-markdown-pdf/issues/229)**(アンカー)← [#131](https://github.com/yzane/vscode-markdown-pdf/issues/131) の脚注分
 - 旧 Chromium ハング通知: **[#374](https://github.com/yzane/vscode-markdown-pdf/issues/374)** ⇔ [#293](https://github.com/yzane/vscode-markdown-pdf/issues/293)(どちらも B-8 でクローズ — v2.2.0 の直接修正)
@@ -1481,6 +1930,7 @@ I'm keeping this issue open for now until we know whether the failure with a reg
 | R8 | Usage または新規 FAQ | (a) `.md` 以外のファイルは言語モードを Markdown にすれば変換できる(`files.associations`)。(b) エクスポート系コマンドは Markdown エディタにフォーカスがあるときだけコマンドパレットに出る。(c) 複数の Markdown を1つの PDF にするには include を列挙した親文書をエクスポートする。(d) 変換にはローカルに保存されたファイルが必要(仮想ワークスペース・未保存の新規文書は不可)。保存済みファイルの未保存の変更は反映される | [#98](https://github.com/yzane/vscode-markdown-pdf/issues/98) [#113](https://github.com/yzane/vscode-markdown-pdf/issues/113) [#96](https://github.com/yzane/vscode-markdown-pdf/issues/96) [#368](https://github.com/yzane/vscode-markdown-pdf/issues/368) [#91](https://github.com/yzane/vscode-markdown-pdf/issues/91) [#431](https://github.com/yzane/vscode-markdown-pdf/issues/431) [#438](https://github.com/yzane/vscode-markdown-pdf/issues/438) |
 | R9 | FAQ「Why is my raw HTML being escaped or removed?」に追記、または新規 FAQ | (a) 地の文でタグ名(`<title>` `<html>` 等)に触れるときはバッククォートで囲む。(b) 生 HTML ブロック内の Markdown は空行で区切らないと解釈されない。(c) Markdown 記法の `file:` リンクは markdown-it の仕様でリンク化されない。生 HTML の `<a href="file:///...">` なら PDF のリンク注釈になる(実機確認済み) | [#93](https://github.com/yzane/vscode-markdown-pdf/issues/93) [#297](https://github.com/yzane/vscode-markdown-pdf/issues/297)(処理済み: [#417](https://github.com/yzane/vscode-markdown-pdf/issues/417) [#353](https://github.com/yzane/vscode-markdown-pdf/issues/353)) |
 | R10 | Features の Mermaid 節 / `markdown-pdf.mermaidServer` | 既定 URL はバージョン指定なしで常に最新の mermaid を読み込む(2026-12 時点で 12 系)。出力を固定したい場合はバージョン付き URL(例: `https://unpkg.com/mermaid@11/dist/mermaid.min.js`)を指定する。対応する図は Mermaid と PlantUML のみ(flowchart.js の ` ```flow ` は非対応) | [#289](https://github.com/yzane/vscode-markdown-pdf/issues/289) [#273](https://github.com/yzane/vscode-markdown-pdf/issues/273) |
+| R15 | `guide/en/features.md` / `guide/ja/features.md` の Heading IDs 節(`heading-ids`) | `{#custom-id}` 記法は未対応。任意アンカーの回避策として見出し直前に `<a id="custom-id"></a>` を置き、`[link](#custom-id)` で参照する例を追記。現行 Markdown 変換処理で HTML の ID とリンクの生成を確認済み。公開前に実エクスポートで PDF 内リンクの動作も確認する。README は既存ガイドリンクを維持。 | [#263](https://github.com/yzane/vscode-markdown-pdf/issues/263) |
 
 #### R-C. 載せてもよいが優先度は低い(環境・ビューア依存の注意)
 
@@ -1619,9 +2069,9 @@ I'm keeping this issue open for now until we know whether the failure with a reg
 | [#326](https://github.com/yzane/vscode-markdown-pdf/issues/326) | docsify 互換の ` ```plantuml ` フェンスを PlantUML として描画してほしい。 |
 | [#331](https://github.com/yzane/vscode-markdown-pdf/issues/331) | ヘッダの日付とファイル名を PDF から除外したい。 |
 | [#332](https://github.com/yzane/vscode-markdown-pdf/issues/332) | 全 md 一括エクスポートできる fork を作った(紹介)。 |
-| [#335](https://github.com/yzane/vscode-markdown-pdf/issues/335) | PDF のセキュリティ設定の方法を知りたい — 注釈(コメント)が無効になっている(実体はビューア側の制限。PDF 自体は "No Security")。 |
+| [#335](https://github.com/yzane/vscode-markdown-pdf/issues/335) | PDF の注釈(コメント)が無効になっており、セキュリティ設定の方法を知りたい。添付画像の確認記録では "No Security"。 |
 | [#336](https://github.com/yzane/vscode-markdown-pdf/issues/336) | macOS(Apple Silicon)で spawn Unknown system error -86。 |
-| [#344](https://github.com/yzane/vscode-markdown-pdf/issues/344) | 印刷アイコンから印刷しても出力されない(他拡張の機能)。 |
+| [#344](https://github.com/yzane/vscode-markdown-pdf/issues/344) | 印刷アイコンから印刷しても出力されない(本拡張に印刷アイコンはなく、提供元は未特定)。 |
 | [#347](https://github.com/yzane/vscode-markdown-pdf/issues/347) | markdown-pdf.styles の `p:has(img)` が PDF に効かない。 |
 | [#349](https://github.com/yzane/vscode-markdown-pdf/issues/349) | ページ番号が「/」だけになり表示されない。 |
 | [#353](https://github.com/yzane/vscode-markdown-pdf/issues/353) | `<div>` 内の Markdown が PDF 出力時だけ構造が崩れる。 |
@@ -1686,7 +2136,7 @@ I'm keeping this issue open for now until we know whether the failure with a reg
 | [#373](https://github.com/yzane/vscode-markdown-pdf/issues/373) | pypdf でテキスト抽出すると大文字の後に余分な空白が入る。 |
 | [#392](https://github.com/yzane/vscode-markdown-pdf/issues/392) | 画像やインライン HTML を含むと段落の順序が PDF で入れ替わる。 |
 | [#394](https://github.com/yzane/vscode-markdown-pdf/issues/394) | CSS の font-family 指定が PDF に反映されない(中華フォント風になる)。 |
-| [#403](https://github.com/yzane/vscode-markdown-pdf/issues/403) | プレビューで見えるハイライトテキストと注釈ボックスが PDF に出ない(記法不明)。 |
+| [#403](https://github.com/yzane/vscode-markdown-pdf/issues/403) | プレビューで見えるハイライトテキストと注釈ボックスが PDF に出ない(`==text==` と `!!! info`、現行未対応)。 |
 | [#412](https://github.com/yzane/vscode-markdown-pdf/issues/412) | 形式選択後に何も起きない(ファイル生成なし・エラーなし)。 |
 | [#423](https://github.com/yzane/vscode-markdown-pdf/issues/423) | Apple Silicon(M5)で unknown system error -86 により変換失敗。 |
 | [#424](https://github.com/yzane/vscode-markdown-pdf/issues/424) | markdown-pdf.styles で絶対パスを使えるようにしてほしい(実装済みだが失敗報告)。 |
@@ -1712,7 +2162,7 @@ I'm keeping this issue open for now until we know whether the failure with a reg
 | [#209](https://github.com/yzane/vscode-markdown-pdf/issues/209) | ヘッダ title の `.md` 拡張子を省きたい。 |
 | [#219](https://github.com/yzane/vscode-markdown-pdf/issues/219) | `.md` リンクを出力形式に合わせ `.html`/`.pdf` に書き換えるオプション。 |
 | [#223](https://github.com/yzane/vscode-markdown-pdf/issues/223) | SVG 形式でのエクスポート対応。 |
-| [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) | 一時 HTML が誤ったパスで見つからず ERR_FILE_NOT_FOUND([#408](https://github.com/yzane/vscode-markdown-pdf/issues/408) と同根)。 |
+| [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) | 一時 HTML が誤ったパスで見つからず ERR_FILE_NOT_FOUND。パス誤生成の共通症状を実機確認し、[#408](https://github.com/yzane/vscode-markdown-pdf/issues/408) の集約先に変更。 |
 | [#229](https://github.com/yzane/vscode-markdown-pdf/issues/229) | `[^1]` 形式の脚注が PDF に出力されない。 |
 | [#236](https://github.com/yzane/vscode-markdown-pdf/issues/236) | HTML 出力時に画像を base64 埋め込みするオプション。 |
 | [#258](https://github.com/yzane/vscode-markdown-pdf/issues/258) | `:green_circle:` / `:orange_circle:` 等の新しめ絵文字をサポートしてほしい。 |
@@ -1740,6 +2190,6 @@ I'm keeping this issue open for now until we know whether the failure with a reg
 | [#402](https://github.com/yzane/vscode-markdown-pdf/issues/402) | tasks.json からエクスポートコマンドに引数(ファイルパス)を渡して一括実行したい。 |
 | [#405](https://github.com/yzane/vscode-markdown-pdf/issues/405) | headerTemplate を空にしてもヘッダが消えず、逆に Chrome 既定ヘッダが出る。 |
 | [#406](https://github.com/yzane/vscode-markdown-pdf/issues/406) | GitHub 対応のハイライト/アラートボックス記法の対応。 |
-| [#408](https://github.com/yzane/vscode-markdown-pdf/issues/408) | 拡張子なしファイルで一時 HTML パスが壊れ ENOENT になる。 |
+| [#408](https://github.com/yzane/vscode-markdown-pdf/issues/408) | 拡張子なしファイルで一時 HTML パスが壊れ ENOENT になる。#226 へ集約済み。 |
 | [#426](https://github.com/yzane/vscode-markdown-pdf/issues/426) | コードブロックへの実用的な行番号表示(パッチ提案・本体取り込み要望)。 |
 | [#440](https://github.com/yzane/vscode-markdown-pdf/issues/440) | Marketplace の yzane パブリッシャにドメインを設定し DNS 検証する提案。 |
