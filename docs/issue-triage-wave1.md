@@ -17,6 +17,8 @@
 
 ## 対応進捗
 
+**2026-12-27 トリアージ完了:** Wave 1 の58件は38件クローズ・20件 open 維持（C 2件・E 18件）。番外の #411 もクローズ済み。実行フェーズの41チェック項目はすべて完了（open 維持の方針確定を含む）。残課題は各項で管理し、実装・ドキュメント改善は別作業とする。
+
 > 対応を実行したらチェックを入れ、末尾に完了日を追記する(例: `…(2026-08-08 クローズ確認済み)`)。**実行フェーズ順**(58件+番外 [#411](https://github.com/yzane/vscode-markdown-pdf/issues/411))。次の対象 = 最初の未チェック項目。返信文面は各セクションのドラフトを使用し、投稿は生 Markdown で行う。E 節の18件はバックログとして open のまま維持するため対応不要。
 
 ### フェーズ1: 即クローズ(A-1・3件。返信は任意 — 使う場合は `v{VERSION}` 雛形)
@@ -74,7 +76,7 @@ B-3 重複クローズ(1件):
 
 ### フェーズ4: ソフトクローズ(D・7件)
 
-- [ ] [#68](https://github.com/yzane/vscode-markdown-pdf/issues/68) — マルチルート対応の残課題を明記した専用返信でソフトクローズ
+- [x] [#68](https://github.com/yzane/vscode-markdown-pdf/issues/68) — v2.2.0 で PDF 出力まで追試し、専用返信投稿・ソフトクローズ済み(2026-12-27、マルチルート対応の残課題は保持)
 - [x] [#302](https://github.com/yzane/vscode-markdown-pdf/issues/302) — 診断コマンド案内付きで返信・ソフトクローズ済み(2026-08-09)
 - [x] [#422](https://github.com/yzane/vscode-markdown-pdf/issues/422) — 専用返信投稿・ソフトクローズ済み(2026-08-09)
 - [x] [#312](https://github.com/yzane/vscode-markdown-pdf/issues/312) — 既定 URL を再確認し、共通返信投稿・ソフトクローズ済み(2026-08-09)
@@ -86,10 +88,10 @@ B-3 重複クローズ(1件):
 
 - [x] [#411](https://github.com/yzane/vscode-markdown-pdf/issues/411) — v2.1.0 サニタイズ対応済みとして返信投稿・クローズ済み(2026-08-09)
 
-### フェーズ6: 要判断(C・2件 — クローズは任意。方針決定後に返信)
+### フェーズ6: 要判断(C・2件 — open 維持・返信なしで確定)
 
-- [ ] [#175](https://github.com/yzane/vscode-markdown-pdf/issues/175) — open 維持(機能要望化)or superseded クローズ
-- [ ] [#190](https://github.com/yzane/vscode-markdown-pdf/issues/190) — partial/by-design を明記してクローズ or open 維持
+- [x] [#175](https://github.com/yzane/vscode-markdown-pdf/issues/175) — open 維持・返信なし(2026-12-27 方針確定。無効化・不要な読み込み回避・オフライン対応は残課題)
+- [x] [#190](https://github.com/yzane/vscode-markdown-pdf/issues/190) — open 維持・返信なし(2026-12-27 方針確定。裸マーカーとカスタムマーカーの残課題を保持)
 
 ### 対応不要(E・18件 — バックログとして open 維持)
 
@@ -538,6 +540,15 @@ This is the same Antigravity 2.0 installation problem as #429, which is still op
 
 > 検証: `package.json` の Mermaid 設定は `markdown-pdf.mermaidServer` のみで**無効化トグルは存在しない**。`template/template.html` の `mermaid.initialize(...)` と外部スクリプト `<script src=…>`([utils.ts:495](../src/utils.ts#L495))は**無条件で常時注入**される。よって元要望(Mermaid を無効化する選択肢)は未実装。
 
+**2026-12-27 再確認:** v2.2.0 の実際の HTML エクスポート結果（#68 の追試で生成した Mermaid を含まない Markdown）では 7,410 バイトで、1MB 超のインラインバンドル肥大化は解消済み。ただし CDN の `<script src=...>` と `mermaid.initialize(...)` が残り、`mermaidServer` を空文字列にしても単体テストで確認されているとおり `<script src=""></script>` が生成されるため正式な無効化手段にはならない。2024年の追加コメントではオフライン利用の選択肢も要望されている。自己管理のローカル URL を指定する可能性はあるが、動作は未検証で、拡張機能によるオフライン利用のための Mermaid 同梱・選択肢はない。
+
+**残課題（対応時期未定）:**
+
+- Mermaid を無効化する設定、または Mermaid 図がない場合にローダー・初期化処理を出力しない仕組みの検討。明示的な無効化要望と不要な読み込みの回避は区別する。
+- オフラインで Mermaid を利用する方法（ローカル同梱など）の検討。
+
+**対応方針（2026-12-27 確定）:** ファイルサイズの問題は解消済みだが、無効化とオフライン利用の要望が残るため open 維持。返信しない。以下の既存文面は内部判断用であり、投稿しない。
+
 ````markdown
 The size concern behind this request is mitigated: mermaid is now loaded from an external URL via `<script src>` (the `markdown-pdf.mermaidServer` setting) instead of an inlined bundle, so the generated HTML is no longer bloated.
 
@@ -548,19 +559,24 @@ Options: keep this open as a feature request for a real `markdown-pdf.mermaid.en
 
 和訳(確認用): 「この要望の背景にあるサイズ問題は緩和されています。mermaid はインライン化されたバンドルではなく `<script src>`(`markdown-pdf.mermaidServer` 設定)で外部 URL から読み込まれるため、生成 HTML は肥大化しません。ただし、文字どおりの要望(mermaid を無効化するオプション)は未実装です。ON/OFF トグルは無く、mermaid の `<script>` ローダと `mermaid.initialize(...)` は無条件に注入されます(設定できるのはスクリプト URL のみ)。したがってオフライン利用も未対応です。対応案: 真の `markdown-pdf.mermaid.enabled` トグルを求める機能要望として open のまま残すか、当初のサイズ動機が満たされたとみなして superseded としてクローズするか。完全解決としてはクローズしない。」
 
-#### [#190](https://github.com/yzane/vscode-markdown-pdf/issues/190) — PlantUML ガント図(fence で描画可・裸の @startgantt は設計上未対応)
+#### [#190](https://github.com/yzane/vscode-markdown-pdf/issues/190) — PlantUML ガント図・マインドマップ（フェンスは正しいソースを生成、裸マーカー・カスタムマーカーに残課題）
 
-> 検証: 自動検出されるのは `markdown-pdf.plantumlOpenMarker`/`plantumlCloseMarker`(既定 `@startuml`/`@enduml`)のみ。裸の `@startgantt`/`@endgantt` は既定では検出されない。2.1.0 の ` ```plantuml ` フェンスが実用解。
+> 2026-12-27 再確認: インストール済み v2.2.0 / VS Code 1.151.1 / Windows の Extension Host で、ガント図とマインドマップそれぞれを裸マーカー、```plantuml フェンス、front matter によるカスタムマーカーの3方式で HTML エクスポートし、画像 URL のエンコード内容を復号して検証した。
 
-````markdown
-A Gantt chart renders when wrapped in a ```plantuml fenced code block (added in v2.1.0): the whole fence body is sent to the PlantUML server, which renders `@startgantt … @endgantt`.
+| 形式 | ガント図 | マインドマップ |
+|---|---|---|
+| 裸マーカー・既定設定 | 文字列のまま | 文字列のまま |
+| ```plantuml フェンス（v2.1.0 から） | `@startgantt … @endgantt` の画像 URL が生成 | `@startmindmap … @endmindmap` の画像 URL が生成 |
+| カスタムマーカー設定 | `@startuml … @enduml` に置き換えて画像 URL を生成 | 同左 |
 
-But the original report — bare `@startgantt`/`@endgantt` not being recognized — is unsupported by design: only the configured `markdown-pdf.plantumlOpenMarker`/`plantumlCloseMarker` (default `@startuml`/`@enduml`) are auto-detected. So this is a partial / by-design outcome, not a full fix.
+フェンスの2ケースは PDF 出力まで実行したが、PlantUML サーバーの名前解決に失敗し、生成 PDF は画像を表示できなかった。正しい図が実際に描画されることは未確認。
 
-If closing, please frame it as: fenced ```plantuml now supports gantt; bare non-`@startuml` markers remain unsupported by design (use a ```plantuml fence, or set `plantumlOpenMarker`/`plantumlCloseMarker`).
-````
+**残課題（対応時期未定）:**
 
-和訳(確認用): 「ガント図は ` ```plantuml ` フェンスコードブロックで囲めばレンダリングされます(v2.1.0 で追加)。フェンス本文全体が PlantUML サーバに送られ、`@startgantt … @endgantt` が描画されます。ただし元の報告(裸の `@startgantt`/`@endgantt` が認識されない)は設計上未対応です。自動検出されるのは設定された `markdown-pdf.plantumlOpenMarker`/`plantumlCloseMarker`(既定 `@startuml`/`@enduml`)のみです。したがって完全修正ではなく partial/設計判断です。クローズする場合は「` ```plantuml ` フェンスでガントに対応。裸の非 `@startuml` マーカーは設計上未対応(` ```plantuml ` フェンスを使うか `plantumlOpenMarker`/`plantumlCloseMarker` を設定)」と明記してください。」
+- `@startgantt` / `@endgantt` および `@startmindmap` / `@endmindmap` を裸マーカーとして扱う要望の検討。
+- `plantumlOpenMarker` / `plantumlCloseMarker` を変更しても、markdown-it-plantuml の既定の generateSource が本文を `@startuml` / `@enduml` でラップするため、非 UML 図種の正しいソースにならない。対応方法を検討する。
+
+**対応方針（2026-12-27 確定）:** フェンスは代替手段になるが、裸マーカーの元報告は再現し、カスタムマーカーへの変更も解決策にならないため、open 維持。返信しない。
 
 ---
 
@@ -568,24 +584,26 @@ If closing, please frame it as: fenced ```plantuml now supports gantt; bare non-
 
 > **2026-08-08 方針変更:** 当初は「再確認依頼 → 返答待ち → クローズ」の 2 段階としていたが、報告からの経過年数を踏まえ返答は見込めないため、**「説明付きでクローズし、再発時の窓口(コメント)を明示する」ソフトクローズ**に切り替えた。メンテナがクローズした issue は報告者には再オープンできないため、文面は「reopen してください」ではなく「コメントでお知らせください(こちらで再オープンします)」とする。
 
-- **[#68](https://github.com/yzane/vscode-markdown-pdf/issues/68)** — マルチルートワークスペースで `markdown-pdf.styles` の相対パスが解決されない。CHANGELOG では v1.0.3 で対応済みとされているが、報告者は v1.0.3 への更新後も「still broken」と回答しており、**v1.0.3 で完全解消したとは判断できない**。v1.0.3 で追加されたのは `markdown-pdf.stylesRelativePathFile`(既定 `false`)であり、現行 v2.2.0 のパス解決は `false` なら対象ファイルを含むワークスペースフォルダー基準、`true` なら Markdown ファイル基準、ワークスペース外なら Markdown ファイル基準となる。現在の単体テストはこの3分岐を検証しているが、元報告と同じ2ルート構成を Extension Host 上でエンドツーエンド検証していない。2021年の「`stylesRelativePathFile: true` で動作した」という別ユーザーの報告も、提示された `.code-workspace` は1フォルダー構成であり、元のマルチルート再現条件を解消した証拠にはならない。このため「修正済み」ではなく、経過年数を踏まえて下記の説明付きでソフトクローズする。
+- **[#68](https://github.com/yzane/vscode-markdown-pdf/issues/68)** — マルチルートワークスペースで `markdown-pdf.styles` の相対パスが解決されない。CHANGELOG では v1.0.3 で対応済みとされているが、報告者は v1.0.3 への更新後も「still broken」と回答しており、**v1.0.3 で完全解消したとは判断できない**。v1.0.3 で追加されたのは `markdown-pdf.stylesRelativePathFile`(既定 `false`)であり、現行 v2.2.0 のパス解決は `false` なら対象ファイルを含むワークスペースフォルダー基準、`true` なら Markdown ファイル基準、ワークスペース外なら Markdown ファイル基準となる。現在の単体テストはこの3分岐を検証している。2021年の「`stylesRelativePathFile: true` で動作した」という別ユーザーの報告も、提示された `.code-workspace` は1フォルダー構成であり、元のマルチルート再現条件を解消した証拠にはならない。今回の追試で元の症状は再現しなかったため、下記の説明付きでソフトクローズする。
+
+  **2026-12-27 追試:** インストール済み v2.2.0 / VS Code 1.151.1 / Windows で、2ルートの `.code-workspace` を一時的な Extension Host に開き、実際に HTML エクスポートを実行した。共通の `markdown-pdf.styles: ["md-styles.css"]` を設定し、各ルートの配下とワークスペース外の Markdown を対象に `stylesRelativePathFile: false/true` の計6ケースを検証。すべて出力 HTML の CSS リンクが期待するファイルを指した。ワークスペース外では両設定とも Markdown ファイル基準となり、元報告のパス解決問題は再現しなかった。続けて同じ環境の v2.2.0 で、ワークスペース外の Markdown と同じフォルダーに CSS を配置し、ユーザー設定で `markdown-pdf.styles: ["test.css"]`、`stylesRelativePathFile: false` を指定。フォルダー2つのワークスペースとフォルダー0個のワークスペースで実際に PDF を出力した。両方で CSS の赤文字スタイルが適用されることを確認した。元報告の症状は v2.2.0 で再現しなかった。
 
   **残るマルチルート対応の課題:**
 
   1. `markdown-pdf.styles`、`markdown-pdf.stylesRelativePathFile`、出力先関連設定などは `resource` スコープではなく、マルチルート内でフォルダーごとに値を分けられない。
   2. CSS 読み込み・相対パス解決・出力先計算などの設定取得が対象 Markdown の URI でスコープされていない。設定を `resource` スコープ化する場合は、これらの取得処理も URI 対応が必要。
-  3. 現在の単体テストは選択済みのワークスペースパスを受け取る下位処理のみを検証しており、2ルートの Extension Host で `getWorkspaceFolder(resource)` からエクスポートまでを確認する統合テストがない。
+  3. 現在の単体テストは選択済みのワークスペースパスを受け取る下位処理のみを検証している。今回の一時的な追試は成功したが、2ルートの Extension Host で `getWorkspaceFolder(resource)` からエクスポートまでを確認する恒久的な統合テストの追加が必要。
   4. convert-on-save は保存された `TextDocument` を使わずアクティブエディターを参照するため、複数フォルダー・複数エディターでは別ファイルを対象にする可能性がある。
 
   ````markdown
-  Thanks for the follow-up. You were right that v1.0.3 did not make this work unconditionally: it added `markdown-pdf.stylesRelativePathFile` (default: `false`). On current v2.x versions, relative stylesheet paths are resolved from the containing workspace folder by default; set `"markdown-pdf.stylesRelativePathFile": true` to resolve them from the Markdown file instead.
+  Thanks for the follow-up. You were right that v1.0.3 did not make this work unconditionally: it added `markdown-pdf.stylesRelativePathFile` (default: `false`). On v2.2.0, relative stylesheet paths are resolved from the containing workspace folder by default; set `"markdown-pdf.stylesRelativePathFile": true` to resolve them from the Markdown file instead. For files outside the workspace folders, paths are relative to the Markdown file in either mode.
 
-  The current resolver and unit tests cover both modes, but we have not re-verified the original two-root scenario end to end. Broader multi-root work also remains, including folder-specific settings and making convert-on-save consistently use the saved document's resource.
+  I retested the original scenario on Windows with Markdown PDF v2.2.0, using a Markdown file and a relative stylesheet outside the workspace folders. The stylesheet was applied correctly in the exported PDF both with two workspace folders and with no workspace folders, even with `stylesRelativePathFile` set to its default value (`false`). I could not reproduce the reported issue. Broader multi-root work also remains, including folder-specific settings and making convert-on-save consistently use the saved document's resource.
 
-  Given the age of the report, I'm soft-closing it rather than marking it fixed. If it still reproduces on v2.2.0 or later, please comment with the `.code-workspace` folder layout, the relevant settings, and the Markdown/CSS file locations — we'll reopen and investigate.
+  I'm closing this issue because it no longer reproduces in the tested configuration. If it still reproduces on v2.2.0 or later, please comment with the `.code-workspace` folder layout, the relevant settings, and the Markdown/CSS file locations — we'll reopen and investigate.
   ````
 
-  和訳(確認用): 「その後のご報告ありがとうございます。v1.0.3 で無条件に動作するようになったわけではない、というご指摘はそのとおりです。v1.0.3 では `markdown-pdf.stylesRelativePathFile`(既定値: `false`)が追加されました。現行 v2.x では、相対スタイルシートパスは既定で対象ファイルを含むワークスペースフォルダーを基準に解決されます。Markdown ファイルを基準にする場合は `"markdown-pdf.stylesRelativePathFile": true` を設定してください。現在のリゾルバーと単体テストは両方のモードを対象にしていますが、元報告と同じ2ルート構成をエンドツーエンドでは再検証できていません。また、フォルダー別設定や convert-on-save が保存されたドキュメントのリソースを確実に使うようにすることなど、より広いマルチルート対応も残っています。報告から時間が経っているため、修正済みとはせずソフトクローズします。v2.2.0 以降でも再現する場合は、`.code-workspace` のフォルダー構成、関連設定、Markdown/CSS ファイルの配置をコメントしてください — 再オープンして調査します。」
+  和訳(確認用): 「その後のご報告ありがとうございます。v1.0.3 で無条件に動作するようになったわけではない、というご指摘はそのとおりです。v1.0.3 では `markdown-pdf.stylesRelativePathFile`(既定値: `false`)が追加されました。v2.2.0 では、相対スタイルシートパスは既定で対象ファイルを含むワークスペースフォルダーを基準に解決されます。Markdown ファイルを基準にする場合は `"markdown-pdf.stylesRelativePathFile": true` を設定してください。ワークスペースフォルダー外のファイルは、どちらの設定でも Markdown ファイルを基準に解決されます。Windows 上の Markdown PDF v2.2.0 で、元の報告と同様にワークスペースフォルダー外に Markdown ファイルと相対パスで指定するスタイルシートを配置して再検証しました。`stylesRelativePathFile` が既定値 (`false`) の状態でも、ワークスペースに2つのフォルダーがある場合とフォルダーがない場合の両方で、出力された PDF にスタイルシートが正しく適用されました。報告された問題は再現しませんでした。また、フォルダー別設定や convert-on-save が保存されたドキュメントのリソースを確実に使うようにすることなど、より広いマルチルート対応も残っています。検証した構成では問題が再現しなくなっているため、クローズします。v2.2.0 以降でも再現する場合は、`.code-workspace` のフォルダー構成、関連設定、Markdown/CSS ファイルの配置をコメントしてください — 再オープンして調査します。」
 
 - **[#302](https://github.com/yzane/vscode-markdown-pdf/issues/302)** — VS Code Insiders で「Installing Chromium」がハング。2.0/2.1 のリゾルバ(システムブラウザ優先 + 最新ダウンロード + フォールバック)で実質解消の可能性が高い。「Markdown PDF」出力チャネルと「Output Diagnostics」コマンドは **v2.2.0(2026-07-28)で出荷済み**で、環境情報と関連設定を取得できる。ただし進行中の Chromium 解決状態を直接表示するものではない。Insiders 固有の元シナリオは未再現のため「fixed」とは断定せず、下記返信でソフトクローズする(再発時は診断コマンド出力を添えたコメントを依頼し、来たら再オープンして調査)。
 
@@ -761,13 +779,13 @@ Please upgrade to v2.1.0 or later. Closing as resolved. If this can still be rep
 | # | 依頼内容(報告/要望) |
 |---|---|
 | [#175](https://github.com/yzane/vscode-markdown-pdf/issues/175) | mermaid.js 読み込みで HTML が 1MB 超になるため、mermaid を無効化するオプションが欲しい。 |
-| [#190](https://github.com/yzane/vscode-markdown-pdf/issues/190) | PlantUML のガントチャート(`@startgantt`)を Markdown に挿入したいが描画されない。 |
+| [#190](https://github.com/yzane/vscode-markdown-pdf/issues/190) | PlantUML ガント図・マインドマップの裸マーカーが認識されない。v2.2.0 の追試で再現し、カスタムマーカーも非 UML 図種のソースを正しく生成しない。フェンスでは正しい画像 URL を生成するが、実描画は未確認。 |
 
 ### D. 解消見込み・ソフトクローズ
 
 | # | 依頼内容(報告/要望) |
 |---|---|
-| [#68](https://github.com/yzane/vscode-markdown-pdf/issues/68) | マルチルートワークスペースで `markdown-pdf.styles` の相対パスが解決されない(v1.0.3 更新後も未解消との報告あり。現行実装も元の2ルート構成は未追試で、フォルダー別設定・convert-on-save などの残課題があるためソフトクローズ)。 |
+| [#68](https://github.com/yzane/vscode-markdown-pdf/issues/68) | マルチルートワークスペースで `markdown-pdf.styles` の相対パスが解決されない(v1.0.3 更新後も未解消との報告あり。v2.2.0 で HTML の CSS パス解決と、フォルダー2つ／0個の構成での PDF への CSS 適用を確認。元報告は再現せず、フォルダー別設定・convert-on-save などは別の残課題としてソフトクローズ)。 |
 | [#302](https://github.com/yzane/vscode-markdown-pdf/issues/302) | VS Code Insiders で「Installing Chromium」がハングして進まない。 |
 | [#422](https://github.com/yzane/vscode-markdown-pdf/issues/422) | 自動DL Chromium だと mermaid が誤描画され、実 Chrome を指定すると直る(README 注意喚起の提案)。 |
 | [#312](https://github.com/yzane/vscode-markdown-pdf/issues/312) | 既定の mermaidServer URL が解決しなくなった(mermaid 10.0.0 の ESM 化)。 |

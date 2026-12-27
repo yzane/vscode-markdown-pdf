@@ -19,6 +19,8 @@
 
 ## 対応進捗
 
+**2026-12-27 トリアージ方針確定:** 全36件のうち23件はクローズ済み。残り13件は open 維持（採用候補9件・条件付きクローズ2件・保留2件）。採用・実装・返信・クローズの実行チェックは完了するまで未チェックのままとし、本トリアージの完了とは区別する。
+
 > 対応を実行したらチェックを入れ、末尾に完了日を追記する(例: `…(2026-08-08 クローズ確認済み)`)。**実行フェーズ順**に並べてある(全36 PR)。次の対象 = 最初の未チェック項目(フェーズ 3 は #427 マージまでスキップ)。返信文面は各セクションのドラフトを使用し、投稿は生 Markdown で行う。チェック基準 — A 群: 返信投稿+未マージのままクローズされたことを確認 / B 群: 本文で定めた採用対応(マージ/再実装/スコープ変更)の完了。
 
 ### フェーズ1: 即時クローズ可(返信+クローズ、23件)
@@ -54,6 +56,8 @@ dependabot(A-2。(a) は依存名を差し替え、(b) は共通):
 - [x] [#365](https://github.com/yzane/vscode-markdown-pdf/pull/365) — 返信してクローズ(2026-08-08 クローズ確認済み)
 - [x] [#399](https://github.com/yzane/vscode-markdown-pdf/pull/399) — 返信してクローズ(issue [#384](https://github.com/yzane/vscode-markdown-pdf/issues/384) も併せてクローズ、2026-08-08 両方のクローズ確認済み)
 - [x] [#413](https://github.com/yzane/vscode-markdown-pdf/pull/413) — 返信してクローズ(2026-08-08 クローズ確認済み)
+
+**2026-12-27 再確認:** 残り13件（#427 / #319 / #371 / #351 / #267 / #418 / #286 / #250 / #376 / #358 / #409 / #110 / #215）はすべて GitHub 上で open。実装・マージは未実施。
 
 ### フェーズ2: #427 の採用フロー(B-1)
 
@@ -288,7 +292,9 @@ Thanks for the doc contribution. The premise no longer holds in v2.x: the extens
 - **採用方法:** 投稿者に **develop へのリターゲット+リベース**を依頼し、レビュー後にマージして本人のコミットを活かす(base `master` のままの GitHub マージは GitFlow 違反のため不可)。反応が得られない場合は PR ブランチを手動で feature ブランチへ取り込み develop にマージし、その旨を返信して PR をクローズ。手動取り込みの場合はプロジェクト規則に従い、**`.worktrees/` 配下の隔離 `feature/*` worktree** で作業し、**develop へのマージ直前にユーザーへ確認を提示して明示的な承認を得る**(自動承認モードでも省略しない)。
 - **リベース時のドリフト:** develop では `readStyles(uri, htmlBody)` に第2引数が追加されており、**1行の手動リベースが必要**(master 基準の生 patch は develop には当たらない)。
 - **判断事項:** 本 PR は `markdown-pdf.styles` のみインライン化し、`markdown.styles`(VS Code 側)は `<link>` のまま。WSL 整合上は許容範囲だが、対象範囲を意図的に決めて doc 注記するのが望ましい。また `makeCss` はファイル内容をそのまま `<style>` 化し **CSS 内の `url(...)` を書き換えない**ため、CSS 内の相対参照フォント/背景画像は基準ディレクトリが CSS ファイルの場所からドキュメント基準に変わって壊れる。制約として doc 注記するか、`url()` の解決(絶対化 or data URI 化)を追加実装するかをレビュー時に決める。
-- **テスト:** PR 同梱の `test/unit/utils.test.ts` をそのまま利用。
+- **テスト:** PR 同梱の `test/unit/utils.test.ts` に加え、以下の必須修正に対応するテストを追加。
+- **2026-12-27 再確認:** #427 は GitHub 上で open・未マージ、base は `master`、mergeable、返信なし。現行差分は `makeCss(options.markdownPdfStyles[i])` を直接実行している。設計書 `feature/pr-wave1-b-specs:docs/superpowers/specs/20260713-01-styles-inline-decisions-design.md` に従い、(1) パス解決を通す（http/https/data は link のまま）、(2) CSS 内の `</style` によるタグ脱出を防ぐ（link へのフォールバックと warning）、(3) boolean を厳密に判定する、の3点は採用時の必須修正。対象は `markdown-pdf.styles` のみ、CSS 内の相対 `url(...)` の書き換えは別課題。
+- **作業順序の注意:** ローカル `develop` は確認時点でローカルの `origin/develop` 参照より33コミット先行している。投稿者へリターゲット・リベースを依頼する場合は、Wave 1 / Wave 2 の統合と develop の公開側との同期方針を先に確認する。依頼投稿、取り込み、マージはいずれも未実施。
 
 ### B-2.(高・小) [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351) — include 対象から URL(http/https/ftp)を除外
 
