@@ -338,11 +338,12 @@ The base branch is still `master`, so this PR stays open for now. GitHub should 
 - **状況:** **言語設定は現状なし**。launch は `args:['--lang=' + vscode.env.language, …]` を**ハードコード**([extension.ts](../src/extension.ts) launchOptions)し、`env` も未設定。[#267](https://github.com/yzane/vscode-markdown-pdf/pull/267)(env `LANG` を渡す手法、`--lang` だけだと効かない issue #210)と [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418)(言語設定追加)は**同一機能**。両 PR とも旧 JS 対象 + 細かなバグ(#267 は `process.env` 破壊的変更、#418 は `+` と `||` の優先順位バグ)があり、TS で再実装。
 - **実装面:** `markdown-pdf.preferredLanguage`(string, 既定 `""`→`vscode.env.language` フォールバック)を追加。launchOptions の `--lang` 引数と **`env:{...process.env, LANG, LANGUAGE}`(不変コピー)**の両方に反映(`LANGUAGE` の設定は #267 には無い本実装での追加)。**#267 と #418 は1つの機能として一括実装**し、両方を返信クローズ。
 - **2026-12-30 実装:** `feature/local-date` で実装した。`%%LOCAL-DATE%%`、`%%LOCAL-TIME%%`、`%%LOCAL-DATETIME%%` を追加し、日付と時刻は `%%LOCAL-DATE:DD/MM/YYYY%%`、`%%LOCAL-TIME:hh:mm%%` のように形式を選べる。
+- **Linux での再現(2026-12-30):** Linux 版の Chrome で、`--lang` だけを `ja` や `de` にしても `class="date"` は米国式のままで、`LANG` と `LANGUAGE` も渡すと切り替わった。#267 の返信案はこの結果に基づく。
 
 [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) の返信案(投稿とクローズはユーザーが行う。`develop` へのプッシュ後に投稿する):
 
 ````markdown
-Thank you for this PR and for tracking down why `--lang` has no effect on Linux. I was able to reproduce it, and setting `LANG` does change the date format, as you found. Sorry for the late reply.
+Thank you for this PR and for tracking down why `--lang` has no effect on Linux. I was able to reproduce it, and the date format did change once I set `LANG` and `LANGUAGE`. Sorry for the late reply.
 
 I decided not to change the browser language, because it also affects other things in the document, such as fonts and number formats. Instead, you can now write the date format directly in `markdown-pdf.headerTemplate` and `markdown-pdf.footerTemplate`:
 
@@ -354,7 +355,7 @@ This works the same on every OS and does not depend on the language of VS Code.
 It will be included in the next release, so I am closing this PR.
 ````
 
-和訳(確認用): 「この PR と、Linux で `--lang` が効かない原因の調査をありがとうございます。こちらでも再現し、ご指摘のとおり `LANG` を設定すると日付の形式が変わることを確認しました。返信が遅くなり申し訳ありません。ブラウザの言語を変えると、フォントや数値の書式など文書のほかの部分にも影響するため、言語は変えないことにしました。代わりに、`markdown-pdf.headerTemplate` と `markdown-pdf.footerTemplate` に日付の形式を直接書けるようにしました。`%%LOCAL-DATE:DD.MM.YYYY%%` は現地の日付を `30.12.2026` のように、`%%LOCAL-TIME:hh:mm%%` は時刻を `17:05` のように出力します。どの OS でも同じように動き、VS Code の言語には左右されません。次のリリースに含まれるので、この PR はクローズします。」
+和訳(確認用): 「この PR と、Linux で `--lang` が効かない原因の調査をありがとうございます。こちらでも再現し、`LANG` と `LANGUAGE` を設定すると日付の形式が変わることを確認しました。返信が遅くなり申し訳ありません。ブラウザの言語を変えると、フォントや数値の書式など文書のほかの部分にも影響するため、言語は変えないことにしました。代わりに、`markdown-pdf.headerTemplate` と `markdown-pdf.footerTemplate` に日付の形式を直接書けるようにしました。`%%LOCAL-DATE:DD.MM.YYYY%%` は現地の日付を `30.12.2026` のように、`%%LOCAL-TIME:hh:mm%%` は時刻を `17:05` のように出力します。どの OS でも同じように動き、VS Code の言語には左右されません。次のリリースに含まれるので、この PR はクローズします。」
 
 [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) の返信案(投稿とクローズはユーザーが行う。`develop` へのプッシュ後に投稿する):
 

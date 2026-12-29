@@ -263,7 +263,7 @@
     - Date: `YYYY` (year), `MM` / `M` (month), `DD` / `D` (day). Time: `hh` / `h` (hour, 24-hour clock), `mm` / `m` (minute), `ss` / `s` (second). Double letters add a leading zero. Uppercase and lowercase letters work the same, so `mm` is always the month in `LOCAL-DATE` and the minute in `LOCAL-TIME`
     - Other text is printed as it is, including unsupported forms such as `MMM` and `YY`. A word is replaced only when all of it is made of the forms above for that placeholder. In `LOCAL-TIME`, for example, `hhmm` and a single `h` are replaced, but `hhmmJST` is not. To print a letter that would be replaced, or to put letters right next to the value, write them outside the placeholder: `%%LOCAL-TIME:hh%%h%%LOCAL-TIME:mm%%` prints `09h05`
     - Month names, days of the week and AM/PM are not supported
-    - The format cannot contain `%`, `<` or `>`. Write HTML tags outside the placeholder: `<b>%%LOCAL-DATE:DD/MM/YYYY%%</b>`
+    - The format cannot contain `%`, `<` or `>`. Write HTML tags outside the placeholder: `<b>%%LOCAL-DATE:DD/MM/YYYY%%</b>`. Also write hexadecimal character references such as `&#x2D;` outside, because the letters in them can be replaced
     - `%%LOCAL-DATETIME%%` does not take a format. Write the date and the time side by side as in the example above
     - In WSL, SSH and Dev Containers, the time zone of the remote environment is used
   - The `%%ISO-...%%` placeholders use UTC, not the time zone of your computer, so depending on the time of day the date can differ from your local date. To print the local date and time, use the `%%LOCAL-...%%` placeholders
