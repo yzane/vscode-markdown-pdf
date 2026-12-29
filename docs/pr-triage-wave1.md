@@ -335,7 +335,7 @@ The base branch is still `master`, so this PR stays open for now. GitHub should 
   - 対象を http / https / ftp に限らず、URL スキーム全般(`mailto:` など)にした。スキームの形の判定は `src/embed-images.ts` と同じで、コロンの前が 1 文字のもの(`C:\part.md` など)は Windows のドライブとして従来どおり include する。`<https://...>` のように山括弧で囲んだ URL も対象。コロンの後に空白があるもの(`notes: draft.md`)はファイル名とみなす。
   - 否定先読みを `\s*` の前に置いた。後ろに置くと、`( https://...)` のように空白がある場合に `\s*` が後戻りして URL に一致する。
   - ラベルを最初の `](` で止めた。止めないと、`:[a](https://host/) and [b](part.md)` で URL を飛ばしたあと後ろのリンクまで一致が伸び、間の文章ごと `part.md` の内容に置き換わる。
-- **互換性:** Linux / macOS で `notes:2024.md` のように 2 文字以上+コロンで始まる名前のファイルは include されなくなる(Markdown としても URL になる書き方)。`./notes:2024.md` と書けば include できる。
+- **互換性:** Linux / macOS で `notes:2024.md` のように URL スキームの形(英字で始まる 2 文字以上の英数字・`+`・`.`・`-`)+コロンで始まり、コロンの直後に空白がない名前のファイルは include されなくなる(Markdown としても URL になる書き方)。`./notes:2024.md` と書けば include できる。
 - **対象外:** コロンの直後にローカルファイルへの通常のリンクを書いた場合(`参照:[図](fig.png)`)は include と区別できないため、これまでどおり include として扱う。回避方法(コロンの後に空白)はガイドの Include の項に書いた。
 - **issue [#181](https://github.com/yzane/vscode-markdown-pdf/issues/181):** コメントで報告された URL の誤検出(`USB-IF:[Compliance](https://www.usb.org/compliance)`)はこの修正で解消する。最初の報告(`Ljava\lang\String;`)は元の文書が示されておらず確認できない。URL ではないため include の誤検出は残りうるが、変換全体が失敗する症状は 2.0.0 で解消している。リリース後にクローズしてよい。
 
