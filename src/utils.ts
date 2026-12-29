@@ -317,6 +317,26 @@ export function escapeHtmlAttribute(value: string): string {
     .replace(/>/g, '&gt;');
 }
 
+/**
+ * Embeds a stylesheet given as a resolved href from resolveHref() in a <style> tag.
+ * Returns '' when the file is missing or empty, and null when the stylesheet
+ * has to stay a <link>: it is not a local file, or its content would close the
+ * <style> tag early and inject the rest into the document as HTML.
+ */
+function inlineLocalStylesheet(href: string): string | null {
+  if (!href.startsWith('file://')) {
+    return null;
+  }
+  // Browsers drop a byte order mark from a linked file, but inside a <style> tag
+  // it becomes part of the first selector and disables that rule.
+  const css = String(readFile(href)).replace(/^\uFEFF/, '');
+  if (/<\/style/i.test(css)) {
+    logWarn(`Stylesheet not inlined because it contains "</style", using a link instead: ${href}`);
+    return null;
+  }
+  return css ? '\n<style>\n' + css + '\n</style>\n' : '';
+}
+
 /** Builds the concatenated <style> and <link> tags for default, highlight, and user styles. */
 export function buildStyleTags(options: BuildStyleTagsOptions): string {
   let style = '';
@@ -357,12 +377,10 @@ export function buildStyleTags(options: BuildStyleTagsOptions): string {
 
   if (options.markdownPdfStyles && Array.isArray(options.markdownPdfStyles) && options.markdownPdfStyles.length > 0) {
     for (let i = 0; i < options.markdownPdfStyles.length; i++) {
-      if (options.stylesInline) {
-        style += makeCss(options.markdownPdfStyles[i]);
-      } else {
-        const markdownPdfHref = options.resolveHrefFn(options.markdownPdfStyles[i]);
-        style += '<link rel="stylesheet" href="' + escapeHtmlAttribute(markdownPdfHref) + '" type="text/css">';
-      }
+      const markdownPdfHref = options.resolveHrefFn(options.markdownPdfStyles[i]);
+      // Settings are not type-checked, so a string such as "false" must not enable inlining.
+      const inlined = options.stylesInline === true ? inlineLocalStylesheet(markdownPdfHref) : null;
+      style += inlined ?? '<link rel="stylesheet" href="' + escapeHtmlAttribute(markdownPdfHref) + '" type="text/css">';
     }
   }
 

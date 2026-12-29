@@ -708,7 +708,7 @@ function readStyles(uri: vscode.Uri, htmlBody: string | undefined): string | und
     const highlight = vscode.workspace.getConfiguration('markdown-pdf')['highlight'];
     const markdownStyles = vscode.workspace.getConfiguration('markdown')['styles'] || [];
     const markdownPdfStyles = vscode.workspace.getConfiguration('markdown-pdf')['styles'] || '';
-    const stylesInline = vscode.workspace.getConfiguration('markdown-pdf')['stylesInline'] || false;
+    const stylesInline = vscode.workspace.getConfiguration('markdown-pdf')['stylesInline'];
 
     let style = utils.buildStyleTags({
       includeDefaultStyles: includeDefaultStyles,
