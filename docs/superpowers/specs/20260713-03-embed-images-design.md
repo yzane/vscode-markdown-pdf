@@ -17,10 +17,10 @@
 - [x] spec 作成+レビュー反映(2026-07-13、改訂 6 まで)
 - [x] `develop` との照合と書き直し(2026-12-29、改訂 7)
 - [x] 実装 plan の書き直し([20260713-03-embed-images.md](../plans/20260713-03-embed-images.md)、2026-12-29)
-- [ ] 改訂 7 のユーザー確認
-- [ ] 実装・テスト(plan の手順に従う)
-- [ ] ガイド(英日)と CHANGELOG の更新(実装と同じブランチ)
-- [ ] #236 / #358 への返信案を棚卸し文書に記載(`develop` へのマージ前)
+- [x] 改訂 7 のユーザー確認(2026-12-29)
+- [x] 実装・テスト(`feature/embed-images`、2026-12-29)
+- [x] ガイド(英日)と CHANGELOG の更新(実装と同じブランチ、2026-12-29)
+- [x] #236 / #358 への返信案を棚卸し文書に記載(2026-12-29)
 - [ ] `develop` へマージ(**要ユーザー承認**)
 - [ ] #236 へ返信、#358 へ返信+クローズ(**投稿は要ユーザー承認**)
 
@@ -213,6 +213,7 @@ export function createImageEmbedder(
 - PDF / PNG / JPEG で、生 HTML の `<img src="img%zz.png">` があると `convertImgPath()` が `URIError` を投げ、書き出し全体が失敗する。
 - HTML 出力で `![](a%23b.png)` が `a#b.png` になり、画像が表示されない。引用符を含むファイル名(`it's.png`)も引用符が消える。設定をオンにして埋め込めた場合は起きない。
 - PDF / PNG / JPEG で文中の `img` が変換されない。
+- 生 HTML のブロックに `1 < 2` のような `<` があると、`transformHtmlBlock()` と `sanitizeRawHtml()` が次のタグと続けて1つのタグとみなす。後者は設定に関係なく `<img src=...>` を `<imgsrc=...>` に壊すことがある。埋め込みの走査では対処済み。
 - HTML 出力の相対リンク化([#371](https://github.com/yzane/vscode-markdown-pdf/pull/371))。
 
 ## 関連する PR

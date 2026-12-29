@@ -118,6 +118,16 @@ describe('createImageEmbedder', function () {
     });
   });
 
+  // Runs everywhere, unlike the test above that needs permission to create a link.
+  it('checks the file type of the resolved path', function () {
+    writeFile('docs/logo.png');
+    const target = writeFile('docs/.env', 'SECRET=1');
+    mock.method(fs, 'realpathSync', () => target);
+    const embedder = createImageEmbedder(documentPath);
+    assert.strictEqual(embedder.embedSrc('logo.png'), null);
+    assert.strictEqual(embedder.getWarnings().length, 1);
+  });
+
   describe('size limits', function () {
     it('skips a file over the per-file limit', function () {
       writeFile('docs/big.png', '12345');
@@ -190,6 +200,17 @@ describe('createImageEmbedder', function () {
     it('recognizes a URL written with character references', function () {
       const embedder = createImageEmbedder(documentPath);
       assert.strictEqual(embedder.embedHtmlAttribute('https&colon;//example.com/a.png'), null);
+      assert.deepStrictEqual(embedder.getWarnings(), []);
+    });
+  });
+
+  describe('surrounding whitespace in a raw attribute', function () {
+    it('is ignored, as browsers do', function () {
+      writeFile('docs/a.png');
+      const embedder = createImageEmbedder(documentPath);
+      assert.strictEqual(embedder.embedHtmlAttribute(' \n a.png\t'), dataUri('image/png'));
+      assert.strictEqual(embedder.embedHtmlAttribute(' https://example.com/a.png'), null);
+      assert.strictEqual(embedder.embedHtmlAttribute(' data:image/png;base64,AA '), null);
       assert.deepStrictEqual(embedder.getWarnings(), []);
     });
   });

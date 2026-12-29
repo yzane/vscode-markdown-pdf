@@ -133,7 +133,7 @@ The following are not embedded:
 - **Images in `srcset`**, for example in a `<picture>` element: the browser may choose one of them instead of the embedded image, and show a broken image.
 - **Images that your CSS refers to** with `url(...)`.
 - **Files over 10 MB**, and images that would bring the total over 100 MB.
-- **Images on another computer** (paths such as `\\server\share\image.png`), unless the document is on the same network share.
+- **Images on another computer** (paths such as `\\server\share\image.png`), unless the document is on the same network share. In that case, write a path relative to the document.
 
 An image also stays a link when the file is not found or cannot be read. When images on your computer were not embedded, a notification appears, and the reasons are written to the "Markdown PDF" output channel. With [automatic conversion](#usage-auto-convert), they are only written to the output channel.
 

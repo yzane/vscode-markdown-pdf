@@ -661,6 +661,14 @@ export function transformHtmlBlock(html: string, filename: string, embedder?: Im
       continue;
     }
 
+    // A "<" in text, as in "1 < 2", must not hide an image that follows it.
+    // Other export types keep the scan they have always used.
+    if (embedder && !/^<[a-z/!?]/i.test(html.slice(index, index + 2))) {
+      result += html[index];
+      index++;
+      continue;
+    }
+
     const tagEnd = findHtmlTagEnd(html, index + 1);
     if (tagEnd === -1) {
       return result + html.slice(index);

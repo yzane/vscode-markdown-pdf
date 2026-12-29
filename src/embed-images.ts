@@ -196,7 +196,8 @@ export function createImageEmbedder(documentPath: string, limits: ImageEmbedderL
 
   return {
     embedSrc,
-    embedHtmlAttribute: (rawValue) => embedSrc(decodeHTMLAttribute(rawValue)),
+    // Browsers ignore whitespace around a URL in an attribute.
+    embedHtmlAttribute: (rawValue) => embedSrc(decodeHTMLAttribute(rawValue).replace(/^[\t\n\f\r ]+|[\t\n\f\r ]+$/g, '')),
     checkSrcset: (rawValue) => {
       const urls = parseSrcsetUrls(decodeHTMLAttribute(rawValue));
       if (urls.some((url) => classifySource(url, documentPath).kind !== 'external')) {

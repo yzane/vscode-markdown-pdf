@@ -76,6 +76,17 @@ describe('transformHtmlBlock with an embedder', function () {
     });
   }
 
+  for (const text of ['1 < 2', "it's 5 < 6, isn't it", '<', '<3']) {
+    it('finds an image after the text "' + text + '"', function () {
+      const { embedder, calls } = createStub(DATA_URI);
+      assert.equal(
+        utils.transformHtmlBlock('<p>' + text + ' <img src="a.png"></p>', DOCUMENT, embedder),
+        '<p>' + text + ' <img src="' + DATA_URI + '"></p>',
+      );
+      assert.deepEqual(calls, ['attribute a.png']);
+    });
+  }
+
   it('reports srcset on img and source, and leaves the src of source alone', function () {
     const { embedder, calls } = createStub(null);
     const html = '<picture><source srcset="dark.png" src="x.png"><img srcset="a.png 2x" src="a.png"></picture>';
