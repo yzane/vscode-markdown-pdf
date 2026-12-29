@@ -60,7 +60,9 @@ Rules:
   - Documentation-only change: none.
 - The model that did the implementation checks each finding against the actual code and fixes it. Report findings that are not adopted, with the reason.
 - Every code fix made after a full review is re-reviewed by Codex alone. Make all the fixes first, then re-review once, covering only the fix diff and the places it affects: is each finding resolved, and did anything new break? Documentation-only fixes are exempt.
-- If a re-review finds problems, fix them and re-review again. If problems remain after two re-reviews, or if the models disagree, the user decides.
+- If a re-review finds problems, fix them and re-review again without asking the user, up to four re-reviews. Stop earlier when only minor problems remain (unlikely in normal use, with no security risk, data loss, or broken output), and list them when asking to merge.
+- When the models disagree, the model that did the implementation decides by checking the actual code, and reports the decision with the reason.
+- Ask the user to decide only when a serious problem remains after the fourth re-review, or when a fix would change the approved spec.
 
 # Release Process
 
