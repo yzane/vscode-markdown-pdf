@@ -4,6 +4,7 @@
 
 ### Changes
 
+* Add `markdown-pdf.stylesInline` option (default: `false`) to embed local stylesheets from `markdown-pdf.styles` in the output instead of linking to them, so that an exported HTML file keeps its styles when it is opened on another computer [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427)
 * Slim the README down to an overview and move the detailed documentation into the new user guide (`guide/`), available in English and Japanese
 
 ### Fixes

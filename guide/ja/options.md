@@ -13,6 +13,7 @@
 ||[markdown-pdf.outputDirectoryRelativePathFile](#markdown-pdfoutputdirectoryrelativepathfile)| | |
 |[Styles options](#styles-options)|[markdown-pdf.styles](#markdown-pdfstyles)| | |
 ||[markdown-pdf.stylesRelativePathFile](#markdown-pdfstylesrelativepathfile)| | |
+||[markdown-pdf.stylesInline](#markdown-pdfstylesinline)| | |
 ||[markdown-pdf.includeDefaultStyles](#markdown-pdfincludedefaultstyles)| | |
 |[Syntax highlight options](#syntax-highlight-options)|[markdown-pdf.highlight](#markdown-pdfhighlight)| | |
 ||[markdown-pdf.highlightStyle](#markdown-pdfhighlightstyle)| | |
@@ -135,6 +136,11 @@
   - `markdown-pdf.stylesRelativePathFile` オプションが `true` に設定されている場合、[markdown-pdf.styles](#markdown-pdfstyles) で設定した相対パスは、ファイルからの相対パスとして解釈されます
   - 既定の `false` では、相対パスは Markdown ファイルを含むワークスペースフォルダが基準になり、ファイルが開いたフォルダの中にないときだけ Markdown ファイルが基準になります。[markdown-pdf.styles のパス](styling.md#styles-path) を参照してください
   - フォルダやワークスペースからの相対パスを避けたい場合に使うことが出来ます
+  - boolean. Default: false
+
+#### `markdown-pdf.stylesInline`
+  - `true` に設定すると、[markdown-pdf.styles](#markdown-pdfstyles) に指定したローカルのスタイルシートを、リンクではなく内容ごと出力に埋め込みます
+  - 出力した HTML を、スタイルシートを付けずに共有または移動するときに使います。埋め込まれないものは、[スタイルシートを出力に埋め込む](styling.md#styles-inline) を参照してください
   - boolean. Default: false
 
 #### `markdown-pdf.includeDefaultStyles`
