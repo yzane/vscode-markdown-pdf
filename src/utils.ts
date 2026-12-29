@@ -648,6 +648,7 @@ export function transformHtmlBlock(html: string, filename: string, embedder?: Im
   if (!html) {
     return '';
   }
+  const cdataEnd = createCdataEndFinder(html);
   let result = '';
   let index = 0;
   while (index < html.length) {
@@ -666,8 +667,8 @@ export function transformHtmlBlock(html: string, filename: string, embedder?: Im
       return result + html.slice(open);
     }
     if (markup.kind === 'comment') {
-      result += html.slice(open, markup.end);
-      index = markup.end;
+      index = markup.type === 'cdata' ? cdataEnd(open, markup.end) : markup.end;
+      result += html.slice(open, index);
     } else if (!markup.closing && isRawTextElement(markup.name)) {
       const closingTag = findClosingTag(html, markup.name, markup.end);
       if (!closingTag) {
@@ -681,6 +682,21 @@ export function transformHtmlBlock(html: string, filename: string, embedder?: Im
     }
   }
   return result + html.slice(index);
+}
+
+// HTML ends a CDATA section at the first ">", SVG at "]]>". Skipping to the latter keeps
+// example markup in an SVG section as written.
+function createCdataEndFinder(html: string): (start: number, htmlEnd: number) => number {
+  let missing = false;
+  return function (start, htmlEnd) {
+    if (missing) {
+      return htmlEnd;
+    }
+    const close = html.indexOf(']]>', start + '<![CDATA['.length);
+    // Without one here, there is none further on either.
+    missing = close === -1;
+    return missing ? htmlEnd : close + ']]>'.length;
+  };
 }
 
 function isRawTextElement(tagName: string): boolean {

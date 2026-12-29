@@ -67,6 +67,8 @@ describe('sanitizeRawHtml tag scanning', function () {
     checkTable([
       ['<svg><text><![CDATA[1 > 0 & <b>]]></text></svg>', '<svg><text>1 &gt; 0 &amp; &lt;b&gt;</text></svg>'],
       ['<svg><text><![CDATA[1 > 0]]></text></svg>', null],
+      ['<svg><text><![CDATA[1 > 0; </noscript>]]></text></svg>', '<svg><text>1 &gt; 0; &lt;/noscript&gt;</text></svg>'],
+      ['<!DOCTYPE html>', null],
       ['<![CDATA[ x ]]>', null],
       ['<![CDATA[ x > y', '&lt;![CDATA[ x > y'],
       ['<![CDATA[ </noscript ]]>a', 'a'],

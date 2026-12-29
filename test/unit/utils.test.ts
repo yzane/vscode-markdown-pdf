@@ -1763,6 +1763,20 @@ describe('utils', function () {
       assert.ok(match[1].indexOf('&lt;/noscript') >= 0);
     });
 
+    const cdataExample = '<svg><text><![CDATA[Example: "1 > 0, <img src=\'test.png\'>".]]></text></svg>';
+
+    it('keeps the text of a CDATA section as written', function () {
+      assert.strictEqual(transform(cdataExample), cdataExample);
+      assert.strictEqual(transform(cdataExample + '<img src="a.png">'), cdataExample + '<img src="' + aUri() + '">');
+    });
+
+    it('finds an image after the ">" of a CDATA start without "]]>"', function () {
+      assert.strictEqual(
+        transform('<![CDATA[ x > <![CDATA[ y > <img src="a.png">'),
+        '<![CDATA[ x > <![CDATA[ y > <img src="' + aUri() + '">',
+      );
+    });
+
     it('leaves an unclosed tag as written', function () {
       const html = '<p title="oops>\n<img src=a.png>';
       assert.strictEqual(transform(html), html);

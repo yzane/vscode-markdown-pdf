@@ -98,6 +98,16 @@ describe('transformHtmlBlock with an embedder', function () {
     });
   }
 
+  it('does not embed an image written in a CDATA section', function () {
+    const { embedder, calls } = createStub(DATA_URI);
+    const svg = '<svg><text><![CDATA[Example: "1 > 0, <img src=\'test.png\'>".]]></text></svg>';
+    assert.equal(
+      utils.transformHtmlBlock(svg + '<img src="a.png">', DOCUMENT, embedder),
+      svg + '<img src="' + DATA_URI + '">',
+    );
+    assert.deepEqual(calls, ['attribute a.png']);
+  });
+
   it('escapes what the embedder returns', function () {
     const { embedder } = createStub('a"<b');
     assert.equal(utils.transformHtmlBlock("<img src = 'a.png'>", DOCUMENT, embedder), '<img src = "a&quot;&lt;b">');

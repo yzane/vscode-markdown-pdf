@@ -3,6 +3,7 @@
 // 'vscode' import so it stays unit-testable with markdown-it under tsx.
 import type MarkdownIt from 'markdown-it';
 import type Token from 'markdown-it/lib/token.mjs';
+import { addToReport } from './html-sanitizer';
 import { findCommentEnd, scanMarkup } from './html-scanner';
 import { sanitizeRawHtml, SanitizeMode, SanitizeReport } from './utils';
 
@@ -68,9 +69,7 @@ export function installSanitizeRules(
   function collect(content: string, removeWithContent: boolean): string {
     const result = sanitizeRawHtml(content, mode, { removeWithContent, startsInComment: commentOpen });
     commentOpen = result.commentOpen;
-    // Appended one by one: spreading a very long list into push() overflows the stack.
-    result.report.removedElements.forEach((name) => report.removedElements.push(name));
-    result.report.strippedAttributes.forEach((name) => report.strippedAttributes.push(name));
+    addToReport(report, result.report);
     return result.html;
   }
 

@@ -208,7 +208,7 @@ function createClosingTagFinder(html: string): Scan['findClosing'] {
 }
 
 // Appends one by one: spreading a very long list into push() overflows the stack.
-function addToReport(report: SanitizeReport, addition: SanitizeReport | undefined): void {
+export function addToReport(report: SanitizeReport, addition: SanitizeReport | undefined): void {
   addition?.removedElements.forEach((name) => report.removedElements.push(name));
   addition?.strippedAttributes.forEach((name) => report.strippedAttributes.push(name));
 }
