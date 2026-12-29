@@ -59,6 +59,8 @@ dependabot(A-2。(a) は依存名を差し替え、(b) は共通):
 
 **2026-12-27 再確認:** 残り13件（#427 / #319 / #371 / #351 / #267 / #418 / #286 / #250 / #376 / #358 / #409 / #110 / #215）はすべて GitHub 上で open。実装・マージは未実施。
 
+**2026-12-29 更新:** #427 を `develop` に取り込み、#319 をクローズした。open は残り12件(#427 は次のリリースで `master` に入るまで open)。
+
 ### フェーズ2: #427 の採用フロー(B-1)
 
 - [x] ~~[#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) — 投稿者に develop へのリターゲット/リベースを依頼(投稿)~~ 実施しない(2026-12-29 方針変更。下記参照)
@@ -71,7 +73,7 @@ dependabot(A-2。(a) は依存名を差し替え、(b) は共通):
 
 **2026-12-29 訂正:** [#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) は「#427 の後にクローズ」を保留とする。理由は A-3 の #371 の項を参照。
 
-- [ ] [#319](https://github.com/yzane/vscode-markdown-pdf/pull/319) — 返信してクローズ(#427 は develop へマージ済み)
+- [x] [#319](https://github.com/yzane/vscode-markdown-pdf/pull/319) — 返信してクローズ(2026-12-29 クローズ確認済み)
 - [ ] [#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) — **保留**。HTML 出力の相対リンク化の結論が出てから返信・クローズを判断
 
 ### フェーズ4: B 群実装 → 実装完了後に返信+クローズ(7PR+#358)
