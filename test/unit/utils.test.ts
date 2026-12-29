@@ -147,21 +147,18 @@ describe('utils', function () {
   });
 
   describe('local date and time placeholders', function () {
-    let originalTz: string | undefined;
+    let originalTz: string;
 
     before(function () {
-      originalTz = process.env.TZ;
+      // Deleting TZ does not bring the system time zone back, so remember its name.
+      originalTz = process.env.TZ ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
       process.env.TZ = 'Asia/Tokyo';
       mock.timers.enable({ apis: ['Date'], now: new Date('2026-01-04T16:05:07Z') });
     });
 
     after(function () {
       mock.timers.reset();
-      if (originalTz === undefined) {
-        delete process.env.TZ;
-      } else {
-        process.env.TZ = originalTz;
-      }
+      process.env.TZ = originalTz;
     });
 
     it('should keep ISO placeholders in UTC and replace LOCAL ones in local time', function () {

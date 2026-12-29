@@ -16,19 +16,16 @@ function assertUnchanged(inputs: readonly string[]): void {
 }
 
 describe('replaceLocalDateTimes', function () {
-  let originalTz: string | undefined;
+  let originalTz: string;
 
   before(function () {
-    originalTz = process.env.TZ;
+    // Deleting TZ does not bring the system time zone back, so remember its name.
+    originalTz = process.env.TZ ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
     process.env.TZ = 'Asia/Tokyo';
   });
 
   after(function () {
-    if (originalTz === undefined) {
-      delete process.env.TZ;
-    } else {
-      process.env.TZ = originalTz;
-    }
+    process.env.TZ = originalTz;
   });
 
   it('should use the default format when no format is given', function () {
