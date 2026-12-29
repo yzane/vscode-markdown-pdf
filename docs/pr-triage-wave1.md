@@ -63,7 +63,7 @@ dependabot(A-2。(a) は依存名を差し替え、(b) は共通):
 
 - [x] ~~[#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) — 投稿者に develop へのリターゲット/リベースを依頼(投稿)~~ 実施しない(2026-12-29 方針変更。下記参照)
 - [x] [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) — レビュー → develop マージ(手動取り込み、2026-12-29 マージ・プッシュ済み `974c861`)
-- [ ] [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) — 返信を投稿(B-1 の返信文。クローズはしない)
+- [x] [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) — 返信を投稿(B-1 の返信文。クローズはしない)(2026-12-29 投稿確認済み)
 
 **2026-12-29 方針変更:** 投稿者への依頼は行わず、投稿者のコミットを残したまま手元で取り込む方法に決定(`feature/styles-inline-import`)。手元の `develop` が公開側より先行しており、投稿者からは競合が見えないため。必須修正 3 点に加え、BOM 付き CSS・UTF-8 以外の CSS・読み込めない CSS の扱いも修正した。`develop` へは 2026-12-29 にマージ・プッシュ済み(`974c861`)。
 
