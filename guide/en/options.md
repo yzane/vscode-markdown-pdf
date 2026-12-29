@@ -4,51 +4,51 @@
 
 ### List
 
-|Category|Option name|[Configuration scope](https://code.visualstudio.com/api/references/contribution-points#Configuration-property-schema)|
-|:---|:---|:---|
-|[Save options](#save-options)|[markdown-pdf.type](#markdown-pdftype)| |
-||[markdown-pdf.convertOnSave](#markdown-pdfconvertonsave)| |
-||[markdown-pdf.convertOnSaveExclude](#markdown-pdfconvertonsaveexclude)| |
-||[markdown-pdf.outputDirectory](#markdown-pdfoutputdirectory)| |
-||[markdown-pdf.outputDirectoryRelativePathFile](#markdown-pdfoutputdirectoryrelativepathfile)| |
-|[Styles options](#styles-options)|[markdown-pdf.styles](#markdown-pdfstyles)| |
-||[markdown-pdf.stylesRelativePathFile](#markdown-pdfstylesrelativepathfile)| |
-||[markdown-pdf.includeDefaultStyles](#markdown-pdfincludedefaultstyles)| |
-|[Syntax highlight options](#syntax-highlight-options)|[markdown-pdf.highlight](#markdown-pdfhighlight)| |
-||[markdown-pdf.highlightStyle](#markdown-pdfhighlightstyle)| |
-|[Markdown options](#markdown-options)|[markdown-pdf.breaks](#markdown-pdfbreaks)| |
-|[Emoji options](#emoji-options)|[markdown-pdf.emoji](#markdown-pdfemoji)| |
-|[Configuration options](#configuration-options)|[markdown-pdf.executablePath](#markdown-pdfexecutablepath)| |
-||[markdown-pdf.chromium.autoDownload](#markdown-pdfchromiumautodownload)| |
-||[markdown-pdf.StatusbarMessageTimeout](#markdown-pdfstatusbarmessagetimeout)| |
-|[Common Options](#common-options)|[markdown-pdf.scale](#markdown-pdfscale)| |
-|[PDF options](#pdf-options)|[markdown-pdf.displayHeaderFooter](#markdown-pdfdisplayheaderfooter)|resource|
-||[markdown-pdf.headerTemplate](#markdown-pdfheadertemplate)|resource|
-||[markdown-pdf.footerTemplate](#markdown-pdffootertemplate)|resource|
-||[markdown-pdf.printBackground](#markdown-pdfprintbackground)|resource|
-||[markdown-pdf.orientation](#markdown-pdforientation)|resource|
-||[markdown-pdf.pageRanges](#markdown-pdfpageranges)|resource|
-||[markdown-pdf.format](#markdown-pdfformat)|resource|
-||[markdown-pdf.width](#markdown-pdfwidth)|resource|
-||[markdown-pdf.height](#markdown-pdfheight)|resource|
-||[markdown-pdf.margin.top](#markdown-pdfmargintop)|resource|
-||[markdown-pdf.margin.bottom](#markdown-pdfmarginbottom)|resource|
-||[markdown-pdf.margin.right](#markdown-pdfmarginright)|resource|
-||[markdown-pdf.margin.left](#markdown-pdfmarginleft)|resource|
-|[PNG JPEG options](#png-jpeg-options)|[markdown-pdf.quality](#markdown-pdfquality)| |
-||[markdown-pdf.clip.x](#markdown-pdfclipx)| |
-||[markdown-pdf.clip.y](#markdown-pdfclipy)| |
-||[markdown-pdf.clip.width](#markdown-pdfclipwidth)| |
-||[markdown-pdf.clip.height](#markdown-pdfclipheight)| |
-||[markdown-pdf.omitBackground](#markdown-pdfomitbackground)| |
-|[PlantUML options](#plantuml-options)|[markdown-pdf.plantumlOpenMarker](#markdown-pdfplantumlopenmarker)| |
-||[markdown-pdf.plantumlCloseMarker](#markdown-pdfplantumlclosemarker)| |
-||[markdown-pdf.plantumlServer](#markdown-pdfplantumlserver)| |
-|[markdown-it-include options](#markdown-it-include-options)|[markdown-pdf.markdown-it-include.enable](#markdown-pdfmarkdown-it-includeenable)| |
-|[mermaid options](#mermaid-options)|[markdown-pdf.mermaidServer](#markdown-pdfmermaidserver)| |
-|[math options](#math-options)|[markdown-pdf.math.enabled](#markdown-pdfmathenabled)| |
-||[markdown-pdf.math.katex.macros](#markdown-pdfmathkatexmacros)| |
-|[Sanitize options](#sanitize-options)|[markdown-pdf.sanitize](#markdown-pdfsanitize)| |
+|Category|Option name|[Configuration scope](https://code.visualstudio.com/api/references/contribution-points#Configuration-property-schema)|[Front matter](usage.md#front-matter-keys)|
+|:---|:---|:---|:---|
+|[Save options](#save-options)|[markdown-pdf.type](#markdown-pdftype)| | |
+||[markdown-pdf.convertOnSave](#markdown-pdfconvertonsave)| | |
+||[markdown-pdf.convertOnSaveExclude](#markdown-pdfconvertonsaveexclude)| | |
+||[markdown-pdf.outputDirectory](#markdown-pdfoutputdirectory)| | |
+||[markdown-pdf.outputDirectoryRelativePathFile](#markdown-pdfoutputdirectoryrelativepathfile)| | |
+|[Styles options](#styles-options)|[markdown-pdf.styles](#markdown-pdfstyles)| | |
+||[markdown-pdf.stylesRelativePathFile](#markdown-pdfstylesrelativepathfile)| | |
+||[markdown-pdf.includeDefaultStyles](#markdown-pdfincludedefaultstyles)| | |
+|[Syntax highlight options](#syntax-highlight-options)|[markdown-pdf.highlight](#markdown-pdfhighlight)| | |
+||[markdown-pdf.highlightStyle](#markdown-pdfhighlightstyle)| | |
+|[Markdown options](#markdown-options)|[markdown-pdf.breaks](#markdown-pdfbreaks)| |✓|
+|[Emoji options](#emoji-options)|[markdown-pdf.emoji](#markdown-pdfemoji)| |✓|
+|[Configuration options](#configuration-options)|[markdown-pdf.executablePath](#markdown-pdfexecutablepath)| | |
+||[markdown-pdf.chromium.autoDownload](#markdown-pdfchromiumautodownload)| | |
+||[markdown-pdf.StatusbarMessageTimeout](#markdown-pdfstatusbarmessagetimeout)| | |
+|[Common Options](#common-options)|[markdown-pdf.scale](#markdown-pdfscale)| | |
+|[PDF options](#pdf-options)|[markdown-pdf.displayHeaderFooter](#markdown-pdfdisplayheaderfooter)|resource| |
+||[markdown-pdf.headerTemplate](#markdown-pdfheadertemplate)|resource| |
+||[markdown-pdf.footerTemplate](#markdown-pdffootertemplate)|resource| |
+||[markdown-pdf.printBackground](#markdown-pdfprintbackground)|resource| |
+||[markdown-pdf.orientation](#markdown-pdforientation)|resource| |
+||[markdown-pdf.pageRanges](#markdown-pdfpageranges)|resource| |
+||[markdown-pdf.format](#markdown-pdfformat)|resource| |
+||[markdown-pdf.width](#markdown-pdfwidth)|resource| |
+||[markdown-pdf.height](#markdown-pdfheight)|resource| |
+||[markdown-pdf.margin.top](#markdown-pdfmargintop)|resource| |
+||[markdown-pdf.margin.bottom](#markdown-pdfmarginbottom)|resource| |
+||[markdown-pdf.margin.right](#markdown-pdfmarginright)|resource| |
+||[markdown-pdf.margin.left](#markdown-pdfmarginleft)|resource| |
+|[PNG JPEG options](#png-jpeg-options)|[markdown-pdf.quality](#markdown-pdfquality)| | |
+||[markdown-pdf.clip.x](#markdown-pdfclipx)| | |
+||[markdown-pdf.clip.y](#markdown-pdfclipy)| | |
+||[markdown-pdf.clip.width](#markdown-pdfclipwidth)| | |
+||[markdown-pdf.clip.height](#markdown-pdfclipheight)| | |
+||[markdown-pdf.omitBackground](#markdown-pdfomitbackground)| | |
+|[PlantUML options](#plantuml-options)|[markdown-pdf.plantumlOpenMarker](#markdown-pdfplantumlopenmarker)| |✓|
+||[markdown-pdf.plantumlCloseMarker](#markdown-pdfplantumlclosemarker)| |✓|
+||[markdown-pdf.plantumlServer](#markdown-pdfplantumlserver)| | |
+|[markdown-it-include options](#markdown-it-include-options)|[markdown-pdf.markdown-it-include.enable](#markdown-pdfmarkdown-it-includeenable)| | |
+|[mermaid options](#mermaid-options)|[markdown-pdf.mermaidServer](#markdown-pdfmermaidserver)| | |
+|[math options](#math-options)|[markdown-pdf.math.enabled](#markdown-pdfmathenabled)| |✓|
+||[markdown-pdf.math.katex.macros](#markdown-pdfmathkatexmacros)| |✓|
+|[Sanitize options](#sanitize-options)|[markdown-pdf.sanitize](#markdown-pdfsanitize)| | |
 
 ### Save options
 
@@ -120,43 +120,13 @@
 ### Styles options
 
 #### `markdown-pdf.styles`
-  - A list of stylesheets to use from the markdown-pdf, given as local paths or URLs
+  - A list of stylesheets to use, given as local paths or URLs that start with `https://`
   - If the file does not exist, it will be skipped
-  - All `\` need to be written as `\\` (Windows)
+  - For how relative paths are resolved, and how to write `~` and absolute paths, see [Paths in markdown-pdf.styles](styling.md#styles-path)
 
 ```javascript
 "markdown-pdf.styles": [
-  "C:\\Users\\<USERNAME>\\Documents\\markdown-pdf.css",
-  "/home/<USERNAME>/settings/markdown-pdf.css",
-],
-```
-
-  - Relative path
-    - If you open the `Markdown file`, it will be interpreted as a relative path from the file
-    - If you open a `folder`, it will be interpreted as a relative path from the root folder
-    - If you open the `workspace`, it will be interpreted as a relative path from each root folder
-      - See [Multi-root Workspaces](https://code.visualstudio.com/docs/editor/multi-root-workspaces)
-
-```javascript
-"markdown-pdf.styles": [
-  "markdown-pdf.css",
-],
-```
-
-  - Relative path (home directory)
-    - If path starts with `~`, it will be interpreted as a relative path from the home directory
-
-```javascript
-"markdown-pdf.styles": [
-  "~/.config/Code/User/markdown-pdf.css"
-],
-```
-
-  - Online CSS
-    - A URL that starts with `https://` (https://xxx/xxx.css) can also be used
-
-```javascript
-"markdown-pdf.styles": [
+  "css/markdown-pdf.css",
   "https://xxx/markdown-pdf.css"
 ],
 ```
@@ -267,9 +237,10 @@
   - `<span class='url'></span>` : markdown full path name
   - `<span class='pageNumber'></span>` : current page number
   - `<span class='totalPages'></span>` : total pages in the document
-  - `%%ISO-DATETIME%%` : current date and time in ISO-based format (`YYYY-MM-DD hh:mm:ss`)
-  - `%%ISO-DATE%%` : current date in ISO-based format (`YYYY-MM-DD`)
-  - `%%ISO-TIME%%` : current time in ISO-based format (`hh:mm:ss`)
+  - `%%ISO-DATETIME%%` : current date and time (UTC) in ISO-based format (`YYYY-MM-DD hh:mm:ss`)
+  - `%%ISO-DATE%%` : current date (UTC) in ISO-based format (`YYYY-MM-DD`)
+  - `%%ISO-TIME%%` : current time (UTC) in ISO-based format (`hh:mm:ss`)
+  - The `%%ISO-...%%` placeholders use UTC, not the time zone of your computer, so depending on the time of day the date can differ from your local date. To print the local date, use `<span class='date'></span>`
   - Default (version 1.5.0 and later): Displays the Markdown file name and the date using `%%ISO-DATE%%`
     ```javascript
     "markdown-pdf.headerTemplate": "<div style=\"font-size: 9px; margin-left: 1cm;\"> <span class='title'></span></div> <div style=\"font-size: 9px; margin-left: auto; margin-right: 1cm; \">%%ISO-DATE%%</div>",
@@ -423,7 +394,7 @@
 #### `markdown-pdf.math.katex.macros`
   - User-defined [KaTeX macros](https://katex.org/docs/options.html) passed to the KaTeX renderer.
   - Example: `{ "\\RR": "\\mathbb{R}" }`
-  - Per-document macros can be supplied via YAML front matter, which takes precedence over this setting:
+  - Per-document macros can be supplied via YAML front matter. They are added to the macros in this setting, and take precedence when the names are the same:
 
     ```yaml
     ---

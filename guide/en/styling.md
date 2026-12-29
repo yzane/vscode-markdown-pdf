@@ -38,10 +38,11 @@ With `stylesRelativePathFile` set to `true`, the same file is written relative t
 }
 ```
 
-Other kinds of paths:
+Other ways to specify a stylesheet:
 
 - A path that starts with `~` is resolved from your home directory.
 - An absolute path can be used as it is.
+- A URL that starts with `https://` can also be used. It is loaded at each export, so an internet connection is needed.
 - Write a plain path. Do not wrap it in `file://`: a `file://` URL is not recognized as a path, and the stylesheet is not found.
 - On Windows, write each `\` as `\\`, because settings.json is JSON.
 

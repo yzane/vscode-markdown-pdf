@@ -37,13 +37,41 @@ To hide both the header and the footer, set `"markdown-pdf.displayHeaderFooter":
 Chromium renders PDF headers and footers separately from the document, so `markdown-pdf.styles` does not apply to these templates. Put CSS directly in [`markdown-pdf.headerTemplate`](options.md#markdown-pdfheadertemplate) or [`markdown-pdf.footerTemplate`](options.md#markdown-pdffootertemplate). The option reference shows inline styles and date placeholders. To define a class in the template itself, use a `<style>` block.
 
 ```html
-<style>.hf { font-size: 9px; font-family: sans-serif; }</style>
+<style>.hf { margin-left: 1cm; font-size: 9px; font-family: sans-serif; }</style>
 <div class="hf"><span class="title"></span></div>
 ```
 
+Output:
+
+![Header styled with a class](../images/header-style.png)
+
 The templates also do not load images referenced by HTTP(S) URLs, `file:` URLs, or relative paths.
 
-Encode your image as Base64 and paste the encoded text in place of `BASE64_PNG_DATA` in this `settings.json` example. For a JPEG, use `data:image/jpeg;base64,` instead of `data:image/png;base64,`.
+To use an image, convert it to Base64 text and embed the text in the template.
+
+**1. Convert the image to Base64**
+
+Windows (PowerShell). Give the full path of the file. The result is copied to the clipboard.
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\path\to\logo.png")) | Set-Clipboard
+```
+
+macOS. The result is copied to the clipboard.
+
+```bash
+base64 -i logo.png | pbcopy
+```
+
+Linux. The result is printed in the terminal; copy it from there.
+
+```bash
+base64 -w 0 logo.png
+```
+
+**2. Paste it into the template**
+
+Replace `BASE64_PNG_DATA` in this `settings.json` example with the converted text. For a JPEG, use `data:image/jpeg;base64,` instead of `data:image/png;base64,`.
 
 ```json
 {
@@ -51,6 +79,10 @@ Encode your image as Base64 and paste the encoded text in place of `BASE64_PNG_D
   "markdown-pdf.headerTemplate": "<div style='margin-left: 1cm'><img src='data:image/png;base64,BASE64_PNG_DATA' alt='Logo' style='height: 16px'></div>"
 }
 ```
+
+Output:
+
+![Header with a logo image](../images/header-image.png)
 
 Use the same HTML in `markdown-pdf.footerTemplate` to place the image in the footer.
 
@@ -69,6 +101,10 @@ Use the same HTML in `markdown-pdf.footerTemplate` to place the image in the foo
 }
 ```
 
+Output:
+
+![Header with the file name on the left and the page number on the right](../images/header-layout.png)
+
 **A line under an image.** `text-decoration: underline` does not draw a line under an image. Put a `border-bottom` on the outer `div` instead:
 
 ```json
@@ -77,5 +113,9 @@ Use the same HTML in `markdown-pdf.footerTemplate` to place the image in the foo
   "markdown-pdf.headerTemplate": "<div style='margin: 0 1cm; width: calc(100% - 2cm); padding-bottom: 2px; border-bottom: 1px solid #000;'><img src='data:image/png;base64,BASE64_PNG_DATA' alt='Logo' style='height: 16px'></div>"
 }
 ```
+
+Output:
+
+![Header with a line under the logo image](../images/header-border.png)
 
 **No header or footer on the first page only.** This is not possible. Chromium prints the templates on every page, and `@page :first` does not remove them in current Chrome. To get a cover page without them, export the cover separately with `"markdown-pdf.displayHeaderFooter": false` and merge the PDFs with another tool.

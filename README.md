@@ -30,7 +30,7 @@ Changes since v2 that may affect existing behavior. See the [Migration](guide/en
 
 ### 2.2.0
 
-- With `markdown-pdf.sanitize: "gfm"` (default) or `"gfm-allow-style"`, block-level `<style>`, `<script>`, and `<iframe>` elements are now removed together with their content, instead of being escaped and left as visible text in the output. A notification reports what was removed during an export.
+- With `markdown-pdf.sanitize: "gfm"` (default) or `"gfm-allow-style"`, block-level `<script>` and `<iframe>` elements are now removed together with their content, instead of being escaped and left as visible text in the output. Block-level `<style>` elements are also removed with `"gfm"`; `"gfm-allow-style"` keeps them. A notification reports what was removed during an export.
     - Details: [Why is my raw HTML being escaped or removed?](guide/en/troubleshooting.md#why-is-my-raw-html-being-escaped-or-removed)
 
 ### 2.1.0

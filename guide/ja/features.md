@@ -44,6 +44,22 @@ Preview
 | `# API Reference` | `#api-reference` |
 | `# 日本語見出し` | `#日本語見出し` |
 
+<a id="custom-heading-id"></a>
+
+#### 好きな ID でリンクする
+
+見出しの文字とは別の ID でリンクしたい場合は、見出しの直前に `<a id="..."></a>` を置きます。前後には空行を入れてください。HTML でも PDF でも、リンクからその見出しに移動できます。
+
+```markdown
+[インストール手順へ](#install)
+
+<a id="install"></a>
+
+## インストール手順
+```
+
+`## インストール手順 {#install}` のような記法には対応していません。`{#install}` がそのまま文字として出力されます。
+
 See also: 移行ページの [見出しのアンカーが変わったのはなぜ？](migration.md#why-did-my-heading-anchors-change)
 
 ## Content composition
@@ -132,6 +148,27 @@ Alice -[#0000FF]->Bob : ok
 ```
 ````
 
+ガント図やマインドマップなど、`@startuml` 以外で始まる図も、`@start…` / `@end…` の行ごとフェンスの中に書けば描画できます。
+
+````
+```plantuml
+@startgantt
+[Design] lasts 5 days
+[Build] lasts 10 days
+[Build] starts at [Design]'s end
+@endgantt
+```
+
+```plantuml
+@startmindmap
+* Project
+** Plan
+** Build
+*** Test
+@endmindmap
+```
+````
+
 #### Block markers
 
 `@startuml` / `@enduml` ブロックマーカーです。マーカーは [markdown-pdf.plantumlOpenMarker](options.md#markdown-pdfplantumlopenmarker) / [markdown-pdf.plantumlCloseMarker](options.md#markdown-pdfplantumlclosemarker) でカスタマイズ可能です。
@@ -174,9 +211,9 @@ Preview
 
 <a id="mermaid-version"></a>
 
-#### Mermaid の版と対応する図
+#### Mermaid のバージョンと対応する図
 
-[markdown-pdf.mermaidServer](options.md#markdown-pdfmermaidserver) の既定の URL には版の指定が無いため、常に最新の Mermaid が読み込まれ、Mermaid の新しい版が出ると出力が変わることがあります。出力を変えたくない場合は、版を指定した URL を設定します。
+[markdown-pdf.mermaidServer](options.md#markdown-pdfmermaidserver) の既定の URL にはバージョンの指定が無いため、常に最新の Mermaid が読み込まれ、Mermaid の新しいバージョンが出ると出力が変わることがあります。出力を変えたくない場合は、バージョンを指定した URL を設定します。
 
 ```json
 {

@@ -37,6 +37,6 @@ breaks: true
 ---
 ```
 
-Only a few keys in front matter change how the document is converted (here, `breaks`). See [Front matter keys](usage.md#front-matter-keys).
+Only a few keys in front matter change how the document is converted (here, `breaks`). See [Set options per document with front matter](usage.md#front-matter-keys).
 
 BOM-prefixed files are still supported.

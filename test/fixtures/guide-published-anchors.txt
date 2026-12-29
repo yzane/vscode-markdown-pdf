@@ -28,3 +28,5 @@ usage.md#usage-extension-settings
 usage.md#usage-output-directory
 usage.md#auto-guess-encoding
 styling.md#emoji-size
+features.md#custom-heading-id
+chromium.md#remote-environments
