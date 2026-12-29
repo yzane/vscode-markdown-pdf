@@ -8,7 +8,7 @@
 
 - [x] 原因の特定と方針の選択(案2、2026-12-30 ユーザー承認)
 - [x] spec 単独のレビューと反映(Fable 5.2 / Codex、2026-12-30)
-- [ ] 実装 plan の作成
+- [x] 実装 plan の作成([20261230-01-html-tag-scan.md](../plans/20261230-01-html-tag-scan.md)、2026-12-30)
 - [ ] spec と plan のレビュー(Fable 5.2 / Codex)
 - [ ] ユーザーの承認
 - [ ] 実装・テスト・CHANGELOG・ガイド(英日)
