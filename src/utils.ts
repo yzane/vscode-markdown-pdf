@@ -705,7 +705,7 @@ function getTagName(tag: string): string | null {
   return match ? match[1].toLowerCase() : null;
 }
 
-function isRawTextElement(tagName: string | null): boolean {
+function isRawTextElement(tagName: string): boolean {
   return tagName === 'script' || tagName === 'style' || tagName === 'textarea';
 }
 

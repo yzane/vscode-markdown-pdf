@@ -1777,6 +1777,10 @@ describe('utils', function () {
       assert.strictEqual(transform('<div></div/>'), '<div></div/>');
     });
 
+    it('completes a self-closing tag with its whole name', function () {
+      assert.strictEqual(transform('<o:p/>'), '<o:p></o:p>');
+    });
+
     it('keeps a no-break space when it completes a self-closing tag', function () {
       assert.strictEqual(transform('<div a\u00a0/>'), '<div a\u00a0></div>');
     });
