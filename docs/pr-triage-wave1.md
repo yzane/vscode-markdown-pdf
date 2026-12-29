@@ -59,7 +59,7 @@ dependabot(A-2。(a) は依存名を差し替え、(b) は共通):
 
 **2026-12-27 再確認:** 残り13件（#427 / #319 / #371 / #351 / #267 / #418 / #286 / #250 / #376 / #358 / #409 / #110 / #215）はすべて GitHub 上で open。実装・マージは未実施。
 
-**2026-12-29 更新:** #427 を `develop` に取り込み、#319 をクローズした。open は残り12件(#427 は次のリリースで `master` に入るまで open)。
+**2026-12-29 更新:** #427 を `develop` に取り込み、#319 をクローズした。open は残り12件(#427 は次のリリースで `master` に入るまで open)。その後 #358 をクローズし、残り11件。
 
 ### フェーズ2: #427 の採用フロー(B-1)
 
@@ -86,7 +86,7 @@ dependabot(A-2。(a) は依存名を差し替え、(b) は共通):
 - [ ] [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286)(B-4: Chromium 追加引数)— 実装 → 返信+クローズ
 - [ ] [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250)(B-5: footnote)— 実装 → 返信+クローズ
 - [ ] [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376)(B-6: front-matter ヘッダ/フッタ)— 実装 → 返信+クローズ
-- [ ] [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358)(B-7: embedImages・スコープ変更採用)— 実装済み(2026-12-29、`feature/embed-images`)→ Markdown の書き出しは採用しないことだけを伝えて返信+クローズ(返信案は B-7。HTML / PDF には触れない)
+- [x] [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358)(B-7: embedImages・スコープ変更採用)— 実装済み(2026-12-29、`feature/embed-images`)→ Markdown の書き出しは採用しないことだけを伝えて返信+クローズ(返信案は B-7。HTML / PDF には触れない) (2026-12-29 投稿・クローズ確認済み)
 - [ ] [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409)(B-8: フォーマット別ハイライト)— 実装 → 返信+クローズ
 
 ### 対応不要(C. バックログ・保留 2件)
