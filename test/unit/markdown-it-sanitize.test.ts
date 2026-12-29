@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import markdownIt from 'markdown-it';
+import hljs from 'highlight.js';
 import { installSanitizeRules } from '../../src/markdown-it-sanitize';
-import { transformHtmlBlock } from '../../src/utils';
-import type { SanitizeReport } from '../../src/utils';
+import { buildHighlightCallback, transformHtmlBlock } from '../../src/utils';
+import type { SanitizeMode, SanitizeReport } from '../../src/utils';
 
 function render(source: string, mode: 'gfm' | 'gfm-allow-style' | 'none' = 'gfm'): { html: string; report: SanitizeReport } {
   const md = markdownIt({ html: true });
@@ -70,9 +71,7 @@ describe('installSanitizeRules', function () {
   });
 });
 
-type Mode = 'gfm' | 'gfm-allow-style' | 'none';
-
-function createRenderer(mode: Mode, transform?: (html: string) => string): (source: string) => string {
+function createRenderer(mode: SanitizeMode, transform?: (html: string) => string): (source: string) => string {
   const md = markdownIt({ html: true });
   installSanitizeRules(md, mode, { removedElements: [], strippedAttributes: [] }, transform, transform);
   return (source) => md.render(source);
@@ -164,5 +163,50 @@ describe('installSanitizeRules: large reports and tag boundaries', function () {
   it('does not take a no-break space for the end of a raw text tag name', function () {
     const toHtml = createRenderer('gfm', (html) => html.replace('a.png', 'b.png'));
     assert.match(toHtml('x <textarea\u00a0a> <img src="a.png">\n'), /b\.png/);
+  });
+});
+
+describe('installSanitizeRules: comment ends outside raw HTML', function () {
+  const later = '<p>After</p>\n\n<img src="a.png">\n\ntext <b>bold</b>\n';
+
+  function renderHighlighted(source: string, mode: SanitizeMode = 'gfm'): string {
+    const highlight = buildHighlightCallback(hljs, markdownIt().utils.escapeHtml);
+    const md = markdownIt({ html: true, highlight });
+    installSanitizeRules(md, mode, { removedElements: [], strippedAttributes: [] });
+    return md.render(source);
+  }
+
+  const commented = (body: string): string => '<div>\n<!-- old\n\n' + body + '\n\n-->\n</div>\n\n' + later;
+
+  function assertLaterHtmlKept(html: string): void {
+    for (const expected of ['<p>After</p>', '<img src="a.png">', '<b>bold</b>']) {
+      assert.ok(html.includes(expected), html);
+    }
+  }
+
+  it('takes an unescaped arrow in a mermaid fence as the end of the comment', function () {
+    assertLaterHtmlKept(renderHighlighted(commented('```mermaid\ngraph TD\nA --> B\n```')));
+  });
+
+  it('stays in a comment that a mermaid fence opens again', function () {
+    const html = renderHighlighted(commented('```mermaid\nA --> B\n%% <!-- again\n```').replace('\n\n-->\n</div>', ''));
+    assert.ok(!html.includes('<p>After</p>'), html);
+  });
+
+  for (const [name, body] of [
+    ['a highlighted fence', '```js\nx --> 0;\n```'],
+    ['inline code', 'code `a --> b` here'],
+    ['image alt text', '![a --> b](a.png)'],
+  ]) {
+    it(`leaves the comment open after an escaped "-->" in ${name}`, function () {
+      const html = renderHighlighted('<div>\n<!-- old\n\n' + body + '\n\n' + later);
+      assert.match(html, /--&gt;/);
+      assert.ok(!html.includes('<p>After</p>'), html);
+    });
+  }
+
+  it('does not change a mermaid fence in none mode', function () {
+    const source = commented('```mermaid\nA --> B\n```');
+    assert.ok(renderHighlighted(source, 'none').includes('<div class="mermaid">A --> B\n</div>'));
   });
 });

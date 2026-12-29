@@ -3,6 +3,7 @@
 // 'vscode' import so it stays unit-testable with markdown-it under tsx.
 import type MarkdownIt from 'markdown-it';
 import type Token from 'markdown-it/lib/token.mjs';
+import { findCommentEnd, scanMarkup } from './html-scanner';
 import { sanitizeRawHtml, SanitizeMode, SanitizeReport } from './utils';
 
 /**
@@ -33,6 +34,22 @@ function skipRawText(transform: (html: string) => string): (tokens: readonly Tok
   };
 }
 
+// True when html, read inside a comment, ends that comment and leaves no new one open.
+function endsOpenComment(html: string): boolean {
+  let index = findCommentEnd(html, 0);
+  if (index === -1) {
+    return false;
+  }
+  for (let open = html.indexOf('<', index); open !== -1; open = html.indexOf('<', index)) {
+    const markup = scanMarkup(html, open);
+    if (markup.kind === 'comment' && markup.type === 'comment' && !markup.closed) {
+      return false;
+    }
+    index = markup.kind === 'text' ? open + 1 : markup.end;
+  }
+  return true;
+}
+
 export function installSanitizeRules(
   md: MarkdownIt,
   mode: SanitizeMode,
@@ -56,6 +73,14 @@ export function installSanitizeRules(
     result.report.strippedAttributes.forEach((name) => report.strippedAttributes.push(name));
     return result.html;
   }
+
+  // A mermaid fence is output unescaped, so its "-->" ends an open comment in the browser.
+  const renderFence = md.renderer.rules.fence!;
+  md.renderer.rules.fence = function (...args) {
+    const html = renderFence.apply(this, args);
+    commentOpen = commentOpen && !endsOpenComment(html);
+    return html;
+  };
 
   md.renderer.rules.html_block = function (tokens, idx) {
     // Block context: remove style/script/iframe with their content.
