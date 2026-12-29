@@ -8,7 +8,7 @@
 - [x] spec と plan のレビューと反映(Fable 5.2 / Codex、2026-12-30)
 - [x] 時刻への対応を追加(2026-12-30、ユーザーの意見による)
 - [x] 改訂した部分の再レビューと反映(Fable 5.2 / Codex、2026-12-30)
-- [ ] ユーザーの承認
+- [x] ユーザーの承認(2026-12-30)
 - [ ] 実装・テスト・CHANGELOG・ガイド(英日)
 - [ ] マージ前レビュー(Fable 5.2 / Codex)と [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267)・[#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) の返信案
 - [ ] `develop` へマージ(**要ユーザー承認**)
