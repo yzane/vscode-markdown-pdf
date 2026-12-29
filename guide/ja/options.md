@@ -255,7 +255,17 @@
   - `%%ISO-DATETIME%%` : 現在の日付と時刻 (UTC)。ISOベース フォーマット (`YYYY-MM-DD hh:mm:ss`)
   - `%%ISO-DATE%%` : 現在の日付 (UTC)。ISOベース フォーマット (`YYYY-MM-DD`)
   - `%%ISO-TIME%%` : 現在の時刻 (UTC)。ISOベース フォーマット (`hh:mm:ss`)
-  - `%%ISO-...%%` はパソコンのタイムゾーンではなく協定世界時 (UTC) で出力します。たとえば日本時間の午前9時より前は、前日の日付になります。現地の日付を表示するには `<span class='date'></span>` を使ってください
+  - `%%LOCAL-DATETIME%%` : お使いのタイムゾーンでの現在の日付と時刻 (`YYYY-MM-DD hh:mm:ss`)
+  - `%%LOCAL-DATE%%` : お使いのタイムゾーンでの現在の日付 (`YYYY-MM-DD`)
+  - `%%LOCAL-TIME%%` : お使いのタイムゾーンでの現在の時刻 (`hh:mm:ss`)
+  - `%%LOCAL-DATE:形式%%` / `%%LOCAL-TIME:形式%%` : 同じ日付や時刻を、指定した形式で出力します。たとえば2026年1月5日の9時5分に `%%LOCAL-DATE:DD/MM/YYYY%% %%LOCAL-TIME:hh:mm%%` と書くと、`05/01/2026 09:05` と出力されます
+    - 日付: `YYYY` (年)、`MM` / `M` (月)、`DD` / `D` (日)。時刻: `hh` / `h` (時、24時間表記)、`mm` / `m` (分)、`ss` / `s` (秒)。2文字で書くと、1桁の値の前に0を付けます。大文字と小文字は区別しません。そのため `mm` は、`LOCAL-DATE` では常に月、`LOCAL-TIME` では常に分になります
+    - それ以外の文字は、`MMM` や `YY` のような対応していない書き方も含めて、そのまま出力します。上の文字だけでできた英字の並びは、`h` 1文字であっても必ず置き換えます。ほかの英字が混じった並びは置き換えません。上の文字をそのまま出力したいときや、値のすぐ隣に英字を置きたいときは、プレースホルダーの外に書いてください。たとえば `%%LOCAL-TIME:hh%%h%%LOCAL-TIME:mm%%` は `09h05` と出力されます
+    - 月の名前、曜日、AM/PM には対応していません
+    - 形式に `%`、`<`、`>` は使えません。HTML タグはプレースホルダーの外に書いてください: `<b>%%LOCAL-DATE:DD/MM/YYYY%%</b>`
+    - `%%LOCAL-DATETIME%%` には形式を指定できません。上の例のように、日付と時刻を並べて書いてください
+    - WSL、SSH、Dev Containers では、接続先の環境のタイムゾーンを使います
+  - `%%ISO-...%%` はパソコンのタイムゾーンではなく協定世界時 (UTC) で出力します。たとえば日本時間の午前9時より前は、前日の日付になります。現地の日時を表示するには `%%LOCAL-...%%` を使ってください
   - Default (version1.5.0以降): Markdown ファイル名 と 日付を `%%ISO-DATE%%` で表示します
     ```javascript
     "markdown-pdf.headerTemplate": "<div style=\"font-size: 9px; margin-left: 1cm;\"> <span class='title'></span></div> <div style=\"font-size: 9px; margin-left: auto; margin-right: 1cm; \">%%ISO-DATE%%</div>",

@@ -6,6 +6,7 @@
 
 * Add `markdown-pdf.stylesInline` option (default: `false`) to embed local stylesheets from `markdown-pdf.styles` in the output instead of linking to them, so that an exported HTML file keeps its styles when it is opened on another computer [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427)
 * Add `markdown-pdf.embedImages` option (default: `false`) to embed local images in the exported HTML file instead of linking to them, so that the images are still shown when the file is moved or sent to someone [#236](https://github.com/yzane/vscode-markdown-pdf/issues/236)
+* Add `%%LOCAL-DATE%%`, `%%LOCAL-TIME%%` and `%%LOCAL-DATETIME%%` to `markdown-pdf.headerTemplate` and `markdown-pdf.footerTemplate` to print the date and time in your time zone. The date and the time can also be printed in the format you want, such as `%%LOCAL-DATE:DD/MM/YYYY%%` and `%%LOCAL-TIME:hh:mm%%` [#74](https://github.com/yzane/vscode-markdown-pdf/issues/74) [#95](https://github.com/yzane/vscode-markdown-pdf/issues/95) [#210](https://github.com/yzane/vscode-markdown-pdf/issues/210)
 * Slim the README down to an overview and move the detailed documentation into the new user guide (`guide/`), available in English and Japanese
 
 ### Fixes

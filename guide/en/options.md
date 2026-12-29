@@ -256,7 +256,17 @@
   - `%%ISO-DATETIME%%` : current date and time (UTC) in ISO-based format (`YYYY-MM-DD hh:mm:ss`)
   - `%%ISO-DATE%%` : current date (UTC) in ISO-based format (`YYYY-MM-DD`)
   - `%%ISO-TIME%%` : current time (UTC) in ISO-based format (`hh:mm:ss`)
-  - The `%%ISO-...%%` placeholders use UTC, not the time zone of your computer, so depending on the time of day the date can differ from your local date. To print the local date, use `<span class='date'></span>`
+  - `%%LOCAL-DATETIME%%` : current date and time in your time zone (`YYYY-MM-DD hh:mm:ss`)
+  - `%%LOCAL-DATE%%` : current date in your time zone (`YYYY-MM-DD`)
+  - `%%LOCAL-TIME%%` : current time in your time zone (`hh:mm:ss`)
+  - `%%LOCAL-DATE:format%%` / `%%LOCAL-TIME:format%%` : the same date or time in the format you write. For example, at 9:05 on January 5, 2026, `%%LOCAL-DATE:DD/MM/YYYY%% %%LOCAL-TIME:hh:mm%%` prints `05/01/2026 09:05`
+    - Date: `YYYY` (year), `MM` / `M` (month), `DD` / `D` (day). Time: `hh` / `h` (hour, 24-hour clock), `mm` / `m` (minute), `ss` / `s` (second). Double letters add a leading zero. Uppercase and lowercase letters work the same, so `mm` is always the month in `LOCAL-DATE` and the minute in `LOCAL-TIME`
+    - Other text is printed as it is, including unsupported letters such as `MMM` and `YY`. A word made up only of the letters above is always replaced, even a single `h`, and a word that also contains other letters is not. To print such a letter, or to put letters right next to the value, write them outside the placeholder: `%%LOCAL-TIME:hh%%h%%LOCAL-TIME:mm%%` prints `09h05`
+    - Month names, days of the week and AM/PM are not supported
+    - The format cannot contain `%`, `<` or `>`. Write HTML tags outside the placeholder: `<b>%%LOCAL-DATE:DD/MM/YYYY%%</b>`
+    - `%%LOCAL-DATETIME%%` does not take a format. Write the date and the time side by side as in the example above
+    - In WSL, SSH and Dev Containers, the time zone of the remote environment is used
+  - The `%%ISO-...%%` placeholders use UTC, not the time zone of your computer, so depending on the time of day the date can differ from your local date. To print the local date and time, use the `%%LOCAL-...%%` placeholders
   - Default (version 1.5.0 and later): Displays the Markdown file name and the date using `%%ISO-DATE%%`
     ```javascript
     "markdown-pdf.headerTemplate": "<div style=\"font-size: 9px; margin-left: 1cm;\"> <span class='title'></span></div> <div style=\"font-size: 9px; margin-left: auto; margin-right: 1cm; \">%%ISO-DATE%%</div>",

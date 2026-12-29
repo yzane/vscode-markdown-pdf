@@ -105,6 +105,17 @@ Output:
 
 ![Header with the file name on the left and the page number on the right](../images/header-layout.png)
 
+**Date and time format.** The `%%LOCAL-DATE:format%%` and `%%LOCAL-TIME:format%%` placeholders print the local date and time in the format you write. This example puts the file name on the left and the date and time on the right:
+
+```json
+{
+  "markdown-pdf.displayHeaderFooter": true,
+  "markdown-pdf.headerTemplate": "<div style='display: flex; width: 100%; padding: 0 1cm; box-sizing: border-box; font-size: 9px;'><span class='title'></span><span style='margin-left: auto;'>%%LOCAL-DATE:DD/MM/YYYY%% %%LOCAL-TIME:hh:mm%%</span></div>"
+}
+```
+
+For the letters you can use in a format, see [markdown-pdf.headerTemplate](options.md#markdown-pdfheadertemplate).
+
 **A line under an image.** `text-decoration: underline` does not draw a line under an image. Put a `border-bottom` on the outer `div` instead:
 
 ```json
