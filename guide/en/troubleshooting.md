@@ -57,6 +57,8 @@ Not sanitized:
 
 **Tag names in text.** When you mention a tag name such as `<html>` or `<head>` in ordinary text, put it in backquotes. Without them it is treated as raw HTML and may not appear as text in the output.
 
+**Unclosed tags.** A tag that is never closed, for example because the closing quotation mark is missing as in `<p title="note>`, can appear as text in the output unless `markdown-pdf.sanitize` is `"none"`.
+
 **Markdown inside an HTML block.** Markdown between HTML tags is converted only when blank lines separate it from the tags:
 
 ```markdown
