@@ -20,7 +20,7 @@ function skipRawText(transform: (html: string) => string): (tokens: readonly Tok
       currentTokens = tokens;
       openElement = null;
     }
-    const tag = /^<(\/?)(script|style|textarea)(?=[\s/>])/i.exec(html);
+    const tag = /^<(\/?)(script|style|textarea)(?=[\t\n\f\r />])/i.exec(html);
     const name = tag ? tag[2].toLowerCase() : null;
     if (openElement !== null) {
       openElement = tag && tag[1] === '/' && name === openElement ? null : openElement;
@@ -42,10 +42,18 @@ export function installSanitizeRules(
 ): void {
   const transformText = transformInline && skipRawText(transformInline);
 
+  // Blank lines split a comment into several tokens, so its state is carried over.
+  let commentOpen = false;
+  md.core.ruler.push('sanitize_reset', () => {
+    commentOpen = false;
+  });
+
   function collect(content: string, removeWithContent: boolean): string {
-    const result = sanitizeRawHtml(content, mode, { removeWithContent: removeWithContent });
-    report.removedElements.push(...result.report.removedElements);
-    report.strippedAttributes.push(...result.report.strippedAttributes);
+    const result = sanitizeRawHtml(content, mode, { removeWithContent, startsInComment: commentOpen });
+    commentOpen = result.commentOpen;
+    // Appended one by one: spreading a very long list into push() overflows the stack.
+    result.report.removedElements.forEach((name) => report.removedElements.push(name));
+    result.report.strippedAttributes.forEach((name) => report.strippedAttributes.push(name));
     return result.html;
   }
 
