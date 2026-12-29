@@ -59,7 +59,7 @@ dependabot(A-2。(a) は依存名を差し替え、(b) は共通):
 
 **2026-12-27 再確認:** 残り13件（#427 / #319 / #371 / #351 / #267 / #418 / #286 / #250 / #376 / #358 / #409 / #110 / #215）はすべて GitHub 上で open。実装・マージは未実施。
 
-**2026-12-29 更新:** #427 を `develop` に取り込み、#319 をクローズした。open は残り12件(#427 は次のリリースで `master` に入るまで open)。
+**2026-12-29 更新:** #427 を `develop` に取り込み、#319 をクローズした。open は残り12件(#427 は次のリリースで `master` に入るまで open)。その後 #358 をクローズし、残り11件。
 
 ### フェーズ2: #427 の採用フロー(B-1)
 
@@ -86,7 +86,7 @@ dependabot(A-2。(a) は依存名を差し替え、(b) は共通):
 - [ ] [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286)(B-4: Chromium 追加引数)— 実装 → 返信+クローズ
 - [ ] [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250)(B-5: footnote)— 実装 → 返信+クローズ
 - [ ] [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376)(B-6: front-matter ヘッダ/フッタ)— 実装 → 返信+クローズ
-- [ ] [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358)(B-7: embedImages・スコープ変更採用)— 実装済み(2026-12-29、`feature/embed-images`)→ **読み替えを明示**して返信+クローズ(返信案は B-7)
+- [x] [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358)(B-7: embedImages・スコープ変更採用)— 実装済み(2026-12-29、`feature/embed-images`)→ Markdown の書き出しは採用しないことだけを伝えて返信+クローズ(返信案は B-7。HTML / PDF には触れない) (2026-12-29 投稿・クローズ確認済み)
 - [ ] [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409)(B-8: フォーマット別ハイライト)— 実装 → 返信+クローズ
 
 ### 対応不要(C. バックログ・保留 2件)
@@ -366,11 +366,9 @@ The base branch is still `master`, so this PR stays open for now. GitHub should 
 Thank you for this PR, and sorry for the late reply.
 
 I decided not to add an export to Markdown with embedded images, so I am closing this PR. The extension converts Markdown to other formats, and I would like to keep it to that.
-
-The goal you describe, sharing a document as one file without losing its images, is covered in HTML output instead. I added a `markdown-pdf.embedImages` option on `develop`, and it will be included in the next release. When it is set to `true`, local images written as `![](image.png)` or `<img src="image.png">` are embedded in the exported HTML file.
 ````
 
-和訳(確認用): 「PR をありがとうございます。返信が遅くなり申し訳ありません。画像を埋め込んだ Markdown の書き出しは追加しないことにしたので、この PR はクローズします。この拡張機能は Markdown を他の形式に変換するものなので、その範囲にとどめたいと考えています。画像を失わずに文書を1ファイルで共有するという目的には、HTML 出力で対応します。`develop` に `markdown-pdf.embedImages` を追加しており、次のリリースに含まれます。`true` にすると、`![](image.png)` や `<img src="image.png">` と書いたローカル画像が、出力した HTML ファイルに埋め込まれます。」
+和訳(確認用): 「PR をありがとうございます。返信が遅くなり申し訳ありません。画像を埋め込んだ Markdown の書き出しは追加しないことにしたので、この PR はクローズします。この拡張機能は Markdown を他の形式に変換するものなので、その範囲にとどめたいと考えています。」
 
 ### B-8.(中・要改修) [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) — 出力フォーマット別のコードハイライトスタイル
 

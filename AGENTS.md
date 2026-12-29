@@ -45,6 +45,9 @@ Rules:
 - Working branches (`feature/*`, `release/*`, `bugfix/*`) are created as isolated `git worktree` under `.worktrees/`, not via `git checkout` on the main tree.
 - Update `master` only by merging from `develop` at Marketplace publish time. Never merge `release/*` or any other branch directly into `master`.
 - Before any merge operation (integration into another branch, including `git merge` and PR merges), show a confirmation message and wait for user approval — even in auto-accept mode.
+- Before any push to `origin`, ask for approval in a separate question and wait for the answer — even in auto-accept mode. Approval of a merge does not cover the push.
+- Claude never posts replies or comments on GitHub issues and PRs. Prepare the full text in a fenced code block with a Japanese translation, for one issue or PR at a time; the user posts it.
+- Never make any other change to an issue or PR on GitHub (edit, close, reopen, labels) without approval, asked for one issue or PR at a time.
 - When delegating to subagents, always pass the current branch name and require them to stay on it.
 
 # Release Process
