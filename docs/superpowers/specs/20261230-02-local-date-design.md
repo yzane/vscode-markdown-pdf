@@ -11,7 +11,7 @@
 - [x] ユーザーの承認(2026-12-30)
 - [x] 実装・テスト・CHANGELOG・ガイド(英日)(2026-12-30)
 - [x] マージ前レビュー(Fable 5.2 / Codex、2026-12-30)と [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267)・[#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) の返信案
-- [ ] `develop` へマージ(**要ユーザー承認**)
+- [x] `develop` へマージ(2026-12-30 ユーザー承認)
 
 ## 背景・目的
 
