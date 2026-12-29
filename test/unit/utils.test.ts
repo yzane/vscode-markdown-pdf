@@ -1,4 +1,4 @@
-import { describe, it, before, after } from 'node:test';
+import { describe, it, before, after, mock } from 'node:test';
 import assert from 'assert';
 import path from 'path';
 import * as utils from '../../src/utils';
@@ -143,6 +143,51 @@ describe('utils', function () {
 
     it('should handle empty string', function () {
       assert.strictEqual(utils.transformTemplate(''), '');
+    });
+  });
+
+  describe('local date and time placeholders', function () {
+    let originalTz: string | undefined;
+
+    before(function () {
+      originalTz = process.env.TZ;
+      process.env.TZ = 'Asia/Tokyo';
+      mock.timers.enable({ apis: ['Date'], now: new Date('2026-01-04T16:05:07Z') });
+    });
+
+    after(function () {
+      mock.timers.reset();
+      if (originalTz === undefined) {
+        delete process.env.TZ;
+      } else {
+        process.env.TZ = originalTz;
+      }
+    });
+
+    it('should keep ISO placeholders in UTC and replace LOCAL ones in local time', function () {
+      assert.strictEqual(
+        utils.transformTemplate('%%ISO-DATETIME%% %%LOCAL-DATETIME%%'),
+        '2026-01-04 16:05:07 2026-01-05 01:05:07'
+      );
+    });
+
+    it('should replace LOCAL placeholders in headerTemplate and footerTemplate', function () {
+      const result = utils.buildPdfOptions({
+        path: '/out/test.pdf',
+        width: '',
+        height: '',
+        format: 'A4',
+        orientation: '',
+        scale: 1,
+        displayHeaderFooter: true,
+        headerTemplate: '%%LOCAL-DATE:DD/MM/YYYY%%',
+        footerTemplate: '%%LOCAL-TIME:hh:mm%%',
+        printBackground: true,
+        pageRanges: '',
+        margin: { top: '', right: '', bottom: '', left: '' },
+      });
+      assert.strictEqual(result.headerTemplate, '05/01/2026');
+      assert.strictEqual(result.footerTemplate, '01:05');
     });
   });
 
