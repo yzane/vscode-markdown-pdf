@@ -132,6 +132,8 @@ The following are not embedded:
 - **Images on the web**, PlantUML diagrams and the Mermaid library: they are loaded from the internet when the HTML is opened.
 - **Images in `srcset`**, for example in a `<picture>` element: the browser may choose one of them instead of the embedded image, and show a broken image.
 - **Images that your CSS refers to** with `url(...)`.
+- **Images in other HTML elements**, for example in an inline `<svg>` or the `poster` of a `<video>`. No notification appears for these.
+- **Part of an SVG file**, such as `icons.svg#home`.
 - **Files over 10 MB**, and images that would bring the total over 100 MB.
 - **Images on another computer** (paths such as `\\server\share\image.png`), unless the document is on the same network share. In that case, write a path relative to the document.
 
