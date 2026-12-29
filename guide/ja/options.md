@@ -23,6 +23,7 @@
 ||[markdown-pdf.chromium.autoDownload](#markdown-pdfchromiumautodownload)| | |
 ||[markdown-pdf.StatusbarMessageTimeout](#markdown-pdfstatusbarmessagetimeout)| | |
 |[Common Options](#common-options)|[markdown-pdf.scale](#markdown-pdfscale)| | |
+|[HTML options](#html-options)|[markdown-pdf.embedImages](#markdown-pdfembedimages)| | |
 |[PDF options](#pdf-options)|[markdown-pdf.displayHeaderFooter](#markdown-pdfdisplayheaderfooter)|resource| |
 ||[markdown-pdf.headerTemplate](#markdown-pdfheadertemplate)|resource| |
 ||[markdown-pdf.footerTemplate](#markdown-pdffootertemplate)|resource| |
@@ -213,6 +214,15 @@
 ```javascript
 "markdown-pdf.scale": 1
 ```
+
+### HTML options
+
+#### `markdown-pdf.embedImages`
+  - `true` に設定すると、文書内のローカル画像を、リンクではなく内容ごと出力した HTML ファイルに埋め込みます
+  - HTML 出力のみ対象です
+  - 出力した HTML を共有または移動するときに使います。埋め込まれないものは、[HTML を画像ごと共有する](usage.md#embed-images) を参照してください
+  - 信頼できない文書では有効にしないでください。文書が参照している画像ファイルがコンピューター上にあると、HTML ファイルにコピーされます
+  - boolean. Default: false
 
 ### PDF options
 

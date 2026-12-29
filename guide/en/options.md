@@ -23,6 +23,7 @@
 ||[markdown-pdf.chromium.autoDownload](#markdown-pdfchromiumautodownload)| | |
 ||[markdown-pdf.StatusbarMessageTimeout](#markdown-pdfstatusbarmessagetimeout)| | |
 |[Common Options](#common-options)|[markdown-pdf.scale](#markdown-pdfscale)| | |
+|[HTML options](#html-options)|[markdown-pdf.embedImages](#markdown-pdfembedimages)| | |
 |[PDF options](#pdf-options)|[markdown-pdf.displayHeaderFooter](#markdown-pdfdisplayheaderfooter)|resource| |
 ||[markdown-pdf.headerTemplate](#markdown-pdfheadertemplate)|resource| |
 ||[markdown-pdf.footerTemplate](#markdown-pdffootertemplate)|resource| |
@@ -214,6 +215,15 @@
 ```javascript
 "markdown-pdf.scale": 1
 ```
+
+### HTML options
+
+#### `markdown-pdf.embedImages`
+  - If set to `true`, local images in the document are embedded in the exported HTML file instead of being linked
+  - HTML output only
+  - Use it when you share or move an exported HTML file. For what is not embedded, see [Share an HTML file with its images](usage.md#embed-images)
+  - Do not enable it for documents you do not trust: any image file on your computer that the document refers to is copied into the HTML file
+  - boolean. Default: false
 
 ### PDF options
 

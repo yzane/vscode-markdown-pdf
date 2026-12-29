@@ -5,11 +5,13 @@
 ### Changes
 
 * Add `markdown-pdf.stylesInline` option (default: `false`) to embed local stylesheets from `markdown-pdf.styles` in the output instead of linking to them, so that an exported HTML file keeps its styles when it is opened on another computer [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427)
+* Add `markdown-pdf.embedImages` option (default: `false`) to embed local images in the exported HTML file instead of linking to them, so that the images are still shown when the file is moved or sent to someone [#236](https://github.com/yzane/vscode-markdown-pdf/issues/236)
 * Slim the README down to an overview and move the detailed documentation into the new user guide (`guide/`), available in English and Japanese
 
 ### Fixes
 
 * Fix: stylesheets set by URL in `markdown-pdf.styles` were not applied when the URL contained `@` (e.g. a versioned CDN URL such as `water.css@2`)
+* Fix: HTML export failed when an image path contained percent-encoding that is not valid UTF-8 (e.g. `![](img%FF.png)`)
 
 ## 2.2.0 (2026/07/28)
 

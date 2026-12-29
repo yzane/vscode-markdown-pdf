@@ -7,6 +7,7 @@ import path from 'path';
 import yaml from 'js-yaml';
 import type { HLJSApi } from 'highlight.js';
 import plantumlEncoder from 'plantuml-encoder';
+import type { ImageEmbedder } from './embed-images';
 import { githubSlugify } from './markdown-it-named-headers';
 import { logWarn, formatError } from './logger';
 
@@ -606,12 +607,24 @@ export function resolveExportTypes(optionType: string | undefined, configuredTyp
   return null;
 }
 
-/** Transforms an image href for the given export type: decoded for html, absolute file:// for others. */
-export function transformImageHref(href: string, type: string, filename: string): string {
+/**
+ * Transforms an image href for the given export type: decoded for html, absolute file:// for others.
+ * With an embedder, html gets a data URI instead when the image can be embedded.
+ */
+export function transformImageHref(href: string, type: string, filename: string, embedder?: ImageEmbedder): string {
   if (type === 'html') {
-    return decodeURIComponent(href).replace(/("|')/g, '');
+    return embedder?.embedSrc(href) ?? decodeHref(href).replace(/("|')/g, '');
   }
   return convertImgPath(href, filename);
+}
+
+/** Percent-decodes an href, or returns it unchanged when the encoding is not valid UTF-8 (e.g. %FF). */
+function decodeHref(href: string): string {
+  try {
+    return decodeURIComponent(href);
+  } catch {
+    return href;
+  }
 }
 
 /**
@@ -619,10 +632,13 @@ export function transformImageHref(href: string, type: string, filename: string)
  * - Rewrites src attributes of <img> tags to absolute file:// URLs
  * - Normalizes self-closing non-void elements to open/close pairs
  *
+ * With an embedder (html export), only embeds the images of <img src> and
+ * leaves everything else as written.
+ *
  * Skips content inside comments, <script>, <style>, and <textarea>.
  * Uses a hand-rolled scanner to avoid pulling in a full HTML parsing dependency.
  */
-export function transformHtmlBlock(html: string, filename: string): string {
+export function transformHtmlBlock(html: string, filename: string, embedder?: ImageEmbedder): string {
   if (!html) {
     return '';
   }
@@ -645,6 +661,14 @@ export function transformHtmlBlock(html: string, filename: string): string {
       continue;
     }
 
+    // A "<" in text, as in "1 < 2", must not hide an image that follows it.
+    // Other export types keep the scan they have always used.
+    if (embedder && !/^<[a-z/!?]/i.test(html.slice(index, index + 2))) {
+      result += html[index];
+      index++;
+      continue;
+    }
+
     const tagEnd = findHtmlTagEnd(html, index + 1);
     if (tagEnd === -1) {
       return result + html.slice(index);
@@ -662,7 +686,11 @@ export function transformHtmlBlock(html: string, filename: string): string {
       continue;
     }
 
-    result += isRealImgTag(tag) ? transformImgTag(tag, filename) : normalizeSelfClosingTag(tag);
+    if (embedder) {
+      result += embedTagImages(tag, embedder);
+    } else {
+      result += isRealImgTag(tag) ? transformImgTag(tag, filename) : normalizeSelfClosingTag(tag);
+    }
     index = tagEnd + 1;
   }
   return result;
@@ -736,6 +764,36 @@ function escapeRegExp(value: string): string {
 }
 
 function transformImgTag(tag: string, filename: string): string {
+  return rewriteAttributes(tag, function (name, value) {
+    return name === 'src' ? convertImgPath(value, filename) : null;
+  });
+}
+
+function embedTagImages(tag: string, embedder: ImageEmbedder): string {
+  const isImg = isRealImgTag(tag);
+  if (!isImg && getTagName(tag) !== 'source') {
+    return tag;
+  }
+  const seen = new Set<string>();
+  return rewriteAttributes(tag, function (name, value) {
+    // Browsers ignore every attribute after the first with the same name.
+    if (seen.has(name)) {
+      return null;
+    }
+    seen.add(name);
+    if (name === 'srcset') {
+      embedder.checkSrcset(value);
+      return null;
+    }
+    return isImg && name === 'src' ? embedder.embedHtmlAttribute(value) : null;
+  });
+}
+
+/**
+ * Calls rewrite with the lowercase name and raw value of each attribute in a tag.
+ * A returned string replaces the value; null keeps the attribute exactly as written.
+ */
+function rewriteAttributes(tag: string, rewrite: (name: string, value: string) => string | null): string {
   let result = '';
   let i = 0;
   while (i < tag.length) {
@@ -765,7 +823,6 @@ function transformImgTag(tag: string, filename: string): string {
       i++;
     }
     const name = tag.slice(attributeStart, i);
-    const lowerName = name.toLowerCase();
 
     let whitespaceBeforeEquals = '';
     while (i < tag.length && /\s/.test(tag[i])) {
@@ -805,12 +862,10 @@ function transformImgTag(tag: string, filename: string): string {
       value = tag.slice(valueStart, i);
     }
 
-    if (lowerName === 'src') {
-      const href = convertImgPath(value, filename);
-      result += `${name}${whitespaceBeforeEquals}=${whitespaceAfterEquals}"${href}"`;
-    } else {
-      result += tag.slice(attributeStart, i);
-    }
+    const newValue = rewrite(name.toLowerCase(), value);
+    result += newValue === null
+      ? tag.slice(attributeStart, i)
+      : `${name}${whitespaceBeforeEquals}=${whitespaceAfterEquals}"${newValue}"`;
   }
   return result;
 }

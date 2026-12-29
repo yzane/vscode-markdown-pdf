@@ -110,6 +110,37 @@ Visual Studio Code の `files.autoGuessEncoding` オプションを使うと、�
 "markdown-pdf.outputDirectoryRelativePathFile": true,
 ```
 
+<a id="embed-images"></a>
+
+## HTML を画像ごと共有する
+
+既定では、出力した HTML は文書内の画像をリンクで参照します。そのため、HTML を人に送ったり、別の場所に移したり、[markdown-pdf.outputDirectory](options.md#markdown-pdfoutputdirectory) で別のフォルダに出力したりすると、画像が表示されなくなります。
+
+[markdown-pdf.embedImages](options.md#markdown-pdfembedimages) を `true` にすると、コンピューター上の画像が HTML ファイルに埋め込まれます。独自のスタイルシートを使っている場合は、[markdown-pdf.stylesInline](styling.md#styles-inline) も有効にしてください。
+
+```json
+{
+  "markdown-pdf.embedImages": true,
+  "markdown-pdf.stylesInline": true
+}
+```
+
+`![](image.png)` と `<img src="image.png">` のどちらで書いた画像も埋め込まれます。文書のフォルダの外にある画像も対象です。対応しているファイル形式は PNG、JPEG、GIF、SVG、WebP、BMP、AVIF、ICO です。
+
+次のものは埋め込まれません。
+
+- **Web 上の画像**、PlantUML の図、Mermaid のライブラリ: HTML を開いたときにインターネットから読み込まれます。
+- **`srcset` の画像**（`<picture>` 要素の中など）: ブラウザが埋め込んだ画像の代わりにこちらを選び、画像が壊れて表示されることがあります。
+- **CSS から `url(...)` で参照している画像**
+- **ほかの HTML 要素の画像**（インラインの `<svg>` の中や、`<video>` の `poster` など）: 通知も表示されません。
+- **SVG ファイルの一部**（`icons.svg#home` など）
+- **10 MB を超えるファイル**と、合計が 100 MB を超えることになる画像
+- **別のコンピューター上の画像**（`\\server\share\image.png` のようなパス）: 文書が同じ共有フォルダにある場合は埋め込まれます。その場合は、文書からの相対パスで書いてください。
+
+ファイルが見つからない場合や読み込めない場合も、リンクのままになります。コンピューター上の画像を埋め込めなかったときは通知が表示され、理由が「Markdown PDF」出力チャンネルに記録されます。[自動変換](#usage-auto-convert) のときは、出力チャンネルへの記録だけです。
+
+**信頼できない文書では有効にしないでください。** 文書が参照している画像ファイルがコンピューター上にあると、HTML ファイルにコピーされ、ファイルを渡した相手に見えてしまいます。
+
 <a id="usage-tips"></a>
 
 ## 使い方のヒント

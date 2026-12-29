@@ -86,7 +86,7 @@ dependabot(A-2。(a) は依存名を差し替え、(b) は共通):
 - [ ] [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286)(B-4: Chromium 追加引数)— 実装 → 返信+クローズ
 - [ ] [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250)(B-5: footnote)— 実装 → 返信+クローズ
 - [ ] [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376)(B-6: front-matter ヘッダ/フッタ)— 実装 → 返信+クローズ
-- [ ] [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358)(B-7: embedImages・スコープ変更採用)— 実装 → **読み替えを明示**して返信+クローズ
+- [ ] [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358)(B-7: embedImages・スコープ変更採用)— 実装済み(2026-12-29、`feature/embed-images`)→ **読み替えを明示**して返信+クローズ(返信案は B-7)
 - [ ] [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409)(B-8: フォーマット別ハイライト)— 実装 → 返信+クローズ
 
 ### 対応不要(C. バックログ・保留 2件)
@@ -358,6 +358,19 @@ The base branch is still `master`, so this PR stays open for now. GitHub should 
 - **状況:** 画像の base64 埋め込みは**なし**。画像は pdf/png/jpeg で `file://`、html で復号した相対パスに解決([utils.ts](../src/utils.ts) `transformImageHref`→`convertImgPath`)。base64 インライン化は KaTeX フォントと絵文字のみで、**ドキュメント画像は対象外** = HTML がポータブルでない(「1ファイルで共有」要望は未対応)。
 - **実装面:** 新設定(例 `markdown-pdf.embedImages` または `imageMode`)+ `transformImageHref` にローカル画像を読み `data:<mime>;base64,...` 化する変換。`buildKatexStyleTag` の read+encode イディオム + MIME マップを流用。リモート URL はスキップ、パストラバーサル防御。**PDF を肥大化させ、Chromium はローカル画像を直接読めるため、必ず opt-in**。
 - **対象は2経路(要設計):** `transformImageHref` は Markdown の image トークンにしか適用されない。**raw HTML の `<img src="...">` も対象にする**必要があり、現行は html 出力時に `transformHtmlBlock` 自体が注入されない([extension.ts](../src/extension.ts) の `type !== 'html'` 分岐)ため、embedImages 有効時は html 出力でも html_block/inline の書き換えパスを通す設計にする。片経路だけだと生 `<img>` が相対参照のまま残り「自己完結した1ファイル」にならない。
+- **2026-12-29 実装:** `feature/embed-images` で `markdown-pdf.embedImages` を実装した(spec/plan は 20260713-03 の改訂 7)。主な根拠は、HTML への埋め込みをそのまま要望している [#236](https://github.com/yzane/vscode-markdown-pdf/issues/236) に改めた。上の「パストラバーサル防御」はワークスペース外を拒否する形をやめ、別の共有フォルダの除外と画像の拡張子の確認に変えた(PDF 出力がワークスペース外の画像を制限していないため)。
+
+返信案(投稿とクローズは、文面の承認を得てから行う):
+
+````markdown
+Thank you for this PR, and sorry for the late reply.
+
+I decided not to add an export to Markdown with embedded images, so I am closing this PR. The extension converts Markdown to other formats, and I would like to keep it to that.
+
+The goal you describe, sharing a document as one file without losing its images, is covered in HTML output instead. I added a `markdown-pdf.embedImages` option on `develop`, and it will be included in the next release. When it is set to `true`, local images written as `![](image.png)` or `<img src="image.png">` are embedded in the exported HTML file.
+````
+
+和訳(確認用): 「PR をありがとうございます。返信が遅くなり申し訳ありません。画像を埋め込んだ Markdown の書き出しは追加しないことにしたので、この PR はクローズします。この拡張機能は Markdown を他の形式に変換するものなので、その範囲にとどめたいと考えています。画像を失わずに文書を1ファイルで共有するという目的には、HTML 出力で対応します。`develop` に `markdown-pdf.embedImages` を追加しており、次のリリースに含まれます。`true` にすると、`![](image.png)` や `<img src="image.png">` と書いたローカル画像が、出力した HTML ファイルに埋め込まれます。」
 
 ### B-8.(中・要改修) [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) — 出力フォーマット別のコードハイライトスタイル
 
