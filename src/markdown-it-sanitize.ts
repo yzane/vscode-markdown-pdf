@@ -9,6 +9,7 @@ export function installSanitizeRules(
   mode: SanitizeMode,
   report: SanitizeReport,
   transformBlock?: (html: string) => string,
+  transformInline?: (html: string) => string,
 ): void {
   function collect(content: string, removeWithContent: boolean): string {
     const result = sanitizeRawHtml(content, mode, { removeWithContent: removeWithContent });
@@ -25,6 +26,7 @@ export function installSanitizeRules(
 
   md.renderer.rules.html_inline = function (tokens, idx) {
     // Inline context: open/content/close are separate tokens, so only escape.
-    return collect(tokens[idx].content, false);
+    const html = collect(tokens[idx].content, false);
+    return transformInline ? transformInline(html) : html;
   };
 }
