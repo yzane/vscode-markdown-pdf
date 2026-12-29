@@ -105,6 +105,17 @@ base64 -w 0 logo.png
 
 ![ファイル名を左、ページ番号を右に置いたヘッダー](../images/header-layout.png)
 
+**日付と時刻の形式**: `%%LOCAL-DATE:形式%%` と `%%LOCAL-TIME:形式%%` を使うと、現地の日付と時刻を指定した形式で出力できます。次の例では、ファイル名を左に、日付と時刻を右に置きます。
+
+```json
+{
+  "markdown-pdf.displayHeaderFooter": true,
+  "markdown-pdf.headerTemplate": "<div style='display: flex; width: 100%; padding: 0 1cm; box-sizing: border-box; font-size: 9px;'><span class='title'></span><span style='margin-left: auto;'>%%LOCAL-DATE:YYYY年M月D日%% %%LOCAL-TIME:hh:mm%%</span></div>"
+}
+```
+
+形式に使える文字は [markdown-pdf.headerTemplate](options.md#markdown-pdfheadertemplate) を参照してください。
+
 **画像の下に線を引く**: `text-decoration: underline` では画像の下に線が引かれません。代わりに外側の `div` に `border-bottom` を指定します。
 
 ```json

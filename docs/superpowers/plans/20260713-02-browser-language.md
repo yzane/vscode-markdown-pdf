@@ -1,5 +1,7 @@
 # ブラウザ言語設定 `markdown-pdf.preferredLanguage` Implementation Plan
 
+> **不採用(2026-12-30):** この設計は実装しない。要望は PDF のヘッダー・フッターの日付の形式だけであり、ブラウザの言語を変えるとフォントや数値の書式にも影響するため。代わりに `%%LOCAL-DATE%%` を追加する([20261230-02-local-date-design.md](../specs/20261230-02-local-date-design.md))。以下は当時の記録として残す。
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 > 改訂 (2026-07-13): Codex レビューを反映。戻り値型 `BrowserLocaleResolution` の明記、非 string 入力の RED 追加、launchOptions 組み立ての純粋関数化タスク、承認後の develop マージ実行ステップ、README/CHANGELOG 引き継ぎタスクを追加。

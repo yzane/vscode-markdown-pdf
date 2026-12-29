@@ -8,6 +8,7 @@ import yaml from 'js-yaml';
 import type { HLJSApi } from 'highlight.js';
 import plantumlEncoder from 'plantuml-encoder';
 import type { ImageEmbedder } from './embed-images';
+import { replaceLocalDateTimes } from './local-datetime';
 import { githubSlugify } from './markdown-it-named-headers';
 import { logWarn, formatError } from './logger';
 
@@ -57,8 +58,11 @@ export function Slug(string: string): string {
   return githubSlugify(string);
 }
 
-/** Substitutes %%ISO-DATETIME%%, %%ISO-DATE%%, and %%ISO-TIME%% placeholders with the current values. */
-export function transformTemplate(templateText: string): string {
+/**
+ * Substitutes %%ISO-DATETIME%%, %%ISO-DATE%%, and %%ISO-TIME%% placeholders with the current UTC values,
+ * and %%LOCAL-DATETIME%%, %%LOCAL-DATE%%, and %%LOCAL-TIME%% placeholders with the local values of `now`.
+ */
+export function transformTemplate(templateText: string, now: Date = new Date()): string {
   if (templateText.indexOf('%%ISO-DATETIME%%') !== -1) {
     templateText = templateText.replace('%%ISO-DATETIME%%', new Date().toISOString().substr(0, 19).replace('T', ' '));
   }
@@ -69,7 +73,7 @@ export function transformTemplate(templateText: string): string {
     templateText = templateText.replace('%%ISO-TIME%%', new Date().toISOString().substr(11, 8));
   }
 
-  return templateText;
+  return replaceLocalDateTimes(templateText, now);
 }
 
 /**
@@ -419,13 +423,15 @@ export function buildPdfOptions(config: PdfConfig): Record<string, unknown> {
   if (!config.width && !config.height) {
     formatOption = config.format || 'A4';
   }
+  // One instant for both templates, so that header and footer agree.
+  const now = new Date();
 
   return {
     path: config.path,
     scale: config.scale,
     displayHeaderFooter: config.displayHeaderFooter,
-    headerTemplate: transformTemplate(config.headerTemplate || ''),
-    footerTemplate: transformTemplate(config.footerTemplate || ''),
+    headerTemplate: transformTemplate(config.headerTemplate || '', now),
+    footerTemplate: transformTemplate(config.footerTemplate || '', now),
     printBackground: config.printBackground,
     landscape: config.orientation === 'landscape',
     pageRanges: config.pageRanges,

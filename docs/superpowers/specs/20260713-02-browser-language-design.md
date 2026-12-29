@@ -1,5 +1,7 @@
 # ブラウザ言語設定 `markdown-pdf.preferredLanguage` 設計
 
+> **不採用(2026-12-30):** この設計は実装しない。要望は PDF のヘッダー・フッターの日付の形式だけであり、ブラウザの言語を変えるとフォントや数値の書式にも影響するため。代わりに `%%LOCAL-DATE%%` を追加する([20261230-02-local-date-design.md](20261230-02-local-date-design.md))。以下は当時の記録として残す。
+
 > 改訂 (2026-07-13): Codex レビューを反映。戻り値型の矛盾を解消(`BrowserLocaleResolution` に統一)、入力型を `unknown` に拡大、許可パターンの位置づけを「安全文字検査」に訂正、適用範囲が pdf/png/jpeg のみである事実(HTML 出力は Chromium を起動しない)を明記、launchOptions 組み立ての純粋関数化を追加。
 
 ## 対応進捗

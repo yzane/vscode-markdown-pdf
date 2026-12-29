@@ -81,8 +81,8 @@ dependabot(A-2。(a) は依存名を差し替え、(b) は共通):
 > 実装は spec/plan(`feature/pr-wave1-b-specs` の docs/superpowers/、B-1/B-3/B-7/B-8 分)に従う。クローズ返信は実装が次リリースに入る段階で投稿。
 
 - [ ] [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351)(B-2: include URL 除外)— 実装済み(2026-12-30、`bugfix/include-url-links`)→ 返信+クローズ(返信案は B-2)
-- [ ] [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267)(B-3: ブラウザ言語。#418 と1機能に統合実装)— 実装 → 返信+クローズ
-- [ ] [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418)(B-3: 実装は #267 と共通。返信+クローズは個別)
+- [ ] [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267)(B-3: ヘッダー・フッターの日時の形式 `%%LOCAL-DATE%%` などで対応。#418 と共通)— 実装済み(2026-12-30、`feature/local-date`)→ 返信+クローズ(返信案は B-3)
+- [ ] [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418)(B-3: 実装は #267 と共通)— 実装済み(2026-12-30)→ 返信+クローズ(返信案は B-3)
 - [ ] [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286)(B-4: Chromium 追加引数)— 実装 → 返信+クローズ
 - [ ] [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250)(B-5: footnote)— 実装 → 返信+クローズ
 - [ ] [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376)(B-6: front-matter ヘッダ/フッタ)— 実装 → 返信+クローズ
@@ -351,10 +351,42 @@ The fix will be included in the next release, so I am closing this PR.
 
 和訳(確認用): 「PR と分かりやすい説明をありがとうございます。返信が遅くなり申し訳ありません。原因はご指摘のとおりで、ご提案の方法を採用しました。コロンの直後に書いた URL へのリンクは、include として扱われなくなります。その後、拡張機能を TypeScript で書き直したため、この PR をそのままマージすることはできず、現在のコードで修正しました。`mailto:` など、ほかの URL スキームも対象にしています。修正は次のリリースに含まれるので、この PR はクローズします。」
 
-### B-3.(中) [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) + [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) — ブラウザのロケール/言語(**1機能に統合**)
+### B-3.(中) [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) + [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) — ブラウザのロケール/言語 → **ヘッダー・フッターの日時の形式で対応**
 
+- **2026-12-30 方針変更:** `markdown-pdf.preferredLanguage` は実装しない。もとの要望(issue [#210](https://github.com/yzane/vscode-markdown-pdf/issues/210))は PDF のヘッダー・フッターの日付の形式だけであり、ブラウザの言語を変えるとフォントや数値の書式にも影響するため。代わりに、現地の日付を好きな形式で出せる `%%LOCAL-DATE%%` / `%%LOCAL-DATE:DD/MM/YYYY%%` を追加する。既存の `%%ISO-...%%` に合わせて `%%LOCAL-TIME%%` と `%%LOCAL-DATETIME%%` も追加する。`%%ISO-...%%` と既定のヘッダーは変えない。設計は [20261230-02-local-date-design.md](superpowers/specs/20261230-02-local-date-design.md)。旧設計([20260713-02](superpowers/specs/20260713-02-browser-language-design.md))は不採用。以下の「状況」と「実装面」は方針変更前の記録。
 - **状況:** **言語設定は現状なし**。launch は `args:['--lang=' + vscode.env.language, …]` を**ハードコード**([extension.ts](../src/extension.ts) launchOptions)し、`env` も未設定。[#267](https://github.com/yzane/vscode-markdown-pdf/pull/267)(env `LANG` を渡す手法、`--lang` だけだと効かない issue #210)と [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418)(言語設定追加)は**同一機能**。両 PR とも旧 JS 対象 + 細かなバグ(#267 は `process.env` 破壊的変更、#418 は `+` と `||` の優先順位バグ)があり、TS で再実装。
 - **実装面:** `markdown-pdf.preferredLanguage`(string, 既定 `""`→`vscode.env.language` フォールバック)を追加。launchOptions の `--lang` 引数と **`env:{...process.env, LANG, LANGUAGE}`(不変コピー)**の両方に反映(`LANGUAGE` の設定は #267 には無い本実装での追加)。**#267 と #418 は1つの機能として一括実装**し、両方を返信クローズ。
+- **2026-12-30 実装:** `feature/local-date` で実装した。`%%LOCAL-DATE%%`、`%%LOCAL-TIME%%`、`%%LOCAL-DATETIME%%` を追加し、日付と時刻は `%%LOCAL-DATE:DD/MM/YYYY%%`、`%%LOCAL-TIME:hh:mm%%` のように形式を選べる。
+- **Linux での再現(2026-12-30):** Linux 版の Chrome で、`--lang` だけを `ja` や `de` にしても `class="date"` は米国式のままで、`LANG` と `LANGUAGE` も渡すと切り替わった。#267 の返信案はこの結果に基づく。
+
+[#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) の返信案(投稿とクローズはユーザーが行う。`develop` へのプッシュ後に投稿する):
+
+````markdown
+Thank you for this PR and for tracking down why `--lang` has no effect on Linux. I was able to reproduce it, and the date format did change once I set `LANG` and `LANGUAGE`. Sorry for the late reply.
+
+I decided not to change the browser language, because it also affects other things in the document, such as fonts and number formats. Instead, you can now write the date format directly in `markdown-pdf.headerTemplate` and `markdown-pdf.footerTemplate`:
+
+- `%%LOCAL-DATE:DD.MM.YYYY%%` prints the date in your time zone, such as `30.12.2026`
+- `%%LOCAL-TIME:hh:mm%%` prints the time, such as `17:05`
+
+This works the same on every OS and does not depend on the language of VS Code.
+
+It will be included in the next release, so I am closing this PR.
+````
+
+和訳(確認用): 「この PR と、Linux で `--lang` が効かない原因の調査をありがとうございます。こちらでも再現し、`LANG` と `LANGUAGE` を設定すると日付の形式が変わることを確認しました。返信が遅くなり申し訳ありません。ブラウザの言語を変えると、フォントや数値の書式など文書のほかの部分にも影響するため、言語は変えないことにしました。代わりに、`markdown-pdf.headerTemplate` と `markdown-pdf.footerTemplate` に日付の形式を直接書けるようにしました。`%%LOCAL-DATE:DD.MM.YYYY%%` は現地の日付を `30.12.2026` のように、`%%LOCAL-TIME:hh:mm%%` は時刻を `17:05` のように出力します。どの OS でも同じように動き、VS Code の言語には左右されません。次のリリースに含まれるので、この PR はクローズします。」
+
+[#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) の返信案(投稿とクローズはユーザーが行う。`develop` へのプッシュ後に投稿する):
+
+````markdown
+Thank you for this PR, and sorry for the late reply.
+
+The requests I have received about the language were for the date format in the PDF header and footer. Changing the browser language also affects other things in the document, such as fonts and number formats, so I decided not to add a language setting. Instead, you can now write the date format directly in `markdown-pdf.headerTemplate` and `markdown-pdf.footerTemplate`. For example, `%%LOCAL-DATE:D.M.YYYY%%` prints the date in your time zone, such as `30.12.2026`.
+
+It will be included in the next release, so I am closing this PR. If you needed the language setting for something other than the date, please open an issue and tell me what you want to do.
+````
+
+和訳(確認用): 「この PR をありがとうございます。返信が遅くなり申し訳ありません。言語についてこれまでに受けた要望は、PDF のヘッダー・フッターの日付の形式に関するものでした。ブラウザの言語を変えると、フォントや数値の書式など文書のほかの部分にも影響するため、言語の設定は追加しないことにしました。代わりに、`markdown-pdf.headerTemplate` と `markdown-pdf.footerTemplate` に日付の形式を直接書けるようにしました。たとえば `%%LOCAL-DATE:D.M.YYYY%%` は、現地の日付を `30.12.2026` のように出力します。次のリリースに含まれるので、この PR はクローズします。日付以外の目的で言語の設定が必要でしたら、issue でやりたいことを教えてください。」
 
 ### B-4.(中) [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286) — Chromium 追加起動引数の設定
 
@@ -450,8 +482,8 @@ I decided not to add an export to Markdown with embedded images, so I am closing
 |---|---|---|
 | [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) | `stylesInline` で CSS をインライン化 | 機能欠落。TS+テスト付・GitHub 上 mergeable。develop へのリターゲット依頼→マージで採用(B-1) |
 | [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351) | include 対象から URL 除外 | バグ現行も再現。正規表現1行+テスト(B-2) |
-| [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) | ブラウザ言語を env で渡す(#210) | 言語設定なし。#418 と統合実装(B-3) |
-| [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) | 言語設定の追加 | 同上(#267 と1機能に統合) |
+| [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) | ブラウザ言語を env で渡す(#210) | 日時の形式 `%%LOCAL-DATE%%` などで対応(B-3) |
+| [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) | 言語設定の追加 | 同上(言語の設定は追加しない) |
 | [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286) | Chromium 追加引数の設定 | 設定なし。`chromium.args` 追加(B-4) |
 | [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250) | Footnote 対応 | プラグイン未登録。markdown-it-footnote 追加(B-5) |
 | [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) | front-matter からヘッダ/フッタ | インフラ既存・最安。matterParts を渡す(B-6) |
