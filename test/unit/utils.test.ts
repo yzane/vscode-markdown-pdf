@@ -1736,6 +1736,50 @@ describe('utils', function () {
       const result = utils.transformHtmlBlock('<div class="page"></div>', '/doc/test.md');
       assert.strictEqual(result, '<div class="page"></div>');
     });
+
+    const transform = (html: string): string => utils.transformHtmlBlock(html, '/doc/test.md');
+    const aUri = (): string => fileUri(path.resolve('/doc', 'a.png'));
+
+    for (const before of ['1 < 2', "1 < 2, isn't it", '<3', 'x << y', '<!-->', '<!-- a --!>', "<p '>", "<p a=b'>"]) {
+      it('transforms an image after ' + JSON.stringify(before), function () {
+        assert.strictEqual(
+          transform('<p>' + before + ' <img src="a.png"></p>'),
+          '<p>' + before + ' <img src="' + aUri() + '"></p>',
+        );
+      });
+    }
+
+    it('escapes a quote in a rewritten value', function () {
+      assert.strictEqual(
+        transform('<img src=\'http://x/" title="y\'>'),
+        '<img src="http://x/&quot; title=&quot;y">',
+      );
+    });
+
+    it('leaves no "<" or quote inside a decoded src', function () {
+      const match = /^<img src="([^"]*)">$/.exec(transform('<img src="%3C/noscript%3E%22x.png">'));
+      assert.ok(match);
+      assert.ok(match[1].indexOf('<') === -1);
+      assert.ok(match[1].indexOf('&lt;/noscript') >= 0);
+    });
+
+    it('leaves an unclosed tag as written', function () {
+      const html = '<p title="oops>\n<img src=a.png>';
+      assert.strictEqual(transform(html), html);
+    });
+
+    it('ends raw text at a closing tag with extra content', function () {
+      const script = '<script>"<img src=x.png>"</script x>';
+      assert.strictEqual(transform(script + '<img src="a.png">'), script + '<img src="' + aUri() + '">');
+    });
+
+    it('does not complete a closing tag that ends with "/>"', function () {
+      assert.strictEqual(transform('<div></div/>'), '<div></div/>');
+    });
+
+    it('keeps a no-break space when it completes a self-closing tag', function () {
+      assert.strictEqual(transform('<div a\u00a0/>'), '<div a\u00a0></div>');
+    });
   });
 
   describe('buildEmojiTag', function () {

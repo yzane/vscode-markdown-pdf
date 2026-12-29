@@ -8,6 +8,8 @@ import yaml from 'js-yaml';
 import type { HLJSApi } from 'highlight.js';
 import plantumlEncoder from 'plantuml-encoder';
 import type { ImageEmbedder } from './embed-images';
+import { findClosingTag, scanMarkup } from './html-scanner';
+import type { Markup } from './html-scanner';
 import { githubSlugify } from './markdown-it-named-headers';
 import { logWarn, formatError } from './logger';
 
@@ -635,8 +637,8 @@ function decodeHref(href: string): string {
  * With an embedder (html export), only embeds the images of <img src> and
  * leaves everything else as written.
  *
- * Skips content inside comments, <script>, <style>, and <textarea>.
- * Uses a hand-rolled scanner to avoid pulling in a full HTML parsing dependency.
+ * Skips content inside comments, <script>, <style>, and <textarea>. From an
+ * unclosed tag, comment or one of those elements on, the input is kept as is.
  */
 export function transformHtmlBlock(html: string, filename: string, embedder?: ImageEmbedder): string {
   if (!html) {
@@ -645,55 +647,36 @@ export function transformHtmlBlock(html: string, filename: string, embedder?: Im
   let result = '';
   let index = 0;
   while (index < html.length) {
-    if (html.startsWith('<!--', index)) {
-      const commentEnd = html.indexOf('-->', index + 4);
-      if (commentEnd === -1) {
-        return result + html.slice(index);
+    const open = html.indexOf('<', index);
+    if (open === -1) {
+      break;
+    }
+    result += html.slice(index, open);
+    const markup = scanMarkup(html, open);
+    if (markup.kind === 'text') {
+      result += '<';
+      index = open + 1;
+      continue;
+    }
+    if (!markup.closed) {
+      return result + html.slice(open);
+    }
+    if (markup.kind === 'comment') {
+      result += html.slice(open, markup.end);
+      index = markup.end;
+    } else if (!markup.closing && isRawTextElement(markup.name)) {
+      const closingTag = findClosingTag(html, markup.name, markup.end);
+      if (!closingTag) {
+        return result + html.slice(open);
       }
-      result += html.slice(index, commentEnd + 3);
-      index = commentEnd + 3;
-      continue;
-    }
-
-    if (html[index] !== '<') {
-      result += html[index];
-      index++;
-      continue;
-    }
-
-    // A "<" in text, as in "1 < 2", must not hide an image that follows it.
-    // Other export types keep the scan they have always used.
-    if (embedder && !/^<[a-z/!?]/i.test(html.slice(index, index + 2))) {
-      result += html[index];
-      index++;
-      continue;
-    }
-
-    const tagEnd = findHtmlTagEnd(html, index + 1);
-    if (tagEnd === -1) {
-      return result + html.slice(index);
-    }
-
-    const tag = html.slice(index, tagEnd + 1);
-    const tagName = getTagName(tag);
-    if (tagName && isOpeningTag(tag) && isRawTextElement(tagName)) {
-      const rawTextEnd = findRawTextElementEnd(html, tagEnd + 1, tagName);
-      if (rawTextEnd === -1) {
-        return result + html.slice(index);
-      }
-      result += html.slice(index, rawTextEnd);
-      index = rawTextEnd;
-      continue;
-    }
-
-    if (embedder) {
-      result += embedTagImages(tag, embedder);
+      result += html.slice(open, closingTag.end);
+      index = closingTag.end;
     } else {
-      result += isRealImgTag(tag) ? transformImgTag(tag, filename) : normalizeSelfClosingTag(tag);
+      result += transformTag(html, open, markup, filename, embedder);
+      index = markup.end;
     }
-    index = tagEnd + 1;
   }
-  return result;
+  return result + html.slice(index);
 }
 
 function findHtmlTagEnd(html: string, startIndex: number): number {
@@ -717,65 +700,58 @@ function findHtmlTagEnd(html: string, startIndex: number): number {
   return -1;
 }
 
-function isRealImgTag(tag: string): boolean {
-  return /^<img(?=[\s/>])/i.test(tag);
-}
-
 function getTagName(tag: string): string | null {
   const match = /^<\/?\s*([a-z0-9-]+)/i.exec(tag);
   return match ? match[1].toLowerCase() : null;
-}
-
-function isOpeningTag(tag: string): boolean {
-  return /^<\s*[a-z0-9-]/i.test(tag);
 }
 
 function isRawTextElement(tagName: string | null): boolean {
   return tagName === 'script' || tagName === 'style' || tagName === 'textarea';
 }
 
+type TagMarkup = Extract<Markup, { kind: 'tag' }>;
+
 const VOID_ELEMENTS = new Set([
   'area', 'base', 'br', 'col', 'embed', 'hr',
   'img', 'input', 'link', 'meta', 'source', 'track', 'wbr',
 ]);
 
-function normalizeSelfClosingTag(tag: string): string {
-  if (!tag.endsWith('/>')) {
-    return tag;
+// Returns the tag at html[start] with its images rewritten; closing tags are kept as written.
+function transformTag(html: string, start: number, markup: TagMarkup, filename: string, embedder?: ImageEmbedder): string {
+  const asWritten = html.slice(start, markup.end);
+  if (markup.closing) {
+    return asWritten;
   }
-  const tagName = getTagName(tag);
-  if (!tagName || VOID_ELEMENTS.has(tagName)) {
-    return tag;
+  if (embedder) {
+    return embedTagImages(html, start, markup, embedder);
   }
-  return tag.slice(0, -2).trimEnd() + '></' + tagName + '>';
-}
-
-function findRawTextElementEnd(html: string, startIndex: number, tagName: string): number {
-  const closingPattern = new RegExp(`</${escapeRegExp(tagName)}\\s*>`, 'i');
-  const match = closingPattern.exec(html.slice(startIndex));
-  if (!match) {
-    return -1;
+  if (markup.name !== 'img') {
+    return normalizeSelfClosingTag(asWritten, markup.name);
   }
-  return startIndex + match.index + match[0].length;
-}
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function transformImgTag(tag: string, filename: string): string {
-  return rewriteAttributes(tag, function (name, value) {
+  return rewriteAttributes(html, start, markup, function (name, value) {
     return name === 'src' ? convertImgPath(value, filename) : null;
   });
 }
 
-function embedTagImages(tag: string, embedder: ImageEmbedder): string {
-  const isImg = isRealImgTag(tag);
-  if (!isImg && getTagName(tag) !== 'source') {
+function normalizeSelfClosingTag(tag: string, tagName: string): string {
+  if (!tag.endsWith('/>') || VOID_ELEMENTS.has(tagName)) {
     return tag;
   }
+  // trimEnd() would also drop a no-break space, which belongs to the tag in HTML.
+  let end = tag.length - 2;
+  while ('\t\n\f\r '.includes(tag[end - 1])) {
+    end--;
+  }
+  return tag.slice(0, end) + '></' + tagName + '>';
+}
+
+function embedTagImages(html: string, start: number, markup: TagMarkup, embedder: ImageEmbedder): string {
+  const isImg = markup.name === 'img';
+  if (!isImg && markup.name !== 'source') {
+    return html.slice(start, markup.end);
+  }
   const seen = new Set<string>();
-  return rewriteAttributes(tag, function (name, value) {
+  return rewriteAttributes(html, start, markup, function (name, value) {
     // Browsers ignore every attribute after the first with the same name.
     if (seen.has(name)) {
       return null;
@@ -790,84 +766,33 @@ function embedTagImages(tag: string, embedder: ImageEmbedder): string {
 }
 
 /**
- * Calls rewrite with the lowercase name and raw value of each attribute in a tag.
- * A returned string replaces the value; null keeps the attribute exactly as written.
+ * Calls rewrite with the lowercase name and raw value of each attribute that has one.
+ * A returned string replaces the value, double-quoted and escaped; null keeps the
+ * attribute exactly as written.
  */
-function rewriteAttributes(tag: string, rewrite: (name: string, value: string) => string | null): string {
+function rewriteAttributes(
+  html: string,
+  start: number,
+  markup: TagMarkup,
+  rewrite: (name: string, value: string) => string | null,
+): string {
   let result = '';
-  let i = 0;
-  while (i < tag.length) {
-    const char = tag[i];
-    if (char === '"' || char === "'") {
-      const quote = char;
-      const start = i;
-      i++;
-      while (i < tag.length && tag[i] !== quote) {
-        i++;
-      }
-      if (i < tag.length) {
-        i++;
-      }
-      result += tag.slice(start, i);
+  let copied = start;
+  for (const attribute of markup.attributes) {
+    if (attribute.value === null) {
       continue;
     }
-
-    if (/\s/.test(char) || char === '/' || char === '>') {
-      result += char;
-      i++;
+    const newValue = rewrite(attribute.name, attribute.value);
+    if (newValue === null) {
       continue;
     }
-
-    const attributeStart = i;
-    while (i < tag.length && !/\s|=|\/|>/.test(tag[i])) {
-      i++;
-    }
-    const name = tag.slice(attributeStart, i);
-
-    let whitespaceBeforeEquals = '';
-    while (i < tag.length && /\s/.test(tag[i])) {
-      whitespaceBeforeEquals += tag[i];
-      i++;
-    }
-
-    if (i >= tag.length || tag[i] !== '=') {
-      result += tag.slice(attributeStart, i);
-      continue;
-    }
-
-    i++;
-    let whitespaceAfterEquals = '';
-    while (i < tag.length && /\s/.test(tag[i])) {
-      whitespaceAfterEquals += tag[i];
-      i++;
-    }
-
-    const valueStart = i;
-    let value = '';
-    if (i < tag.length && (tag[i] === '"' || tag[i] === "'")) {
-      const quote = tag[i];
-      i++;
-      const quotedValueStart = i;
-      while (i < tag.length && tag[i] !== quote) {
-        i++;
-      }
-      value = tag.slice(quotedValueStart, i);
-      if (i < tag.length) {
-        i++;
-      }
-    } else {
-      while (i < tag.length && !/\s|>/.test(tag[i])) {
-        i++;
-      }
-      value = tag.slice(valueStart, i);
-    }
-
-    const newValue = rewrite(name.toLowerCase(), value);
-    result += newValue === null
-      ? tag.slice(attributeStart, i)
-      : `${name}${whitespaceBeforeEquals}=${whitespaceAfterEquals}"${newValue}"`;
+    const openingQuote = attribute.quote ? attribute.valueStart - 1 : attribute.valueStart;
+    // "<" too: a decoded %3C must not form a closing tag after sanitizing.
+    const escaped = newValue.replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    result += html.slice(copied, openingQuote) + '"' + escaped + '"';
+    copied = attribute.end;
   }
-  return result;
+  return result + html.slice(copied, markup.end);
 }
 
 /** Builds an <img> tag carrying a base64-encoded emoji, or a ':name:' fallback when emoji data is missing. */
