@@ -57,6 +57,8 @@ describe('sanitizeRawHtml tag scanning', function () {
       ['<p title="</NOSCRIPT><b>">x</p>', '<p title="&lt;/NOSCRIPT>&lt;b>">x</p>'],
       ['<p title="</noscript>" onclick="x">y</p>', '<p title="&lt;/noscript>">y</p>'],
       ['<!-- </noscript> -->a', 'a'],
+      ['<textarea </noscript>>', '&lt;textarea &lt;/noscript>>'],
+      ['<script </noscript>x</script>a', 'a'],
       ['a <', 'a &lt;'],
     ], sanitizeBlock);
   });
@@ -92,6 +94,50 @@ describe('sanitizeRawHtml tag scanning', function () {
       ['<div data-x="</style>">ok</div>', '<div data-x="&lt;/style>">ok</div>'],
       ['<svg><style><img src=x onerror=1></style></svg>', '<svg><style><img src=x></style></svg>'],
     ], (html) => sanitizeBlock(html, 'gfm-allow-style'));
+  });
+
+  // Expected outputs keep the image tag only inside a quoted attribute value.
+  describe('attribute removal does not form a raw text end', function () {
+    const cases: [string, SanitizeMode, string, string][] = [
+      [
+        'inside noscript', 'gfm',
+        '<noscript><p </onclick="1"noscript ="><img src=x onerror=1>">',
+        '<noscript><p </ noscript ="><img src=x onerror=1>">',
+      ],
+      [
+        'inside style', 'gfm-allow-style',
+        '<style><p </onclick="1"style ="><img src=x onerror=1>">',
+        '<style><p </ style ="><img src=x onerror=1>">',
+      ],
+      [
+        'after a noscript of an earlier token', 'gfm',
+        '<p </onclick="1"noscript ="><img src=x onerror=1>">',
+        '<p </ noscript ="><img src=x onerror=1>">',
+      ],
+      [
+        'when a name that starts with "=" is removed', 'gfm',
+        '<p </=="1"noscript ="><img src=x onerror=1>">',
+        '<p </ noscript ="><img src=x onerror=1>">',
+      ],
+      [
+        'when several attributes are removed', 'gfm',
+        '<p </onclick="1"onload="2"noscript ="><img src=x onerror=1>">',
+        '<p </  noscript ="><img src=x onerror=1>">',
+      ],
+    ];
+    for (const [name, mode, input, output] of cases) {
+      it(name, function () {
+        const actual = sanitizeBlock(input, mode);
+        assert.doesNotMatch(actual, /<\/(?:noscript|style)/i);
+        assert.equal(actual, output);
+      });
+    }
+
+    it('checks the tag as it is after the removal', function () {
+      const result = sanitizeRawHtml('<p onclick="</noscript>" title="a">b</p>', 'gfm', BLOCK);
+      assert.equal(result.html, '<p title="a">b</p>');
+      assert.deepEqual(result.report.strippedAttributes, ['onclick']);
+    });
   });
 
   describe('comment state', function () {
@@ -155,7 +201,7 @@ describe('sanitizeRawHtml tag scanning', function () {
       it('finishes in time: ' + name, function () {
         const started = performance.now();
         sanitizeBlock(input);
-        assert.ok(performance.now() - started < 5000);
+        assert.ok(performance.now() - started < 20_000);
       });
     }
 

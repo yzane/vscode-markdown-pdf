@@ -61,13 +61,6 @@ interface Step {
   report?: SanitizeReport;
 }
 
-// A tag together with the string that its positions refer to.
-interface TagSource {
-  html: string;
-  start: number;
-  tag: TagMarkup;
-}
-
 // Disallowed tags removed with their content (block context only). They render as
 // noise or are unsafe in a PDF: <style>/<script> dump text; <iframe> cannot function.
 const REMOVE_WITH_CONTENT = new Set(['style', 'script', 'iframe']);
@@ -271,29 +264,28 @@ function sanitizeCdata(scan: Scan, start: number, comment: CommentMarkup): Step 
 }
 
 function sanitizeTag(scan: Scan, start: number, tag: TagMarkup): Step | null {
-  const { rules } = scan;
-  const source = hideRawTextEnds({ html: scan.html, start, tag }, rules);
-  if (!source) {
-    return null;
-  }
-  const asWritten = source.html.slice(source.start, source.tag.end);
+  const { html, rules } = scan;
   if (rules.disallowed.has(tag.name)) {
     return rules.removeWithContent && REMOVE_WITH_CONTENT.has(tag.name)
       ? removeElement(scan, tag)
-      : { output: escapeLessThan(asWritten), next: tag.end };
+      : { output: escapeLessThan(html.slice(start, tag.end)), next: tag.end };
   }
-  if (tag.closing) {
-    return { output: asWritten, next: tag.end };
+  const { kept, stripped } = tag.closing
+    ? { kept: html.slice(start, tag.end), stripped: [] }
+    : stripDangerousAttributes(html, start, tag);
+  // Has to come last: it must hold for the tag as it is output.
+  const output = hideRawTextEnds(kept, rules);
+  if (output === null) {
+    return null;
   }
-  const { output, stripped } = stripDangerousAttributes(source);
-  const opening: Step = {
+  const step: Step = {
     output,
     next: tag.end,
     report: { removedElements: [], strippedAttributes: stripped },
   };
-  return !scan.nested && rules.rawTextElements.includes(tag.name)
-    ? appendRawTextContent(scan, tag.name, opening)
-    : opening;
+  return !tag.closing && !scan.nested && rules.rawTextElements.includes(tag.name)
+    ? appendRawTextContent(scan, tag.name, step)
+    : step;
 }
 
 /**
@@ -301,25 +293,24 @@ function sanitizeTag(scan: Scan, start: number, tag: TagMarkup): Step | null {
  * text element. That element may have been opened in an earlier token, and would end
  * here. Returns null when such a closing tag remains outside the values.
  */
-function hideRawTextEnds(source: TagSource, rules: Rules): TagSource | null {
-  const { html, start, tag } = source;
-  if (!rules.rawTextEnd.test(html.slice(start + 1, tag.end))) {
-    return source;
+function hideRawTextEnds(tagText: string, rules: Rules): string | null {
+  if (!rules.rawTextEnd.test(tagText.slice(1))) {
+    return tagText;
+  }
+  const markup = scanMarkup(tagText, 0);
+  if (markup.kind !== 'tag') {
+    return null;
   }
   let escaped = '';
-  let copied = start;
-  for (const attribute of tag.attributes) {
+  let copied = 0;
+  for (const attribute of markup.attributes) {
     if (attribute.value !== null) {
-      escaped += html.slice(copied, attribute.valueStart) + escapeLessThan(attribute.value);
+      escaped += tagText.slice(copied, attribute.valueStart) + escapeLessThan(attribute.value);
       copied = attribute.valueEnd;
     }
   }
-  escaped += html.slice(copied, tag.end);
-  if (rules.rawTextEnd.test(escaped.slice(1))) {
-    return null;
-  }
-  const markup = scanMarkup(escaped, 0);
-  return markup.kind === 'tag' ? { html: escaped, start: 0, tag: markup } : null;
+  escaped += tagText.slice(copied);
+  return rules.rawTextEnd.test(escaped.slice(1)) ? null : escaped;
 }
 
 // Without a closing tag in this token, drops just the opening tag (graceful degrade).
@@ -349,10 +340,9 @@ function appendRawTextContent(scan: Scan, name: string, opening: Step): Step {
   return { output: opening.output + content.html, next: end, report };
 }
 
-function stripDangerousAttributes(source: TagSource): { output: string; stripped: string[] } {
-  const { html, start, tag } = source;
+function stripDangerousAttributes(html: string, start: number, tag: TagMarkup): { kept: string; stripped: string[] } {
   const stripped: string[] = [];
-  let output = '';
+  let kept = '';
   let copied = start;
   for (const attribute of tag.attributes) {
     const danger = describeDanger(attribute.name, attribute.value);
@@ -363,12 +353,13 @@ function stripDangerousAttributes(source: TagSource): { output: string; stripped
     if (danger !== null) {
       stripped.push(danger);
     }
-    // Keep the space unless another separator follows, so that the neighbors do not join.
+    // Unless a separator follows, keep or add a space, so that the neighbors do not join.
     const separated = /[\t\n\f\r >]/.test(html[attribute.end]);
-    output += html.slice(copied, separated ? attribute.wsStart : attribute.start);
+    kept += html.slice(copied, attribute.wsStart);
+    kept += separated ? '' : html.slice(attribute.wsStart, attribute.start) || ' ';
     copied = attribute.end;
   }
-  return { output: output + html.slice(copied, tag.end), stripped };
+  return { kept: kept + html.slice(copied, tag.end), stripped };
 }
 
 /** Returns how the report names an attribute that has to go; null when it may stay. */
