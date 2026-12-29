@@ -189,7 +189,7 @@ export function sanitizeRawHtml(html: string, mode: SanitizeMode, options?: Sani
   - `none` では入力のまま。
 - [ ] **Step 5(RED — 処理時間と通知):**
   - それぞれ約 200 KB の `<a ` の繰り返し、`<a b="` の繰り返し + `>`、`<!--`、`<iframe ` + `>`、`<a </noscript ` + `>`、`<script>`、`<script>` + 末尾に `</script `、`<noscript>` が 5 秒以内に終わる(試作の実測は 1.8 秒以下。遅い環境に余裕を持たせる)。
-  - `<a ` を 101 回繰り返した後に `<img src=x onerror=1>` を続けると、`<` が1つも残らない(やり直しの上限)。
+  - `<a </noscript ` を 101 回繰り返した後に `<img src=x onerror=1>` を続けると、`<` が1つも残らない(やり直しの上限)。
   - 1 MB の `data:` を持つ `img` が 1 秒以内に終わり、出力が変わらない。
   - 判断 2〜6 の書き換えと、名前が `=` で始まる属性の削除は `report` に入らない。要素の除去と `on*` / `javascript:` の除去は今と同じく入る。
 - [ ] **Step 6:** 失敗を確認する: `npx tsx --test test/unit/sanitize-tag-scan.test.ts`
