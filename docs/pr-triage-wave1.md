@@ -62,15 +62,16 @@ dependabot(A-2。(a) は依存名を差し替え、(b) は共通):
 ### フェーズ2: #427 の採用フロー(B-1)
 
 - [x] ~~[#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) — 投稿者に develop へのリターゲット/リベースを依頼(投稿)~~ 実施しない(2026-12-29 方針変更。下記参照)
-- [ ] [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) — レビュー → develop マージ(**マージ前にユーザー承認必須**) → 返信。手動取り込みで進める
+- [x] [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) — レビュー → develop マージ(手動取り込み、2026-12-29 マージ・プッシュ済み `974c861`)
+- [ ] [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) — 返信を投稿(B-1 の返信文。クローズはしない)
 
-**2026-12-29 方針変更:** 投稿者への依頼は行わず、投稿者のコミットを残したまま手元で取り込む方法に決定(`feature/styles-inline-import`)。手元の `develop` が公開側より先行しており、投稿者からは競合が見えないため。必須修正 3 点に加え、BOM 付き CSS・UTF-8 以外の CSS・読み込めない CSS の扱いも修正した。`develop` へのマージはユーザー承認待ち。
+**2026-12-29 方針変更:** 投稿者への依頼は行わず、投稿者のコミットを残したまま手元で取り込む方法に決定(`feature/styles-inline-import`)。手元の `develop` が公開側より先行しており、投稿者からは競合が見えないため。必須修正 3 点に加え、BOM 付き CSS・UTF-8 以外の CSS・読み込めない CSS の扱いも修正した。`develop` へは 2026-12-29 にマージ・プッシュ済み(`974c861`)。
 
 ### フェーズ3: #427 マージ後の条件付きクローズ(A-3 残り 2件)
 
 **2026-12-29 訂正:** [#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) は「#427 の後にクローズ」を保留とする。理由は A-3 の #371 の項を参照。
 
-- [ ] [#319](https://github.com/yzane/vscode-markdown-pdf/pull/319) — #427 の develop マージ後に返信してクローズ
+- [ ] [#319](https://github.com/yzane/vscode-markdown-pdf/pull/319) — 返信してクローズ(#427 は develop へマージ済み)
 - [ ] [#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) — **保留**。HTML 出力の相対リンク化の結論が出てから返信・クローズを判断
 
 ### フェーズ4: B 群実装 → 実装完了後に返信+クローズ(7PR+#358)
@@ -230,13 +231,17 @@ This is solved more completely in **v2.1.0**: a ```plantuml fenced code block is
 
 > 検証: [#319](https://github.com/yzane/vscode-markdown-pdf/pull/319)(`importStylesheetAsStyletag`)は旧 `extension.js`(2023年)への patch だが、機能としては [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427)(`stylesInline`、TypeScript + テスト付き)と完全に同一。**[#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) を採用(B-1)することで [#319](https://github.com/yzane/vscode-markdown-pdf/pull/319) は置き換えられる**。
 
-**投稿タイミング:** クローズ返信の投稿は **#427 の develop マージ後**に行う(未マージの `stylesInline` を実装済み・採用済みと案内しないため)。
+**投稿タイミング:** #427 は 2026-12-29 に `develop` へマージ・プッシュ済み(`974c861`)。返信文はそれに合わせて 2026-12-29 に書き直した。返信してクローズする。
 
 ````markdown
-Thanks for this — embedding user CSS as `<style>` instead of `<link>` is a feature we want. We're adopting it via the TypeScript implementation in #427 (`markdown-pdf.stylesInline`), which targets the current (v2.0+) codebase and includes tests. Closing this one as superseded by #427; thank you for proposing the idea.
+Thank you for proposing this, and sorry for the late reply. Embedding user stylesheets so that the exported HTML does not depend on external CSS files is a useful feature.
+
+The extension has since been rewritten in TypeScript, so I adopted #427, which implements the same idea on the current code. It is merged into `develop`, and the option `markdown-pdf.stylesInline` will be included in the next release.
+
+Closing this PR in favor of #427. Thank you again for the idea.
 ````
 
-和訳(確認用): 「ありがとうございます。ユーザー CSS を `<link>` ではなく `<style>` で埋め込む機能は採用したい機能です。現行(v2.0 以降)コードベースを対象にしテスト付きの TypeScript 実装である #427(`markdown-pdf.stylesInline`)経由で採用します。本 PR は #427 による置き換えとしてクローズします。アイデアの提案に感謝します。」
+和訳(確認用): 「ご提案ありがとうございます。返信が遅くなり申し訳ありません。出力した HTML が外部の CSS ファイルに依存しないよう、ユーザーの CSS を埋め込むのは便利な機能です。その後、拡張機能を TypeScript で書き直したため、同じ機能を現在のコードで実装した #427 を採用しました。`develop` にマージ済みで、`markdown-pdf.stylesInline` 設定は次のリリースに含まれます。#427 に置き換える形で、この PR はクローズします。アイデアをありがとうございました。」
 
 #### [#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) — `stylesRelativePathFile` 改善(そのままでは使えない / 目的は [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) では一部のみ達成。2026-12-29 訂正)
 
@@ -301,6 +306,23 @@ Thanks for the doc contribution. The premise no longer holds in v2.x: the extens
 - **テスト:** PR 同梱の `test/unit/utils.test.ts` に加え、以下の必須修正に対応するテストを追加。
 - **2026-12-27 再確認:** #427 は GitHub 上で open・未マージ、base は `master`、mergeable、返信なし。現行差分は `makeCss(options.markdownPdfStyles[i])` を直接実行している。設計書 `feature/pr-wave1-b-specs:docs/superpowers/specs/20260713-01-styles-inline-decisions-design.md` に従い、(1) パス解決を通す（http/https/data は link のまま）、(2) CSS 内の `</style` によるタグ脱出を防ぐ（link へのフォールバックと warning）、(3) boolean を厳密に判定する、の3点は採用時の必須修正。対象は `markdown-pdf.styles` のみ、CSS 内の相対 `url(...)` の書き換えは別課題。
 - **作業順序の注意:** ローカル `develop` は確認時点でローカルの `origin/develop` 参照より33コミット先行している。投稿者へリターゲット・リベースを依頼する場合は、Wave 1 / Wave 2 の統合と develop の公開側との同期方針を先に確認する。依頼投稿、取り込み、マージはいずれも未実施。
+- **2026-12-29 取り込み完了:** `feature/styles-inline-import` で投稿者のコミットを残して取り込み、修正を加えて `develop` へマージ・プッシュした(`974c861`)。base は `master` のまま変えない(コミットがすべて `develop` に入っており、base を `develop` に変えると差分がなくなるため)。クローズはせず返信だけ行う。次のリリースで `master` に入ると、GitHub が自動でマージ済みにする見込み。
+
+````markdown
+Thank you for this PR, and for including tests. I merged your commit into `develop`, so `markdown-pdf.stylesInline` will be included in the next release.
+
+I made a few changes on top of it:
+
+- Relative paths and `~` are resolved in the same way as for linked stylesheets.
+- Stylesheets given as a URL stay links.
+- A stylesheet also stays a link if it cannot be read, is not UTF-8, or contains a closing `style` tag.
+- A byte order mark at the start of the file is removed.
+- The option is documented in the user guide.
+
+The base branch is still `master`, so this PR stays open for now. GitHub should mark it as merged when the next release reaches `master`.
+````
+
+和訳(確認用): 「テスト付きの PR をありがとうございます。コミットを `develop` にマージしたので、`markdown-pdf.stylesInline` は次のリリースに含まれます。追加で次の変更をしました。相対パスと `~` はリンクのときと同じ方法で解決します。URL 指定の CSS はリンクのままです。読み込めない、UTF-8 ではない、`style` の閉じタグを含む CSS もリンクのままです。先頭の BOM は取り除きます。設定の説明をユーザーガイドに追加しました。マージ先が `master` なので、この PR はしばらく open のままです。次のリリースが `master` に入ると、GitHub でマージ済みになるはずです。」
 
 ### B-2.(高・小) [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351) — include 対象から URL(http/https/ftp)を除外
 
