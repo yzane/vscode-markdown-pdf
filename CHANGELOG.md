@@ -14,7 +14,7 @@
 * Fix: HTML export failed when an image path contained percent-encoding that is not valid UTF-8 (e.g. `![](img%FF.png)`)
 * Fix: images and other tags disappeared from the output when they followed a `<` used as text in raw HTML (e.g. `1 < 2`)
 * Fix: raw HTML tags that have an attribute without a value were broken (e.g. `<video controls src="a.mp4">`)
-* Security: raw HTML sanitization now finds tags, attributes and comments by the same rules as browsers. Malformed HTML could previously keep disallowed elements and attributes in the output. A tag that is never closed is now shown as text
+* Security: raw HTML sanitization now finds tags, attributes and comments by the same rules as browsers. Malformed HTML could previously keep disallowed elements and attributes in the output. A tag that is cut off before its `>`, for example by a missing closing quotation mark, can now appear as text
 
 ## 2.2.0 (2026/07/28)
 
