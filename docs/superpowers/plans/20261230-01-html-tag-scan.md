@@ -188,7 +188,7 @@ export function sanitizeRawHtml(html: string, mode: SanitizeMode, options?: Sani
   - `startsInComment: true` で `<p title="x">y` → `html: ''`、`commentOpen: true`。`<p>x</p>\n-->\n<script>x</script><p>z</p>`(`removeWithContent: true` も指定)→ `-->\n<p>z</p>`、`commentOpen: false`。
   - `none` では入力のまま。
 - [ ] **Step 5(RED — 処理時間と通知):**
-  - それぞれ約 200 KB の `<a ` の繰り返し、`<a b="` の繰り返し + `>`、`<!--`、`<iframe ` + `>`、`<a </noscript ` + `>`、`<script>`、`<script>` + 末尾に `</script `、`<noscript>` が 5 秒以内に終わる(試作の実測は 1.8 秒以下。遅い環境に余裕を持たせる)。
+  - それぞれ約 200 KB の `<a ` の繰り返し、`<a b="` の繰り返し + `>`、`<!--`、`<iframe ` + `>`、`<a </noscript ` + `>`、`<script>`、`<script>` + 末尾に `</script `、`<noscript>` が 20 秒以内に終わる(実測は 1.8 秒以下、カバレッジの計測中は約 4 秒。遅い環境に余裕を持たせる)。
   - `<a </noscript ` を 101 回繰り返した後に `<img src=x onerror=1>` を続けると、`<` が1つも残らない(やり直しの上限)。
   - 1 MB の `data:` を持つ `img` が 1 秒以内に終わり、出力が変わらない。
   - 判断 2〜6 の書き換えと、名前が `=` で始まる属性の削除は `report` に入らない。要素の除去と `on*` / `javascript:` の除去は今と同じく入る。
@@ -252,7 +252,7 @@ export function sanitizeRawHtml(html: string, mode: SanitizeMode, options?: Sani
 
 ### Task 6: 確認とレビュー
 
-- [ ] **Step 1:** 実装したコードを Chrome と突き合わせる(スクリプトは scratchpad に置き、コミットしない)。2〜5 ブロックの Markdown を `installSanitizeRules()` と実際の `transformHtmlBlock()` で変換し、断片に `%3C`、`%3E`、`%22` を含める。`gfm` / `gfm-allow-style` でそれぞれ 40,000 件以上、すり抜けが0件であること。入力は重複を除き、半分は「開いたままの `noscript` / `style` / コメント + 属性値」を組み合わせたものにする。先に、判断 7 の `<` の置き換えを外した版で抜け道を検出できることを確かめる(検出できなければ、入力の作り方を直す)。見つかった場合は、入力を単体テストに加えて直す。
+- [ ] **Step 1:** 実装したコードを Chrome と突き合わせる(スクリプトは scratchpad に置き、コミットしない)。2〜5 ブロックの Markdown を `installSanitizeRules()` と実際の `transformHtmlBlock()` で変換し、断片に `%3C`、`%3E`、`%22` を含める。`gfm` / `gfm-allow-style` でそれぞれ 40,000 件以上、すり抜けが0件であること。入力は重複を除き、半分は「開いたままの `noscript` / `style` / コメント + 属性値」を組み合わせたものにする。`/` と `noscript` / `style` の間に取り除かれる属性を置いた断片も含める。先に、判断 7 の `<` の置き換えを外した版で抜け道を検出できることを確かめる(検出できなければ、入力の作り方を直す)。見つかった場合は、入力を単体テストに加えて直す。
 - [ ] **Step 2:** 作業フォルダの Markdown の生 HTML で、`develop` と出力が一致すること(差があれば spec の「出力が変わる場合」に含まれること)。
 - [ ] **Step 3:** `1 < 2` の後ろに画像がある文書を PDF、PNG、JPEG に書き出し、画像が表示されることを目で確認する。
 - [ ] **Step 4:** superpowers:verification-before-completion に従って全テストを実行し、結果を記録する。
