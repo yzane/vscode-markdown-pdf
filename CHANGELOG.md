@@ -14,7 +14,7 @@
 
 ### Breaking Changes
 
-* Sanitization behavior change: with `markdown-pdf.sanitize` set to `"gfm"` (default) or `"gfm-allow-style"`, block-level `<style>`, `<script>`, and `<iframe>` elements in the Markdown body are now removed entirely — tag and content — instead of having the opening `<` escaped and the content left as visible text in the output. This prevents CSS / JavaScript source code from appearing as literal text in exported files. Inline occurrences are still escaped as before. When something is removed during an export, a notification summarizes what was removed: a toast with a "Show Details" button on manual export, or an entry in the "Markdown PDF" output channel on automatic convert-on-save [#437](https://github.com/yzane/vscode-markdown-pdf/issues/437)
+* Sanitization behavior change: with `markdown-pdf.sanitize` set to `"gfm"` (default) or `"gfm-allow-style"`, block-level `<script>` and `<iframe>` elements in the Markdown body are now removed entirely — tag and content — instead of having the opening `<` escaped and the content left as visible text in the output. Block-level `<style>` elements are removed in the same way with `"gfm"`, and kept with `"gfm-allow-style"`. This prevents CSS / JavaScript source code from appearing as literal text in exported files. Inline occurrences are still escaped as before. When something is removed during an export, a notification summarizes what was removed: a toast with a "Show Details" button on manual export, or an entry in the "Markdown PDF" output channel on automatic convert-on-save [#437](https://github.com/yzane/vscode-markdown-pdf/issues/437)
 
 ### Changes
 

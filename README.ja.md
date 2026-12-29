@@ -30,7 +30,7 @@
 
 ### 2.2.0
 
-- `markdown-pdf.sanitize` が `"gfm"`（既定）または `"gfm-allow-style"` の場合、ブロックレベルの `<style>` / `<script>` / `<iframe>` 要素はエスケープして可視テキストとして残す代わりに、中身ごと除去されるようになりました。エクスポート時に除去が発生した場合は通知で報告されます。
+- `markdown-pdf.sanitize` が `"gfm"`（既定）または `"gfm-allow-style"` の場合、ブロックレベルの `<script>` / `<iframe>` 要素はエスケープして可視テキストとして残す代わりに、中身ごと除去されるようになりました。ブロックレベルの `<style>` 要素も `"gfm"` では同様に除去され、`"gfm-allow-style"` では残ります。エクスポート時に除去が発生した場合は通知で報告されます。
     - 詳細: [Raw HTML がエスケープ／除去されるのはなぜ？](guide/ja/troubleshooting.md#why-is-my-raw-html-being-escaped-or-removed)
 
 ### 2.1.0
