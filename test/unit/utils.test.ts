@@ -1771,11 +1771,33 @@ describe('utils', function () {
     });
 
     it('finds an image after the ">" of a CDATA start without "]]>"', function () {
+      for (const before of ['<![CDATA[ x > <![CDATA[ y > ', '<svg><![CDATA[ x > <![CDATA[ y > ']) {
+        assert.strictEqual(transform(before + '<img src="a.png">'), before + '<img src="' + aUri() + '">');
+      }
+    });
+
+    for (const before of ['<div><![CDATA[1 > ', '<svg></svg><![CDATA[1 > ', '<svg></svg></svg><![CDATA[1 > ']) {
+      it('reads a CDATA start as HTML after ' + JSON.stringify(before), function () {
+        assert.strictEqual(
+          transform(before + '<img src="a.png"> ]]></div>'),
+          before + '<img src="' + aUri() + '"> ]]></div>',
+        );
+      });
+    }
+
+    it('reads a CDATA start as HTML after a self-closing svg', function () {
       assert.strictEqual(
-        transform('<![CDATA[ x > <![CDATA[ y > <img src="a.png">'),
-        '<![CDATA[ x > <![CDATA[ y > <img src="' + aUri() + '">',
+        transform('<svg/><![CDATA[1 > <img src="a.png"> ]]>'),
+        '<svg></svg><![CDATA[1 > <img src="' + aUri() + '"> ]]>',
       );
     });
+
+    for (const before of ['<math>', '<SVG><svg></svg>', '<svg><svg/>']) {
+      it('skips a CDATA section after ' + JSON.stringify(before), function () {
+        const html = before + '<![CDATA[1 > <img src="a.png"> ]]>';
+        assert.strictEqual(transform(html).indexOf('file:'), -1);
+      });
+    }
 
     it('leaves an unclosed tag as written', function () {
       const html = '<p title="oops>\n<img src=a.png>';

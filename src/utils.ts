@@ -648,7 +648,7 @@ export function transformHtmlBlock(html: string, filename: string, embedder?: Im
   if (!html) {
     return '';
   }
-  const cdataEnd = createCdataEndFinder(html);
+  const comments = createCommentEndTracker(html);
   let result = '';
   let index = 0;
   while (index < html.length) {
@@ -667,7 +667,7 @@ export function transformHtmlBlock(html: string, filename: string, embedder?: Im
       return result + html.slice(open);
     }
     if (markup.kind === 'comment') {
-      index = markup.type === 'cdata' ? cdataEnd(open, markup.end) : markup.end;
+      index = comments.endOf(open, markup);
       result += html.slice(open, index);
     } else if (!markup.closing && isRawTextElement(markup.name)) {
       const closingTag = findClosingTag(html, markup.name, markup.end);
@@ -677,6 +677,7 @@ export function transformHtmlBlock(html: string, filename: string, embedder?: Im
       result += html.slice(open, closingTag.end);
       index = closingTag.end;
     } else {
+      comments.enterTag(open, markup);
       result += transformTag(html, open, markup, filename, embedder);
       index = markup.end;
     }
@@ -684,8 +685,31 @@ export function transformHtmlBlock(html: string, filename: string, embedder?: Im
   return result + html.slice(index);
 }
 
-// HTML ends a CDATA section at the first ">", SVG at "]]>". Skipping to the latter keeps
-// example markup in an SVG section as written.
+// Tells where a comment ends. HTML ends a CDATA section at the first ">", but SVG and MathML
+// at "]]>": skipping to there keeps example markup in such a section as written.
+function createCommentEndTracker(html: string): {
+  enterTag: (start: number, tag: TagMarkup) => void;
+  endOf: (start: number, comment: CommentMarkup) => number;
+} {
+  const cdataEnd = createCdataEndFinder(html);
+  let foreignDepth = 0;
+  return {
+    enterTag(start, tag) {
+      if (tag.name !== 'svg' && tag.name !== 'math') {
+        return;
+      }
+      if (tag.closing) {
+        foreignDepth = Math.max(0, foreignDepth - 1);
+      } else if (!html.slice(start, tag.end).endsWith('/>')) {
+        foreignDepth++;
+      }
+    },
+    endOf(start, comment) {
+      return comment.type === 'cdata' && foreignDepth > 0 ? cdataEnd(start, comment.end) : comment.end;
+    },
+  };
+}
+
 function createCdataEndFinder(html: string): (start: number, htmlEnd: number) => number {
   let missing = false;
   return function (start, htmlEnd) {
@@ -704,6 +728,7 @@ function isRawTextElement(tagName: string): boolean {
 }
 
 type TagMarkup = Extract<Markup, { kind: 'tag' }>;
+type CommentMarkup = Extract<Markup, { kind: 'comment' }>;
 
 const VOID_ELEMENTS = new Set([
   'area', 'base', 'br', 'col', 'embed', 'hr',

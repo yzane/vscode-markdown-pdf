@@ -108,6 +108,15 @@ describe('transformHtmlBlock with an embedder', function () {
     assert.deepEqual(calls, ['attribute a.png']);
   });
 
+  it('embeds an image after a CDATA start in ordinary HTML', function () {
+    const { embedder, calls } = createStub(DATA_URI);
+    assert.equal(
+      utils.transformHtmlBlock('<div><![CDATA[1 > <img src="a.png"> ]]></div>', DOCUMENT, embedder),
+      '<div><![CDATA[1 > <img src="' + DATA_URI + '"> ]]></div>',
+    );
+    assert.deepEqual(calls, ['attribute a.png']);
+  });
+
   it('escapes what the embedder returns', function () {
     const { embedder } = createStub('a"<b');
     assert.equal(utils.transformHtmlBlock("<img src = 'a.png'>", DOCUMENT, embedder), '<img src = "a&quot;&lt;b">');
