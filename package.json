@@ -204,6 +204,11 @@
           "default": false,
           "description": "If set to true, embed the contents of local files in markdown-pdf.styles as inline <style> tags instead of <link> references. Useful when opening HTML output on a different OS (e.g. WSL to Windows)."
         },
+        "markdown-pdf.embedImages": {
+          "type": "boolean",
+          "default": false,
+          "description": "If set to true, embed local images in the exported HTML file instead of linking to them, so that they are still shown when the file is moved or sent to someone. HTML output only. Images on the web stay links. Do not enable this for documents you do not trust: any image file on your computer that the document refers to is copied into the HTML file."
+        },
         "markdown-pdf.includeDefaultStyles": {
           "type": "boolean",
           "default": true,

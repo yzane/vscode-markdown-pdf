@@ -8,6 +8,7 @@ import * as utils from './utils';
 import * as chromiumResolver from './chromium-resolver';
 import * as logger from './logger';
 import * as diagnostics from './diagnostics';
+import { createImageEmbedder } from './embed-images';
 import { installSanitizeRules } from './markdown-it-sanitize';
 import hljs from 'highlight.js';
 import markdownIt from 'markdown-it';
@@ -166,6 +167,7 @@ async function markdownPdf(option_type: string, isOnSave = false): Promise<void>
     if (types && Array.isArray(types) && types.length > 0) {
       const sanitizeMode = (vscode.workspace.getConfiguration('markdown-pdf')['sanitize'] || 'gfm') as utils.SanitizeMode;
       let sanitizeReport: utils.SanitizeReport = { removedElements: [], strippedAttributes: [] };
+      let embedWarnings: readonly string[] = [];
       const env = collectEnvironment();
       const homeDir = os.homedir();
       for (let i = 0; i < types.length; i++) {
@@ -192,6 +194,8 @@ async function markdownPdf(option_type: string, isOnSave = false): Promise<void>
           }
           // Report is identical across export types (same source + mode); keep the latest.
           sanitizeReport = converted.report;
+          // Only the html export produces these, so collect them across export types.
+          embedWarnings = [...embedWarnings, ...converted.embedWarnings];
           const html = makeHtml(converted.html, uri, ctx, homeDir);
           if (html === undefined) {
             // makeHtml already logged the failure and showed an error toast. Skip this type.
@@ -205,6 +209,7 @@ async function markdownPdf(option_type: string, isOnSave = false): Promise<void>
       }
       // One notification per invocation, after all export types are processed.
       notifySanitize(sanitizeReport, sanitizeMode, isOnSave);
+      notifyEmbedWarnings(embedWarnings, isOnSave);
     } else {
       reportError({ operation: 'Unsupported output format. Supported: html, pdf, png, jpeg.', where: 'markdownPdf()', context: 'type guard #3 (empty types)' });
       return;
@@ -268,7 +273,7 @@ function convertMarkdownToHtml(
   text: string,
   ctx: diagnostics.ConvertContext,
   homeDir: string
-): { html: string; report: utils.SanitizeReport } | undefined {
+): { html: string; report: utils.SanitizeReport; embedWarnings: readonly string[] } | undefined {
   const matterParts = utils.parseFrontMatter(text);
   let statusbarmessage: vscode.Disposable | undefined;
 
@@ -285,23 +290,29 @@ function convertMarkdownToHtml(
         escapeHtml: markdownIt().utils.escapeHtml,
       }) as markdownIt.Options);
 
+      // Settings are not type-checked, so a string such as "false" must not enable embedding.
+      const embedImages = type === 'html' && vscode.workspace.getConfiguration('markdown-pdf')['embedImages'] === true;
+      const imageEmbedder = embedImages ? createImageEmbedder(filename) : undefined;
+
       // convert the img src of the markdown
       const defaultRender = md.renderer.rules.image;
       md.renderer.rules.image = function (tokens, idx, options, env, self) {
         const token = tokens[idx];
         const href = token.attrs![token.attrIndex('src')][1];
-        const transformedHref = utils.transformImageHref(href, type, filename);
+        const transformedHref = utils.transformImageHref(href, type, filename, imageEmbedder);
         token.attrs![token.attrIndex('src')][1] = transformedHref;
         return defaultRender!(tokens, idx, options, env, self);
       };
 
       const sanitizeMode = (vscode.workspace.getConfiguration('markdown-pdf')['sanitize'] || 'gfm') as utils.SanitizeMode;
       const sanitizeReport: utils.SanitizeReport = { removedElements: [], strippedAttributes: [] };
+      const transformHtml = function (h: string) { return utils.transformHtmlBlock(h, filename, imageEmbedder); };
       installSanitizeRules(
         md,
         sanitizeMode,
         sanitizeReport,
-        type !== 'html' ? function (h: string) { return utils.transformHtmlBlock(h, filename); } : undefined,
+        type !== 'html' || imageEmbedder ? transformHtml : undefined,
+        imageEmbedder ? transformHtml : undefined,
       );
 
       // checkbox
@@ -417,7 +428,7 @@ function convertMarkdownToHtml(
         vscode.window.showWarningMessage(match[1]);
       }
 
-      return { html: html, report: sanitizeReport };
+      return { html: html, report: sanitizeReport, embedWarnings: imageEmbedder?.getWarnings() ?? [] };
 
     } catch (error) {
       if (statusbarmessage) {
@@ -941,6 +952,23 @@ function notifySanitize(report: utils.SanitizeReport, mode: utils.SanitizeMode, 
   // Toast only on explicit/manual export to avoid spamming on convertOnSave.
   if (!isOnSave) {
     vscode.window.showWarningMessage(utils.buildSanitizeSummary(report), SHOW_DETAILS_ACTION).then(function (selection) {
+      if (selection === SHOW_DETAILS_ACTION) {
+        logger.showLog();
+      }
+    });
+  }
+}
+
+/** Reports local images that stay links in the HTML output, so that the file is not shared without them unnoticed. */
+function notifyEmbedWarnings(warnings: readonly string[], isOnSave: boolean): void {
+  if (warnings.length === 0) {
+    return;
+  }
+  warnings.forEach(function (warning) { logger.logWarn(warning); });
+  // Toast only on explicit/manual export to avoid spamming on convertOnSave.
+  if (!isOnSave) {
+    const message = 'Some images could not be embedded in the HTML file and stay links (' + warnings.length + ').';
+    vscode.window.showWarningMessage(message, SHOW_DETAILS_ACTION).then(function (selection) {
       if (selection === SHOW_DETAILS_ACTION) {
         logger.showLog();
       }

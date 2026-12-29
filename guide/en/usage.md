@@ -110,6 +110,35 @@ For example, to output to the "output" directory in the same directory as the Ma
 "markdown-pdf.outputDirectoryRelativePathFile": true,
 ```
 
+<a id="embed-images"></a>
+
+## Share an HTML file with its images
+
+By default, the exported HTML links to the images in your document. The images are lost when you send the HTML to someone, move it, or export it to another folder with [markdown-pdf.outputDirectory](options.md#markdown-pdfoutputdirectory).
+
+Set [markdown-pdf.embedImages](options.md#markdown-pdfembedimages) to `true` to embed the images on your computer in the HTML file. If you also use your own stylesheets, turn on [markdown-pdf.stylesInline](styling.md#styles-inline) as well:
+
+```json
+{
+  "markdown-pdf.embedImages": true,
+  "markdown-pdf.stylesInline": true
+}
+```
+
+Images written as `![](image.png)` and as `<img src="image.png">` are embedded, including images outside the folder of the document. The supported file types are PNG, JPEG, GIF, SVG, WebP, BMP, AVIF and ICO.
+
+The following are not embedded:
+
+- **Images on the web**, PlantUML diagrams and the Mermaid library: they are loaded from the internet when the HTML is opened.
+- **Images in `srcset`**, for example in a `<picture>` element: the browser may choose one of them instead of the embedded image, and show a broken image.
+- **Images that your CSS refers to** with `url(...)`.
+- **Files over 10 MB**, and images that would bring the total over 100 MB.
+- **Images on another computer** (paths such as `\\server\share\image.png`), unless the document is on the same network share.
+
+An image also stays a link when the file is not found or cannot be read. When images on your computer were not embedded, a notification appears, and the reasons are written to the "Markdown PDF" output channel. With [automatic conversion](#usage-auto-convert), they are only written to the output channel.
+
+**Do not turn this on for documents you do not trust.** Any image file on your computer that the document refers to is copied into the HTML file, and anyone you send the file to can see it.
+
 <a id="usage-tips"></a>
 
 ## Usage tips

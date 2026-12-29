@@ -360,3 +360,87 @@ suite('Styles Inline Tests', () => {
     }
   });
 });
+
+suite('Embed Images Tests', () => {
+  // Generated and removed by the test. The base name must not match a fixture.
+  const MD_NAME = '_embed-images.md';
+  const PNG_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  const DATA_URI = 'data:image/png;base64,' + PNG_BASE64;
+  const mdPath = path.resolve(FIXTURES_DIR, MD_NAME);
+  const htmlPath = path.resolve(FIXTURES_DIR, '_embed-images.html');
+  const pdfPath = path.resolve(FIXTURES_DIR, '_embed-images.pdf');
+  const imagePaths = [path.resolve(FIXTURES_DIR, '_embed a&b.png'), path.resolve(FIXTURES_DIR, '..', '_embed-outside.png')];
+  const generatedPaths = [mdPath, htmlPath, pdfPath, ...imagePaths];
+
+  const SOURCE = [
+    '![markdown](_embed%20a&b.png)',
+    '',
+    '<img alt="block" src="_embed a&amp;b.png">',
+    '',
+    'text <img alt="inline" src="_embed a&amp;b.png"> text',
+    '',
+    '![outside](../_embed-outside.png)',
+    '',
+    '![missing](_embed-missing.png)',
+    '',
+    '![web](https://example.com/a.png)',
+    '',
+  ].join('\n');
+
+  function getImageSrc(html: string, alt: string): string | undefined {
+    const tag = (html.match(/<img[^>]*>/g) ?? []).find((img) => img.includes('alt="' + alt + '"'));
+    return tag && /src="([^"]*)"/.exec(tag)?.[1];
+  }
+
+  async function withEmbedImages(value: unknown, run: () => Promise<void>): Promise<void> {
+    const config = vscode.workspace.getConfiguration('markdown-pdf');
+    const originalValue = config.inspect('embedImages')?.globalValue;
+    generatedPaths.forEach((file) => fs.rmSync(file, { force: true }));
+    try {
+      fs.writeFileSync(mdPath, SOURCE, 'utf-8');
+      imagePaths.forEach((file) => fs.writeFileSync(file, Buffer.from(PNG_BASE64, 'base64')));
+      await config.update('embedImages', value, vscode.ConfigurationTarget.Global);
+      await run();
+    } finally {
+      generatedPaths.forEach(safeDelete);
+      await config.update('embedImages', originalValue, vscode.ConfigurationTarget.Global);
+    }
+  }
+
+  async function exportHtml(): Promise<string> {
+    await executeMarkdownPdfCommand(MD_NAME, 'extension.markdown-pdf.html');
+    await waitForFile(htmlPath);
+    return readFileUntilContains(htmlPath, '</html>');
+  }
+
+  test('should embed local images and keep the other references', async function () {
+    this.timeout(60000);
+    await withEmbedImages(true, async () => {
+      const html = await exportHtml();
+      for (const alt of ['markdown', 'block', 'inline', 'outside']) {
+        assert.strictEqual(getImageSrc(html, alt), DATA_URI, alt + ' image should be embedded');
+      }
+      assert.strictEqual(getImageSrc(html, 'missing'), '_embed-missing.png');
+      assert.strictEqual(getImageSrc(html, 'web'), 'https://example.com/a.png');
+    });
+  });
+
+  test('should not embed images when the value is not the boolean true', async function () {
+    this.timeout(60000);
+    await withEmbedImages('true', async () => {
+      const html = await exportHtml();
+      assert.ok(!html.includes(DATA_URI));
+      assert.strictEqual(getImageSrc(html, 'outside'), '../_embed-outside.png');
+      assert.strictEqual(getImageSrc(html, 'inline'), '_embed a&amp;b.png');
+    });
+  });
+
+  test('should still export PDF when embedImages is on', async function () {
+    this.timeout(60000);
+    await withEmbedImages(true, async () => {
+      await executeMarkdownPdfCommand(MD_NAME, 'extension.markdown-pdf.pdf');
+      await waitForFile(pdfPath);
+      assert.ok(fs.statSync(pdfPath).size > 0);
+    });
+  });
+});
