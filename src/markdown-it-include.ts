@@ -10,7 +10,12 @@ interface MarkdownItIncludeOptions {
   throwError?: boolean;
 }
 
-const INCLUDE_RE = /:\[.+?\]\(\s*(.+?\..+?)\s*\)/;
+// A target that starts with a URL scheme (`https:`, `mailto:`, ...) is an
+// ordinary link written right after a colon, not an include. A single letter
+// before the colon is a Windows drive, and a space after it means a file name
+// (`notes: draft.md`). The label stops at the first `](`, so a skipped link
+// cannot match on to the target of a later link.
+const INCLUDE_RE = /:\[(?:(?!\]\().)+\]\((?!\s*<?[a-z][a-z0-9+.-]+:\S)\s*(.+?\..+?)\s*\)/i;
 
 interface CodeRegion {
   start: number;

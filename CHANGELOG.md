@@ -12,6 +12,7 @@
 
 * Fix: stylesheets set by URL in `markdown-pdf.styles` were not applied when the URL contained `@` (e.g. a versioned CDN URL such as `water.css@2`)
 * Fix: HTML export failed when an image path contained percent-encoding that is not valid UTF-8 (e.g. `![](img%FF.png)`)
+* Fix: a link to a URL written right after a colon (e.g. `See:[docs](https://example.com/)`) was taken as an include directive and replaced with an `INCLUDE ERROR` message [#181](https://github.com/yzane/vscode-markdown-pdf/issues/181) [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351)
 
 ## 2.2.0 (2026/07/28)
 

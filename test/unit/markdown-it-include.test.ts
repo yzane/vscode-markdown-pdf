@@ -47,6 +47,59 @@ describe('markdownItInclude', () => {
     assert.match(out, /INCLUDE ERROR: File .* not found\./);
   });
 
+  for (const url of [
+    'https://www.usb.org/compliance',
+    'http://example.com/a.md',
+    'ftp://example.com/a.md',
+    'HTTPS://example.com/a.md',
+    'mailto:someone@example.com',
+  ]) {
+    it(`leaves a link to ${url} right after a colon unchanged`, () => {
+      const src = `## 1.1. USB-IF:[Compliance](${url})`;
+      assert.equal(expand(src, tmpDir), src);
+    });
+  }
+
+  it('leaves a URL link unchanged when spaces surround the URL', () => {
+    const src = 'See:[docs](  https://example.com/a.md  )';
+    assert.equal(expand(src, tmpDir), src);
+  });
+
+  it('leaves a link whose URL is in angle brackets unchanged', () => {
+    const src = 'See:[docs](<https://example.com/a.md>)';
+    assert.equal(expand(src, tmpDir), src);
+  });
+
+  it('does not take the target of a later link when a URL link follows a colon', () => {
+    const src = 'See:[docs](https://example.com/a.md) and [part](part.md).';
+    assert.equal(expand(src, tmpDir), src);
+  });
+
+  it('still expands an include that follows a URL link on the same line', () => {
+    // The first URL has no dot, so a match must not run on to the include.
+    const src = 'See:[docs](https://localhost/a) :[alt](part.md)';
+    assert.equal(expand(src, tmpDir), 'See:[docs](https://localhost/a) Included content.');
+  });
+
+  it('leaves URL links inside an included file unchanged', () => {
+    const link = 'See:[docs](https://example.com/a.md)';
+    fs.writeFileSync(path.join(tmpDir, 'with-link.md'), `${link}\n`);
+    assert.equal(expand(':[alt](with-link.md)', tmpDir), link);
+  });
+
+  // These files do not exist, so the error shows that the path was taken as an
+  // include. The names cannot be created on every platform.
+  for (const target of ['C:\\missing.md', 'notes: draft.md']) {
+    it(`treats ${target} as a file path, not a URL`, () => {
+      assert.match(expand(`:[alt](${target})`, tmpDir), /INCLUDE ERROR: File .* not found\./);
+    });
+  }
+
+  it('expands an include given as an absolute path', () => {
+    const src = `:[alt](${path.join(tmpDir, 'part.md')})`;
+    assert.equal(expand(src, tmpDir), 'Included content.');
+  });
+
   it('does not expand include syntax inside inline code', () => {
     const src = 'Text `:[alt](part.md)` more text.';
     assert.equal(expand(src, tmpDir), src);

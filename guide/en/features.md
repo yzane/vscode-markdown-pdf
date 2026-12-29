@@ -100,6 +100,8 @@ See also: [markdown-pdf.styles](options.md#markdown-pdfstyles).
 
 Embed the content of another Markdown file inline using `:[alternate-text](relative-path-to-file.md)`. If a referenced fragment cannot be read (missing file, permission error, etc.), the extension reports the error at the include site and continues exporting the rest of the document.
 
+A link to a URL right after a colon, such as `See:[docs](https://example.com/)`, is not an include and stays an ordinary link. To write an ordinary link to a local file right after a colon, put a space after the colon.
+
 Given the following directory layout (where `README.md` is the document being exported):
 
 ```

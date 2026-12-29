@@ -80,7 +80,7 @@ dependabot(A-2。(a) は依存名を差し替え、(b) は共通):
 
 > 実装は spec/plan(`feature/pr-wave1-b-specs` の docs/superpowers/、B-1/B-3/B-7/B-8 分)に従う。クローズ返信は実装が次リリースに入る段階で投稿。
 
-- [ ] [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351)(B-2: include URL 除外)— 実装 → 返信+クローズ
+- [ ] [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351)(B-2: include URL 除外)— 実装済み(2026-12-30、`bugfix/include-url-links`)→ 返信+クローズ(返信案は B-2)
 - [ ] [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267)(B-3: ブラウザ言語。#418 と1機能に統合実装)— 実装 → 返信+クローズ
 - [ ] [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418)(B-3: 実装は #267 と共通。返信+クローズは個別)
 - [ ] [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286)(B-4: Chromium 追加引数)— 実装 → 返信+クローズ
@@ -331,6 +331,25 @@ The base branch is still `master`, so this PR stays open for now. GitHub should 
 - **状況:** バグは**現行も再現**(v2.2.0 でも `INCLUDE_RE` は不変)。[markdown-it-include.ts](../src/markdown-it-include.ts) の `INCLUDE_RE = /:\[.+?\]\(\s*(.+?\..+?)\s*\)/` に **URL 除外の否定先読みが無い**。`:[x](https://host/a.md)` の URL がローカルファイルパスとして解決され、`fs.existsSync` の不在判定により**本文へ `# INCLUDE ERROR: ...` が挿入され警告が表示される**(現行は `throwError: false` で動くため ENOENT 例外にはならず変換は継続する — 2026-08-08 修正: 旧記載の「`fs.readFileSync` され ENOENT 系で失敗」は v2.0.0 以降の挙動としては誤り)。issue #181 と同根。`markdown-pdf.markdown-it-include.enable`(既定 `true`)が有効な場合に発現。
 - **補足:** 書き直しで `findCodeRegions` によりコード領域内の URL は保護済み。残るのは**地の文の include ディレクティブ**が URL を掴むケース。
 - **実装面:** 正規表現に否定先読みを追加(大文字スキームも考慮): 例 `/:\[.+?\]\(\s*(?!(?:https?|ftp):)(.+?\..+?)\s*\)/i`。`test/` の include スペックには、`https`/`http`/`ftp` の URL 記述が**変更されず(INCLUDE ERROR が挿入されず)素の Markdown としてそのままレンダリングされること**+ローカル `./local.md` が従来どおり展開されることを検証するケースを追加(例外が起きないことの検証ではない — 現行でも例外は起きない)。
+- **2026-12-30 実装:** `bugfix/include-url-links` で `INCLUDE_RE` を修正した。上の例および PR の正規表現とは次の 3 点が異なる。
+  - 対象を http / https / ftp に限らず、URL スキーム全般(`mailto:` など)にした。スキームの形の判定は `src/embed-images.ts` と同じで、コロンの前が 1 文字のもの(`C:\part.md` など)は Windows のドライブとして従来どおり include する。`<https://...>` のように山括弧で囲んだ URL も対象。コロンの後に空白があるもの(`notes: draft.md`)はファイル名とみなす。
+  - 否定先読みを `\s*` の前に置いた。後ろに置くと、`( https://...)` のように空白がある場合に `\s*` が後戻りして URL に一致する。
+  - ラベルを最初の `](` で止めた。止めないと、`:[a](https://host/) and [b](part.md)` で URL を飛ばしたあと後ろのリンクまで一致が伸び、間の文章ごと `part.md` の内容に置き換わる。
+- **互換性:** Linux / macOS で `notes:2024.md` のように URL スキームの形(英字で始まる 2 文字以上の英数字・`+`・`.`・`-`)+コロンで始まり、コロンの直後に空白がない名前のファイルは include されなくなる(Markdown としても URL になる書き方)。`./notes:2024.md` と書けば include できる。
+- **対象外:** コロンの直後にローカルファイルへの通常のリンクを書いた場合(`参照:[図](fig.png)`)は include と区別できないため、これまでどおり include として扱う。回避方法(コロンの後に空白)はガイドの Include の項に書いた。
+- **issue [#181](https://github.com/yzane/vscode-markdown-pdf/issues/181):** コメントで報告された URL の誤検出(`USB-IF:[Compliance](https://www.usb.org/compliance)`)はこの修正で解消する。最初の報告(`Ljava\lang\String;`)は元の文書が示されておらず確認できない。URL ではないため include の誤検出は残りうるが、変換全体が失敗する症状は 2.0.0 で解消している。リリース後にクローズしてよい。
+
+返信案(投稿とクローズはユーザーが行う。`develop` へのプッシュ後に投稿する):
+
+````markdown
+Thank you for this PR and the clear explanation, and sorry for the late reply.
+
+You were right about the cause, and I adopted your approach: a link to a URL right after a colon is no longer treated as an include. The extension has since been rewritten in TypeScript, so I could not merge this PR as it is and made the fix in the current code instead. It also covers other URL schemes, such as `mailto:`.
+
+The fix will be included in the next release, so I am closing this PR.
+````
+
+和訳(確認用): 「PR と分かりやすい説明をありがとうございます。返信が遅くなり申し訳ありません。原因はご指摘のとおりで、ご提案の方法を採用しました。コロンの直後に書いた URL へのリンクは、include として扱われなくなります。その後、拡張機能を TypeScript で書き直したため、この PR をそのままマージすることはできず、現在のコードで修正しました。`mailto:` など、ほかの URL スキームも対象にしています。修正は次のリリースに含まれるので、この PR はクローズします。」
 
 ### B-3.(中) [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) + [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) — ブラウザのロケール/言語(**1機能に統合**)
 
