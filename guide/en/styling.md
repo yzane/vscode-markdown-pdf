@@ -55,6 +55,30 @@ Other ways to specify a stylesheet:
 }
 ```
 
+<a id="styles-inline"></a>
+
+## Embed your stylesheets in the output
+
+By default, the exported HTML links to the files in [markdown-pdf.styles](options.md#markdown-pdfstyles) by their absolute path on your computer. The styles are lost when the HTML is opened where that path does not exist, for example on another computer, or in a Windows browser after exporting in WSL.
+
+Set [markdown-pdf.stylesInline](options.md#markdown-pdfstylesinline) to `true` to embed the contents of these files in the output:
+
+```json
+{
+  "markdown-pdf.styles": ["css/pdf.css"],
+  "markdown-pdf.stylesInline": true
+}
+```
+
+The following are not embedded:
+
+- **Stylesheets given as a URL**: they stay links.
+- **Stylesheets in VS Code's `markdown.styles` setting**: they stay links. To embed one, add it to `markdown-pdf.styles`.
+- **Files that your CSS refers to**, such as fonts and images in `url(...)`, and stylesheets in `@import`: relative paths no longer work, because they are resolved from the exported HTML file instead of the CSS file. This also applies to PDF, PNG and JPEG output, where they are resolved from the Markdown file's folder. Use an `https://` URL, or a `data:` URI for fonts and images.
+- **Images in the Markdown document**: to share the HTML, send the image files with it.
+
+A stylesheet also stays a link when the file cannot be read, is not saved as UTF-8, or contains the text `</style`. In these cases, a warning is written to the "Markdown PDF" output channel.
+
 <a id="emoji-size"></a><a id="how-can-i-change-emoji-size-"></a>
 
 ## Change the emoji size

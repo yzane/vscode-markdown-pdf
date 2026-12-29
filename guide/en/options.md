@@ -13,6 +13,7 @@
 ||[markdown-pdf.outputDirectoryRelativePathFile](#markdown-pdfoutputdirectoryrelativepathfile)| | |
 |[Styles options](#styles-options)|[markdown-pdf.styles](#markdown-pdfstyles)| | |
 ||[markdown-pdf.stylesRelativePathFile](#markdown-pdfstylesrelativepathfile)| | |
+||[markdown-pdf.stylesInline](#markdown-pdfstylesinline)| | |
 ||[markdown-pdf.includeDefaultStyles](#markdown-pdfincludedefaultstyles)| | |
 |[Syntax highlight options](#syntax-highlight-options)|[markdown-pdf.highlight](#markdown-pdfhighlight)| | |
 ||[markdown-pdf.highlightStyle](#markdown-pdfhighlightstyle)| | |
@@ -136,6 +137,11 @@
   - If `markdown-pdf.stylesRelativePathFile` option is set to `true`, the relative path set with [markdown-pdf.styles](#markdown-pdfstyles) is interpreted as relative from the file
   - With the default `false`, a relative path is interpreted as relative from the workspace folder that contains the Markdown file, and from the Markdown file only when the file is not in an open folder. See [Paths in markdown-pdf.styles](styling.md#styles-path)
   - It can be used to avoid relative paths from folders and workspaces
+  - boolean. Default: false
+
+#### `markdown-pdf.stylesInline`
+  - If set to `true`, the contents of the local stylesheets in [markdown-pdf.styles](#markdown-pdfstyles) are embedded in the output instead of being linked
+  - Use it when you share or move an exported HTML file without its stylesheets. For what is not embedded, see [Embed your stylesheets in the output](styling.md#styles-inline)
   - boolean. Default: false
 
 #### `markdown-pdf.includeDefaultStyles`

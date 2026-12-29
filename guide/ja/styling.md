@@ -55,6 +55,30 @@ my-project/
 }
 ```
 
+<a id="styles-inline"></a>
+
+## スタイルシートを出力に埋め込む
+
+既定では、出力した HTML は [markdown-pdf.styles](options.md#markdown-pdfstyles) のファイルに、お使いの PC 上の絶対パスでリンクします。そのパスが存在しない環境で HTML を開くと、スタイルが適用されません。別の PC で開く場合や、WSL で出力した HTML を Windows のブラウザで開く場合が該当します。
+
+[markdown-pdf.stylesInline](options.md#markdown-pdfstylesinline) を `true` にすると、これらのファイルの内容が出力に埋め込まれます。
+
+```json
+{
+  "markdown-pdf.styles": ["css/pdf.css"],
+  "markdown-pdf.stylesInline": true
+}
+```
+
+次のものは埋め込まれません。
+
+- **URL で指定したスタイルシート**: リンクのままです。
+- **VS Code の `markdown.styles` 設定のスタイルシート**: リンクのままです。埋め込むには `markdown-pdf.styles` に追加してください。
+- **CSS から参照しているファイル**（`url(...)` のフォントや画像、`@import` のスタイルシート）: 相対パスの基準が CSS ファイルではなく出力した HTML ファイルになるため、参照できなくなります。PDF、PNG、JPEG の出力でも同じで、基準は Markdown ファイルのあるフォルダになります。`https://` の URL を使うか、フォントと画像は `data:` URI で書いてください。
+- **Markdown 本文の画像**: HTML を共有するときは、画像ファイルも一緒に渡してください。
+
+ファイルを読み込めない場合、UTF-8 で保存されていない場合、`</style` という文字列を含む場合も、リンクのままになります。このときは「Markdown PDF」出力チャンネルに警告が記録されます。
+
 <a id="emoji-size"></a><a id="how-can-i-change-emoji-size-"></a>
 
 ## 絵文字のサイズを変える

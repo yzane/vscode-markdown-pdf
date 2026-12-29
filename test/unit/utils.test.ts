@@ -861,6 +861,154 @@ describe('utils', function () {
       assert.ok(result.indexOf('file:///resolved/style.css') === -1, 'Expected no link tag for string markdownStyles');
     });
 
+    it('should use link tags for markdownPdfStyles when stylesInline is false', function () {
+      const result = utils.buildStyleTags({
+        includeDefaultStyles: false,
+        highlight: false,
+        highlightStyle: '',
+        markdownStyles: [],
+        markdownPdfStyles: ['custom.css'],
+        stylesInline: false,
+        baseDir: baseDir,
+        resolveHrefFn: function (href: string) { return 'file:///resolved/' + href; },
+      });
+      assert.ok(result.indexOf('<link rel="stylesheet"') !== -1, 'Expected <link> tag');
+      assert.ok(result.indexOf('file:///resolved/custom.css') !== -1, 'Expected resolved href');
+    });
+
+    describe('with stylesInline', function () {
+      const fs = require('fs');
+      const os = require('os');
+      let workspaceDir: string;
+      let markdownFile: string;
+      let warnings: string[];
+
+      before(function () {
+        workspaceDir = fs.mkdtempSync(path.join(os.tmpdir(), 'styles-inline-'));
+        fs.mkdirSync(path.join(workspaceDir, 'docs'));
+        markdownFile = path.join(workspaceDir, 'docs', 'manual.md');
+        fs.writeFileSync(path.join(workspaceDir, 'a.css'), 'h1 { color: red; }');
+        fs.writeFileSync(path.join(workspaceDir, 'docs', 'a.css'), 'h1 { color: blue; }');
+        fs.writeFileSync(path.join(workspaceDir, 'bom.css'), '\uFEFFh1 { color: red; }');
+        fs.writeFileSync(path.join(workspaceDir, 'empty.css'), '');
+        fs.writeFileSync(path.join(workspaceDir, 'utf16.css'), Buffer.from('\uFEFFh1 { color: red; }', 'utf16le'));
+        // "\x96\xBE\x92\xA9" is a Japanese font name (Mincho) in Shift_JIS.
+        fs.writeFileSync(path.join(workspaceDir, 'shift-jis.css'), Buffer.from('@charset "Shift_JIS"; h1 { font-family: "\x96\xBE\x92\xA9"; }', 'latin1'));
+        fs.writeFileSync(path.join(workspaceDir, 'escape.css'), 'h1 { color: red; }</STYLE ><script>alert(1)</script>');
+      });
+
+      after(function () {
+        fs.rmSync(workspaceDir, { recursive: true, force: true });
+      });
+
+      // Resolves hrefs with the real resolveHref(), as extension.ts does.
+      function build(href: string | string[], stylesInline: unknown, stylesRelativePathFile = false): string {
+        warnings = [];
+        logger.setLogSink({ info() {}, warn: (message: string) => { warnings.push(message); }, error() {}, show() {} });
+        try {
+          return utils.buildStyleTags({
+            includeDefaultStyles: false,
+            highlight: false,
+            highlightStyle: '',
+            markdownStyles: [],
+            markdownPdfStyles: Array.isArray(href) ? href : [href],
+            stylesInline: stylesInline as boolean,
+            baseDir: baseDir,
+            resolveHrefFn: function (h: string) {
+              return utils.resolveHref(h, markdownFile, stylesRelativePathFile, workspaceDir) || '';
+            },
+          });
+        } finally {
+          logger.setLogSink(undefined);
+        }
+      }
+
+      it('should embed a file given as an absolute path', function () {
+        assert.strictEqual(build(path.join(workspaceDir, 'a.css'), true), '\n<style>\nh1 { color: red; }\n</style>\n');
+      });
+
+      // Later stylesheets override earlier ones, so the order matters.
+      it('should keep the order of embedded and linked stylesheets', function () {
+        const url = 'https://example.com/b.css';
+        assert.strictEqual(
+          build(['a.css', url, 'docs/a.css'], true),
+          '\n<style>\nh1 { color: red; }\n</style>\n' +
+          '<link rel="stylesheet" href="' + url + '" type="text/css">' +
+          '\n<style>\nh1 { color: blue; }\n</style>\n'
+        );
+      });
+
+      it('should resolve a relative path from the workspace folder', function () {
+        assert.strictEqual(build('a.css', true), '\n<style>\nh1 { color: red; }\n</style>\n');
+      });
+
+      it('should resolve a relative path from the Markdown file when stylesRelativePathFile is true', function () {
+        assert.strictEqual(build('a.css', true, true), '\n<style>\nh1 { color: blue; }\n</style>\n');
+      });
+
+      it('should expand a path that starts with ~', function () {
+        const saved = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
+        process.env.HOME = workspaceDir;
+        process.env.USERPROFILE = workspaceDir;
+        try {
+          assert.strictEqual(build('~/a.css', true), '\n<style>\nh1 { color: red; }\n</style>\n');
+        } finally {
+          for (const [key, value] of Object.entries(saved)) {
+            if (value === undefined) {
+              delete process.env[key];
+            } else {
+              process.env[key] = value;
+            }
+          }
+        }
+      });
+
+      for (const href of ['https://example.com/a.css', 'http://example.com/a.css', 'data:text/css,h1%7Bcolor:red%7D']) {
+        it('should keep a link tag for ' + href, function () {
+          assert.strictEqual(build(href, true), '<link rel="stylesheet" href="' + href + '" type="text/css">');
+          assert.deepStrictEqual(warnings, []);
+        });
+      }
+
+      it('should remove a byte order mark so that the first rule applies', function () {
+        assert.strictEqual(build('bom.css', true), '\n<style>\nh1 { color: red; }\n</style>\n');
+      });
+
+      it('should fall back to a link tag and warn when the CSS contains a closing style tag', function () {
+        const result = build('escape.css', true);
+        assert.ok(result.startsWith('<link rel="stylesheet" href="file://'), result);
+        assert.ok(!result.includes('<script>'), result);
+        assert.strictEqual(warnings.length, 1);
+        assert.match(warnings[0], /escape\.css/);
+      });
+
+      // The browser may still resolve the link, for example when the path is percent-encoded.
+      it('should keep a link tag and warn when the file cannot be read', function () {
+        assert.ok(build('my%20style.css', true).startsWith('<link rel="stylesheet" href="file://'));
+        assert.strictEqual(warnings.length, 1);
+        assert.match(warnings[0], /^File not found:/);
+      });
+
+      for (const name of ['utf16.css', 'shift-jis.css']) {
+        it('should keep a link tag and warn when the file is not UTF-8: ' + name, function () {
+          assert.ok(build(name, true).startsWith('<link rel="stylesheet" href="file://'));
+          assert.strictEqual(warnings.length, 1);
+          assert.match(warnings[0], /not valid UTF-8/);
+        });
+      }
+
+      it('should write nothing for an empty file', function () {
+        assert.strictEqual(build('empty.css', true), '');
+        assert.deepStrictEqual(warnings, []);
+      });
+
+      for (const value of [false, 'false', 'true', 1, null, undefined]) {
+        it('should use a link tag when stylesInline is ' + JSON.stringify(value), function () {
+          assert.ok(build('a.css', value).startsWith('<link rel="stylesheet" href="file://'));
+        });
+      }
+    });
+
     it('should skip markdownPdfStyles when value is a string instead of array', function () {
       const result = utils.buildStyleTags({
         includeDefaultStyles: false,

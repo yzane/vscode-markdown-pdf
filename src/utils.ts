@@ -298,6 +298,7 @@ interface BuildStyleTagsOptions {
   highlightStyle: string;
   markdownStyles: string[] | string;
   markdownPdfStyles: string[] | string;
+  stylesInline?: boolean;
   baseDir: string;
   onMissingHighlightStyle?: (requestedStyle: string, resolvedStyle: string) => void;
   resolveHrefFn: (href: string) => string;
@@ -314,6 +315,36 @@ export function escapeHtmlAttribute(value: string): string {
     .replace(/'/g, '&#39;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
+}
+
+/**
+ * Embeds a stylesheet given as a resolved href from resolveHref() in a <style> tag.
+ * Returns '' when the file is empty, and null when the stylesheet has to stay a
+ * <link>: it is not a readable local UTF-8 file, or its content would close the
+ * <style> tag early and inject the rest into the document as HTML.
+ */
+function inlineLocalStylesheet(href: string): string | null {
+  if (!href.startsWith('file://')) {
+    return null;
+  }
+  const content = readFile(href, null);
+  if (typeof content === 'string') {
+    return null; // readFile() has already logged why the file could not be read.
+  }
+  let css: string;
+  try {
+    // TextDecoder also drops a byte order mark, which would become part of the
+    // first selector inside a <style> tag and disable that rule.
+    css = new TextDecoder('utf-8', { fatal: true }).decode(content);
+  } catch {
+    logWarn(`Stylesheet not inlined because it is not valid UTF-8, using a link instead: ${href}`);
+    return null;
+  }
+  if (/<\/style/i.test(css)) {
+    logWarn(`Stylesheet not inlined because it contains "</style", using a link instead: ${href}`);
+    return null;
+  }
+  return css ? '\n<style>\n' + css + '\n</style>\n' : '';
 }
 
 /** Builds the concatenated <style> and <link> tags for default, highlight, and user styles. */
@@ -357,7 +388,9 @@ export function buildStyleTags(options: BuildStyleTagsOptions): string {
   if (options.markdownPdfStyles && Array.isArray(options.markdownPdfStyles) && options.markdownPdfStyles.length > 0) {
     for (let i = 0; i < options.markdownPdfStyles.length; i++) {
       const markdownPdfHref = options.resolveHrefFn(options.markdownPdfStyles[i]);
-      style += '<link rel="stylesheet" href="' + escapeHtmlAttribute(markdownPdfHref) + '" type="text/css">';
+      // Settings are not type-checked, so a string such as "false" must not enable inlining.
+      const inlined = options.stylesInline === true ? inlineLocalStylesheet(markdownPdfHref) : null;
+      style += inlined ?? '<link rel="stylesheet" href="' + escapeHtmlAttribute(markdownPdfHref) + '" type="text/css">';
     }
   }
 

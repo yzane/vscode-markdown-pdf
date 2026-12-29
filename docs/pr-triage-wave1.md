@@ -61,13 +61,17 @@ dependabot(A-2。(a) は依存名を差し替え、(b) は共通):
 
 ### フェーズ2: #427 の採用フロー(B-1)
 
-- [ ] [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) — 投稿者に develop へのリターゲット/リベースを依頼(投稿)
-- [ ] [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) — レビュー → develop マージ(**マージ前にユーザー承認必須**)。反応がなければ手動取り込み → 返信してクローズ
+- [x] ~~[#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) — 投稿者に develop へのリターゲット/リベースを依頼(投稿)~~ 実施しない(2026-12-29 方針変更。下記参照)
+- [ ] [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) — レビュー → develop マージ(**マージ前にユーザー承認必須**) → 返信。手動取り込みで進める
+
+**2026-12-29 方針変更:** 投稿者への依頼は行わず、投稿者のコミットを残したまま手元で取り込む方法に決定(`feature/styles-inline-import`)。手元の `develop` が公開側より先行しており、投稿者からは競合が見えないため。必須修正 3 点に加え、BOM 付き CSS・UTF-8 以外の CSS・読み込めない CSS の扱いも修正した。`develop` へのマージはユーザー承認待ち。
 
 ### フェーズ3: #427 マージ後の条件付きクローズ(A-3 残り 2件)
 
+**2026-12-29 訂正:** [#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) は「#427 の後にクローズ」を保留とする。理由は A-3 の #371 の項を参照。
+
 - [ ] [#319](https://github.com/yzane/vscode-markdown-pdf/pull/319) — #427 の develop マージ後に返信してクローズ
-- [ ] [#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) — #427 の develop マージ後に返信してクローズ
+- [ ] [#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) — **保留**。HTML 出力の相対リンク化の結論が出てから返信・クローズを判断
 
 ### フェーズ4: B 群実装 → 実装完了後に返信+クローズ(7PR+#358)
 
@@ -234,9 +238,11 @@ Thanks for this — embedding user CSS as `<style>` instead of `<link>` is a fea
 
 和訳(確認用): 「ありがとうございます。ユーザー CSS を `<link>` ではなく `<style>` で埋め込む機能は採用したい機能です。現行(v2.0 以降)コードベースを対象にしテスト付きの TypeScript 実装である #427(`markdown-pdf.stylesInline`)経由で採用します。本 PR は #427 による置き換えとしてクローズします。アイデアの提案に感謝します。」
 
-#### [#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) — `stylesRelativePathFile` 改善(機構が現行設計と非整合 / 目的は [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) で達成)
+#### [#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) — `stylesRelativePathFile` 改善(そのままでは使えない / 目的は [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) では一部のみ達成。2026-12-29 訂正)
 
 > 検証: [#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) は href を相対のまま残す案だが、現行 [utils.ts](../src/utils.ts) の `resolveHref` は **PDF/PNG 出力のため意図的に `file://` 絶対パスへ解決**している(Puppeteer がローカル絶対パスを要求)。[#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) の機構を入れると画像/PDF 描画が壊れる。元 issue #372 が問題にしている「`markdown-pdf.styles` の外部 CSS ファイル依存」は、href を未解決にするのではなく **CSS をインライン化する [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) で対処**する。ただし #427 が扱うのは `markdown-pdf.styles` のみで、`markdown.styles`(VS Code 側)・CSS 内の相対 `url(...)`(フォント/背景画像)・文書内画像は対象外(B-1 判断事項/B-7 参照)のため、**「完全に自己完結した HTML」の達成ではない**(2026-08-08 修正: 旧記載の「ポータブルな HTML 出力を正しく達成」は過大)。
+
+> **2026-12-29 訂正:** 上記の「相対のまま残すと画像/PDF 描画が壊れる」は、Markdown ファイル基準の相対パスでは成り立たない。PDF/PNG/JPEG 用の一時 HTML は Markdown と同じフォルダに作られる(`generateTmpHtmlFilename`)ため、相対リンクのままでも解決できる(同じ配置の HTML を Chrome で開いて確認)。#371 の変更がそのままでは使えない本当の理由は、`outputDirectory` で HTML を別フォルダに出力するとリンクが切れること。また、#371 / [#372](https://github.com/yzane/vscode-markdown-pdf/issues/372) / [#213](https://github.com/yzane/vscode-markdown-pdf/issues/213) が求めているのは相対リンクであり、`stylesInline` は完全な代わりにはならない。HTML 出力の相対リンク化を別の変更として検討し、下の返信案はその結論が出るまで投稿しない。
 
 **投稿タイミング:** クローズ返信の投稿は **#427 の develop マージ後**に行う(返信文は `stylesInline` を既存機能として説明しているため、マージ前に投稿すると未実装機能の案内になる)。
 
@@ -379,7 +385,7 @@ Thanks for the doc contribution. The premise no longer holds in v2.x: the extens
 | [#308](https://github.com/yzane/vscode-markdown-pdf/pull/308) | flat/mocha バンプ | dependabot:同上 |
 | [#294](https://github.com/yzane/vscode-markdown-pdf/pull/294) | PlantUML 既定マーカー変更 | ```plantuml フェンスで上位互換解決(2.1.0) |
 | [#319](https://github.com/yzane/vscode-markdown-pdf/pull/319) | CSS を `<style>` 埋め込み | [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) で採用=置き換え(クローズは #427 マージ後) |
-| [#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) | stylesRelativePathFile 改善 | 機構非整合・目的は [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) で達成(クローズは #427 マージ後) |
+| [#371](https://github.com/yzane/vscode-markdown-pdf/pull/371) | stylesRelativePathFile 改善 | 保留(2026-12-29 訂正)。目的は [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) では一部のみ達成。相対リンク化を別途検討 |
 | [#365](https://github.com/yzane/vscode-markdown-pdf/pull/365) | Mermaid 修正(puppeteer バンプ) | Chromium 80 固定は resolver で解消。#342 再現ケースは v2.1.0 ベース開発ビルドで再現せず(2026-07-13)→ #342/#204 はソフトクローズへ |
 | [#399](https://github.com/yzane/vscode-markdown-pdf/pull/399) | Export PDF≠HTML 修正(#384) | cheerio 撤去で書き直し時に解消(2026-07-13 実出力の目視で確認済み) |
 | [#413](https://github.com/yzane/vscode-markdown-pdf/pull/413) | ARM Mac の Rosetta 注記 | 前提(puppeteer 2.1.1 x86)が陳腐化 |

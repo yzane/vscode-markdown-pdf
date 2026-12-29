@@ -30,3 +30,4 @@ usage.md#auto-guess-encoding
 styling.md#emoji-size
 features.md#custom-heading-id
 chromium.md#remote-environments
+styling.md#styles-inline

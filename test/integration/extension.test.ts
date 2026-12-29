@@ -319,3 +319,44 @@ suite('Styles URL Tests', () => {
     }
   });
 });
+
+suite('Styles Inline Tests', () => {
+  test('should embed a local stylesheet and keep a URL as a link', async function () {
+    this.timeout(60000);
+
+    const cssPath = path.resolve(FIXTURES_DIR, '_styles-inline.css');
+    const generatedHtmlPath = path.resolve(FIXTURES_DIR, 'checkbox.html');
+    const url = 'https://example.com/style.css';
+    const config = vscode.workspace.getConfiguration('markdown-pdf');
+    const originalValues = ['styles', 'stylesInline'].map((key) => ({ key, value: config.inspect(key)?.globalValue }));
+
+    // A leftover from an earlier run would be read as this run's output.
+    fs.rmSync(generatedHtmlPath, { force: true });
+
+    try {
+      fs.writeFileSync(cssPath, 'h1 { color: rgb(1, 2, 3); }', 'utf-8');
+      // No folder is open, so the relative path is resolved from the Markdown file.
+      await config.update('styles', ['_styles-inline.css', url], vscode.ConfigurationTarget.Global);
+      await config.update('stylesInline', true, vscode.ConfigurationTarget.Global);
+
+      await executeMarkdownPdfCommand('checkbox.md', 'extension.markdown-pdf.html');
+      await waitForFile(generatedHtmlPath);
+      const html = await readFileUntilContains(generatedHtmlPath, '</html>');
+
+      assert.ok(html.includes('<style>\nh1 { color: rgb(1, 2, 3); }\n</style>'), 'local stylesheet should be embedded');
+      assert.deepStrictEqual(extractStylesheetHrefs(html), [url]);
+    } finally {
+      safeDelete(generatedHtmlPath);
+      safeDelete(cssPath);
+
+      // Try every restore even if one fails, then report the failures.
+      const results = await Promise.allSettled(
+        originalValues.map(({ key, value }) => config.update(key, value, vscode.ConfigurationTarget.Global))
+      );
+      const failures = results.filter((result) => result.status === 'rejected');
+      if (failures.length > 0) {
+        throw new Error('Failed to restore the styles settings: ' + failures.map((failure) => String(failure.reason)).join('; '));
+      }
+    }
+  });
+});
