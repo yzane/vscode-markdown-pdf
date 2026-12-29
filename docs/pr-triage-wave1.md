@@ -81,7 +81,7 @@ dependabot(A-2。(a) は依存名を差し替え、(b) は共通):
 > 実装は spec/plan(`feature/pr-wave1-b-specs` の docs/superpowers/、B-1/B-3/B-7/B-8 分)に従う。クローズ返信は実装が次リリースに入る段階で投稿。
 
 - [ ] [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351)(B-2: include URL 除外)— 実装 → 返信+クローズ
-- [ ] [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267)(B-3: 日付の形式 `%%LOCAL-DATE%%` で対応。#418 と共通)— 設計済み(2026-12-30、`feature/local-date`)→ 実装 → 返信+クローズ
+- [ ] [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267)(B-3: ヘッダー・フッターの日時の形式 `%%LOCAL-DATE%%` などで対応。#418 と共通)— 設計済み(2026-12-30、`feature/local-date`)→ 実装 → 返信+クローズ
 - [ ] [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418)(B-3: 実装は #267 と共通。返信+クローズは個別)
 - [ ] [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286)(B-4: Chromium 追加引数)— 実装 → 返信+クローズ
 - [ ] [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250)(B-5: footnote)— 実装 → 返信+クローズ
@@ -332,7 +332,7 @@ The base branch is still `master`, so this PR stays open for now. GitHub should 
 - **補足:** 書き直しで `findCodeRegions` によりコード領域内の URL は保護済み。残るのは**地の文の include ディレクティブ**が URL を掴むケース。
 - **実装面:** 正規表現に否定先読みを追加(大文字スキームも考慮): 例 `/:\[.+?\]\(\s*(?!(?:https?|ftp):)(.+?\..+?)\s*\)/i`。`test/` の include スペックには、`https`/`http`/`ftp` の URL 記述が**変更されず(INCLUDE ERROR が挿入されず)素の Markdown としてそのままレンダリングされること**+ローカル `./local.md` が従来どおり展開されることを検証するケースを追加(例外が起きないことの検証ではない — 現行でも例外は起きない)。
 
-### B-3.(中) [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) + [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) — ブラウザのロケール/言語 → **ヘッダー・フッターの日付の形式で対応**
+### B-3.(中) [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) + [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) — ブラウザのロケール/言語 → **ヘッダー・フッターの日時の形式で対応**
 
 - **2026-12-30 方針変更:** `markdown-pdf.preferredLanguage` は実装しない。もとの要望(issue [#210](https://github.com/yzane/vscode-markdown-pdf/issues/210))は PDF のヘッダー・フッターの日付の形式だけであり、ブラウザの言語を変えるとフォントや数値の書式にも影響するため。代わりに、現地の日付を好きな形式で出せる `%%LOCAL-DATE%%` / `%%LOCAL-DATE:DD/MM/YYYY%%` を追加する。既存の `%%ISO-...%%` に合わせて `%%LOCAL-TIME%%` と `%%LOCAL-DATETIME%%` も追加する。`%%ISO-...%%` と既定のヘッダーは変えない。設計は [20261230-02-local-date-design.md](superpowers/specs/20261230-02-local-date-design.md)。旧設計([20260713-02](superpowers/specs/20260713-02-browser-language-design.md))は不採用。以下の「状況」と「実装面」は方針変更前の記録。
 - **状況:** **言語設定は現状なし**。launch は `args:['--lang=' + vscode.env.language, …]` を**ハードコード**([extension.ts](../src/extension.ts) launchOptions)し、`env` も未設定。[#267](https://github.com/yzane/vscode-markdown-pdf/pull/267)(env `LANG` を渡す手法、`--lang` だけだと効かない issue #210)と [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418)(言語設定追加)は**同一機能**。両 PR とも旧 JS 対象 + 細かなバグ(#267 は `process.env` 破壊的変更、#418 は `+` と `||` の優先順位バグ)があり、TS で再実装。
@@ -432,7 +432,7 @@ I decided not to add an export to Markdown with embedded images, so I am closing
 |---|---|---|
 | [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) | `stylesInline` で CSS をインライン化 | 機能欠落。TS+テスト付・GitHub 上 mergeable。develop へのリターゲット依頼→マージで採用(B-1) |
 | [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351) | include 対象から URL 除外 | バグ現行も再現。正規表現1行+テスト(B-2) |
-| [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) | ブラウザ言語を env で渡す(#210) | 日付の形式 `%%LOCAL-DATE%%` で対応(B-3) |
+| [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) | ブラウザ言語を env で渡す(#210) | 日時の形式 `%%LOCAL-DATE%%` などで対応(B-3) |
 | [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) | 言語設定の追加 | 同上(言語の設定は追加しない) |
 | [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286) | Chromium 追加引数の設定 | 設定なし。`chromium.args` 追加(B-4) |
 | [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250) | Footnote 対応 | プラグイン未登録。markdown-it-footnote 追加(B-5) |
