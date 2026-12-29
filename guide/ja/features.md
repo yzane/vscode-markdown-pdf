@@ -100,6 +100,8 @@ See also: [markdown-pdf.styles](options.md#markdown-pdfstyles)
 
 `:[alternate-text](relative-path-to-file.md)` で別の Markdown ファイルの内容をインラインで埋め込みます。参照先のフラグメントを読み込めない場合（ファイルが存在しない、権限エラーなど）は、Include 記述位置にエラーを表示したうえで残りのドキュメントのエクスポートは継続されます。
 
+`参照:[ドキュメント](https://example.com/)` のようにコロンの直後に書いた URL へのリンクは、Include とは見なされず、通常のリンクのままになります。コロンの直後にローカルファイルへの通常のリンクを書く場合は、コロンの後に空白を入れてください。
+
 以下のディレクトリ構成（`README.md` がエクスポート対象のドキュメント）を例にします:
 
 ```
