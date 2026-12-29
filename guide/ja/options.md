@@ -4,7 +4,7 @@
 
 ### List
 
-|Category|Option name|[Configuration scope](https://code.visualstudio.com/api/references/contribution-points#Configuration-property-schema)|[フロントマター](usage.md#front-matter-keys)|
+|Category|Option name|[Configuration scope](https://code.visualstudio.com/api/references/contribution-points#Configuration-property-schema)|[Front matter](usage.md#front-matter-keys)|
 |:---|:---|:---|:---|
 |[Save options](#save-options)|[markdown-pdf.type](#markdown-pdftype)| | |
 ||[markdown-pdf.convertOnSave](#markdown-pdfconvertonsave)| | |

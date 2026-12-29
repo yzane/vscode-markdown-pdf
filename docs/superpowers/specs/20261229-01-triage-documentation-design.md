@@ -17,7 +17,7 @@ Wave 1・Wave 2 の棚卸しで挙がったドキュメントの不足のうち�
 | 3 | README、`CHANGELOG.md` | 2.2.0 の記載の訂正: `"gfm-allow-style"` では `<style>` は除去されない |
 | 4 | `options.md` | `%%ISO-DATETIME%%` / `%%ISO-DATE%%` / `%%ISO-TIME%%` は UTC で出力すること |
 | 5 | `features.md` | `plantuml` フェンスでガント図・マインドマップを書く方法 |
-| R2 | `usage.md`、`options.md` | 対応キーを数で書かず、オプション一覧に「フロントマター」の列を設ける。対応する設定が増えたら ✓ を足す |
+| R2 | `usage.md`、`options.md` | 対応キーを数で書かず、オプション一覧に「Front matter」の列を設ける。対応する設定が増えたら ✓ を足す |
 | R3 | `options.md`、`styling.md` | `styles` のパスの詳細は `styling.md` にまとめ、`options.md` は要点とリンクだけにする |
 | R5 | `headers-footers.md` | 画像を Base64 に変換するコマンドと、サンプル4つの出力画像。クラスのサンプルは左端に張り付いていたため `margin-left: 1cm` を追加 |
 | R9・R10 | 日本語版 | 「地の文」を「文章の中で」に、「版」を「バージョン」に直す |
