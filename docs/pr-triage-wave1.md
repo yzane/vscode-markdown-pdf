@@ -432,8 +432,8 @@ I decided not to add an export to Markdown with embedded images, so I am closing
 |---|---|---|
 | [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) | `stylesInline` で CSS をインライン化 | 機能欠落。TS+テスト付・GitHub 上 mergeable。develop へのリターゲット依頼→マージで採用(B-1) |
 | [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351) | include 対象から URL 除外 | バグ現行も再現。正規表現1行+テスト(B-2) |
-| [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) | ブラウザ言語を env で渡す(#210) | 言語設定なし。#418 と統合実装(B-3) |
-| [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) | 言語設定の追加 | 同上(#267 と1機能に統合) |
+| [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) | ブラウザ言語を env で渡す(#210) | 日付の形式 `%%LOCAL-DATE%%` で対応(B-3) |
+| [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) | 言語設定の追加 | 同上(言語の設定は追加しない) |
 | [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286) | Chromium 追加引数の設定 | 設定なし。`chromium.args` 追加(B-4) |
 | [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250) | Footnote 対応 | プラグイン未登録。markdown-it-footnote 追加(B-5) |
 | [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) | front-matter からヘッダ/フッタ | インフラ既存・最安。matterParts を渡す(B-6) |
