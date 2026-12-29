@@ -137,6 +137,21 @@ describe('scanMarkup: names and attributes', function () {
     });
   }
 
+  // [input, wsStart and start of each attribute]
+  const whitespace: [string, [number, number][]][] = [
+    ['<p \t\n a>', [[2, 6]]],
+    ['<p a="1"  b>', [[2, 3], [8, 10]]],
+    ['<p a  b>', [[2, 3], [4, 6]]],
+    ['<p/ a/  b>', [[3, 4], [6, 8]]],
+  ];
+
+  for (const [input, expected] of whitespace) {
+    it(`reports where the whitespace starts in ${JSON.stringify(input)}`, function () {
+      const actual = scanTag(input).attributes.map((attribute) => [attribute.wsStart, attribute.start]);
+      assert.deepEqual(actual, expected);
+    });
+  }
+
   it('marks a closing tag', function () {
     const tag = scanTag('</DIV x>');
     assert.equal(tag.name, 'div');

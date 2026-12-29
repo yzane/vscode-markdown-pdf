@@ -16,6 +16,7 @@ export interface ScannedAttribute {
   end: number;          // after the closing quote
 }
 
+// When closed is false, a tag's attributes may be incomplete.
 export type Markup =
   | { kind: 'text' }
   | { kind: 'comment'; type: 'comment' | 'cdata' | 'bogus'; end: number; closed: boolean }
@@ -163,11 +164,10 @@ function scanValue(html: string, from: number): AttributeValue | null {
   return { value: html.slice(from, i), quote: null, valueStart: from, valueEnd: i, end: i };
 }
 
-// Compares in place so that a search does not allocate a substring per candidate.
+// name must be lowercase. Compares in place so that a search does not allocate a substring per candidate.
 function matchesName(html: string, at: number, name: string): boolean {
   for (let i = 0; i < name.length; i++) {
-    const char = html[at + i];
-    if (char !== name[i] && char !== name[i].toUpperCase()) {
+    if (asciiLower(html[at + i] ?? '') !== name[i]) {
       return false;
     }
   }
