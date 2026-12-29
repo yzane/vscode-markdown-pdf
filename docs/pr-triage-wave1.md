@@ -86,7 +86,7 @@ dependabot(A-2。(a) は依存名を差し替え、(b) は共通):
 - [ ] [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286)(B-4: Chromium 追加引数)— 実装 → 返信+クローズ
 - [ ] [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250)(B-5: footnote)— 実装 → 返信+クローズ
 - [ ] [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376)(B-6: front-matter ヘッダ/フッタ)— 実装 → 返信+クローズ
-- [ ] [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358)(B-7: embedImages・スコープ変更採用)— 実装済み(2026-12-29、`feature/embed-images`)→ **読み替えを明示**して返信+クローズ(返信案は B-7)
+- [ ] [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358)(B-7: embedImages・スコープ変更採用)— 実装済み(2026-12-29、`feature/embed-images`)→ Markdown の書き出しは採用しないことだけを伝えて返信+クローズ(返信案は B-7。HTML / PDF には触れない)
 - [ ] [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409)(B-8: フォーマット別ハイライト)— 実装 → 返信+クローズ
 
 ### 対応不要(C. バックログ・保留 2件)
@@ -366,11 +366,9 @@ The base branch is still `master`, so this PR stays open for now. GitHub should 
 Thank you for this PR, and sorry for the late reply.
 
 I decided not to add an export to Markdown with embedded images, so I am closing this PR. The extension converts Markdown to other formats, and I would like to keep it to that.
-
-To share a document with its images as one file, you can export it to PDF, which already contains the images. If you prefer HTML, the next release will also have a `markdown-pdf.embedImages` option that embeds local images in the exported HTML file.
 ````
 
-和訳(確認用): 「PR をありがとうございます。返信が遅くなり申し訳ありません。画像を埋め込んだ Markdown の書き出しは追加しないことにしたので、この PR はクローズします。この拡張機能は Markdown を他の形式に変換するものなので、その範囲にとどめたいと考えています。画像を含む文書を1ファイルで共有するには、PDF に書き出す方法があります。PDF には今でも画像が含まれます。HTML のほうがよければ、次のリリースで、書き出した HTML ファイルにローカル画像を埋め込む `markdown-pdf.embedImages` オプションも使えるようになります。」
+和訳(確認用): 「PR をありがとうございます。返信が遅くなり申し訳ありません。画像を埋め込んだ Markdown の書き出しは追加しないことにしたので、この PR はクローズします。この拡張機能は Markdown を他の形式に変換するものなので、その範囲にとどめたいと考えています。」
 
 ### B-8.(中・要改修) [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) — 出力フォーマット別のコードハイライトスタイル
 
