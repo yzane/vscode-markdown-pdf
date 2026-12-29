@@ -8,10 +8,14 @@ import yaml from 'js-yaml';
 import type { HLJSApi } from 'highlight.js';
 import plantumlEncoder from 'plantuml-encoder';
 import type { ImageEmbedder } from './embed-images';
+import type { SanitizeMode, SanitizeReport } from './html-sanitizer';
 import { findClosingTag, scanMarkup } from './html-scanner';
 import type { Markup } from './html-scanner';
 import { githubSlugify } from './markdown-it-named-headers';
 import { logWarn, formatError } from './logger';
+
+export { getDisallowedTags, sanitizeRawHtml } from './html-sanitizer';
+export type { SanitizeMode, SanitizeOptions, SanitizeReport } from './html-sanitizer';
 
 /** Returns `a` when `a` is a defined boolean (including false); otherwise returns `b`. */
 export function setBooleanValue(a: boolean | undefined | null, b: boolean | undefined): boolean | undefined {
@@ -679,32 +683,6 @@ export function transformHtmlBlock(html: string, filename: string, embedder?: Im
   return result + html.slice(index);
 }
 
-function findHtmlTagEnd(html: string, startIndex: number): number {
-  let quote: string | null = null;
-  for (let i = startIndex; i < html.length; i++) {
-    const char = html[i];
-    if (quote) {
-      if (char === quote) {
-        quote = null;
-      }
-      continue;
-    }
-    if (char === '"' || char === "'") {
-      quote = char;
-      continue;
-    }
-    if (char === '>') {
-      return i;
-    }
-  }
-  return -1;
-}
-
-function getTagName(tag: string): string | null {
-  const match = /^<\/?\s*([a-z0-9-]+)/i.exec(tag);
-  return match ? match[1].toLowerCase() : null;
-}
-
 function isRawTextElement(tagName: string): boolean {
   return tagName === 'script' || tagName === 'style' || tagName === 'textarea';
 }
@@ -833,223 +811,6 @@ export function generateTmpHtmlFilename(filename: string): string {
 export function buildPlantumlImgTag(source: string, server: string): string {
   const encoded = plantumlEncoder.encode(source);
   return '<img src="' + server + '/svg/' + encoded + '" alt="uml diagram">';
-}
-
-// Sanitize mode for raw HTML in Markdown. 'gfm' removes dangerous tags per
-// GitHub Flavored Markdown; 'gfm-allow-style' keeps <style>; 'none' disables.
-export type SanitizeMode = 'gfm' | 'gfm-allow-style' | 'none';
-
-export interface SanitizeReport {
-  // Tag names of block-level elements removed with their content (one entry per occurrence).
-  removedElements: string[];
-  // Identifiers of attributes stripped (e.g. 'onclick', 'href(javascript:)'), one per occurrence.
-  strippedAttributes: string[];
-}
-
-export interface SanitizeOptions {
-  // true = block context: remove style/script/iframe with their content.
-  // false/omitted = inline context: escape them like the other disallowed tags.
-  removeWithContent?: boolean;
-}
-
-// Disallowed tags removed with their content (block context only). They render as
-// noise or are unsafe in a PDF: <style>/<script> dump text; <iframe> cannot function.
-const REMOVE_WITH_CONTENT = new Set(['style', 'script', 'iframe']);
-
-function stripDangerousAttributes(tag: string): { tag: string; stripped: string[] } {
-  const stripped: string[] = [];
-  // Skip closing tags and bail out cheaply on malformed input.
-  if (tag.length < 2 || tag[1] === '/') {
-    return { tag, stripped };
-  }
-
-  let nameEnd = 1;
-  while (nameEnd < tag.length && /[a-z0-9-]/i.test(tag[nameEnd])) {
-    nameEnd++;
-  }
-
-  let result = tag.slice(0, nameEnd);
-  let i = nameEnd;
-  while (i < tag.length) {
-    const wsStart = i;
-    while (i < tag.length && /\s/.test(tag[i])) {
-      i++;
-    }
-    const ws = tag.slice(wsStart, i);
-
-    if (i >= tag.length) {
-      result += ws;
-      break;
-    }
-
-    if (tag[i] === '/' || tag[i] === '>') {
-      result += ws;
-      result += tag[i];
-      i++;
-      continue;
-    }
-
-    const attrStart = i;
-    while (i < tag.length && !/[\s=/>]/.test(tag[i])) {
-      i++;
-    }
-    const attrName = tag.slice(attrStart, i);
-
-    let afterName = i;
-    while (afterName < tag.length && /\s/.test(tag[afterName])) {
-      afterName++;
-    }
-
-    let attrEnd = afterName;
-    let attrValue: string | null = null;
-    if (afterName < tag.length && tag[afterName] === '=') {
-      let valueStart = afterName + 1;
-      while (valueStart < tag.length && /\s/.test(tag[valueStart])) {
-        valueStart++;
-      }
-      if (valueStart < tag.length && (tag[valueStart] === '"' || tag[valueStart] === "'")) {
-        const quote = tag[valueStart];
-        const close = tag.indexOf(quote, valueStart + 1);
-        if (close === -1) {
-          attrValue = tag.slice(valueStart + 1);
-          attrEnd = tag.length;
-        } else {
-          attrValue = tag.slice(valueStart + 1, close);
-          attrEnd = close + 1;
-        }
-      } else {
-        let valueEnd = valueStart;
-        while (valueEnd < tag.length && !/[\s/>]/.test(tag[valueEnd])) {
-          valueEnd++;
-        }
-        attrValue = tag.slice(valueStart, valueEnd);
-        attrEnd = valueEnd;
-      }
-    }
-
-    const lowerName = attrName.toLowerCase();
-    const isEventHandler = /^on[a-z]{3}/i.test(lowerName);
-    const isJavascriptUrl =
-      (lowerName === 'href' || lowerName === 'src') &&
-      attrValue !== null &&
-      /^\s*javascript:/i.test(attrValue);
-
-    if (!isEventHandler && !isJavascriptUrl) {
-      result += ws;
-      result += attrName;
-      if (attrEnd > afterName) {
-        result += tag.slice(i, attrEnd);
-      }
-    } else {
-      // Record what was stripped for the sanitize report.
-      stripped.push(isEventHandler ? lowerName : lowerName + '(javascript:)');
-    }
-    i = attrEnd;
-  }
-  return { tag: result, stripped };
-}
-
-/**
- * Returns the set of lowercase tag names to strip for the given sanitize mode.
- * See GFM 6.11 Disallowed Raw HTML extension:
- * https://github.github.com/gfm/#disallowed-raw-html-extension-
- */
-export function getDisallowedTags(mode: SanitizeMode): Set<string> {
-  if (mode === 'none') {
-    return new Set();
-  }
-  const tags = new Set(['title', 'textarea', 'style', 'xmp', 'iframe', 'noembed', 'noframes', 'script', 'plaintext']);
-  if (mode === 'gfm-allow-style') {
-    tags.delete('style');
-  }
-  return tags;
-}
-
-/**
- * Sanitizes raw HTML per GFM's disallowed raw HTML extension, returning the
- * sanitized string and a report of what was neutralized.
- * - With `options.removeWithContent` (block context): <style>/<script>/<iframe>
- *   are removed together with their content; other disallowed tags are escaped.
- * - Without it (inline context, default): all disallowed tags have their leading
- *   '<' escaped to '&lt;' (content preserved as text).
- * - on* event handlers and href/src="javascript:..." attributes are stripped from
- *   non-disallowed tags. HTML comments are preserved verbatim.
- * Returns the input unchanged with an empty report when mode is 'none' or input is empty.
- */
-export function sanitizeRawHtml(
-  html: string,
-  mode: SanitizeMode,
-  options?: SanitizeOptions,
-): { html: string; report: SanitizeReport } {
-  const report: SanitizeReport = { removedElements: [], strippedAttributes: [] };
-  if (mode === 'none' || !html) {
-    return { html, report };
-  }
-  const removeWithContent = options?.removeWithContent === true;
-  const disallowed = getDisallowedTags(mode);
-  let result = '';
-  let index = 0;
-  while (index < html.length) {
-    // Preserve HTML comments verbatim.
-    if (html.startsWith('<!--', index)) {
-      const commentEnd = html.indexOf('-->', index + 4);
-      if (commentEnd === -1) {
-        result += html.slice(index);
-        break;
-      }
-      result += html.slice(index, commentEnd + 3);
-      index = commentEnd + 3;
-      continue;
-    }
-
-    if (html[index] !== '<') {
-      result += html[index];
-      index++;
-      continue;
-    }
-
-    const tagEnd = findHtmlTagEnd(html, index + 1);
-    if (tagEnd === -1) {
-      result += html.slice(index);
-      break;
-    }
-
-    const tag = html.slice(index, tagEnd + 1);
-    const tagName = getTagName(tag);
-
-    if (tagName && disallowed.has(tagName)) {
-      if (removeWithContent && REMOVE_WITH_CONTENT.has(tagName)) {
-        if (tag[1] === '/') {
-          // Stray closing tag of a remove-set element: drop silently.
-          index = tagEnd + 1;
-          continue;
-        }
-        // Opening tag: remove through the matching closing tag (inclusive).
-        // tagName comes from REMOVE_WITH_CONTENT (style/script/iframe) — no regex
-        // metacharacters, so interpolating it directly is safe.
-        const closeRe = new RegExp('</' + tagName + '\\s*>', 'i');
-        const match = closeRe.exec(html.slice(tagEnd + 1));
-        if (match) {
-          index = tagEnd + 1 + match.index + match[0].length;
-        } else {
-          // No closing tag in this token: drop just the opening tag (graceful degrade).
-          index = tagEnd + 1;
-        }
-        report.removedElements.push(tagName);
-        continue;
-      }
-      // Escape set, or remove-set in inline context: GFM escape of leading '<'.
-      result += '&lt;' + tag.slice(1);
-      index = tagEnd + 1;
-      continue;
-    }
-
-    const stripResult = stripDangerousAttributes(tag);
-    result += stripResult.tag;
-    report.strippedAttributes.push(...stripResult.stripped);
-    index = tagEnd + 1;
-  }
-  return { html: result, report };
 }
 
 // Counts occurrences of each string, preserving first-seen order.
