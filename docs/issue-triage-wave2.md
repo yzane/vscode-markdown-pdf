@@ -1794,14 +1794,14 @@ I'm closing this issue as this is a limitation of the supported Markdown syntax 
   ````markdown
   Thank you for the suggestion. I added this on `develop`, and it will be included in the next release.
 
-  When `markdown-pdf.embedImages` is set to `true`, local images written as `![](image.png)` or `<img src="image.png">` are embedded in the exported HTML file as base64. This covers both cases you describe: sending the HTML file to someone, and exporting it to another folder with `markdown-pdf.outputDirectory`.
+  When `markdown-pdf.embedImages` is set to `true`, local images written in Markdown syntax or with an `img` tag are embedded in the exported HTML file as base64. This covers both cases you describe: sending the HTML file to someone, and exporting it to another folder with `markdown-pdf.outputDirectory`.
 
   Images on the web stay links. If you also use your own stylesheets, the new `markdown-pdf.stylesInline` option embeds the local ones listed in `markdown-pdf.styles`.
 
   I will close this issue when the release is out.
   ````
 
-  和訳(確認用): 「ご提案ありがとうございます。`develop` に追加したので、次のリリースに含まれます。`markdown-pdf.embedImages` を `true` にすると、`![](image.png)` や `<img src="image.png">` と書いたローカル画像が、Base64 で HTML ファイルに埋め込まれます。HTML を人に送る場合と、`markdown-pdf.outputDirectory` で別のフォルダに出力する場合の、どちらにも対応します。Web 上の画像はリンクのままです。独自のスタイルシートを使っている場合は、新しい `markdown-pdf.stylesInline` で、`markdown-pdf.styles` に指定したローカルのスタイルシートも埋め込めます。リリースしたら、この issue をクローズします。」
+  和訳(確認用): 「ご提案ありがとうございます。`develop` に追加したので、次のリリースに含まれます。`markdown-pdf.embedImages` を `true` にすると、Markdown の画像記法か `img` タグで書いたローカル画像が、Base64 で HTML ファイルに埋め込まれます。HTML を人に送る場合と、`markdown-pdf.outputDirectory` で別のフォルダに出力する場合の、どちらにも対応します。Web 上の画像はリンクのままです。独自のスタイルシートを使っている場合は、新しい `markdown-pdf.stylesInline` で、`markdown-pdf.styles` に指定したローカルのスタイルシートも埋め込めます。リリースしたら、この issue をクローズします。」
 - **[#90](https://github.com/yzane/vscode-markdown-pdf/issues/90)** — `/` 始まりパスのワークスペースルート基準解決(VS Code プレビュー互換)。`resolveHref` に類似分岐が既にあり実装容易。
 
 - **[#169](https://github.com/yzane/vscode-markdown-pdf/issues/169)** — PDF 用画像パス変換で `image.png#icon` が `image.png%23icon` になり、フラグメントとして扱えないことを v2.2.0 の変換処理で確認(HTML 出力用変換では保持、PDF 生成自体は未検証)。実ファイル名中の `#` との互換性を考慮して修正方法を検討する。

@@ -367,10 +367,10 @@ Thank you for this PR, and sorry for the late reply.
 
 I decided not to add an export to Markdown with embedded images, so I am closing this PR. The extension converts Markdown to other formats, and I would like to keep it to that.
 
-The goal you describe, sharing a document as one file without losing its images, is covered in HTML output instead. I added a `markdown-pdf.embedImages` option on `develop`, and it will be included in the next release. When it is set to `true`, local images written as `![](image.png)` or `<img src="image.png">` are embedded in the exported HTML file.
+The goal you describe, sharing a document as one file without losing its images, is covered in HTML output instead. I added a `markdown-pdf.embedImages` option on `develop`, and it will be included in the next release. When it is set to `true`, local images written in Markdown syntax or with an `img` tag are embedded in the exported HTML file.
 ````
 
-和訳(確認用): 「PR をありがとうございます。返信が遅くなり申し訳ありません。画像を埋め込んだ Markdown の書き出しは追加しないことにしたので、この PR はクローズします。この拡張機能は Markdown を他の形式に変換するものなので、その範囲にとどめたいと考えています。画像を失わずに文書を1ファイルで共有するという目的には、HTML 出力で対応します。`develop` に `markdown-pdf.embedImages` を追加しており、次のリリースに含まれます。`true` にすると、`![](image.png)` や `<img src="image.png">` と書いたローカル画像が、出力した HTML ファイルに埋め込まれます。」
+和訳(確認用): 「PR をありがとうございます。返信が遅くなり申し訳ありません。画像を埋め込んだ Markdown の書き出しは追加しないことにしたので、この PR はクローズします。この拡張機能は Markdown を他の形式に変換するものなので、その範囲にとどめたいと考えています。画像を失わずに文書を1ファイルで共有するという目的には、HTML 出力で対応します。`develop` に `markdown-pdf.embedImages` を追加しており、次のリリースに含まれます。`true` にすると、Markdown の画像記法か `img` タグで書いたローカル画像が、出力した HTML ファイルに埋め込まれます。」
 
 ### B-8.(中・要改修) [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) — 出力フォーマット別のコードハイライトスタイル
 
