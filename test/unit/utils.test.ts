@@ -914,6 +914,10 @@ describe('utils', function () {
         fs.writeFileSync(path.join(workspaceDir, 'a.css'), 'h1 { color: red; }');
         fs.writeFileSync(path.join(workspaceDir, 'docs', 'a.css'), 'h1 { color: blue; }');
         fs.writeFileSync(path.join(workspaceDir, 'bom.css'), '\uFEFFh1 { color: red; }');
+        fs.writeFileSync(path.join(workspaceDir, 'empty.css'), '');
+        fs.writeFileSync(path.join(workspaceDir, 'utf16.css'), Buffer.from('\uFEFFh1 { color: red; }', 'utf16le'));
+        // "\x96\xBE\x92\xA9" is a Japanese font name (Mincho) in Shift_JIS.
+        fs.writeFileSync(path.join(workspaceDir, 'shift-jis.css'), Buffer.from('@charset "Shift_JIS"; h1 { font-family: "\x96\xBE\x92\xA9"; }', 'latin1'));
         fs.writeFileSync(path.join(workspaceDir, 'escape.css'), 'h1 { color: red; }</STYLE ><script>alert(1)</script>');
       });
 
@@ -987,10 +991,24 @@ describe('utils', function () {
         assert.match(warnings[0], /escape\.css/);
       });
 
-      it('should skip a missing file with a warning', function () {
-        assert.strictEqual(build('missing.css', true), '');
+      // The browser may still resolve the link, for example when the path is percent-encoded.
+      it('should keep a link tag and warn when the file cannot be read', function () {
+        assert.ok(build('my%20style.css', true).startsWith('<link rel="stylesheet" href="file://'));
         assert.strictEqual(warnings.length, 1);
         assert.match(warnings[0], /^File not found:/);
+      });
+
+      for (const name of ['utf16.css', 'shift-jis.css']) {
+        it('should keep a link tag and warn when the file is not UTF-8: ' + name, function () {
+          assert.ok(build(name, true).startsWith('<link rel="stylesheet" href="file://'));
+          assert.strictEqual(warnings.length, 1);
+          assert.match(warnings[0], /not valid UTF-8/);
+        });
+      }
+
+      it('should write nothing for an empty file', function () {
+        assert.strictEqual(build('empty.css', true), '');
+        assert.deepStrictEqual(warnings, []);
       });
 
       for (const value of ['false', 'true', 1, null, undefined]) {

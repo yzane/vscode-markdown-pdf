@@ -319,17 +319,27 @@ export function escapeHtmlAttribute(value: string): string {
 
 /**
  * Embeds a stylesheet given as a resolved href from resolveHref() in a <style> tag.
- * Returns '' when the file is missing or empty, and null when the stylesheet
- * has to stay a <link>: it is not a local file, or its content would close the
+ * Returns '' when the file is empty, and null when the stylesheet has to stay a
+ * <link>: it is not a readable local UTF-8 file, or its content would close the
  * <style> tag early and inject the rest into the document as HTML.
  */
 function inlineLocalStylesheet(href: string): string | null {
   if (!href.startsWith('file://')) {
     return null;
   }
-  // Browsers drop a byte order mark from a linked file, but inside a <style> tag
-  // it becomes part of the first selector and disables that rule.
-  const css = String(readFile(href)).replace(/^\uFEFF/, '');
+  const content = readFile(href, null);
+  if (typeof content === 'string') {
+    return null; // readFile() has already logged why the file could not be read.
+  }
+  let css: string;
+  try {
+    // TextDecoder also drops a byte order mark, which would become part of the
+    // first selector inside a <style> tag and disable that rule.
+    css = new TextDecoder('utf-8', { fatal: true }).decode(content);
+  } catch {
+    logWarn(`Stylesheet not inlined because it is not valid UTF-8, using a link instead: ${href}`);
+    return null;
+  }
   if (/<\/style/i.test(css)) {
     logWarn(`Stylesheet not inlined because it contains "</style", using a link instead: ${href}`);
     return null;
