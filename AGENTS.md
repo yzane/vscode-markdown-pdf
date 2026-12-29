@@ -50,6 +50,20 @@ Rules:
 - Never make any other change to an issue or PR on GitHub (edit, close, reopen, labels) without approval, asked for one issue or PR at a time.
 - When delegating to subagents, always pass the current branch name and require them to stay on it.
 
+# Review
+
+- Use the Superpowers skills from design through final verification, including their standard independent review after each task during implementation.
+- Run full reviews with two models, Fable 5.2 and Codex (GPT-6.2 Sol):
+  - Normal feature: once on the spec and plan together, before asking the user to approve them and before implementation; once on the whole diff against `develop`, before asking to merge.
+  - High-impact design (many design options, security, or a large effect on existing behavior): additionally once on the spec alone, before writing the plan.
+  - Small fix without a spec: only the review before asking to merge.
+  - Documentation-only change: none.
+- The model that did the implementation checks each finding against the actual code and fixes it. Report findings that are not adopted, with the reason.
+- Every code fix made after a full review is re-reviewed by Codex alone. Make all the fixes first, then re-review once, covering only the fix diff and the places it affects: is each finding resolved, and did anything new break? Documentation-only fixes are exempt.
+- If a re-review finds problems, fix them and re-review again without asking the user, up to four re-reviews. Stop earlier when only minor problems remain (unlikely in normal use, with no security risk, data loss, or broken output), and list them when asking to merge.
+- When the models disagree, the model that did the implementation decides by checking the actual code, and reports the decision with the reason.
+- Ask the user to decide only when a serious problem remains after the fourth re-review, or when a fix would change the approved spec.
+
 # Release Process
 
 The full step-by-step procedure for cutting a Marketplace release (release branch → master merge → tag → GitHub Release → `vsce publish`) lives in [`docs/release-process.md`](docs/release-process.md). Reference it whenever a `release/x.x.x` branch is being prepared.
