@@ -1,7 +1,6 @@
 headers-footers.md#hide-header-or-footer
 usage.md#front-matter-keys
 styling.md#styles-path
-styling.md#styles-inline
 styling.md#page-break
 headers-footers.md#header-footer-styles-and-images
 headers-footers.md#header-footer-recipes
@@ -31,3 +30,4 @@ usage.md#auto-guess-encoding
 styling.md#emoji-size
 features.md#custom-heading-id
 chromium.md#remote-environments
+styling.md#styles-inline

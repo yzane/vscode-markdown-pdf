@@ -861,30 +861,6 @@ describe('utils', function () {
       assert.ok(result.indexOf('file:///resolved/style.css') === -1, 'Expected no link tag for string markdownStyles');
     });
 
-    it('should embed markdownPdfStyles as inline style tags when stylesInline is true', function () {
-      const fs = require('fs');
-      const path = require('path');
-      const tmpCss = path.join(baseDir, 'test', 'unit', '_tmp_inline_test.css');
-      fs.writeFileSync(tmpCss, 'body { color: red; }');
-      try {
-        const result = utils.buildStyleTags({
-          includeDefaultStyles: false,
-          highlight: false,
-          highlightStyle: '',
-          markdownStyles: [],
-          markdownPdfStyles: [tmpCss],
-          stylesInline: true,
-          baseDir: baseDir,
-          resolveHrefFn: function (href: string) { return 'file://' + href; },
-        });
-        assert.ok(result.indexOf('<style>') !== -1, 'Expected <style> tag');
-        assert.ok(result.indexOf('body { color: red; }') !== -1, 'Expected inline CSS content');
-        assert.ok(result.indexOf('<link') === -1, 'Expected no <link> tag');
-      } finally {
-        fs.unlinkSync(tmpCss);
-      }
-    });
-
     it('should use link tags for markdownPdfStyles when stylesInline is false', function () {
       const result = utils.buildStyleTags({
         includeDefaultStyles: false,
@@ -926,7 +902,7 @@ describe('utils', function () {
       });
 
       // Resolves hrefs with the real resolveHref(), as extension.ts does.
-      function build(href: string, stylesInline: unknown, stylesRelativePathFile = false): string {
+      function build(href: string | string[], stylesInline: unknown, stylesRelativePathFile = false): string {
         warnings = [];
         logger.setLogSink({ info() {}, warn: (message: string) => { warnings.push(message); }, error() {}, show() {} });
         try {
@@ -935,7 +911,7 @@ describe('utils', function () {
             highlight: false,
             highlightStyle: '',
             markdownStyles: [],
-            markdownPdfStyles: [href],
+            markdownPdfStyles: Array.isArray(href) ? href : [href],
             stylesInline: stylesInline as boolean,
             baseDir: baseDir,
             resolveHrefFn: function (h: string) {
@@ -946,6 +922,21 @@ describe('utils', function () {
           logger.setLogSink(undefined);
         }
       }
+
+      it('should embed a file given as an absolute path', function () {
+        assert.strictEqual(build(path.join(workspaceDir, 'a.css'), true), '\n<style>\nh1 { color: red; }\n</style>\n');
+      });
+
+      // Later stylesheets override earlier ones, so the order matters.
+      it('should keep the order of embedded and linked stylesheets', function () {
+        const url = 'https://example.com/b.css';
+        assert.strictEqual(
+          build(['a.css', url, 'docs/a.css'], true),
+          '\n<style>\nh1 { color: red; }\n</style>\n' +
+          '<link rel="stylesheet" href="' + url + '" type="text/css">' +
+          '\n<style>\nh1 { color: blue; }\n</style>\n'
+        );
+      });
 
       it('should resolve a relative path from the workspace folder', function () {
         assert.strictEqual(build('a.css', true), '\n<style>\nh1 { color: red; }\n</style>\n');
@@ -1011,8 +1002,8 @@ describe('utils', function () {
         assert.deepStrictEqual(warnings, []);
       });
 
-      for (const value of ['false', 'true', 1, null, undefined]) {
-        it('should use a link tag when stylesInline is the non-boolean value ' + JSON.stringify(value), function () {
+      for (const value of [false, 'false', 'true', 1, null, undefined]) {
+        it('should use a link tag when stylesInline is ' + JSON.stringify(value), function () {
           assert.ok(build('a.css', value).startsWith('<link rel="stylesheet" href="file://'));
         });
       }
