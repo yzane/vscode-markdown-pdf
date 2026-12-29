@@ -109,7 +109,7 @@ describe('createImageEmbedder', function () {
       const url = pathToFileURL(writeFile('docs/a.png')).href;
       const embedder = createImageEmbedder(documentPath);
       assert.strictEqual(embedder.embedSrc('a.png#gh-dark-mode-only'), dataUri('image/png') + '#gh-dark-mode-only');
-      assert.strictEqual(embedder.embedSrc('a.png?raw=true#x'), dataUri('image/png') + '#x');
+      assert.strictEqual(embedder.embedSrc('a.png?raw=true#x@2'), dataUri('image/png') + '#x@2');
       assert.strictEqual(embedder.embedSrc(url + '#x'), dataUri('image/png') + '#x');
       assert.deepStrictEqual(embedder.getWarnings(), []);
     });
@@ -119,7 +119,7 @@ describe('createImageEmbedder', function () {
       assert.strictEqual(createImageEmbedder(documentPath).embedHtmlAttribute('a.png#&quot;&gt;'), dataUri('image/png'));
     });
 
-    for (const directory of ['C:/Users/someone/', 'C:\\Users\\someone\\', '/home/someone/', 'file:///C:/Users/someone/']) {
+    for (const directory of ['C:%5CUsers%5Csomeone%5C', '%2Fhome%2Fsomeone%2F', 'C:/Users/someone/', 'C:\\Users\\someone\\', '/home/someone/', 'file:///C:/Users/someone/']) {
       it('logs only the file name of a path under ' + directory, function () {
         const embedder = createImageEmbedder(documentPath);
         embedder.embedSrc(directory + 'missing.png');

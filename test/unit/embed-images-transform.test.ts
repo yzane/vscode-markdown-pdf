@@ -135,6 +135,20 @@ describe('installSanitizeRules with transformInline', function () {
     });
   }
 
+  it('does not transform the text of a style element that the sanitizer keeps', function () {
+    const source = 'text <style>/* <img src="inside.png"> */</style> <img src="after.png">';
+    assert.equal(renderInline('gfm-allow-style', source), '<p>' + source.replace('after', 'AFTER') + '</p>\n');
+  });
+
+  it('ends the text only at the matching closing tag', function () {
+    const source = 'text <textarea></style><img src="inside.png"></textarea>';
+    assert.equal(renderInline('none', source), '<p>' + source + '</p>\n');
+  });
+
+  it('starts each line of text afresh', function () {
+    assert.match(renderInline('none', 'text <textarea>\n\ntext <img src="next.png">'), /NEXT\.png/);
+  });
+
   function renderInline(mode: utils.SanitizeMode, source: string): string {
     const md = markdownIt({ html: true });
     const toUpper = (tag: string): string => tag.replace(/(\w+)\.png/, (_, name: string) => name.toUpperCase() + '.png');

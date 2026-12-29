@@ -53,7 +53,7 @@ type ImageData =
 const EXTERNAL: ImageSource = { kind: 'external' };
 
 // Characters that need no escaping in an HTML attribute.
-const SAFE_FRAGMENT = /^#[\w.~:/?,;=%()+-]*$/;
+const SAFE_FRAGMENT = /^#[\w.~:/?,;=%()+@!$*-]*$/;
 
 function resolveFileUrl(src: string): ImageSource {
   try {
@@ -153,8 +153,9 @@ function readImage(filePath: string, documentPath: string, maxFileBytes: number,
 
 /** Shortens a src for the log. An absolute path is cut to its file name, because it can contain the user name. */
 function describeSource(src: string): string {
-  const isAbsolute = /^(?:file:|[a-z]:|[\\/])/i.test(src);
-  const shown = isAbsolute ? '(absolute path) ' + (src.split(/[\\/]/).pop() ?? '') : src;
+  // markdown-it writes the backslashes of a Windows path as %5C.
+  const isAbsolute = /^(?:file:|[a-z]:|[\\/]|%5C|%2F)/i.test(src);
+  const shown = isAbsolute ? '(absolute path) ' + (src.split(/[\\/]|%5C|%2F/i).pop() ?? '') : src;
   return shown.length > WARNING_SRC_MAX_LENGTH ? shown.slice(0, WARNING_SRC_MAX_LENGTH) + '...' : shown;
 }
 
