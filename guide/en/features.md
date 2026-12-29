@@ -44,6 +44,22 @@ Headings receive GitHub-compatible anchor IDs automatically, so internal links s
 | `# API Reference` | `#api-reference` |
 | `# 日本語見出し` | `#日本語見出し` |
 
+<a id="custom-heading-id"></a>
+
+#### Link to a heading with an ID of your choice
+
+To link with an ID that differs from the heading text, put `<a id="..."></a>` right before the heading, with a blank line above and below it. The link jumps to the heading in both HTML and PDF.
+
+```markdown
+[Go to the installation steps](#install)
+
+<a id="install"></a>
+
+## Installation steps
+```
+
+The `## Installation steps {#install}` syntax is not supported: `{#install}` is printed as text.
+
 See also: [Why did my heading anchors change?](migration.md#why-did-my-heading-anchors-change) on the Migration page.
 
 ## Content composition
@@ -129,6 +145,27 @@ Markdown
 ```plantuml
 Bob -[#red]> Alice : hello
 Alice -[#0000FF]->Bob : ok
+```
+````
+
+Diagrams that start with something other than `@startuml`, such as Gantt charts and mind maps, also work: write them in the fence together with their `@start…` and `@end…` lines.
+
+````
+```plantuml
+@startgantt
+[Design] lasts 5 days
+[Build] lasts 10 days
+[Build] starts at [Design]'s end
+@endgantt
+```
+
+```plantuml
+@startmindmap
+* Project
+** Plan
+** Build
+*** Test
+@endmindmap
 ```
 ````
 

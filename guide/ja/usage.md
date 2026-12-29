@@ -68,25 +68,15 @@ Markdown PDF の設定は `markdown-pdf.` で始まります。すべての設�
 
 <a id="front-matter-keys"></a>
 
-## フロントマターで変えられる設定
+## フロントマターで文書ごとに設定する
 
-Markdown ファイルの先頭に YAML フロントマターを書くと、その文書に限っていくつかの設定を上書きできます。読み取られるのは次の6つのキーだけです。
+Markdown ファイルの先頭に YAML フロントマターを書くと、その文書に限って設定を上書きできます。フロントマターで指定できる設定は、[オプションの一覧](options.md#list)の「フロントマター」の列に ✓ が付いています。
 
-| フロントマターのキー | 上書きする設定 | 値 |
-|---|---|---|
-| `breaks` | [markdown-pdf.breaks](options.md#markdown-pdfbreaks) | `true` または `false` |
-| `emoji` | [markdown-pdf.emoji](options.md#markdown-pdfemoji) | `true` または `false` |
-| `plantumlOpenMarker` | [markdown-pdf.plantumlOpenMarker](options.md#markdown-pdfplantumlopenmarker) | 文字列 |
-| `plantumlCloseMarker` | [markdown-pdf.plantumlCloseMarker](options.md#markdown-pdfplantumlclosemarker) | 文字列 |
-| `math.enabled` | [markdown-pdf.math.enabled](options.md#markdown-pdfmathenabled) | `true` または `false` |
-| `math.katex.macros` | [markdown-pdf.math.katex.macros](options.md#markdown-pdfmathkatexmacros) | マクロ名と定義の組。設定のマクロに追加され、同じ名前があればフロントマター側が優先されます |
-
-キーは `markdown-pdf.` を付けずにトップレベルに書きます。`math.enabled` と `math.katex.macros` は入れ子にします。
+キーは、設定名から `markdown-pdf.` を除いた名前です。`math.enabled` のように `.` を含むものは、入れ子にして書きます。
 
 ``` yaml
 ---
 breaks: true
-emoji: false
 math:
   enabled: true
   katex:
@@ -95,7 +85,7 @@ math:
 ---
 ```
 
-これ以外の設定はフロントマターでは変えられません。[markdown-pdf.displayHeaderFooter](options.md#markdown-pdfdisplayheaderfooter)、[markdown-pdf.headerTemplate](options.md#markdown-pdfheadertemplate)、[markdown-pdf.margin.top](options.md#markdown-pdfmargintop) などの PDF のレイアウトに関する設定も同じで、settings.json で指定します。プロジェクトごとに値を変えたい場合は、そのフォルダのワークスペース設定（`.vscode/settings.json`）に書きます。
+✓ の付いていない設定は、フロントマターに書いても無視されます。settings.json で指定してください。プロジェクトごとに値を変えたい場合は、そのフォルダのワークスペース設定（`.vscode/settings.json`）に書きます。
 
 <a id="auto-guess-encoding"></a>
 

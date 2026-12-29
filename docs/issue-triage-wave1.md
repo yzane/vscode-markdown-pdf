@@ -420,7 +420,7 @@ Closing the reported startup failure as resolved. We will consider a safer sandb
 
 > セキュリティ強化課題は #97 の記載と共通で扱う。新たなGitHub issueは作成せず、Wave 1の58件にも追加しない。
 >
-> **別課題として残すdocs改善(GitHub issue未作成・Wave 1の58件には含めない):** READMEのChromium FAQに、Remote WSL／SSH／Dev Containerでは拡張がリモート側のExtension Hostで動作し、リモートLinux側で実行可能なブラウザと共有ライブラリが必要であることを追記する。Windows側のChromeを直接利用できないこと、共有ライブラリの具体的なパッケージ名はディストリビューションやブラウザの版によって異なるため起動エラーと公式のブラウザ導入手順を確認することも案内する。
+> **別課題として残すdocs改善(GitHub issue未作成・Wave 1の58件には含めない):** READMEのChromium FAQに、Remote WSL／SSH／Dev Containerでは拡張がリモート側のExtension Hostで動作し、リモートLinux側で実行可能なブラウザと共有ライブラリが必要であることを追記する。Windows側のChromeを直接利用できないこと、共有ライブラリの具体的なパッケージ名はディストリビューションやブラウザの版によって異なるため起動エラーと公式のブラウザ導入手順を確認することも案内する。（2026-12-29: `feature/triage-documentation` でガイドに追記。`chromium.md#remote-environments`）
 
 ````markdown
 Thanks everyone for the detailed follow-ups.

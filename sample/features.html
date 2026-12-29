@@ -468,6 +468,16 @@ code {
 </tr>
 </tbody>
 </table>
+<p><a id="custom-heading-id"></a></p>
+<h4 id="link-to-a-heading-with-an-id-of-your-choice">Link to a heading with an ID of your choice</h4>
+<p>To link with an ID that differs from the heading text, put <code>&lt;a id=&quot;...&quot;&gt;&lt;/a&gt;</code> right before the heading, with a blank line above and below it. The link jumps to the heading in both HTML and PDF.</p>
+<pre class="hljs"><code><div>[<span class="hljs-string">Go to the installation steps</span>](<span class="hljs-link">#install</span>)
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">a</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;install&quot;</span>&gt;</span></span><span class="language-xml"><span class="hljs-tag">&lt;/<span class="hljs-name">a</span>&gt;</span></span>
+
+<span class="hljs-section">## Installation steps</span>
+</div></code></pre>
+<p>The <code>## Installation steps {#install}</code> syntax is not supported: <code>{#install}</code> is printed as text.</p>
 <p>See also: <a href="migration.md#why-did-my-heading-anchors-change">Why did my heading anchors change?</a> on the Migration page.</p>
 <h2 id="content-composition">Content composition</h2>
 <h3 id="container">Container</h3>
@@ -523,6 +533,24 @@ Content of CHANGELOG.md
 <pre class="hljs"><code><div>```plantuml
 Bob -[#red]&gt; Alice : hello
 Alice -[#0000FF]-&gt;Bob : ok
+```
+</div></code></pre>
+<p>Diagrams that start with something other than <code>@startuml</code>, such as Gantt charts and mind maps, also work: write them in the fence together with their <code>@start…</code> and <code>@end…</code> lines.</p>
+<pre class="hljs"><code><div>```plantuml
+@startgantt
+[Design] lasts 5 days
+[Build] lasts 10 days
+[Build] starts at [Design]'s end
+@endgantt
+```
+
+```plantuml
+@startmindmap
+* Project
+** Plan
+** Build
+*** Test
+@endmindmap
 ```
 </div></code></pre>
 <h4 id="block-markers">Block markers</h4>

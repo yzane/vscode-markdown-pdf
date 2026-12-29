@@ -10,7 +10,7 @@ Markdown PDF uses a Chromium-based browser for PDF/PNG/JPEG export. It tries the
 
 See [How is the Chromium browser selected?](#how-is-the-chromium-browser-selected) and [Where is Chromium downloaded?](#where-is-chromium-downloaded) below for details.
 
-If you are behind a proxy, set the `http.proxy` option in settings.json and restart Visual Studio Code. See [Behind a proxy](#proxy) for certificate errors and other workarounds.
+If the Chromium download fails on a company network or similar, see [Behind a proxy](#proxy). For WSL, SSH and Dev Containers, see [Remote environments](#remote-environments).
 
 <a id="how-is-the-chromium-browser-selected"></a>
 
@@ -77,13 +77,40 @@ If the API is unreachable, it falls back in this order:
 
 Set [markdown-pdf.chromium.autoDownload](options.md#markdown-pdfchromiumautodownload) to `false` to skip the download entirely. Markdown PDF will then use only [markdown-pdf.executablePath](options.md#markdown-pdfexecutablepath), an installed Google Chrome / Microsoft Edge / Chromium, or a Chromium that was already downloaded earlier and is still in the cache, and export will fail with an error if none is available.
 
+<a id="remote-environments"></a>
+
+## Remote environments (WSL, SSH, Dev Containers)
+
+When VS Code has a folder open in WSL, on an SSH host or in a Dev Container, Markdown PDF runs in that remote environment, not on your local computer. The browser must therefore be in the remote environment too. A Chrome installed on your local Windows or macOS cannot be used.
+
+- If the remote environment is Linux, install Google Chrome, Microsoft Edge or Chromium in that Linux. It is found automatically in the [standard locations](#how-is-the-chromium-browser-selected).
+- If no browser is found, Markdown PDF downloads Chromium to the remote environment. The download does not include the shared libraries that the browser needs. If the browser fails to start because a shared library such as `libnss3.so` is missing, install the missing library in the remote Linux. Package names differ between distributions. Installing a browser such as Google Chrome with the distribution's package manager also installs the libraries it needs.
+
 <a id="proxy"></a>
 
 ## Behind a proxy
 
-The Chromium download uses the `HTTPS_PROXY`, `HTTP_PROXY` and `NO_PROXY` environment variables. If `http.proxy` is set in VS Code, Markdown PDF copies it to `HTTPS_PROXY` and `HTTP_PROXY` before the download, so set `http.proxy` and restart VS Code.
+If Google Chrome, Microsoft Edge or Chromium is not found on your computer, Markdown PDF downloads Chromium on first use. On a company network or similar, where a proxy is needed to reach the internet, this download can fail. This section explains what to do in that case. If a browser is already installed, nothing is downloaded and you do not need these settings.
 
-**Certificate errors.** If your proxy replaces HTTPS certificates with its own, the download can fail even with `http.proxy` set. Set the `NODE_EXTRA_CA_CERTS` environment variable to the path of the proxy's CA certificate in the environment that VS Code is started from (for example, your user environment variables), then start VS Code again. Markdown PDF cannot set this variable for you.
+**Set the proxy.** Set `http.proxy` in the VS Code settings to the address of your proxy, restart VS Code, and export again. If you do not know the address, ask your network administrator.
+
+```json
+{
+  "http.proxy": "http://proxy.example.com:8080"
+}
+```
+
+If `http.proxy` is not set, the `HTTPS_PROXY`, `HTTP_PROXY` and `NO_PROXY` environment variables are used.
+
+**Certificate errors.** On some company networks, a security product (such as Zscaler) inspects HTTPS traffic. It replaces the certificate of each site with one issued by the company or the security product. Browsers work normally because they are set up to trust that certificate, but the download in Markdown PDF does not know it, so the download can fail with a certificate error even when `http.proxy` is set.
+
+To check whether this applies to you, open any HTTPS site in a browser and look at the issuer of its certificate. If the issuer is your company or a security product, the certificate has been replaced.
+
+In that case:
+
+1. Get the CA certificate file (PEM format) from your network administrator
+1. Set the `NODE_EXTRA_CA_CERTS` environment variable to the path of that file. On Windows, set it as a user environment variable. It cannot be set in the VS Code settings
+1. Quit VS Code completely and start it again
 
 **Skip the download.** If the download still fails, use a browser that is already on your machine:
 

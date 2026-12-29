@@ -10,7 +10,7 @@ Markdown PDF は PDF/PNG/JPEG エクスポートに Chromium ベースのブラ�
 
 詳細は下記の [How is the Chromium browser selected?](#how-is-the-chromium-browser-selected) および [Where is Chromium downloaded?](#where-is-chromium-downloaded) を参照してください。
 
-プロキシ経由で接続している場合は、settings.json に `http.proxy` オプションを設定し、Visual Studio Code を再起動してください。証明書のエラーやその他の回避策は[プロキシ配下での利用](#proxy)を参照してください。
+会社などのネットワークで Chromium のダウンロードに失敗する場合は、[プロキシ配下での利用](#proxy)を参照してください。WSL、SSH、Dev Container で使う場合は、[リモート環境での利用](#remote-environments)を参照してください。
 
 <a id="how-is-the-chromium-browser-selected"></a>
 
@@ -66,7 +66,7 @@ VS Code Insiders や VSCodium を使用している場合は、ベースパス�
 
 **ダウンロードされる Chromium のビルド**
 
-Markdown PDF はまず [Chrome for Testing API](https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions.json) から最新の Chrome Stable の build id を取得しようとします。最新 build id の確認は VS Code セッションごとに 1 回実行され、Chrome Stable の新版がリリースされていれば次回エクスポート時に新しいビルドをダウンロードし、以前のキャッシュ済みビルドは削除されます。同一セッション内では取得した build id がメモ化されるため、リリース直後の新版を取り込むには VS Code を再起動してください。
+Markdown PDF はまず [Chrome for Testing API](https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions.json) から最新の Chrome Stable の build id を取得しようとします。最新 build id の確認は VS Code セッションごとに 1 回実行され、Chrome Stable の新しいバージョンがリリースされていれば次回エクスポート時に新しいビルドをダウンロードし、以前のキャッシュ済みビルドは削除されます。同一セッション内では取得した build id がメモ化されるため、リリース直後の新しいバージョンを取り込むには VS Code を再起動してください。
 
 API に到達できない場合は、以下の順にフォールバックします:
 
@@ -77,13 +77,40 @@ API に到達できない場合は、以下の順にフォールバックしま�
 
 [markdown-pdf.chromium.autoDownload](options.md#markdown-pdfchromiumautodownload) を `false` に設定すると、自動ダウンロードを完全にスキップします。その場合、Markdown PDF は [markdown-pdf.executablePath](options.md#markdown-pdfexecutablepath)、インストール済みの Google Chrome / Microsoft Edge / Chromium、または以前にダウンロード済みでキャッシュに残っている Chromium のみを使い、どれも見つからないとエクスポートはエラーになります。
 
+<a id="remote-environments"></a>
+
+## リモート環境での利用（WSL、SSH、Dev Container）
+
+VS Code で WSL、SSH の接続先、Dev Container のフォルダを開いている場合、Markdown PDF は手元のパソコンではなく接続先の環境で動きます。そのため、ブラウザも接続先の環境に必要です。手元の Windows や macOS にインストールした Chrome は使えません。
+
+- 接続先が Linux の場合は、その Linux に Google Chrome、Microsoft Edge、Chromium のいずれかをインストールしてください。[標準の場所](#how-is-the-chromium-browser-selected)にあれば自動で見つかります。
+- 見つからない場合は、接続先の環境に Chromium をダウンロードします。ただし、ブラウザの実行に必要な共有ライブラリはダウンロードに含まれません。`libnss3.so` などの共有ライブラリが無いというエラーで起動に失敗する場合は、足りないライブラリを接続先の Linux にインストールしてください。パッケージ名はディストリビューションによって異なります。ディストリビューションのパッケージ管理で Google Chrome などをインストールすると、必要なライブラリも一緒に入ります。
+
 <a id="proxy"></a>
 
 ## プロキシ配下での利用
 
-Chromium のダウンロードは、環境変数 `HTTPS_PROXY`、`HTTP_PROXY`、`NO_PROXY` に従います。VS Code で `http.proxy` を設定していると、Markdown PDF はダウンロードの前にその値を `HTTPS_PROXY` と `HTTP_PROXY` にコピーします。`http.proxy` を設定して VS Code を再起動してください。
+PC に Google Chrome、Microsoft Edge、Chromium のどれも見つからない場合、Markdown PDF は初回使用時に Chromium をダウンロードします。会社などのネットワークで、インターネットへの接続にプロキシが必要な場合は、このダウンロードが失敗することがあります。この節では、その場合の対処方法を説明します。ブラウザがすでにインストールされていればダウンロードは行われないので、以下の設定は不要です。
 
-**証明書のエラー**: プロキシが HTTPS の証明書を独自のものに差し替える環境では、`http.proxy` を設定してもダウンロードに失敗することがあります。VS Code を起動する環境(ユーザー環境変数など)で、環境変数 `NODE_EXTRA_CA_CERTS` にプロキシの CA 証明書のパスを設定し、VS Code を起動し直してください。この環境変数は Markdown PDF からは設定できません。
+**プロキシを設定する**: VS Code の設定 `http.proxy` にプロキシのアドレスを指定し、VS Code を再起動してから、もう一度エクスポートしてください。アドレスが分からない場合は、ネットワークの管理者に確認してください。
+
+```json
+{
+  "http.proxy": "http://proxy.example.com:8080"
+}
+```
+
+`http.proxy` を設定していない場合は、環境変数 `HTTPS_PROXY`、`HTTP_PROXY`、`NO_PROXY` の設定が使われます。
+
+**証明書のエラーが出る場合**: 会社のネットワークでは、セキュリティ製品（Zscaler など）が HTTPS 通信の中身を検査していることがあります。このとき、サイト本来の証明書は、会社やセキュリティ製品が発行した証明書に差し替えられます。ブラウザはその証明書を信頼するように設定されているので普通に使えますが、Markdown PDF のダウンロード処理はその証明書を知らないため、`http.proxy` を設定しても証明書のエラーで失敗することがあります。
+
+この環境かどうかは、ブラウザで適当な HTTPS のサイトを開き、証明書の発行者を見ると分かります。発行者が会社名やセキュリティ製品の名前なら、証明書が差し替えられています。
+
+その場合は、次のように設定します。
+
+1. ネットワークの管理者から、CA 証明書のファイル（PEM 形式）を入手します
+1. 環境変数 `NODE_EXTRA_CA_CERTS` に、そのファイルのパスを設定します。Windows ではユーザー環境変数に設定します。この環境変数は VS Code の設定では指定できません
+1. VS Code をすべて終了し、起動し直します
 
 **ダウンロードを使わない**: それでもダウンロードに失敗する場合は、手元にあるブラウザを使います。
 
