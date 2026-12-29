@@ -261,7 +261,7 @@
   - `%%LOCAL-TIME%%` : current time in your time zone (`hh:mm:ss`)
   - `%%LOCAL-DATE:format%%` / `%%LOCAL-TIME:format%%` : the same date or time in the format you write. For example, at 9:05 on January 5, 2026, `%%LOCAL-DATE:DD/MM/YYYY%% %%LOCAL-TIME:hh:mm%%` prints `05/01/2026 09:05`
     - Date: `YYYY` (year), `MM` / `M` (month), `DD` / `D` (day). Time: `hh` / `h` (hour, 24-hour clock), `mm` / `m` (minute), `ss` / `s` (second). Double letters add a leading zero. Uppercase and lowercase letters work the same, so `mm` is always the month in `LOCAL-DATE` and the minute in `LOCAL-TIME`
-    - Other text is printed as it is, including unsupported letters such as `MMM` and `YY`. A word made up only of the letters above is always replaced, even a single `h`, and a word that also contains other letters is not. To print such a letter, or to put letters right next to the value, write them outside the placeholder: `%%LOCAL-TIME:hh%%h%%LOCAL-TIME:mm%%` prints `09h05`
+    - Other text is printed as it is, including unsupported forms such as `MMM` and `YY`. A word is replaced only when all of it is made of the forms above for that placeholder. In `LOCAL-TIME`, for example, `hhmm` and a single `h` are replaced, but `hhmmJST` is not. To print a letter that would be replaced, or to put letters right next to the value, write them outside the placeholder: `%%LOCAL-TIME:hh%%h%%LOCAL-TIME:mm%%` prints `09h05`
     - Month names, days of the week and AM/PM are not supported
     - The format cannot contain `%`, `<` or `>`. Write HTML tags outside the placeholder: `<b>%%LOCAL-DATE:DD/MM/YYYY%%</b>`
     - `%%LOCAL-DATETIME%%` does not take a format. Write the date and the time side by side as in the example above
