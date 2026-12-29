@@ -87,6 +87,16 @@ describe('transformHtmlBlock with an embedder', function () {
     });
   }
 
+  it('reads only the first of duplicate attributes, as browsers do', function () {
+    const { embedder, calls } = createStub(DATA_URI);
+    const html = '<img src="a.png" SRC="b.png" srcset="c.png" srcset="d.png">';
+    assert.equal(
+      utils.transformHtmlBlock(html, DOCUMENT, embedder),
+      '<img src="' + DATA_URI + '" SRC="b.png" srcset="c.png" srcset="d.png">',
+    );
+    assert.deepEqual(calls, ['attribute a.png', 'srcset c.png']);
+  });
+
   it('reports srcset on img and source, and leaves the src of source alone', function () {
     const { embedder, calls } = createStub(null);
     const html = '<picture><source srcset="dark.png" src="x.png"><img srcset="a.png 2x" src="a.png"></picture>';
@@ -111,6 +121,26 @@ describe('installSanitizeRules with transformInline', function () {
     assert.match(html, /INLINE\.png/);
     assert.ok(seen.some((tag) => tag.startsWith('&lt;script')));
   });
+
+  for (const name of ['script', 'style', 'textarea']) {
+    const inside = '<' + name + '><img src="inside.png"></' + name + '>';
+
+    it('does not transform the text of ' + name + ' in the none mode', function () {
+      const html = renderInline('none', 'text ' + inside + ' <img src="after.png">');
+      assert.equal(html, '<p>text ' + inside + ' <img src="AFTER.png"></p>\n');
+    });
+
+    it('transforms an image that the gfm mode takes out of ' + name, function () {
+      assert.match(renderInline('gfm', 'text ' + inside), /<img src="INSIDE\.png">/);
+    });
+  }
+
+  function renderInline(mode: utils.SanitizeMode, source: string): string {
+    const md = markdownIt({ html: true });
+    const toUpper = (tag: string): string => tag.replace(/(\w+)\.png/, (_, name: string) => name.toUpperCase() + '.png');
+    installSanitizeRules(md, mode, { removedElements: [], strippedAttributes: [] }, undefined, toUpper);
+    return md.render(source);
+  }
 
   it('leaves them alone when it is omitted', function () {
     assert.match(render(), /<img src="inline\.png">/);

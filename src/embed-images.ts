@@ -43,7 +43,7 @@ export interface ImageEmbedder {
 
 type ImageSource =
   | { kind: 'external' }
-  | { kind: 'local'; filePath: string }
+  | { kind: 'local'; filePath: string; fragment: string }
   | { kind: 'invalid'; reason: string };
 
 type ImageData =
@@ -51,31 +51,32 @@ type ImageData =
   | { ok: false; reason: string };
 
 const EXTERNAL: ImageSource = { kind: 'external' };
-const HAS_FRAGMENT: ImageSource = { kind: 'invalid', reason: 'it refers to a part of a file (#...)' };
+
+// Characters that need no escaping in an HTML attribute.
+const SAFE_FRAGMENT = /^#[\w.~:/?,;=%()+-]*$/;
 
 function resolveFileUrl(src: string): ImageSource {
   try {
     const url = new URL(src);
     // fileURLToPath() decodes percent-encoding itself, so src must not be decoded before.
-    return url.hash ? HAS_FRAGMENT : { kind: 'local', filePath: fileURLToPath(url) };
+    return { kind: 'local', filePath: fileURLToPath(url), fragment: url.hash };
   } catch {
     return { kind: 'invalid', reason: 'the file URL is not valid' };
   }
 }
 
 function resolveLocalPath(src: string, documentPath: string): ImageSource {
-  if (src.includes('#')) {
-    return HAS_FRAGMENT;
-  }
+  const fragmentStart = src.indexOf('#');
+  const fragment = fragmentStart === -1 ? '' : src.slice(fragmentStart);
   let decoded: string;
   try {
-    decoded = decodeURIComponent(src.split('?')[0]);
+    decoded = decodeURIComponent(src.split(/[?#]/)[0]);
   } catch {
     return { kind: 'invalid', reason: 'the percent-encoding is not valid' };
   }
   // PDF output accepts backslashes on every platform (see convertImgPath in utils.ts).
   const localPath = process.platform === 'win32' ? decoded : decoded.replace(/\\/g, '/');
-  return { kind: 'local', filePath: path.resolve(path.dirname(documentPath), localPath) };
+  return { kind: 'local', filePath: path.resolve(path.dirname(documentPath), localPath), fragment };
 }
 
 /** Tells local files apart from URLs. Works on the text only and never touches the file system. */
@@ -105,6 +106,10 @@ function classifySource(src: string, documentPath: string): ImageSource {
  */
 function isOnOtherShare(filePath: string, documentPath: string): boolean {
   const root = path.parse(filePath).root;
+  // The root of \\?\UNC\server\share is only \\?\UNC\, so it cannot tell shares apart.
+  if (/^\\\\[?.]\\UNC\\/i.test(root)) {
+    return true;
+  }
   return root.startsWith('\\\\') && root.toLowerCase() !== path.parse(documentPath).root.toLowerCase();
 }
 
@@ -146,6 +151,13 @@ function readImage(filePath: string, documentPath: string, maxFileBytes: number,
   }
 }
 
+/** Shortens a src for the log. An absolute path is cut to its file name, because it can contain the user name. */
+function describeSource(src: string): string {
+  const isAbsolute = /^(?:file:|[a-z]:|[\\/])/i.test(src);
+  const shown = isAbsolute ? '(absolute path) ' + (src.split(/[\\/]/).pop() ?? '') : src;
+  return shown.length > WARNING_SRC_MAX_LENGTH ? shown.slice(0, WARNING_SRC_MAX_LENGTH) + '...' : shown;
+}
+
 /** Extracts the URLs of a srcset value, following the parsing steps of the HTML standard. */
 function parseSrcsetUrls(srcset: string): string[] {
   const urls: string[] = [];
@@ -172,8 +184,7 @@ export function createImageEmbedder(documentPath: string, limits: ImageEmbedderL
   let warnings: readonly string[] = [];
 
   function warn(src: string, reason: string): void {
-    const shown = src.length > WARNING_SRC_MAX_LENGTH ? src.slice(0, WARNING_SRC_MAX_LENGTH) + '...' : src;
-    warnings = [...warnings, `Image not embedded because ${reason}: ${shown}`];
+    warnings = [...warnings, `Image not embedded because ${reason}: ${describeSource(src)}`];
   }
 
   function embedSrc(src: string): string | null {
@@ -190,8 +201,14 @@ export function createImageEmbedder(documentPath: string, limits: ImageEmbedderL
       warn(src, image.reason);
       return null;
     }
+    // Browsers do not apply the fragment of an SVG data URI, so the wrong part would be shown.
+    if (source.fragment && image.mime === IMAGE_MIME['.svg']) {
+      warn(src, 'it refers to a part of an SVG file (#...)');
+      return null;
+    }
     remainingBytes -= image.content.length;
-    return `data:${image.mime};base64,${image.content.toString('base64')}`;
+    const fragment = SAFE_FRAGMENT.test(source.fragment) ? source.fragment : '';
+    return `data:${image.mime};base64,${image.content.toString('base64')}${fragment}`;
   }
 
   return {
@@ -199,9 +216,10 @@ export function createImageEmbedder(documentPath: string, limits: ImageEmbedderL
     // Browsers ignore whitespace around a URL in an attribute.
     embedHtmlAttribute: (rawValue) => embedSrc(decodeHTMLAttribute(rawValue).replace(/^[\t\n\f\r ]+|[\t\n\f\r ]+$/g, '')),
     checkSrcset: (rawValue) => {
-      const urls = parseSrcsetUrls(decodeHTMLAttribute(rawValue));
-      if (urls.some((url) => classifySource(url, documentPath).kind !== 'external')) {
-        warn(rawValue, 'srcset is not supported');
+      const localUrl = parseSrcsetUrls(decodeHTMLAttribute(rawValue))
+        .find((url) => classifySource(url, documentPath).kind !== 'external');
+      if (localUrl !== undefined) {
+        warn(localUrl, 'srcset is not supported');
       }
     },
     getWarnings: () => warnings,

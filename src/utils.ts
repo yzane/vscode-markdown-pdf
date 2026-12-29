@@ -774,7 +774,13 @@ function embedTagImages(tag: string, embedder: ImageEmbedder): string {
   if (!isImg && getTagName(tag) !== 'source') {
     return tag;
   }
+  const seen = new Set<string>();
   return rewriteAttributes(tag, function (name, value) {
+    // Browsers ignore every attribute after the first with the same name.
+    if (seen.has(name)) {
+      return null;
+    }
+    seen.add(name);
     if (name === 'srcset') {
       embedder.checkSrcset(value);
       return null;

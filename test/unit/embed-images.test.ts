@@ -85,9 +85,10 @@ describe('createImageEmbedder', function () {
       });
     }
 
-    for (const src of ['sprite.svg#icon', 'img%FF.png', 'img%zz.png', 'file:///C:/a.png#x', 'file:///C:/a%FF.png', 'missing.png', 'a.txt', 'noextension', 'folder.png']) {
+    for (const src of ['sprite.svg#icon', 'img%FF.png', 'img%zz.png', 'missing.png', 'a.txt', 'noextension', 'folder.png']) {
       it('warns when "' + src + '" cannot be embedded', function () {
         writeFile('docs/a.txt');
+        writeFile('docs/sprite.svg');
         fs.mkdirSync(path.join(root, 'docs', 'folder.png'));
         const embedder = createImageEmbedder(documentPath);
         assert.strictEqual(embedder.embedSrc(src), null);
@@ -95,6 +96,38 @@ describe('createImageEmbedder', function () {
         assert.strictEqual(warnings.length, 1);
         assert.ok(warnings[0].includes(src));
         assert.ok(!warnings[0].includes(root), 'the absolute path must not be logged: ' + warnings[0]);
+      });
+    }
+
+    it('warns about a file URL that is not valid', function () {
+      const embedder = createImageEmbedder(documentPath);
+      assert.strictEqual(embedder.embedSrc('file:///C:/a%FF.png'), null);
+      assert.strictEqual(embedder.getWarnings().length, 1);
+    });
+
+    it('keeps the fragment of an image that is not SVG, because CSS may select on it', function () {
+      const url = pathToFileURL(writeFile('docs/a.png')).href;
+      const embedder = createImageEmbedder(documentPath);
+      assert.strictEqual(embedder.embedSrc('a.png#gh-dark-mode-only'), dataUri('image/png') + '#gh-dark-mode-only');
+      assert.strictEqual(embedder.embedSrc('a.png?raw=true#x'), dataUri('image/png') + '#x');
+      assert.strictEqual(embedder.embedSrc(url + '#x'), dataUri('image/png') + '#x');
+      assert.deepStrictEqual(embedder.getWarnings(), []);
+    });
+
+    it('drops a fragment that could break out of an attribute', function () {
+      writeFile('docs/a.png');
+      assert.strictEqual(createImageEmbedder(documentPath).embedHtmlAttribute('a.png#&quot;&gt;'), dataUri('image/png'));
+    });
+
+    for (const directory of ['C:/Users/someone/', 'C:\\Users\\someone\\', '/home/someone/', 'file:///C:/Users/someone/']) {
+      it('logs only the file name of a path under ' + directory, function () {
+        const embedder = createImageEmbedder(documentPath);
+        embedder.embedSrc(directory + 'missing.png');
+        embedder.checkSrcset(directory + 'missing.png 2x');
+        assert.strictEqual(embedder.getWarnings().length, 2);
+        for (const warning of embedder.getWarnings()) {
+          assert.ok(warning.includes('missing.png') && !warning.includes('someone'), warning);
+        }
       });
     }
 
@@ -170,6 +203,14 @@ describe('createImageEmbedder', function () {
         assert.strictEqual(embedder.getWarnings().length, 1);
       });
     }
+
+    // Windows treats every server below this prefix as one root.
+    it('does not touch another share from a document opened by an extended path', function () {
+      const embedder = createImageEmbedder('\\\\?\\UNC\\server\\docs\\sample.md');
+      const fileAccessCount = stubFileAccess();
+      assert.strictEqual(embedder.embedSrc('\\\\%3F\\UNC\\192.0.2.1\\share\\a.png'), null);
+      assert.strictEqual(fileAccessCount(), 0);
+    });
 
     it('does not touch another share from a document on a share', function () {
       const embedder = createImageEmbedder('\\\\server\\docs\\sample.md');
