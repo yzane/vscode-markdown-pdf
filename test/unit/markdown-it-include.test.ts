@@ -65,6 +65,11 @@ describe('markdownItInclude', () => {
     assert.equal(expand(src, tmpDir), src);
   });
 
+  it('leaves a link whose URL is in angle brackets unchanged', () => {
+    const src = 'See:[docs](<https://example.com/a.md>)';
+    assert.equal(expand(src, tmpDir), src);
+  });
+
   it('does not take the target of a later link when a URL link follows a colon', () => {
     const src = 'See:[docs](https://example.com/a.md) and [part](part.md).';
     assert.equal(expand(src, tmpDir), src);
@@ -82,8 +87,15 @@ describe('markdownItInclude', () => {
     assert.equal(expand(':[alt](with-link.md)', tmpDir), link);
   });
 
+  // These files do not exist, so the error shows that the path was taken as an
+  // include. The names cannot be created on every platform.
+  for (const target of ['C:\\missing.md', 'notes: draft.md']) {
+    it(`treats ${target} as a file path, not a URL`, () => {
+      assert.match(expand(`:[alt](${target})`, tmpDir), /INCLUDE ERROR: File .* not found\./);
+    });
+  }
+
   it('expands an include given as an absolute path', () => {
-    // On Windows the path starts with a drive letter, which is not a URL scheme.
     const src = `:[alt](${path.join(tmpDir, 'part.md')})`;
     assert.equal(expand(src, tmpDir), 'Included content.');
   });
