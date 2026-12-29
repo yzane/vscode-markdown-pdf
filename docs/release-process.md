@@ -20,7 +20,7 @@ A release goes through five stages:
 4. **GitHub Release** — create release page with the vsix as asset.
 5. **Marketplace publication** — `vsce publish`.
 
-Each step from 3 onward is irreversible in practice — confirm with the user before every push / publish.
+Each step from 3 onward is irreversible in practice — confirm with the user before every publish. Claude never runs the `git push` commands in this document; the user runs them.
 
 ## Prerequisites
 
@@ -91,7 +91,7 @@ Install the vsix locally and verify in the VS Code extensions view:
 
 ## Step 3 — Master integration
 
-This is the first irreversible publication step. Confirm with the user before every push.
+This is the first irreversible publication step. The user runs the push; Claude stops before it and gives the command.
 
 ```bash
 # Merge develop into master
