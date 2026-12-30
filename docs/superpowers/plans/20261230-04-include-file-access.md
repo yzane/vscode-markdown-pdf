@@ -38,7 +38,7 @@
 | `src/markdown-it-include.ts`(書き直し) | ブロックとインラインの規則。`findCodeRegions()` などは削除 |
 | `src/notification-text.ts`(新規) | 通知とログの文 |
 | `src/markdown-it-plantuml-markers.ts`(新規) | include したファイルの中だけ、設定の記号で図を読む |
-| `src/markdown-it-mermaid-guard.ts`(新規) | 生の HTML で書いた Mermaid の図の制限 |
+| `src/markdown-it-include-guard.ts`(新規) | include を使う文書での、生の HTML の Mermaid の図と `<base>` の制限 |
 | `src/extension.ts` | プラグインの設定、`notifyIncludeWarnings()`、`INCLUDE ERROR` を探す処理の削除、設定の値を入れる2つの通知 |
 | `package.json` | 新しい設定 |
 | `test/unit/include-access.test.ts`(新規)、`test/unit/markdown-it-include.test.ts`(書き直し)、`test/unit/notification-text.test.ts`(新規) | 単体テスト |
@@ -203,11 +203,11 @@ const RENDER_CASES: Record<string, [string, string]> = {
 
 ---
 
-### Task 6: 生の HTML で書いた Mermaid の図の制限
+### Task 6: include を使う文書での、生の HTML の Mermaid の図と `<base>` の制限
 
 Task 2 の後、Task 3 の前に行う(番号は追加した順)。spec の判断 7。
 
-**Files:** Create `src/markdown-it-mermaid-guard.ts`、Test `test/unit/markdown-it-mermaid-guard.test.ts`、Modify `src/markdown-it-include.ts`、`src/notification-text.ts`、`src/extension.ts`
+**Files:** Create `src/markdown-it-include-guard.ts`、Test `test/unit/markdown-it-include-guard.test.ts`、Modify `src/markdown-it-include.ts`、`src/notification-text.ts`、`src/extension.ts`
 
 **Interfaces — Consumes:** `scanMarkup()`(`src/html-scanner.ts`)、`IncludeState`
 
@@ -216,10 +216,10 @@ Task 2 の後、Task 3 の前に行う(番号は追加した順)。spec の判�
 ```ts
 // src/markdown-it-include.ts: IncludeState に加える
 /** True once the text of a file was inserted. */ hasExpanded(): boolean
-// IncludeWarning.kind に 'diagram' を加える
+// IncludeWarning.kind に 'guarded' を加える
 
-// src/markdown-it-mermaid-guard.ts
-export function installMermaidGuard(md: MarkdownIt, options: { hasExpanded(): boolean; onWarning(warning: IncludeWarning): void }): void;
+// src/markdown-it-include-guard.ts
+export function installIncludeGuard(md: MarkdownIt, options: { hasExpanded(): boolean; onWarning(warning: IncludeWarning): void }): void;
 ```
 
 規則の決めごと:
@@ -229,18 +229,20 @@ export function installMermaidGuard(md: MarkdownIt, options: { hasExpanded(): bo
 - `html_block` の候補は、開始タグの後ろに続くマークアップが、文字、`<br>`、`<br/>` だけで、その次が同じ名前の終了タグなら、そのまま残す。属性の付いた `br` は認めない。それ以外は、開始タグから `class` 属性をすべて取り除く。隣の属性どうしがつながらないようにする。
 - `html_inline` の候補は、常に取り除く。
 - `container__open` は、`info` が `/mermaid/i` に一致すれば、`class` のない `<div>` にする。
-- 取り除くたびに、`kind: 'diagram'`、`message` は `A Mermaid diagram written as raw HTML was not drawn, because this document includes other files.`、`hint` は `Write it as a mermaid code block.` の警告を出す。`&` だけで候補になったもの(`/mermaid/i` に一致しない)は、警告を出さずに取り除く。
-- `toast` は、include の件数の文と、図の件数の文 `Some Mermaid diagrams were not drawn (<件数>).` を、それぞれ 1 件以上のときだけ、半角の空白でつなぐ。
+- 取り除くたびに、`kind: 'guarded'`、`message` は `A Mermaid diagram written as raw HTML was not drawn, because this document includes other files.`、`hint` は `Write it as a mermaid code block.` の警告を出す。`&` だけで候補になったもの(`/mermaid/i` に一致しない)は、警告を出さずに取り除く。
+- `<base>` の開始タグからは、`href` 属性をすべて取り除く(`html_block` と `html_inline` のどちらでも)。`message` は `The href of a <base> element was removed, because this document includes other files.`、`hint` は `Write full URLs instead.`
+- `toast` は、include の件数の文と、`guarded` の件数の文 `Some raw HTML was changed because this document includes other files (<件数>).` を、それぞれ 1 件以上のときだけ、半角の空白でつなぐ。
 
 - [ ] **Step 1: 失敗するテストを書く** — 次を、実際のサニタイズ(`gfm`)、コンテナ、include、この規則を入れた `render()` の結果で確かめる。`sec.md` = `fake-secret`
   - include を使う文書で、`class` に `mermaid` を持つ要素の開始タグが残らないもの: 文の途中の `<span class="mermaid">…:[a](sec.md)…</span>`、`<div class="mermaid">` の後に空行を挟んで include、`<div class="mermaid">` の中に `<div>` などほかのタグがあるもの、終了タグがないもの、終了タグが属性の値やコメントの中にだけあるもの、`class` が文字参照・大文字・引用符なし・改行をまたぐ・同じタグに2つ、`::: mermaid`、子ファイルの側に書いたもの、include が図より**後ろ**にだけあるもの
   - 残るもの: ` ```mermaid `、空行のない `<div class="mermaid">` … `</div>` と、中に `<br>` があるもの、`A <|-- B` や `A --> B` を含むもの、`class="note"` の要素
+  - `<base href="https://example.invalid/leak/">` の `href` が残らないもの: 親の側、子ファイルの側、大文字、`href` が2つ、引用符なし。`target` 属性は残る。`![x][token]` と `[token]: fake-secret` を書いた子ファイルの組み合わせも加える
   - include を使わない文書と、include がすべて失敗した文書では、出力が1文字も変わらないこと
   - `toast` の文(include だけ、図だけ、両方)と、文書の文字が入らないこと
 - [ ] **Step 2: 失敗を確認する**
 - [ ] **Step 3: 実装する**
 - [ ] **Step 4: 通ることを確認する** — Task 2 の Step 4 と同じ
-- [ ] **Step 5: コミット** — `fix: draw raw HTML diagrams only when they come from a single file`
+- [ ] **Step 5: コミット** — `fix: limit raw HTML that would apply to included content`
 
 ---
 
@@ -298,7 +300,7 @@ assert.equal(escapeNotificationText('C:\\out (1)'), 'C:\\out (1)');
 `### Breaking Changes`(`### Changes` の前に新しく作る):
 
 - include で読めるのは、文書が入っているワークスペースのフォルダ(なければ文書のフォルダ)の中の、Markdown・テキスト・HTML・SVG・PlantUML のファイルだけになった。ほかのフォルダは `markdown-pdf.markdown-it-include.additionalFolders` で許可できる。
-- include したファイルは1つずつ独立して解釈される。1つの表・段落・番号付きリストを複数のファイルに分けた文書、HTML の塊の中の include は、出力が変わる。include を使う文書で、生の HTML で書いた Mermaid の図は、描かれないことがある(`mermaid` のコードブロックを使う)。ガイドの `troubleshooting.md` にも書く。
+- include したファイルは1つずつ独立して解釈される。1つの表・段落・番号付きリストを複数のファイルに分けた文書、HTML の塊の中の include は、出力が変わる。include を使う文書で、生の HTML で書いた Mermaid の図は、描かれないことがある(`mermaid` のコードブロックを使う)。`<base>` の `href` は使われない。ガイドの `troubleshooting.md` にも書く。
 
 `### Fixes`: include したファイルの中のコードの展開と終わらない変換、読めないファイルで変換全体が失敗したこと、`Security:` として、範囲の制限・URL に入らないこと・通知に文書の文を出さないこと・フルパスを出さないこと・上限。抜け道の具体的な書き方は書かない。
 
@@ -316,7 +318,7 @@ assert.equal(escapeNotificationText('C:\\out (1)'), 'C:\\out (1)');
 ### Task 5: 実機での確認
 
 - [ ] **Step 1:** 手元だけの HTTP サーバー(`127.0.0.1`)と偽の秘密のファイルを用意し、Task 2 の `LEAK_CASES` の URL をそのサーバーに置き換えた文書を、実際の変換処理で HTML と PDF に書き出して Chrome で開く。サーバーに届いた要求に `fake-secret` が含まれないこと。リンクは開いただけでは要求が出ないので、書き出した HTML の `href` を調べる。PlantUML のサーバーの設定も、手元のサーバーに向ける。変更前のコード(`develop`)では届くことも確かめ、確認の方法が正しいことを示す。
-- [ ] **Step 1b:** 同じ方法で、Task 6 の Mermaid の書き方を、Mermaid の本体を読み込んだ状態で Chrome に開き、手元のサーバーに `fake-secret` が届かないこと。変更前では届くことも確かめる。
+- [ ] **Step 1b:** 同じ方法で、Task 6 の Mermaid と `<base>` の書き方を、Mermaid の本体を読み込んだ状態で Chrome に開き、手元のサーバーに `fake-secret` が届かないこと。変更前では届くことも確かめる。
 - [ ] **Step 2:** 拡張をデバッグ起動し、本文に `INCLUDE ERROR:` と `command:` のリンクを書いた文書で通知が出ないこと、存在しないファイルの include で固定の文の通知が出ることを画面で確かめる。
 - [ ] **Step 3:** リポジトリの `sample/`、`guide/`、`docs/` の Markdown をすべて、変更前と変更後のコードで変換し、差がないこと(差があれば1件ずつ説明できること)。
 - [ ] **Step 4:** 結果を spec の対応進捗に書き、コミットする。
