@@ -929,6 +929,13 @@
           "default": true,
           "description": "Enable markdown-it-include. "
         },
+        "markdown-pdf.markdown-it-include.additionalFolders": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "scope": "machine",
+          "markdownDescription": "Folders outside the workspace folder that files can be included from. Use absolute paths or paths that start with `~/`. This setting works only in user or remote settings, not in workspace settings."
+        },
         "markdown-pdf.mermaidServer": {
           "type": "string",
           "default": "https://unpkg.com/mermaid/dist/mermaid.min.js",
@@ -960,7 +967,7 @@
     "preupdate-readme-previews": "npm run build",
     "update-readme-previews": "vscode-test --config .vscode-test.mjs --label readme-previews",
     "pretest:integration": "npm run build",
-    "test:integration": "vscode-test --config .vscode-test.mjs --label integration",
+    "test:integration": "vscode-test --config .vscode-test.mjs --label integration --label integration-workspace",
     "presample": "npm run build",
     "sample": "vscode-test --config .vscode-test.mjs --label sample"
   },

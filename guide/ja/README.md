@@ -8,5 +8,5 @@
 - [スタイル](styling.md): CSS、改ページ、絵文字のサイズ
 - [ヘッダーとフッター](headers-footers.md): PDF のヘッダーとフッターのテンプレート
 - [Chromium](chromium.md): ブラウザの選ばれ方とダウンロード
-- [トラブルシューティング](troubleshooting.md): 変換の失敗、Raw HTML、フォント、PDF ビューア
+- [トラブルシューティング](troubleshooting.md): 変換の失敗、Raw HTML、Include、フォント、PDF ビューア
 - [移行](migration.md): v2.x へのアップグレードでの変更点

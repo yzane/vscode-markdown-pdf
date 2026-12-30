@@ -102,6 +102,24 @@ Embed the content of another Markdown file inline using `:[alternate-text](relat
 
 A link to a URL right after a colon, such as `See:[docs](https://example.com/)`, is not an include and stays an ordinary link. To write an ordinary link to a local file right after a colon, put a space after the colon.
 
+**Which files can be included**
+
+- Files in the workspace folder that contains the document, including its subfolders. When the document is outside the workspace, or no folder is open, files in the folder of the document and its subfolders. Other folders can be added with [markdown-pdf.markdown-it-include.additionalFolders](options.md#markdown-pdfmarkdown-it-includeadditionalfolders).
+- Markdown (`.md`, `.mkd`, `.mdwn`, `.mdown`, `.markdown`, `.markdn`, `.mdtxt`, `.mdtext`, `.workbook`), `.txt`, `.html`, `.htm`, `.svg`, `.puml` and `.plantuml` files. With any other extension, it stays an ordinary link.
+
+A relative path starts from the folder of the file that contains the include.
+
+**Where an include works**
+
+- On a line of its own: the file is read as Markdown and inserted as headings, paragraphs, lists and so on.
+- Inside a sentence, a heading or a table cell: the file is inserted as part of that text. Lists and headings in it appear as plain characters.
+- Inside an HTML block: put a blank line before and after the include.
+- It is not expanded in code, math, PlantUML diagrams, HTML tags and comments, or in the URL of a link or image.
+
+**Limits** for one export: 1,000 includes, 10 MB of included files in total, and 20 levels of includes inside includes. An include over a limit shows an error, and the export continues.
+
+See [Why is a file not included?](troubleshooting.md#include-outside-folders) if a file is not included.
+
 Given the following directory layout (where `README.md` is the document being exported):
 
 ```
@@ -219,7 +237,7 @@ The default [markdown-pdf.mermaidServer](options.md#markdown-pdfmermaidserver) U
 
 ```json
 {
-  "markdown-pdf.mermaidServer": "https://unpkg.com/mermaid@11/dist/mermaid.min.js"
+  "markdown-pdf.mermaidServer": "https://unpkg.com/mermaid@13/dist/mermaid.min.js"
 }
 ```
 

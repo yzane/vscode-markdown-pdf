@@ -192,12 +192,8 @@ suite('Error Handling Tests', () => {
 
       const generatedHtml = fs.readFileSync(generatedHtmlPath, 'utf-8');
       assert.ok(
-        generatedHtml.includes('INCLUDE ERROR'),
-        'HTML should contain INCLUDE ERROR for missing file'
-      );
-      assert.ok(
-        generatedHtml.includes('nonexistent.md'),
-        'HTML should reference the missing filename'
+        generatedHtml.includes("INCLUDE ERROR: File 'nonexistent.md' not found."),
+        'HTML should contain the error with the path as written'
       );
       assert.ok(
         generatedHtml.includes('<p>After include</p>'),
@@ -619,6 +615,108 @@ suite('Header and Footer Tests', () => {
     // The footer must still be printed when only the header is empty.
     const withEmptyHeader = await exportPdfSizeWith({ displayHeaderFooter: true, headerTemplate: '' });
     assert.ok(withEmptyHeader > withoutHeaderFooter, 'the footer should still be printed');
+  });
+});
+
+suite('Include Guard Tests', () => {
+  const SOURCE = [
+    ':[a](part.md)',
+    '::: mermaid\nA\n:::',
+    '<base href="https://example.invalid/">',
+    '```mermaid\nflowchart LR\nA --> B\n```',
+  ].join('\n\n');
+  const CONTAINER = '<div class="mermaid">\n<p>A</p>';
+  const BASE = '<base href="https://example.invalid/">';
+  const FENCE = '<div class="mermaid">flowchart LR\nA --&gt; B\n</div>';
+  const SECURE = "secure: ['secure', ";
+
+  async function exportHtmlWith(settings: Record<string, unknown>): Promise<string> {
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'markdown-pdf-guard-'));
+    const mdPath = path.join(tempDir, 'main.md');
+    const htmlPath = path.join(tempDir, 'main.html');
+    const config = vscode.workspace.getConfiguration('markdown-pdf');
+    const originalValues = Object.keys(settings).map((key) => [key, config.inspect(key)?.globalValue] as const);
+    try {
+      fs.writeFileSync(mdPath, SOURCE, 'utf-8');
+      fs.writeFileSync(path.join(tempDir, 'part.md'), 'Included text.\n', 'utf-8');
+      for (const [key, value] of Object.entries(settings)) {
+        await config.update(key, value, vscode.ConfigurationTarget.Global);
+      }
+      await executeMarkdownPdfCommand(mdPath, 'extension.markdown-pdf.html');
+      await waitForFile(htmlPath);
+      return normalizeHtml(await readFileUntilContains(htmlPath, '</html>'));
+    } finally {
+      for (const [key, value] of originalValues) {
+        await config.update(key, value, vscode.ConfigurationTarget.Global);
+      }
+      // On Windows, the file watcher of VS Code can still hold the folder for a moment.
+      fs.rmSync(tempDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    }
+  }
+
+  test('should limit raw HTML and diagrams in a document that includes a file', async function () {
+    this.timeout(60000);
+    const html = await exportHtmlWith({});
+    assert.ok(html.includes('<p>Included text.</p>'));
+    assert.ok(html.includes('<div>\n<p>A</p>'), 'the container should have no class');
+    assert.ok(html.includes('<base>'), 'the base element should have no href');
+    assert.ok(html.includes(FENCE), 'the code block should still be a diagram');
+    assert.ok(html.includes(SECURE), 'diagrams should not be able to set CSS');
+  });
+
+  test('should change nothing when sanitize is none', async function () {
+    this.timeout(60000);
+    const html = await exportHtmlWith({ sanitize: 'none' });
+    assert.ok(html.includes('<p>Included text.</p>'));
+    assert.ok([CONTAINER, BASE, FENCE].every((text) => html.includes(text)));
+    assert.ok(!html.includes(SECURE));
+  });
+
+  test('should change nothing when includes are disabled', async function () {
+    this.timeout(60000);
+    const html = await exportHtmlWith({ 'markdown-it-include.enable': false });
+    assert.ok(!html.includes('Included text.'));
+    assert.ok([CONTAINER, BASE, FENCE].every((text) => html.includes(text)));
+    assert.ok(!html.includes(SECURE));
+  });
+});
+
+suite('Include Range Tests', () => {
+  test('should include from another folder only after it is added to additionalFolders', async function () {
+    this.timeout(60000);
+
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'markdown-pdf-include-'));
+    const mdPath = path.join(tempDir, 'docs', 'main.md');
+    const htmlPath = path.join(tempDir, 'docs', 'main.html');
+    const sharedDir = path.join(tempDir, 'shared');
+    const config = vscode.workspace.getConfiguration('markdown-pdf');
+    const key = 'markdown-it-include.additionalFolders';
+    const originalValue = config.inspect(key)?.globalValue;
+
+    async function exportHtml(): Promise<string> {
+      fs.rmSync(htmlPath, { force: true });
+      await executeMarkdownPdfCommand(mdPath, 'extension.markdown-pdf.html');
+      await waitForFile(htmlPath);
+      return readFileUntilContains(htmlPath, '</html>');
+    }
+
+    try {
+      fs.mkdirSync(path.dirname(mdPath));
+      fs.mkdirSync(sharedDir);
+      fs.writeFileSync(mdPath, ':[a](../shared/a.md)\n', 'utf-8');
+      fs.writeFileSync(path.join(sharedDir, 'a.md'), 'Text from the shared folder.\n', 'utf-8');
+
+      const before = await exportHtml();
+      assert.ok(before.includes("INCLUDE ERROR: '../shared/a.md' is outside the folders that files can be included from."));
+      assert.ok(!before.includes('Text from the shared folder.'));
+
+      await config.update(key, [sharedDir], vscode.ConfigurationTarget.Global);
+      assert.ok((await exportHtml()).includes('<p>Text from the shared folder.</p>'));
+    } finally {
+      await config.update(key, originalValue, vscode.ConfigurationTarget.Global);
+      // On Windows, the file watcher of VS Code can still hold the folder for a moment.
+      fs.rmSync(tempDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    }
   });
 });
 

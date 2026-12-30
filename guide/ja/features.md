@@ -102,6 +102,24 @@ See also: [markdown-pdf.styles](options.md#markdown-pdfstyles)
 
 `参照:[ドキュメント](https://example.com/)` のようにコロンの直後に書いた URL へのリンクは、Include とは見なされず、通常のリンクのままになります。コロンの直後にローカルファイルへの通常のリンクを書く場合は、コロンの後に空白を入れてください。
 
+**Include できるファイル**
+
+- 文書が入っているワークスペースのフォルダと、その下のファイル。文書がワークスペースの外にある場合や、フォルダを開いていない場合は、文書のフォルダと、その下のファイル。ほかのフォルダは [markdown-pdf.markdown-it-include.additionalFolders](options.md#markdown-pdfmarkdown-it-includeadditionalfolders) で追加できます。
+- Markdown(`.md`、`.mkd`、`.mdwn`、`.mdown`、`.markdown`、`.markdn`、`.mdtxt`、`.mdtext`、`.workbook`)、`.txt`、`.html`、`.htm`、`.svg`、`.puml`、`.plantuml` のファイル。それ以外の拡張子は、普通のリンクのままになります。
+
+相対パスは、その Include を書いたファイルのフォルダが基準です。
+
+**Include が働く場所**
+
+- Include だけの行: ファイルを Markdown として解釈し、見出し・段落・リストなどとして差し込みます。
+- 文の途中・見出し・表のセル: ファイルの中身を、その文の一部として差し込みます。中のリストや見出しは、記号のまま文字として表示されます。
+- HTML ブロックの中: Include の前後に空行を入れてください。
+- コード、数式、PlantUML の図、HTML のタグとコメント、リンクや画像の URL の中では展開されません。
+
+**上限**(1回のエクスポートあたり): Include は 1,000 回まで、差し込むファイルの合計は 10 MB まで、Include の入れ子は 20 段までです。超えた Include はエラーを表示し、エクスポートは継続されます。
+
+ファイルが取り込まれない場合は [ファイルが Include されないのはなぜ？](troubleshooting.md#include-outside-folders) を参照してください。
+
 以下のディレクトリ構成（`README.md` がエクスポート対象のドキュメント）を例にします:
 
 ```
@@ -219,7 +237,7 @@ Preview
 
 ```json
 {
-  "markdown-pdf.mermaidServer": "https://unpkg.com/mermaid@11/dist/mermaid.min.js"
+  "markdown-pdf.mermaidServer": "https://unpkg.com/mermaid@13/dist/mermaid.min.js"
 }
 ```
 

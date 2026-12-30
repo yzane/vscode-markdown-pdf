@@ -1,5 +1,6 @@
 import { describe, it, before, after, mock } from 'node:test';
 import assert from 'assert';
+import fs from 'fs';
 import path from 'path';
 import * as utils from '../../src/utils';
 import * as logger from '../../src/logger';
@@ -1494,6 +1495,40 @@ describe('utils', function () {
         mermaidServer: '',
       });
       assert.strictEqual(result.mermaid, '<script src=""></script>');
+    });
+
+    describe('in the template', function () {
+      const template = fs.readFileSync(path.join(__dirname, '..', '..', 'template', 'template.html'), 'utf-8');
+      const config = { content: '<p>x</p>', title: 't', style: '', mermaidServer: 'https://example.com/mermaid.js' };
+
+      function readMermaidConfig(html: string): Record<string, unknown> {
+        const script = /<script>([\s\S]*?)<\/script>/.exec(html)![1];
+        let result: Record<string, unknown> = {};
+        new Function('mermaid', 'document', script)(
+          { initialize: (value: Record<string, unknown>) => { result = value; } },
+          { body: { classList: { contains: () => false } } },
+        );
+        return result;
+      }
+
+      it('should not change the Mermaid settings by default', function () {
+        const html = utils.renderTemplate(template, utils.buildHtmlViewData(config));
+        assert.deepStrictEqual(readMermaidConfig(html), { startOnLoad: true, theme: 'default' });
+        assert.match(html, /mermaid\.initialize\(\{\r?\n {6}startOnLoad: true,\r?\n {6}theme: /);
+        assert.strictEqual(utils.renderTemplate(template, utils.buildHtmlViewData({ ...config, lockDiagramStyles: false })), html);
+      });
+
+      it('should keep diagrams from setting CSS when asked to', function () {
+        const html = utils.renderTemplate(template, utils.buildHtmlViewData({ ...config, lockDiagramStyles: true }));
+        assert.deepStrictEqual(readMermaidConfig(html), {
+          startOnLoad: true,
+          secure: [
+            'secure', 'securityLevel', 'startOnLoad', 'maxTextSize', 'suppressErrorRendering', 'maxEdges',
+            'themeCSS', 'fontFamily', 'altFontFamily',
+          ],
+          theme: 'default',
+        });
+      });
     });
 
     it('should pass through empty content fields unchanged', function () {

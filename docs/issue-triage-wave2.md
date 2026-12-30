@@ -279,7 +279,7 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 - [ ] [#129](https://github.com/yzane/vscode-markdown-pdf/issues/129) **【README待ち: R7】**
 - [x] [#169](https://github.com/yzane/vscode-markdown-pdf/issues/169) — PDF 用画像パス変換でフラグメント消失を確認、E-4 に修正検討対象として記録、返信せず open 維持 (2026-12-27 確認済み)
 - [ ] [#368](https://github.com/yzane/vscode-markdown-pdf/issues/368) — #338 とは別文面 **【クローズ前に対応要】** 統合先 #99 は「個別ファイルの一括出力」で結合 PDF を含まないため、#99 に結合版の要望を一言残してからクローズ(残さないなら open 維持) **【README待ち: R8】**
-- [x] [#338](https://github.com/yzane/vscode-markdown-pdf/issues/338) — Markdown/HTML の取り込み対応を確認、CSV 等の拡張要望を E-6 に記録、返信せず open 維持 (2026-12-27 確認済み)
+- [x] [#338](https://github.com/yzane/vscode-markdown-pdf/issues/338) — Markdown/HTML の取り込み対応を確認、CSV 等の拡張要望を E-6 に記録、返信せず open 維持 (2026-12-27 確認済み)。※2026-12-30: `bugfix/include-file-access` で CSV は include の対象外になったため、返信案を修正
 - [ ] [#438](https://github.com/yzane/vscode-markdown-pdf/issues/438) **【README待ち: R8】**
 - [ ] [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) — front matter 設定の追跡 issue として open 維持(#82/#147 は B-6 でここへ統合) **【README待ち: R2】**
 - [ ] [#131](https://github.com/yzane/vscode-markdown-pdf/issues/131) **【README待ち: R2】**
@@ -1284,12 +1284,16 @@ Partially available today: create an index.md listing `:[label](file.md)` includ
 [#338](https://github.com/yzane/vscode-markdown-pdf/issues/338) 向け:
 
 ````markdown
-Partially available today: Markdown and HTML fragments can already be imported with `:[label](file.md)` or `:[label](file.html)` include directives (recursive; hardened in v2.0.0). CSV can be included as text, but CSV-to-table conversion is not currently implemented — feel free to open a focused request for CSV import if still needed. Presentation mode is out of scope for this extension (dedicated tools like Marp cover it).
+Markdown and HTML fragments can be imported with `:[label](file.md)` or `:[label](file.html)` include directives (recursive). The files need to be inside the workspace folder that contains your document (or in the folder of the document when it is outside the workspace); other folders can be added with the `markdown-pdf.markdown-it-include.additionalFolders` setting. CSV files cannot be included, and CSV-to-table conversion is not implemented. Presentation mode is out of scope for this extension (dedicated tools like Marp cover it).
 ````
 
-和訳(確認用): 「部分的には今日でも可能です。Markdown/HTML 断片は `:[label](file.md)` / `:[label](file.html)` の include ディレクティブで取り込めます(再帰対応・v2.0.0 で堅牢化)。CSV はテキストとして取り込めますが、CSV→表の変換は現状未実装です。引き続き必要でしたら、焦点を絞った要望として別 issue を立ててください。presentation モードは本拡張のスコープ外です(Marp など専用ツールの領分です)。」
+和訳(確認用): 「Markdown と HTML の断片は、`:[label](file.md)` / `:[label](file.html)` の include ディレクティブで取り込めます(再帰対応)。ファイルは、文書が入っているワークスペースのフォルダの中(文書がワークスペースの外にある場合は、文書のフォルダの中)に置く必要があります。ほかのフォルダは `markdown-pdf.markdown-it-include.additionalFolders` 設定で追加できます。CSV ファイルは include できず、CSV から表への変換も実装していません。presentation モードは本拡張のスコープ外です(Marp など専用ツールの領分です)。」
+
+> ※この返信案は、`bugfix/include-file-access` を含むバージョンのリリース後に使う。
 
 > 2026-12-27: v2.2.0 の include 処理を実行し、Markdown/HTML の取り込みと CSV のプレーンテキスト展開を確認(PDF 生成は未検証)。CSV 等の取り込み拡張の検討対象として E-6 に記録し、返信せず open 維持。
+
+> 2026-12-30: `bugfix/include-file-access` で、include できる種類を Markdown・テキスト・HTML・SVG・PlantUML に限定した。CSV は対象外になり(普通のリンクのまま表示される)、上の返信案を「CSV は取り込めない」に直した。2026-12-27 の記録の CSV の展開は v2.2.0 の動作。
 
 #### [#438](https://github.com/yzane/vscode-markdown-pdf/issues/438) — 保存せずに変換(dirty は反映済み・untitled のみ要保存)
 
@@ -1763,7 +1767,7 @@ I'm closing this issue as this is a limitation of the supported Markdown syntax 
 |---|---|---|
 | [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) | **出力パス破壊バグ([#408](https://github.com/yzane/vscode-markdown-pdf/issues/408) を集約済み、2026-12-27)**: 拡張子なしの md ファイルで `path.extname()==''` となり、`filename = mdfilename.replace(ext, '.' + type)`(master `src/extension.ts:124`)が**先頭に `.pdf` を挿入**して出力/一時パスを破壊。パス途中に拡張子文字列を含むディレクトリ名でも誤置換する。代表 Issue #226 は E-7 でトリアージ対応済みだが、修正は未実施のため本節の残課題として扱う。※2026-12-30: `bugfix/output-files` で修正(上の「修正は未実施」は修正前の記述)。[返信案(リリース後)](#sec-226)。※調査メモ: issue 本文はファイル名を `fadsfa.md` と記載しているが、提示された破損パスと実装挙動は拡張子なし(`ext === ''`)の症状と一致する(当初の canonical 選定はこの実装挙動に基づくが、2026-12-27 に #226 を代表とする方針へ変更)。※2026-12-12: [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) に「`.md` ファイルでも発生」の新コメント(2026-09-21)。`exportHtml` が一時 HTML を await なしの `fs.writeFile` で書いてから `page.goto` する点(master `src/extension.ts:475-482`)が別原因の可能性あり — 修正時に併せて確認 | `path.parse` ベースで basename のみ拡張子付替え |
 | [#405](https://github.com/yzane/vscode-markdown-pdf/issues/405) | **空 headerTemplate が Chrome 既定ヘッダにフォールバック(canonical)**: `transformTemplate(config.headerTemplate \|\| '')`(`src/utils.ts:378`)が空文字を素通しし、Chromium printToPDF が既定ヘッダ(日時)を印字することを実機再現。README の「空にすれば隠せる」記述(README.md:584-591 付近)も誤り。[#385](https://github.com/yzane/vscode-markdown-pdf/issues/385) は重複、[#123](https://github.com/yzane/vscode-markdown-pdf/issues/123)/[#331](https://github.com/yzane/vscode-markdown-pdf/issues/331) にも波及 | 明示的な空設定を `'<div></div>'` に置換+README 修正。※2026-12-30: `bugfix/empty-header-footer` で修正。[#405 の修正と返信案](#sec-405) |
-| [#329](https://github.com/yzane/vscode-markdown-pdf/issues/329) | **include パスの URL エンコード未デコード**: `src/markdown-it-include.ts` に `decodeURIComponent` が皆無(grep 0件)で、VS Code が挿入する `%20` 入りパスが解決不能。画像側(`src/utils.ts:163`)はデコード済みで include 側だけ欠落 | `existsSync` 失敗時に `decodeURIComponent` を試すフォールバック |
+| [#329](https://github.com/yzane/vscode-markdown-pdf/issues/329) | **include パスの URL エンコード未デコード**: `src/markdown-it-include.ts` に `decodeURIComponent` が皆無(grep 0件)で、VS Code が挿入する `%20` 入りパスが解決不能。画像側(`src/utils.ts:163`)はデコード済みで include 側だけ欠落 | `existsSync` 失敗時に `decodeURIComponent` を試すフォールバック。※2026-12-30: `bugfix/include-file-access` では未修正(パスの解決は `src/include-access.ts` に移った) |
 | [#287](https://github.com/yzane/vscode-markdown-pdf/issues/287) | **HTML エクスポート経路でリモート URL を decodeURIComponent が破壊**: HTML 出力時の `transformImageHref`(`src/utils.ts:564`)が `%2B`→`+` 等の変換をリモート URL にも適用しリンク切れを生む。デコードはローカルパス解決用でリモートには適用すべきでない。※`convertImgPath`(`:162-189`)は冒頭でデコードするもののリモート URL には元の `src` を返すため、PDF 等の経路では破壊しない — バグは HTML 出力経路に限定 | HTML 経路でもリモート URL(http/https)はデコードをスキップ |
 | [#301](https://github.com/yzane/vscode-markdown-pdf/issues/301) | **設定説明の typo**: `package.json:891` に `"Oppening delimiter used for the plantuml parser."` が現存 | 1行修正(修正後 B クローズ) |
 | [#163](https://github.com/yzane/vscode-markdown-pdf/issues/163) | **タスクリストにリストの黒丸が併存**: `- [x]` が `<ul><li><input...>` になり、`li` へのクラス付与も `list-style` 抑制 CSS も無いため bullet が表示される(GitHub/VS Code プレビューは非表示)。実行確認済み | checkbox プラグインで `task-list-item` クラス付与+既定 CSS に `list-style-type: none` |
@@ -1917,7 +1921,7 @@ Since this covers what the two options would do, I decided not to add them, and 
 | [#388](https://github.com/yzane/vscode-markdown-pdf/issues/388) | front matter からの表紙ページ生成(回避策: 先頭 HTML+`<div class="page"></div>`+ユーザー CSS) |
 | [#398](https://github.com/yzane/vscode-markdown-pdf/issues/398) | 出力形式ごとの highlightStyle(設定スキーマ拡張で可能) |
 | [#426](https://github.com/yzane/vscode-markdown-pdf/issues/426) | コードブロックの行番号(パッチ提案は 1.x の template 直改造ベースで 2.x には直接適用不可。オプトイン設定として再設計要。[#146](https://github.com/yzane/vscode-markdown-pdf/issues/146) の後継) |
-| [#338](https://github.com/yzane/vscode-markdown-pdf/issues/338) | ファイル取り込みの拡張要望。Markdown/HTML 取り込みは v2.2.0 の include 処理で確認済み、CSV はテキストとして取り込み可能だが表変換は未対応。プレゼンテーション機能は対象外。 |
+| [#338](https://github.com/yzane/vscode-markdown-pdf/issues/338) | ファイル取り込みの拡張要望。Markdown/HTML 取り込みは v2.2.0 の include 処理で確認済み、CSV は v2.2.0 ではテキストとして取り込めたが、`bugfix/include-file-access` で include の対象外になった(表変換も未対応)。プレゼンテーション機能は対象外。 |
 | [#269](https://github.com/yzane/vscode-markdown-pdf/issues/269) | VS Code on the Web 対応。現行は Node.js のファイルアクセスとローカル Chromium に依存。HTML のみの対応も含め設計検討対象(対応予定は未定)。 |
 | [#441](https://github.com/yzane/vscode-markdown-pdf/issues/441) | 企業プロキシ環境での Chromium ダウンロード。最新版確認の `fetch` でプロキシが明示的に指定されていない点を改善検討(拡張ホストによる処理は未検証)。企業プロキシ実環境での再現・解消は未確認。設定方法は R11 に記載する。 |
 | [#359](https://github.com/yzane/vscode-markdown-pdf/issues/359) | GitHub Discussions の有効化(コード外・オーナー判断) |

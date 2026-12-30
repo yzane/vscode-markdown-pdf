@@ -62,6 +62,8 @@ Not sanitized:
 - The extension's built-in stylesheets and HTML template
 - HTML emitted by the extension itself (mermaid, highlight.js, emoji, PlantUML). Text taken from the document, such as the source of a Mermaid diagram or the name after `:::`, is escaped so that the browser does not read it as HTML. Mermaid handles HTML in diagram labels by its own rules
 
+**Included files:** with `"gfm-allow-style"` or `"none"`, a document can send the text of the files it includes to another server. Use these modes only with documents you trust.
+
 <a id="raw-html-tips"></a>
 
 ## Tips for raw HTML
@@ -89,6 +91,63 @@ Not sanitized:
 ```
 
 Whether a `file:` link can be opened from the PDF depends on the PDF viewer.
+
+<a id="include-outside-folders"></a>
+
+## Why is a file not included?
+
+[Include](features.md#include) reads only some files, so that a document from someone else cannot use it to copy any file on your computer into the output. When a file cannot be included, an `INCLUDE ERROR` message appears where the include is. After a manual export a notification also appears; click **Show Details** to see the files. With Auto convert, look at the **Markdown PDF** output channel.
+
+**`… is outside the folders that files can be included from.`** The file must be in the workspace folder that contains the document, or in the folder of the document when it is outside the workspace. Either:
+
+- open a folder that contains both the document and the file, or
+- add the folder of the file to [markdown-pdf.markdown-it-include.additionalFolders](options.md#markdown-pdfmarkdown-it-includeadditionalfolders) in your user or remote settings.
+
+A symbolic link or junction must also point to a place inside these folders. In a workspace with several folders, only the folder that contains the document counts.
+
+If you open a very large folder, such as a drive or your home folder, everything in it can be included. Check the output of a document from someone else before you share it.
+
+**The include stays an ordinary link.** Only Markdown, text, HTML, SVG and PlantUML files can be included. See [Include](features.md#include) for the extensions. No message or notification appears for this; only the log records it.
+
+**`… inside an HTML block was not expanded.`** The include stays as written, and the notification and the log report it. Put a blank line before and after the include:
+
+```markdown
+<div class="note">
+
+:[Note](note.md)
+
+</div>
+```
+
+**`… was not included because the document includes too much content.`** The document is over a [limit](features.md#include).
+
+<a id="include-output-changes"></a>
+
+## Why does a document with includes look different?
+
+Each included file is now read on its own, so text is no longer joined across files:
+
+- A file that holds only table rows does not continue a table in the main document.
+- An include line right above or below text, or another include line, starts a separate paragraph.
+- An include line without indentation or `>` below a list or quote is not part of it.
+- `---` or `===` below an include does not turn the included text into a heading.
+- A numbered list split across files starts again in each file, from the number written there.
+- A file with several paragraphs, included inside a sentence, becomes one paragraph.
+- Code in an included file is shown as written, even if it contains the include syntax.
+- A PlantUML marker changed in the front matter applies only to the main document. Included files use the markers from your settings.
+
+<a id="includes-and-raw-html"></a>
+
+## Includes and raw HTML
+
+These limits apply to a document that includes at least one file, unless `markdown-pdf.sanitize` is `"none"`. A notification or the log tells you when raw HTML was changed. Ignored diagram settings are not reported.
+
+- **Mermaid:** write diagrams as ` ```mermaid ` code blocks. A diagram written in raw HTML is drawn only when it is a `div`, `p`, `pre` or `span` element with nothing but text and `<br>` inside, written as one HTML block: start a line with the opening tag (put a `span` opening tag on a line of its own, with a blank line before it), and leave no blank line before the closing tag. `::: mermaid` is not drawn.
+- `themeCSS`, `fontFamily` and `altFontFamily` set inside a diagram are ignored. `theme` and `themeVariables` still work (with Mermaid 12 or older, except `fontFamily` inside `themeVariables`).
+- The `href` of a `<base>` element is removed. Write full URLs instead.
+- The `loading` attribute is removed, so images load at once.
+
+If a document that includes files comes from someone else, use Mermaid 13 or later (see [Mermaid version](features.md#mermaid-version)).
 
 <a id="how-do-i-troubleshoot-a-failed-export"></a>
 

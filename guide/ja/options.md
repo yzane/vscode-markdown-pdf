@@ -47,6 +47,7 @@
 ||[markdown-pdf.plantumlCloseMarker](#markdown-pdfplantumlclosemarker)| |✓|
 ||[markdown-pdf.plantumlServer](#markdown-pdfplantumlserver)| | |
 |[markdown-it-include options](#markdown-it-include-options)|[markdown-pdf.markdown-it-include.enable](#markdown-pdfmarkdown-it-includeenable)| | |
+||[markdown-pdf.markdown-it-include.additionalFolders](#markdown-pdfmarkdown-it-includeadditionalfolders)| | |
 |[mermaid options](#mermaid-options)|[markdown-pdf.mermaidServer](#markdown-pdfmermaidserver)| | |
 |[math options](#math-options)|[markdown-pdf.math.enabled](#markdown-pdfmathenabled)| |✓|
 ||[markdown-pdf.math.katex.macros](#markdown-pdfmathkatexmacros)| |✓|
@@ -392,6 +393,19 @@
 #### `markdown-pdf.markdown-it-include.enable`
   - markdown-it-include を有効にします
   - boolean. Default: true
+
+#### `markdown-pdf.markdown-it-include.additionalFolders`
+  - ワークスペースのフォルダの外で、include を許可するフォルダを指定します
+  - 絶対パスか、`~/` で始まるパスで指定してください
+  - この設定はユーザー設定とリモート設定でのみ有効です。ワークスペースの設定では指定できません
+  - この形式で書かれた、存在するフォルダ以外の項目は無視され、ログに記録されます
+  - array of strings. Default: []
+
+```javascript
+"markdown-pdf.markdown-it-include.additionalFolders": [
+  "~/shared-notes"
+],
+```
 
 ### mermaid options
 
