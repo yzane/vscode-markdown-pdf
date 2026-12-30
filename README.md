@@ -106,6 +106,16 @@ Task lists are rendered as checkboxes, as on GitHub. See [Checkbox](guide/en/fea
 
 Headings get GitHub-compatible IDs, so links such as `[Section](#section)` work in the output. See [Heading IDs](guide/en/features.md#heading-ids).
 
+#### Footnotes
+
+Write notes with `[^1]`, as on GitHub. They are listed at the end of the document. See [Footnotes](guide/en/features.md#footnotes).
+
+```markdown
+Text with a note[^1].
+
+[^1]: The note.
+```
+
 #### Container
 
 Wrap text in `:::` blocks to make notes and warnings. The name after `:::` becomes a CSS class you can style. See [Container](guide/en/features.md#container).
@@ -237,6 +247,7 @@ If you find Markdown PDF useful, you can support continued development via [GitH
 * [HenrikJoreteg/emoji-images](https://github.com/HenrikJoreteg/emoji-images)
 * [highlightjs/highlight.js](https://github.com/highlightjs/highlight.js)
 * [markdown-it/markdown-it-container](https://github.com/markdown-it/markdown-it-container)
+* [markdown-it/markdown-it-footnote](https://github.com/markdown-it/markdown-it-footnote)
 * [gmunguia/markdown-it-plantuml](https://github.com/gmunguia/markdown-it-plantuml)
 * [mermaid-js/mermaid](https://github.com/mermaid-js/mermaid)
 * [KaTeX/KaTeX](https://github.com/KaTeX/KaTeX)

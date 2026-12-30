@@ -12,6 +12,7 @@ Markdown PDF は、Markdown を PDF / HTML / PNG / JPEG に変換する際、標
 | | [Emoji](https://www.webfx.com/tools/emoji-cheat-sheet/) | 絵文字ショートコード | `:smile:` |
 | | [Checkbox](#checkbox) | GitHub 形式のタスクリスト | `- [ ]` / `- [x]` |
 | | [Heading IDs](#heading-ids) | GitHub 互換の見出しアンカー | `# Heading` → `#heading` |
+| | [Footnotes](#footnotes) | 文書の末尾にまとめる番号付きの注 | `[^1]` |
 | [Content composition](#content-composition) | [Container](#container) | 注記ブロック | `::: warning` |
 | | [Include](#include) | Markdown フラグメントの埋め込み | `:[label](path.md)` |
 | [Diagrams & math](#diagrams--math) | [PlantUML](#plantuml) | コードブロックから UML 図を生成 | `@startuml` … `@enduml` |
@@ -61,6 +62,32 @@ Preview
 `## インストール手順 {#install}` のような記法には対応していません。`{#install}` がそのまま文字として出力されます。
 
 See also: 移行ページの [見出しのアンカーが変わったのはなぜ？](migration.md#why-did-my-heading-anchors-change)
+
+<a id="footnotes"></a>
+
+### Footnotes
+
+GitHub と同じように、本文に `[^label]` を書き、単独の行に `[^label]: note` を書きます。注は文書の末尾に一覧で出力されます。HTML でも PDF でも、参照と注の間をリンクでどちらの向きにも移動できます。
+
+```markdown
+Markdown PDF supports footnotes[^1] with any label[^details].
+
+[^1]: A short note.
+
+[^details]: A note can have several paragraphs.
+
+    Indent them by four spaces.
+```
+
+- 番号は参照の順に付きます。ラベル自体は出力されません。ラベルには空白、`[`、`]`、`^` を含められません。
+- 注の無い `[^label]` は、そのまま残ります。一度も参照されない注は出力されません。
+- `[^abc]: any other letter` のような行や、同じラベルの注があるときの `[^1]` を文字として出力するには、前にバックスラッシュを置きます: `\[^abc]: any other letter`
+- 参照はリンクの文字の中ではなく、リンクの後に置きます。引用と注の間には空行を入れます。
+- インライン形式の `^[note]` には対応していません。
+- PDF では、注は各ページの下ではなく、文書の末尾にまとまります。
+- [Include](#include) するファイルはそれぞれ独自のラベルを持つので、複数のファイルで `[^1]` を使えます。あるラベルの注がファイルに無い場合は、そのファイルが Include するファイルから注を取り、次に、そのファイルを Include するファイルと、そこで Include されるほかのファイルから取ります。
+
+脚注の見た目を変えるには、[markdown-pdf.styles](options.md#markdown-pdfstyles) でクラス `footnote-ref`（本文中の番号）、`footnotes`（一覧）、`footnotes-sep`（一覧の上の線）、`footnote-backref`（本文へ戻るリンク）を使います。
 
 ## Content composition
 

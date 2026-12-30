@@ -35,3 +35,4 @@ features.md#custom-heading-id
 chromium.md#remote-environments
 styling.md#styles-inline
 usage.md#embed-images
+features.md#footnotes

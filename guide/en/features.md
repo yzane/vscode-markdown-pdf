@@ -12,6 +12,7 @@ Markdown PDF adds the following authoring features on top of the default Markdow
 | | [Emoji](https://www.webfx.com/tools/emoji-cheat-sheet/) | Emoji shortcodes | `:smile:` |
 | | [Checkbox](#checkbox) | GitHub-style task lists | `- [ ]` / `- [x]` |
 | | [Heading IDs](#heading-ids) | GitHub-compatible heading anchors | `# Heading` → `#heading` |
+| | [Footnotes](#footnotes) | Numbered notes at the end of the document | `[^1]` |
 | [Content composition](#content-composition) | [Container](#container) | Admonition-like blocks | `::: warning` |
 | | [Include](#include) | Embed Markdown fragments | `:[label](path.md)` |
 | [Diagrams & math](#diagrams--math) | [PlantUML](#plantuml) | UML diagrams from code blocks | `@startuml` … `@enduml` |
@@ -61,6 +62,32 @@ To link with an ID that differs from the heading text, put `<a id="..."></a>` ri
 The `## Installation steps {#install}` syntax is not supported: `{#install}` is printed as text.
 
 See also: [Why did my heading anchors change?](migration.md#why-did-my-heading-anchors-change) on the Migration page.
+
+<a id="footnotes"></a>
+
+### Footnotes
+
+Write `[^label]` in the text and `[^label]: note` on a line of its own, as on GitHub. The notes are listed at the end of the document, with links in both directions, in HTML and PDF.
+
+```markdown
+Markdown PDF supports footnotes[^1] with any label[^details].
+
+[^1]: A short note.
+
+[^details]: A note can have several paragraphs.
+
+    Indent them by four spaces.
+```
+
+- The numbers follow the order of the references. The label itself is not printed, and it cannot contain spaces, `[`, `]` or `^`.
+- A `[^label]` without a note stays as it is. A note that is never referenced is not printed.
+- To print a line such as `[^abc]: any other letter` as text, or `[^1]` when a note with that label exists, put a backslash before it: `\[^abc]: any other letter`.
+- Put a reference after a link, not inside the link text. Leave a blank line between a quote and a note.
+- The inline form `^[note]` is not supported.
+- In PDF, the notes are at the end of the document, not at the bottom of each page.
+- Each [included](#include) file has its own labels, so several files can use `[^1]`. When a file has no note for a label, the note is taken from the files it includes, then from the file that includes it and the other files included there.
+
+To change how footnotes look, use the classes `footnote-ref` (the number in the text), `footnotes` (the list), `footnotes-sep` (the line above it) and `footnote-backref` (the link back) in [markdown-pdf.styles](options.md#markdown-pdfstyles).
 
 ## Content composition
 
