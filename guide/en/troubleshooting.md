@@ -57,6 +57,10 @@ Not sanitized:
 
 **Tag names in text.** When you mention a tag name such as `<html>` or `<head>` in ordinary text, put it in backquotes. Without them it is treated as raw HTML and may not appear as text in the output.
 
+**Cut-off tags.** A tag without its closing `>`, for example because the closing quotation mark is missing as in `<p title="note>`, can appear as text in the output unless `markdown-pdf.sanitize` is `"none"`.
+
+**`<` in CSS.** With `markdown-pdf.sanitize` set to `"gfm-allow-style"`, put a space after `<` in a `<style>` element, as in `@media (400px < width)`. In `400px<width`, the `<` is taken for the start of a tag and the rule does not work.
+
 **Markdown inside an HTML block.** Markdown between HTML tags is converted only when blank lines separate it from the tags:
 
 ```markdown

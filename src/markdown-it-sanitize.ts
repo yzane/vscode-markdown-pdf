@@ -3,6 +3,8 @@
 // 'vscode' import so it stays unit-testable with markdown-it under tsx.
 import type MarkdownIt from 'markdown-it';
 import type Token from 'markdown-it/lib/token.mjs';
+import { addToReport } from './html-sanitizer';
+import { findCommentEnd, scanMarkup } from './html-scanner';
 import { sanitizeRawHtml, SanitizeMode, SanitizeReport } from './utils';
 
 /**
@@ -20,7 +22,7 @@ function skipRawText(transform: (html: string) => string): (tokens: readonly Tok
       currentTokens = tokens;
       openElement = null;
     }
-    const tag = /^<(\/?)(script|style|textarea)(?=[\s/>])/i.exec(html);
+    const tag = /^<(\/?)(script|style|textarea)(?=[\t\n\f\r />])/i.exec(html);
     const name = tag ? tag[2].toLowerCase() : null;
     if (openElement !== null) {
       openElement = tag && tag[1] === '/' && name === openElement ? null : openElement;
@@ -33,6 +35,22 @@ function skipRawText(transform: (html: string) => string): (tokens: readonly Tok
   };
 }
 
+// True when html, read inside a comment, ends that comment and leaves no new one open.
+function endsOpenComment(html: string): boolean {
+  let index = findCommentEnd(html, 0);
+  if (index === -1) {
+    return false;
+  }
+  for (let open = html.indexOf('<', index); open !== -1; open = html.indexOf('<', index)) {
+    const markup = scanMarkup(html, open);
+    if (markup.kind === 'comment' && markup.type === 'comment' && !markup.closed) {
+      return false;
+    }
+    index = markup.kind === 'text' ? open + 1 : markup.end;
+  }
+  return true;
+}
+
 export function installSanitizeRules(
   md: MarkdownIt,
   mode: SanitizeMode,
@@ -42,12 +60,26 @@ export function installSanitizeRules(
 ): void {
   const transformText = transformInline && skipRawText(transformInline);
 
+  // Blank lines split a comment into several tokens, so its state is carried over.
+  let commentOpen = false;
+  md.core.ruler.push('sanitize_reset', () => {
+    commentOpen = false;
+  });
+
   function collect(content: string, removeWithContent: boolean): string {
-    const result = sanitizeRawHtml(content, mode, { removeWithContent: removeWithContent });
-    report.removedElements.push(...result.report.removedElements);
-    report.strippedAttributes.push(...result.report.strippedAttributes);
+    const result = sanitizeRawHtml(content, mode, { removeWithContent, startsInComment: commentOpen });
+    commentOpen = result.commentOpen;
+    addToReport(report, result.report);
     return result.html;
   }
+
+  // A mermaid fence is output unescaped, so its "-->" ends an open comment in the browser.
+  const renderFence = md.renderer.rules.fence!;
+  md.renderer.rules.fence = function (...args) {
+    const html = renderFence.apply(this, args);
+    commentOpen = commentOpen && !endsOpenComment(html);
+    return html;
+  };
 
   md.renderer.rules.html_block = function (tokens, idx) {
     // Block context: remove style/script/iframe with their content.

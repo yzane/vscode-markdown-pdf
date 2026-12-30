@@ -1778,6 +1778,90 @@ describe('utils', function () {
       const result = utils.transformHtmlBlock('<div class="page"></div>', '/doc/test.md');
       assert.strictEqual(result, '<div class="page"></div>');
     });
+
+    const transform = (html: string): string => utils.transformHtmlBlock(html, '/doc/test.md');
+    const aUri = (): string => fileUri(path.resolve('/doc', 'a.png'));
+
+    for (const before of ['1 < 2', "1 < 2, isn't it", '<3', 'x << y', '<!-->', '<!-- a --!>', "<p '>", "<p a=b'>"]) {
+      it('transforms an image after ' + JSON.stringify(before), function () {
+        assert.strictEqual(
+          transform('<p>' + before + ' <img src="a.png"></p>'),
+          '<p>' + before + ' <img src="' + aUri() + '"></p>',
+        );
+      });
+    }
+
+    it('escapes a quote in a rewritten value', function () {
+      assert.strictEqual(
+        transform('<img src=\'http://x/" title="y\'>'),
+        '<img src="http://x/&quot; title=&quot;y">',
+      );
+    });
+
+    it('leaves no "<" or quote inside a decoded src', function () {
+      const match = /^<img src="([^"]*)">$/.exec(transform('<img src="%3C/noscript%3E%22x.png">'));
+      assert.ok(match);
+      assert.ok(match[1].indexOf('<') === -1);
+      assert.ok(match[1].indexOf('&lt;/noscript') >= 0);
+    });
+
+    const cdataExample = '<svg><text><![CDATA[Example: "1 > 0, <img src=\'test.png\'>".]]></text></svg>';
+
+    it('keeps the text of a CDATA section as written', function () {
+      assert.strictEqual(transform(cdataExample), cdataExample);
+      assert.strictEqual(transform(cdataExample + '<img src="a.png">'), cdataExample + '<img src="' + aUri() + '">');
+    });
+
+    it('finds an image after the ">" of a CDATA start without "]]>"', function () {
+      for (const before of ['<![CDATA[ x > <![CDATA[ y > ', '<svg><![CDATA[ x > <![CDATA[ y > ']) {
+        assert.strictEqual(transform(before + '<img src="a.png">'), before + '<img src="' + aUri() + '">');
+      }
+    });
+
+    for (const before of ['<div><![CDATA[1 > ', '<svg></svg><![CDATA[1 > ', '<svg></svg></svg><![CDATA[1 > ']) {
+      it('reads a CDATA start as HTML after ' + JSON.stringify(before), function () {
+        assert.strictEqual(
+          transform(before + '<img src="a.png"> ]]></div>'),
+          before + '<img src="' + aUri() + '"> ]]></div>',
+        );
+      });
+    }
+
+    it('reads a CDATA start as HTML after a self-closing svg', function () {
+      assert.strictEqual(
+        transform('<svg/><![CDATA[1 > <img src="a.png"> ]]>'),
+        '<svg></svg><![CDATA[1 > <img src="' + aUri() + '"> ]]>',
+      );
+    });
+
+    for (const before of ['<math>', '<SVG><svg></svg>', '<svg><svg/>']) {
+      it('skips a CDATA section after ' + JSON.stringify(before), function () {
+        const html = before + '<![CDATA[1 > <img src="a.png"> ]]>';
+        assert.strictEqual(transform(html).indexOf('file:'), -1);
+      });
+    }
+
+    it('leaves an unclosed tag as written', function () {
+      const html = '<p title="oops>\n<img src=a.png>';
+      assert.strictEqual(transform(html), html);
+    });
+
+    it('ends raw text at a closing tag with extra content', function () {
+      const script = '<script>"<img src=x.png>"</script x>';
+      assert.strictEqual(transform(script + '<img src="a.png">'), script + '<img src="' + aUri() + '">');
+    });
+
+    it('does not complete a closing tag that ends with "/>"', function () {
+      assert.strictEqual(transform('<div></div/>'), '<div></div/>');
+    });
+
+    it('completes a self-closing tag with its whole name', function () {
+      assert.strictEqual(transform('<o:p/>'), '<o:p></o:p>');
+    });
+
+    it('keeps a no-break space when it completes a self-closing tag', function () {
+      assert.strictEqual(transform('<div a\u00a0/>'), '<div a\u00a0></div>');
+    });
   });
 
   describe('buildEmojiTag', function () {

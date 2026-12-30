@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import markdownIt from 'markdown-it';
+import hljs from 'highlight.js';
 import { installSanitizeRules } from '../../src/markdown-it-sanitize';
-import type { SanitizeReport } from '../../src/utils';
+import { buildHighlightCallback, transformHtmlBlock } from '../../src/utils';
+import type { SanitizeMode, SanitizeReport } from '../../src/utils';
 
 function render(source: string, mode: 'gfm' | 'gfm-allow-style' | 'none' = 'gfm'): { html: string; report: SanitizeReport } {
   const md = markdownIt({ html: true });
@@ -66,5 +68,145 @@ describe('installSanitizeRules', function () {
       assert.match(html, /<style>body\{\}<\/style>/);
       assert.deepEqual(report.removedElements, []);
     });
+  });
+});
+
+function createRenderer(mode: SanitizeMode, transform?: (html: string) => string): (source: string) => string {
+  const md = markdownIt({ html: true });
+  installSanitizeRules(md, mode, { removedElements: [], strippedAttributes: [] }, transform, transform);
+  return (source) => md.render(source);
+}
+
+const toFileUrls = (html: string): string => transformHtmlBlock(html, '/work/doc.md');
+
+describe('installSanitizeRules: comments that span tokens', function () {
+  const splitComment = '<div>\n<!-- note\n\n<p>Text</p>\n-->\n<p>After</p>\n</div>\n';
+
+  it('outputs nothing from a later block until the comment closes', function () {
+    assert.equal(render(splitComment).html, '<div>\n<!-- note\n-->\n<p>After</p>\n</div>\n');
+  });
+
+  it('keeps the comment open across several blocks', function () {
+    const { html } = render('<div>\n<!--\n\n<p>x</p>\n\n<p>y</p>\n-->\n</div>\n');
+    assert.doesNotMatch(html, /<p>[xy]<\/p>/);
+    assert.equal(html.split('-->').length, 2);
+  });
+
+  it('leaves a comment open when no raw HTML closes it', function () {
+    const { html } = render('<div>\n<!-- note\n\nPrivate note\n-->\n\n<p>After</p>\n');
+    assert.match(html, /<!-- note[^]*Private note/);
+    assert.doesNotMatch(html, /<!-- note[^]*-->[^]*Private note/);
+  });
+
+  it('carries a comment opened by an inline token to the next block', function () {
+    const { html } = render('x <? > <!-- ?> y\n\n<b title="--><script>x</script>">\n');
+    assert.match(html, /<!--/);
+    assert.doesNotMatch(html, /<script/);
+  });
+
+  it('carries a comment opened by an inline token to the next paragraph', function () {
+    const { html } = render('x <? > <!-- ?> y\n\ntext <b title="--><script>x</script>">t</b>\n');
+    assert.doesNotMatch(html, /<script/);
+  });
+
+  it('applies the open comment to inline tags', function () {
+    const { html } = render('<div>\n<!-- a\n\ntext <b title="--><script>x</script>">t</b>\n');
+    assert.doesNotMatch(html, /<script/);
+  });
+
+  for (const [mode, name] of [['gfm', 'noscript'], ['gfm-allow-style', 'noscript'], ['gfm-allow-style', 'style']] as const) {
+    it(`does not let a later block end a <${name}> left open (${mode})`, function () {
+      const { html } = render(`<div><${name}>\n\n<p title="</${name}><script>x</script>">\n`, mode);
+      assert.ok(!html.includes(`</${name}><script`), html);
+    });
+  }
+
+  it('does not let a block ending in "</" change the next block', function () {
+    const second = '<p title="><img src=x onerror=1>">\n';
+    const { html } = render('<div>\n</\n\n' + second);
+    assert.ok(html.endsWith(second), html);
+  });
+
+  it('does not touch a split comment in none mode', function () {
+    // markdown-it itself drops the blank line between the two blocks.
+    assert.equal(render(splitComment, 'none').html, splitComment.replace('\n\n', '\n'));
+  });
+
+  it('does not let a transformed value end a <noscript> left open', function () {
+    const toHtml = createRenderer('gfm', toFileUrls);
+    const html = toHtml('<div><noscript>\n\n<img src="%3C/noscript%3E%3Cimg src=x onerror=1%3E">\n');
+    assert.ok(!html.includes('</noscript'), html);
+    assert.ok(!html.includes('<img src=x'), html);
+  });
+
+  it('outputs no transformed raw HTML while a comment is open', function () {
+    const toHtml = createRenderer('gfm', toFileUrls);
+    const blocks = toHtml('<div>\n<!-- a\n\n<img src="--%3E%3Cscript%3E">\n');
+    const inline = toHtml('<div>\n<!-- a\n\ntext <img src="--%3E%3Cscript%3E"> end\n');
+    assert.equal(blocks, '<div>\n<!-- a\n');
+    assert.equal(inline, '<div>\n<!-- a\n<p>text  end</p>\n');
+  });
+
+  it('starts every parse outside a comment', function () {
+    const toHtml = createRenderer('gfm');
+    toHtml('<div>\n<!-- never closed\n');
+    assert.equal(toHtml('<p>x</p>\n'), '<p>x</p>\n');
+  });
+});
+
+describe('installSanitizeRules: large reports and tag boundaries', function () {
+  it('reports a very long list of stripped attributes', function () {
+    const { report } = render('<div' + ' onclick=x'.repeat(200000) + '>\n');
+    assert.equal(report.strippedAttributes.length, 200000);
+  });
+
+  it('does not take a no-break space for the end of a raw text tag name', function () {
+    const toHtml = createRenderer('gfm', (html) => html.replace('a.png', 'b.png'));
+    assert.match(toHtml('x <textarea\u00a0a> <img src="a.png">\n'), /b\.png/);
+  });
+});
+
+describe('installSanitizeRules: comment ends outside raw HTML', function () {
+  const later = '<p>After</p>\n\n<img src="a.png">\n\ntext <b>bold</b>\n';
+
+  function renderHighlighted(source: string, mode: SanitizeMode = 'gfm'): string {
+    const highlight = buildHighlightCallback(hljs, markdownIt().utils.escapeHtml);
+    const md = markdownIt({ html: true, highlight });
+    installSanitizeRules(md, mode, { removedElements: [], strippedAttributes: [] });
+    return md.render(source);
+  }
+
+  const commented = (body: string): string => '<div>\n<!-- old\n\n' + body + '\n\n-->\n</div>\n\n' + later;
+
+  function assertLaterHtmlKept(html: string): void {
+    for (const expected of ['<p>After</p>', '<img src="a.png">', '<b>bold</b>']) {
+      assert.ok(html.includes(expected), html);
+    }
+  }
+
+  it('takes an unescaped arrow in a mermaid fence as the end of the comment', function () {
+    assertLaterHtmlKept(renderHighlighted(commented('```mermaid\ngraph TD\nA --> B\n```')));
+  });
+
+  it('stays in a comment that a mermaid fence opens again', function () {
+    const html = renderHighlighted(commented('```mermaid\nA --> B\n%% <!-- again\n```').replace('\n\n-->\n</div>', ''));
+    assert.ok(!html.includes('<p>After</p>'), html);
+  });
+
+  for (const [name, body] of [
+    ['a highlighted fence', '```js\nx --> 0;\n```'],
+    ['inline code', 'code `a --> b` here'],
+    ['image alt text', '![a --> b](a.png)'],
+  ]) {
+    it(`leaves the comment open after an escaped "-->" in ${name}`, function () {
+      const html = renderHighlighted('<div>\n<!-- old\n\n' + body + '\n\n' + later);
+      assert.match(html, /--&gt;/);
+      assert.ok(!html.includes('<p>After</p>'), html);
+    });
+  }
+
+  it('does not change a mermaid fence in none mode', function () {
+    const source = commented('```mermaid\nA --> B\n```');
+    assert.ok(renderHighlighted(source, 'none').includes('<div class="mermaid">A --> B\n</div>'));
   });
 });

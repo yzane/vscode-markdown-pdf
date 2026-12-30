@@ -9,8 +9,14 @@ import type { HLJSApi } from 'highlight.js';
 import plantumlEncoder from 'plantuml-encoder';
 import type { ImageEmbedder } from './embed-images';
 import { replaceLocalDateTimes } from './local-datetime';
+import type { SanitizeMode, SanitizeReport } from './html-sanitizer';
+import { findClosingTag, scanMarkup } from './html-scanner';
+import type { Markup } from './html-scanner';
 import { githubSlugify } from './markdown-it-named-headers';
 import { logWarn, formatError } from './logger';
+
+export { getDisallowedTags, sanitizeRawHtml } from './html-sanitizer';
+export type { SanitizeMode, SanitizeOptions, SanitizeReport } from './html-sanitizer';
 
 /** Returns `a` when `a` is a defined boolean (including false); otherwise returns `b`. */
 export function setBooleanValue(a: boolean | undefined | null, b: boolean | undefined): boolean | undefined {
@@ -641,147 +647,136 @@ function decodeHref(href: string): string {
  * With an embedder (html export), only embeds the images of <img src> and
  * leaves everything else as written.
  *
- * Skips content inside comments, <script>, <style>, and <textarea>.
- * Uses a hand-rolled scanner to avoid pulling in a full HTML parsing dependency.
+ * Skips content inside comments, <script>, <style>, and <textarea>. From an
+ * unclosed tag, comment or one of those elements on, the input is kept as is.
  */
 export function transformHtmlBlock(html: string, filename: string, embedder?: ImageEmbedder): string {
   if (!html) {
     return '';
   }
+  const comments = createCommentEndTracker(html);
   let result = '';
   let index = 0;
   while (index < html.length) {
-    if (html.startsWith('<!--', index)) {
-      const commentEnd = html.indexOf('-->', index + 4);
-      if (commentEnd === -1) {
-        return result + html.slice(index);
+    const open = html.indexOf('<', index);
+    if (open === -1) {
+      break;
+    }
+    result += html.slice(index, open);
+    const markup = scanMarkup(html, open);
+    if (markup.kind === 'text') {
+      result += '<';
+      index = open + 1;
+      continue;
+    }
+    if (!markup.closed) {
+      return result + html.slice(open);
+    }
+    if (markup.kind === 'comment') {
+      index = comments.endOf(open, markup);
+      result += html.slice(open, index);
+    } else if (!markup.closing && isRawTextElement(markup.name)) {
+      const closingTag = findClosingTag(html, markup.name, markup.end);
+      if (!closingTag) {
+        return result + html.slice(open);
       }
-      result += html.slice(index, commentEnd + 3);
-      index = commentEnd + 3;
-      continue;
-    }
-
-    if (html[index] !== '<') {
-      result += html[index];
-      index++;
-      continue;
-    }
-
-    // A "<" in text, as in "1 < 2", must not hide an image that follows it.
-    // Other export types keep the scan they have always used.
-    if (embedder && !/^<[a-z/!?]/i.test(html.slice(index, index + 2))) {
-      result += html[index];
-      index++;
-      continue;
-    }
-
-    const tagEnd = findHtmlTagEnd(html, index + 1);
-    if (tagEnd === -1) {
-      return result + html.slice(index);
-    }
-
-    const tag = html.slice(index, tagEnd + 1);
-    const tagName = getTagName(tag);
-    if (tagName && isOpeningTag(tag) && isRawTextElement(tagName)) {
-      const rawTextEnd = findRawTextElementEnd(html, tagEnd + 1, tagName);
-      if (rawTextEnd === -1) {
-        return result + html.slice(index);
-      }
-      result += html.slice(index, rawTextEnd);
-      index = rawTextEnd;
-      continue;
-    }
-
-    if (embedder) {
-      result += embedTagImages(tag, embedder);
+      result += html.slice(open, closingTag.end);
+      index = closingTag.end;
     } else {
-      result += isRealImgTag(tag) ? transformImgTag(tag, filename) : normalizeSelfClosingTag(tag);
+      comments.enterTag(open, markup);
+      result += transformTag(html, open, markup, filename, embedder);
+      index = markup.end;
     }
-    index = tagEnd + 1;
   }
-  return result;
+  return result + html.slice(index);
 }
 
-function findHtmlTagEnd(html: string, startIndex: number): number {
-  let quote: string | null = null;
-  for (let i = startIndex; i < html.length; i++) {
-    const char = html[i];
-    if (quote) {
-      if (char === quote) {
-        quote = null;
+// Tells where a comment ends. HTML ends a CDATA section at the first ">", but SVG and MathML
+// at "]]>": skipping to there keeps example markup in such a section as written.
+function createCommentEndTracker(html: string): {
+  enterTag: (start: number, tag: TagMarkup) => void;
+  endOf: (start: number, comment: CommentMarkup) => number;
+} {
+  const cdataEnd = createCdataEndFinder(html);
+  let foreignDepth = 0;
+  return {
+    enterTag(start, tag) {
+      if (tag.name !== 'svg' && tag.name !== 'math') {
+        return;
       }
-      continue;
+      if (tag.closing) {
+        foreignDepth = Math.max(0, foreignDepth - 1);
+      } else if (!html.slice(start, tag.end).endsWith('/>')) {
+        foreignDepth++;
+      }
+    },
+    endOf(start, comment) {
+      return comment.type === 'cdata' && foreignDepth > 0 ? cdataEnd(start, comment.end) : comment.end;
+    },
+  };
+}
+
+function createCdataEndFinder(html: string): (start: number, htmlEnd: number) => number {
+  let missing = false;
+  return function (start, htmlEnd) {
+    if (missing) {
+      return htmlEnd;
     }
-    if (char === '"' || char === "'") {
-      quote = char;
-      continue;
-    }
-    if (char === '>') {
-      return i;
-    }
-  }
-  return -1;
+    const close = html.indexOf(']]>', start + '<![CDATA['.length);
+    // Without one here, there is none further on either.
+    missing = close === -1;
+    return missing ? htmlEnd : close + ']]>'.length;
+  };
 }
 
-function isRealImgTag(tag: string): boolean {
-  return /^<img(?=[\s/>])/i.test(tag);
-}
-
-function getTagName(tag: string): string | null {
-  const match = /^<\/?\s*([a-z0-9-]+)/i.exec(tag);
-  return match ? match[1].toLowerCase() : null;
-}
-
-function isOpeningTag(tag: string): boolean {
-  return /^<\s*[a-z0-9-]/i.test(tag);
-}
-
-function isRawTextElement(tagName: string | null): boolean {
+function isRawTextElement(tagName: string): boolean {
   return tagName === 'script' || tagName === 'style' || tagName === 'textarea';
 }
+
+type TagMarkup = Extract<Markup, { kind: 'tag' }>;
+type CommentMarkup = Extract<Markup, { kind: 'comment' }>;
 
 const VOID_ELEMENTS = new Set([
   'area', 'base', 'br', 'col', 'embed', 'hr',
   'img', 'input', 'link', 'meta', 'source', 'track', 'wbr',
 ]);
 
-function normalizeSelfClosingTag(tag: string): string {
-  if (!tag.endsWith('/>')) {
-    return tag;
+// Returns the tag at html[start] with its images rewritten; closing tags are kept as written.
+function transformTag(html: string, start: number, markup: TagMarkup, filename: string, embedder?: ImageEmbedder): string {
+  const asWritten = html.slice(start, markup.end);
+  if (markup.closing) {
+    return asWritten;
   }
-  const tagName = getTagName(tag);
-  if (!tagName || VOID_ELEMENTS.has(tagName)) {
-    return tag;
+  if (embedder) {
+    return embedTagImages(html, start, markup, embedder);
   }
-  return tag.slice(0, -2).trimEnd() + '></' + tagName + '>';
-}
-
-function findRawTextElementEnd(html: string, startIndex: number, tagName: string): number {
-  const closingPattern = new RegExp(`</${escapeRegExp(tagName)}\\s*>`, 'i');
-  const match = closingPattern.exec(html.slice(startIndex));
-  if (!match) {
-    return -1;
+  if (markup.name !== 'img') {
+    return normalizeSelfClosingTag(asWritten, markup.name);
   }
-  return startIndex + match.index + match[0].length;
-}
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function transformImgTag(tag: string, filename: string): string {
-  return rewriteAttributes(tag, function (name, value) {
+  return rewriteAttributes(html, start, markup, function (name, value) {
     return name === 'src' ? convertImgPath(value, filename) : null;
   });
 }
 
-function embedTagImages(tag: string, embedder: ImageEmbedder): string {
-  const isImg = isRealImgTag(tag);
-  if (!isImg && getTagName(tag) !== 'source') {
+function normalizeSelfClosingTag(tag: string, tagName: string): string {
+  if (!tag.endsWith('/>') || VOID_ELEMENTS.has(tagName)) {
     return tag;
   }
+  // trimEnd() would also drop a no-break space, which belongs to the tag in HTML.
+  let end = tag.length - 2;
+  while ('\t\n\f\r '.includes(tag[end - 1])) {
+    end--;
+  }
+  return tag.slice(0, end) + '></' + tagName + '>';
+}
+
+function embedTagImages(html: string, start: number, markup: TagMarkup, embedder: ImageEmbedder): string {
+  const isImg = markup.name === 'img';
+  if (!isImg && markup.name !== 'source') {
+    return html.slice(start, markup.end);
+  }
   const seen = new Set<string>();
-  return rewriteAttributes(tag, function (name, value) {
+  return rewriteAttributes(html, start, markup, function (name, value) {
     // Browsers ignore every attribute after the first with the same name.
     if (seen.has(name)) {
       return null;
@@ -796,84 +791,33 @@ function embedTagImages(tag: string, embedder: ImageEmbedder): string {
 }
 
 /**
- * Calls rewrite with the lowercase name and raw value of each attribute in a tag.
- * A returned string replaces the value; null keeps the attribute exactly as written.
+ * Calls rewrite with the lowercase name and raw value of each attribute that has one.
+ * A returned string replaces the value, double-quoted and escaped; null keeps the
+ * attribute exactly as written.
  */
-function rewriteAttributes(tag: string, rewrite: (name: string, value: string) => string | null): string {
+function rewriteAttributes(
+  html: string,
+  start: number,
+  markup: TagMarkup,
+  rewrite: (name: string, value: string) => string | null,
+): string {
   let result = '';
-  let i = 0;
-  while (i < tag.length) {
-    const char = tag[i];
-    if (char === '"' || char === "'") {
-      const quote = char;
-      const start = i;
-      i++;
-      while (i < tag.length && tag[i] !== quote) {
-        i++;
-      }
-      if (i < tag.length) {
-        i++;
-      }
-      result += tag.slice(start, i);
+  let copied = start;
+  for (const attribute of markup.attributes) {
+    if (attribute.value === null) {
       continue;
     }
-
-    if (/\s/.test(char) || char === '/' || char === '>') {
-      result += char;
-      i++;
+    const newValue = rewrite(attribute.name, attribute.value);
+    if (newValue === null) {
       continue;
     }
-
-    const attributeStart = i;
-    while (i < tag.length && !/\s|=|\/|>/.test(tag[i])) {
-      i++;
-    }
-    const name = tag.slice(attributeStart, i);
-
-    let whitespaceBeforeEquals = '';
-    while (i < tag.length && /\s/.test(tag[i])) {
-      whitespaceBeforeEquals += tag[i];
-      i++;
-    }
-
-    if (i >= tag.length || tag[i] !== '=') {
-      result += tag.slice(attributeStart, i);
-      continue;
-    }
-
-    i++;
-    let whitespaceAfterEquals = '';
-    while (i < tag.length && /\s/.test(tag[i])) {
-      whitespaceAfterEquals += tag[i];
-      i++;
-    }
-
-    const valueStart = i;
-    let value = '';
-    if (i < tag.length && (tag[i] === '"' || tag[i] === "'")) {
-      const quote = tag[i];
-      i++;
-      const quotedValueStart = i;
-      while (i < tag.length && tag[i] !== quote) {
-        i++;
-      }
-      value = tag.slice(quotedValueStart, i);
-      if (i < tag.length) {
-        i++;
-      }
-    } else {
-      while (i < tag.length && !/\s|>/.test(tag[i])) {
-        i++;
-      }
-      value = tag.slice(valueStart, i);
-    }
-
-    const newValue = rewrite(name.toLowerCase(), value);
-    result += newValue === null
-      ? tag.slice(attributeStart, i)
-      : `${name}${whitespaceBeforeEquals}=${whitespaceAfterEquals}"${newValue}"`;
+    const openingQuote = attribute.quote ? attribute.valueStart - 1 : attribute.valueStart;
+    // "<" too: a decoded %3C must not form a closing tag after sanitizing.
+    const escaped = newValue.replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    result += html.slice(copied, openingQuote) + '"' + escaped + '"';
+    copied = attribute.end;
   }
-  return result;
+  return result + html.slice(copied, markup.end);
 }
 
 /** Builds an <img> tag carrying a base64-encoded emoji, or a ':name:' fallback when emoji data is missing. */
@@ -914,223 +858,6 @@ export function generateTmpHtmlFilename(filename: string): string {
 export function buildPlantumlImgTag(source: string, server: string): string {
   const encoded = plantumlEncoder.encode(source);
   return '<img src="' + server + '/svg/' + encoded + '" alt="uml diagram">';
-}
-
-// Sanitize mode for raw HTML in Markdown. 'gfm' removes dangerous tags per
-// GitHub Flavored Markdown; 'gfm-allow-style' keeps <style>; 'none' disables.
-export type SanitizeMode = 'gfm' | 'gfm-allow-style' | 'none';
-
-export interface SanitizeReport {
-  // Tag names of block-level elements removed with their content (one entry per occurrence).
-  removedElements: string[];
-  // Identifiers of attributes stripped (e.g. 'onclick', 'href(javascript:)'), one per occurrence.
-  strippedAttributes: string[];
-}
-
-export interface SanitizeOptions {
-  // true = block context: remove style/script/iframe with their content.
-  // false/omitted = inline context: escape them like the other disallowed tags.
-  removeWithContent?: boolean;
-}
-
-// Disallowed tags removed with their content (block context only). They render as
-// noise or are unsafe in a PDF: <style>/<script> dump text; <iframe> cannot function.
-const REMOVE_WITH_CONTENT = new Set(['style', 'script', 'iframe']);
-
-function stripDangerousAttributes(tag: string): { tag: string; stripped: string[] } {
-  const stripped: string[] = [];
-  // Skip closing tags and bail out cheaply on malformed input.
-  if (tag.length < 2 || tag[1] === '/') {
-    return { tag, stripped };
-  }
-
-  let nameEnd = 1;
-  while (nameEnd < tag.length && /[a-z0-9-]/i.test(tag[nameEnd])) {
-    nameEnd++;
-  }
-
-  let result = tag.slice(0, nameEnd);
-  let i = nameEnd;
-  while (i < tag.length) {
-    const wsStart = i;
-    while (i < tag.length && /\s/.test(tag[i])) {
-      i++;
-    }
-    const ws = tag.slice(wsStart, i);
-
-    if (i >= tag.length) {
-      result += ws;
-      break;
-    }
-
-    if (tag[i] === '/' || tag[i] === '>') {
-      result += ws;
-      result += tag[i];
-      i++;
-      continue;
-    }
-
-    const attrStart = i;
-    while (i < tag.length && !/[\s=/>]/.test(tag[i])) {
-      i++;
-    }
-    const attrName = tag.slice(attrStart, i);
-
-    let afterName = i;
-    while (afterName < tag.length && /\s/.test(tag[afterName])) {
-      afterName++;
-    }
-
-    let attrEnd = afterName;
-    let attrValue: string | null = null;
-    if (afterName < tag.length && tag[afterName] === '=') {
-      let valueStart = afterName + 1;
-      while (valueStart < tag.length && /\s/.test(tag[valueStart])) {
-        valueStart++;
-      }
-      if (valueStart < tag.length && (tag[valueStart] === '"' || tag[valueStart] === "'")) {
-        const quote = tag[valueStart];
-        const close = tag.indexOf(quote, valueStart + 1);
-        if (close === -1) {
-          attrValue = tag.slice(valueStart + 1);
-          attrEnd = tag.length;
-        } else {
-          attrValue = tag.slice(valueStart + 1, close);
-          attrEnd = close + 1;
-        }
-      } else {
-        let valueEnd = valueStart;
-        while (valueEnd < tag.length && !/[\s/>]/.test(tag[valueEnd])) {
-          valueEnd++;
-        }
-        attrValue = tag.slice(valueStart, valueEnd);
-        attrEnd = valueEnd;
-      }
-    }
-
-    const lowerName = attrName.toLowerCase();
-    const isEventHandler = /^on[a-z]{3}/i.test(lowerName);
-    const isJavascriptUrl =
-      (lowerName === 'href' || lowerName === 'src') &&
-      attrValue !== null &&
-      /^\s*javascript:/i.test(attrValue);
-
-    if (!isEventHandler && !isJavascriptUrl) {
-      result += ws;
-      result += attrName;
-      if (attrEnd > afterName) {
-        result += tag.slice(i, attrEnd);
-      }
-    } else {
-      // Record what was stripped for the sanitize report.
-      stripped.push(isEventHandler ? lowerName : lowerName + '(javascript:)');
-    }
-    i = attrEnd;
-  }
-  return { tag: result, stripped };
-}
-
-/**
- * Returns the set of lowercase tag names to strip for the given sanitize mode.
- * See GFM 6.11 Disallowed Raw HTML extension:
- * https://github.github.com/gfm/#disallowed-raw-html-extension-
- */
-export function getDisallowedTags(mode: SanitizeMode): Set<string> {
-  if (mode === 'none') {
-    return new Set();
-  }
-  const tags = new Set(['title', 'textarea', 'style', 'xmp', 'iframe', 'noembed', 'noframes', 'script', 'plaintext']);
-  if (mode === 'gfm-allow-style') {
-    tags.delete('style');
-  }
-  return tags;
-}
-
-/**
- * Sanitizes raw HTML per GFM's disallowed raw HTML extension, returning the
- * sanitized string and a report of what was neutralized.
- * - With `options.removeWithContent` (block context): <style>/<script>/<iframe>
- *   are removed together with their content; other disallowed tags are escaped.
- * - Without it (inline context, default): all disallowed tags have their leading
- *   '<' escaped to '&lt;' (content preserved as text).
- * - on* event handlers and href/src="javascript:..." attributes are stripped from
- *   non-disallowed tags. HTML comments are preserved verbatim.
- * Returns the input unchanged with an empty report when mode is 'none' or input is empty.
- */
-export function sanitizeRawHtml(
-  html: string,
-  mode: SanitizeMode,
-  options?: SanitizeOptions,
-): { html: string; report: SanitizeReport } {
-  const report: SanitizeReport = { removedElements: [], strippedAttributes: [] };
-  if (mode === 'none' || !html) {
-    return { html, report };
-  }
-  const removeWithContent = options?.removeWithContent === true;
-  const disallowed = getDisallowedTags(mode);
-  let result = '';
-  let index = 0;
-  while (index < html.length) {
-    // Preserve HTML comments verbatim.
-    if (html.startsWith('<!--', index)) {
-      const commentEnd = html.indexOf('-->', index + 4);
-      if (commentEnd === -1) {
-        result += html.slice(index);
-        break;
-      }
-      result += html.slice(index, commentEnd + 3);
-      index = commentEnd + 3;
-      continue;
-    }
-
-    if (html[index] !== '<') {
-      result += html[index];
-      index++;
-      continue;
-    }
-
-    const tagEnd = findHtmlTagEnd(html, index + 1);
-    if (tagEnd === -1) {
-      result += html.slice(index);
-      break;
-    }
-
-    const tag = html.slice(index, tagEnd + 1);
-    const tagName = getTagName(tag);
-
-    if (tagName && disallowed.has(tagName)) {
-      if (removeWithContent && REMOVE_WITH_CONTENT.has(tagName)) {
-        if (tag[1] === '/') {
-          // Stray closing tag of a remove-set element: drop silently.
-          index = tagEnd + 1;
-          continue;
-        }
-        // Opening tag: remove through the matching closing tag (inclusive).
-        // tagName comes from REMOVE_WITH_CONTENT (style/script/iframe) — no regex
-        // metacharacters, so interpolating it directly is safe.
-        const closeRe = new RegExp('</' + tagName + '\\s*>', 'i');
-        const match = closeRe.exec(html.slice(tagEnd + 1));
-        if (match) {
-          index = tagEnd + 1 + match.index + match[0].length;
-        } else {
-          // No closing tag in this token: drop just the opening tag (graceful degrade).
-          index = tagEnd + 1;
-        }
-        report.removedElements.push(tagName);
-        continue;
-      }
-      // Escape set, or remove-set in inline context: GFM escape of leading '<'.
-      result += '&lt;' + tag.slice(1);
-      index = tagEnd + 1;
-      continue;
-    }
-
-    const stripResult = stripDangerousAttributes(tag);
-    result += stripResult.tag;
-    report.strippedAttributes.push(...stripResult.stripped);
-    index = tagEnd + 1;
-  }
-  return { html: result, report };
 }
 
 // Counts occurrences of each string, preserving first-seen order.

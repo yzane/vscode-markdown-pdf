@@ -444,3 +444,48 @@ suite('Embed Images Tests', () => {
     });
   });
 });
+
+suite('Raw HTML Scan Tests', () => {
+  // Generated and removed by the test. The base name must not match a fixture.
+  const MD_NAME = '_raw-html-scan.md';
+  const PNG_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  const mdPath = path.resolve(FIXTURES_DIR, MD_NAME);
+  const htmlPath = path.resolve(FIXTURES_DIR, '_raw-html-scan.html');
+  const imagePath = path.resolve(FIXTURES_DIR, '_raw-html-scan.png');
+  const generatedPaths = [mdPath, htmlPath, imagePath];
+  const IMG_TAG = '<img alt="lt" src="_raw-html-scan.png">';
+  const VIDEO_TAG = '<video controls src="a.mp4"></video>';
+
+  const SOURCE = ['<div>', '1 < 2', IMG_TAG, '</div>', '', VIDEO_TAG, ''].join('\n');
+
+  async function exportHtmlWith(embedImages: boolean): Promise<string> {
+    const config = vscode.workspace.getConfiguration('markdown-pdf');
+    const originalValue = config.inspect('embedImages')?.globalValue;
+    generatedPaths.forEach((file) => fs.rmSync(file, { force: true }));
+    try {
+      fs.writeFileSync(mdPath, SOURCE, 'utf-8');
+      fs.writeFileSync(imagePath, Buffer.from(PNG_BASE64, 'base64'));
+      await config.update('embedImages', embedImages, vscode.ConfigurationTarget.Global);
+      await executeMarkdownPdfCommand(MD_NAME, 'extension.markdown-pdf.html');
+      await waitForFile(htmlPath);
+      return await readFileUntilContains(htmlPath, '</html>');
+    } finally {
+      generatedPaths.forEach(safeDelete);
+      await config.update('embedImages', originalValue, vscode.ConfigurationTarget.Global);
+    }
+  }
+
+  test('should keep the tags that follow a "<" used as text', async function () {
+    this.timeout(60000);
+    const html = await exportHtmlWith(false);
+    assert.ok(html.includes(IMG_TAG), 'img tag should be kept as written');
+    assert.ok(html.includes(VIDEO_TAG), 'video tag should be kept as written');
+  });
+
+  test('should embed an image that follows a "<" used as text', async function () {
+    this.timeout(60000);
+    const html = await exportHtmlWith(true);
+    assert.ok(html.includes('<img alt="lt" src="data:image/png;base64,' + PNG_BASE64 + '">'), 'image should be embedded');
+    assert.ok(html.includes(VIDEO_TAG), 'video tag should be kept as written');
+  });
+});

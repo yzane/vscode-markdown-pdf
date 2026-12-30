@@ -87,6 +87,41 @@ describe('transformHtmlBlock with an embedder', function () {
     });
   }
 
+  for (const before of ['<!-->', "<p '>"]) {
+    it('finds an image after ' + before, function () {
+      const { embedder, calls } = createStub(DATA_URI);
+      assert.equal(
+        utils.transformHtmlBlock(before + '<img src="a.png">', DOCUMENT, embedder),
+        before + '<img src="' + DATA_URI + '">',
+      );
+      assert.deepEqual(calls, ['attribute a.png']);
+    });
+  }
+
+  it('does not embed an image written in a CDATA section', function () {
+    const { embedder, calls } = createStub(DATA_URI);
+    const svg = '<svg><text><![CDATA[Example: "1 > 0, <img src=\'test.png\'>".]]></text></svg>';
+    assert.equal(
+      utils.transformHtmlBlock(svg + '<img src="a.png">', DOCUMENT, embedder),
+      svg + '<img src="' + DATA_URI + '">',
+    );
+    assert.deepEqual(calls, ['attribute a.png']);
+  });
+
+  it('embeds an image after a CDATA start in ordinary HTML', function () {
+    const { embedder, calls } = createStub(DATA_URI);
+    assert.equal(
+      utils.transformHtmlBlock('<div><![CDATA[1 > <img src="a.png"> ]]></div>', DOCUMENT, embedder),
+      '<div><![CDATA[1 > <img src="' + DATA_URI + '"> ]]></div>',
+    );
+    assert.deepEqual(calls, ['attribute a.png']);
+  });
+
+  it('escapes what the embedder returns', function () {
+    const { embedder } = createStub('a"<b');
+    assert.equal(utils.transformHtmlBlock("<img src = 'a.png'>", DOCUMENT, embedder), '<img src = "a&quot;&lt;b">');
+  });
+
   it('reads only the first of duplicate attributes, as browsers do', function () {
     const { embedder, calls } = createStub(DATA_URI);
     const html = '<img src="a.png" SRC="b.png" srcset="c.png" srcset="d.png">';
