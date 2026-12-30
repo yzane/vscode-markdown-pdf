@@ -54,6 +54,20 @@ describe('export-files', function () {
       assert.strictEqual(isSameFile(source, link), true);
     });
 
+    it('is true for a symbolic link', function (t) {
+      const link = path.join(dir, 'symlink.html');
+      try {
+        fs.symlinkSync(source, link);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'EPERM') {
+          throw error;
+        }
+        t.skip('symbolic links cannot be created here');
+        return;
+      }
+      assert.strictEqual(isSameFile(source, link), true);
+    });
+
     it('is false for another file', function () {
       const other = path.join(dir, 'other.html');
       fs.writeFileSync(other, 'source', 'utf-8');

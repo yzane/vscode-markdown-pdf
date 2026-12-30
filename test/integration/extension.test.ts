@@ -579,12 +579,14 @@ suite('Output Name Tests', () => {
   const DIR = path.resolve(FIXTURES_DIR, '_output-name.md');
   const SOURCES = ['doc.md', 'README'];
 
-  async function exportAsMarkdown(filePath: string, command: string): Promise<void> {
+  // Returns the document that was exported.
+  async function exportAsMarkdown(filePath: string, command: string): Promise<vscode.TextDocument> {
     const opened = await vscode.workspace.openTextDocument(filePath);
     const doc = await vscode.languages.setTextDocumentLanguage(opened, 'markdown');
     await vscode.window.showTextDocument(doc);
     await vscode.commands.executeCommand(command);
     await new Promise<void>((resolve) => setTimeout(resolve, 2000));
+    return doc;
   }
 
   function writeSource(name: string, content: string): string {
@@ -644,7 +646,21 @@ suite('Output Name Tests', () => {
     const content = '<p>hand written</p>\n';
     const source = writeSource('page.html', content);
 
-    await exportAsMarkdown(source, 'extension.markdown-pdf.html');
+    const originalShowError = vscode.window.showErrorMessage;
+    const errors: string[] = [];
+    try {
+      (vscode.window as { showErrorMessage: unknown }).showErrorMessage = async (message: string) => {
+        errors.push(message);
+        return undefined;
+      };
+      const doc = await exportAsMarkdown(source, 'extension.markdown-pdf.html');
+
+      // Without these the test would pass when the export never reaches the check.
+      assert.strictEqual(doc.languageId, 'markdown');
+      assert.deepStrictEqual(errors, ['ERROR: The output file is the same as the source file. The file was not generated.']);
+    } finally {
+      (vscode.window as { showErrorMessage: unknown }).showErrorMessage = originalShowError;
+    }
 
     assert.strictEqual(fs.readFileSync(source, 'utf-8'), content);
   });
