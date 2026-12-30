@@ -17,6 +17,8 @@
 | **B. 採用候補([#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) はマージ、7PRは再実装、[#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) はスコープ変更採用)** | 9 | [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351) [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286) [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250) [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) |
 | **C. バックログ・保留** | 2 | [#110](https://github.com/yzane/vscode-markdown-pdf/pull/110) [#215](https://github.com/yzane/vscode-markdown-pdf/pull/215) |
 
+**2026-12-30 変更:** [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286) は採用候補から**不採用**に変更した(理由は B-4)。上の件数と区分は変更前のまま。
+
 ## 対応進捗
 
 **2026-12-27 トリアージ方針確定:** 全36件のうち23件はクローズ済み。残り13件は open 維持（採用候補9件・条件付きクローズ2件・保留2件）。採用・実装・返信・クローズの実行チェックは完了するまで未チェックのままとし、本トリアージの完了とは区別する。
@@ -83,7 +85,7 @@ dependabot(A-2。(a) は依存名を差し替え、(b) は共通):
 - [ ] [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351)(B-2: include URL 除外)— 実装済み(2026-12-30、`bugfix/include-url-links`)→ 返信+クローズ(返信案は B-2)
 - [ ] [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267)(B-3: ヘッダー・フッターの日時の形式 `%%LOCAL-DATE%%` などで対応。#418 と共通)— 実装済み(2026-12-30、`feature/local-date`)→ 返信+クローズ(返信案は B-3)
 - [ ] [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418)(B-3: 実装は #267 と共通)— 実装済み(2026-12-30)→ 返信+クローズ(返信案は B-3)
-- [ ] [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286)(B-4: Chromium 追加引数)— 実装 → 返信+クローズ
+- [x] [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286)(B-4: Chromium 追加引数)— **不採用**(2026-12-30 決定。実装なし)→ 返信+クローズ(返信案は B-4) (2026-12-30 投稿・クローズ確認済み)
 - [ ] [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250)(B-5: footnote)— 実装 → 返信+クローズ
 - [ ] [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376)(B-6: front-matter ヘッダ/フッタ)— 実装 → 返信+クローズ
 - [x] [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358)(B-7: embedImages・スコープ変更採用)— 実装済み(2026-12-29、`feature/embed-images`)→ Markdown の書き出しは採用しないことだけを伝えて返信+クローズ(返信案は B-7。HTML / PDF には触れない) (2026-12-29 投稿・クローズ確認済み)
@@ -388,10 +390,27 @@ It will be included in the next release, so I am closing this PR. If you needed 
 
 和訳(確認用): 「この PR をありがとうございます。返信が遅くなり申し訳ありません。言語についてこれまでに受けた要望は、PDF のヘッダー・フッターの日付の形式に関するものでした。ブラウザの言語を変えると、フォントや数値の書式など文書のほかの部分にも影響するため、言語の設定は追加しないことにしました。代わりに、`markdown-pdf.headerTemplate` と `markdown-pdf.footerTemplate` に日付の形式を直接書けるようにしました。たとえば `%%LOCAL-DATE:D.M.YYYY%%` は、現地の日付を `30.12.2026` のように出力します。次のリリースに含まれるので、この PR はクローズします。日付以外の目的で言語の設定が必要でしたら、issue でやりたいことを教えてください。」
 
-### B-4.(中) [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286) — Chromium 追加起動引数の設定
+### B-4.(中) [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286) — Chromium 追加起動引数の設定 → **不採用**
 
+- **2026-12-30 方針変更:** 起動引数を自由に渡す設定(`markdown-pdf.chromium.args`)は追加しない。以下の「状況」と「実装面」は方針変更前の記録。
+  - **必要な場面がほとんど残っていない:** PR に目的の説明と関連 issue はない。issue 全391件(コメントを含む)を検索したところ、日付の形式([#210](https://github.com/yzane/vscode-markdown-pdf/issues/210)、[#95](https://github.com/yzane/vscode-markdown-pdf/issues/95))は `%%LOCAL-DATE%%` で対応済み。`--proxy-server` を足す回避策は [#189](https://github.com/yzane/vscode-markdown-pdf/issues/189) に2件あるが、1.x の頃のもので、v2 以降に変換時のプロキシの要望は見つからなかった。
+  - **保護を外す引数も渡せてしまう:** `--allow-file-access-from-files` や `--disable-web-security` を付けると、文書内のスクリプトがローカルファイルを読めるようになる(Windows の Chrome で確認。既定では読めない)。設定は、信頼済みのワークスペースからも渡せる。
+  - **必要になったら用途ごとに対応する:** 変換時のプロキシなど具体的な要望が来たら、その用途の設定を検討する。
+- **関連する不具合(別件):** Windows で Edge が `Code: 0` で起動に失敗する [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473) は、環境変数 `__COMPAT_LAYER=DetectorsAppHealth` を渡すと Edge 159 で再現した(2026-12-30)。変数を外すと起動する。起動引数の設定ではなく、拡張機能側の修正で対応する。
 - **状況:** ユーザーが起動引数を追加する手段が**現状なし**。`args` 配列([extension.ts](../src/extension.ts))は `--lang`/`--no-sandbox`/`--disable-setuid-sandbox` 固定。
 - **実装面:** `markdown-pdf.chromium.args`(**文字列空白分割より string 配列推奨**)を追加し `args` にマージ。境界でバリデーション/サニタイズ。PR の `.split(' ')` 方式は引用符付き引数で壊れるため踏襲しない。
+
+[#286](https://github.com/yzane/vscode-markdown-pdf/pull/286) の返信案(投稿とクローズはユーザーが行う。リリースやプッシュを待たずに投稿できる):
+
+````markdown
+Thank you for this PR, and sorry for the late reply.
+
+I decided not to add a setting that passes arbitrary arguments to Chromium. Some arguments turn off browser protections, for example the one that stops scripts in a document from reading local files. I would rather add a specific setting for each need.
+
+I am closing this PR. If there is an argument you still need, please open an issue and tell me which one it is and what you use it for.
+````
+
+和訳(確認用): 「この PR をありがとうございます。返信が遅くなり申し訳ありません。Chromium に任意の引数を渡す設定は、追加しないことにしました。引数の中には、文書内のスクリプトがローカルファイルを読むのを防ぐ仕組みなど、ブラウザの保護を無効にするものがあるためです。必要な用途ごとに、専用の設定を追加するほうがよいと考えています。この PR はクローズします。今も必要な引数がありましたら、issue でその引数と用途を教えてください。」
 
 ### B-5.(中) [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250) — Footnote(脚注)対応
 
@@ -484,7 +503,7 @@ I decided not to add an export to Markdown with embedded images, so I am closing
 | [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351) | include 対象から URL 除外 | バグ現行も再現。正規表現1行+テスト(B-2) |
 | [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) | ブラウザ言語を env で渡す(#210) | 日時の形式 `%%LOCAL-DATE%%` などで対応(B-3) |
 | [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) | 言語設定の追加 | 同上(言語の設定は追加しない) |
-| [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286) | Chromium 追加引数の設定 | 設定なし。`chromium.args` 追加(B-4) |
+| [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286) | Chromium 追加引数の設定 | 不採用(2026-12-30 変更)。起動引数を自由に渡す設定は追加しない(B-4) |
 | [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250) | Footnote 対応 | プラグイン未登録。markdown-it-footnote 追加(B-5) |
 | [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) | front-matter からヘッダ/フッタ | インフラ既存・最安。matterParts を渡す(B-6) |
 | [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) | Markdown を画像 base64 埋め込みでエクスポート(新コマンド) | **スコープ変更採用**: md エクスポート自体は不採用。目的(自己完結1ファイル共有)を HTML 画像埋め込み(`embedImages`)として opt-in 実装(B-7) |
