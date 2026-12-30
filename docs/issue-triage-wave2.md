@@ -1991,12 +1991,12 @@ I'm therefore closing this issue.
 Sorry for the long wait. Two cases of this error are fixed in vX.Y.Z:
 
 - the Markdown file has no extension
-- the name of a parent folder contains `.md`, as in `notes.md/test.md`
+- the name of a parent folder contains the extension of the file, as in `notes.md/test.md`
 
 In both cases the extension built a wrong path for the output and temporary files. The export now also waits until the temporary HTML file is written before the browser opens it. The temporary file stays next to the Markdown file, because relative links and images are resolved from there.
 ````
 
-和訳(確認用): 「長くお待たせしてすみません。このエラーのうち、次の2つの場合を vX.Y.Z で修正しました。(1) Markdown ファイルに拡張子がない場合、(2) `notes.md/test.md` のように、親フォルダの名前に `.md` が含まれる場合。どちらも、出力ファイルと一時ファイルのパスを誤って作っていました。また、一時 HTML の書き込みが終わるのを待ってから、ブラウザで開くようにしました。相対リンクと画像はそこから解決されるため、一時ファイルは引き続き Markdown の隣に作ります。」
+和訳(確認用): 「長くお待たせしてすみません。このエラーのうち、次の2つの場合を vX.Y.Z で修正しました。(1) Markdown ファイルに拡張子がない場合、(2) `notes.md/test.md` のように、親フォルダの名前にファイルの拡張子が含まれる場合。どちらも、出力ファイルと一時ファイルのパスを誤って作っていました。また、一時 HTML の書き込みが終わるのを待ってから、ブラウザで開くようにしました。相対リンクと画像はそこから解決されるため、一時ファイルは引き続き Markdown の隣に作ります。」
 
 #### [#408](https://github.com/yzane/vscode-markdown-pdf/issues/408) 返信案(#226 へ重複統合)
 
