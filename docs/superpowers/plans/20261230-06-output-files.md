@@ -48,7 +48,7 @@
 - `buildExportFilename(sourcePath: string, type: string): string`
 - `isSameFile(a: string, b: string): boolean`
 
-- [ ] **Step 1: 失敗するテストを書く**
+- [x] **Step 1: 失敗するテストを書く**
 
 ```ts
 describe('buildExportFilename', function () {
@@ -77,17 +77,17 @@ describe('buildExportFilename', function () {
 - 別のファイル、存在しない出力 → `false`
 - 大文字と小文字だけを変えたパス → `fs.existsSync(変えたパス)` と同じ値(ファイルシステムによって変わるため)
 
-- [ ] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/export-files.test.ts` → モジュールが見つからず FAIL
-- [ ] **Step 3: `src/export-files.ts` に実装する**
+- [x] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/export-files.test.ts` → モジュールが見つからず FAIL
+- [x] **Step 3: `src/export-files.ts` に実装する**
 
   `isSameFile` は `fs.statSync(…, { bigint: true })` の `dev` と `ino` を比べる。どちらかが `ENOENT` なら `false`。`ino` が `0n` なら `fs.realpathSync.native()` の結果を比べる。ほかのエラーは投げる(`exportPdf()` の呼び出し元の `catch` が報告する)。
 
-- [ ] **Step 4: `src/extension.ts` で使う**
+- [x] **Step 4: `src/extension.ts` で使う**
 
   - `markdownPdf()`: `ext` を削除し、`filename = buildExportFilename(mdfilename, type)` にする。
   - `exportPdf()`: `exportFilename` が決まった直後に `isSameFile(uri.fsPath, exportFilename)` を調べ、`true` なら `reportError({ operation: 'The output file is the same as the source file. The file was not generated.', where: 'exportPdf()' })` を呼んで `Promise.resolve()` を返す。
 
-- [ ] **Step 5: 結合テストを追加する**
+- [x] **Step 5: 結合テストを追加する**
 
   `FIXTURES_DIR` に `_output-name.md` というフォルダを作り、テストの後に `fs.rmSync(…, { recursive: true, force: true })` で消す。言語モードを変えて書き出す補助関数 `exportAsMarkdown(filePath, command)` を加える。`vscode.languages.setTextDocumentLanguage(doc, 'markdown')` が返す文書を `showTextDocument()` で開き直してから、コマンドを実行して2秒待つ(既存の `executeMarkdownPdfCommand()` と同じ)。`outputDirectory` は既存のテストと同じく、終わったら元の値に戻す。
 
@@ -96,8 +96,8 @@ describe('buildExportFilename', function () {
   - `doc.md` を PDF に書き出す → `doc.pdf` ができる。
   - `page.html` を HTML に書き出す → 中身が変わらない。
 
-- [ ] **Step 6: 確認する** — `npx tsx --test test/unit/export-files.test.ts`、`npm run check`、`npm run test:integration` → すべて成功
-- [ ] **Step 7: コミットする** — `fix: build output names from the last extension and never overwrite the source file`
+- [x] **Step 6: 確認する** — `npx tsx --test test/unit/export-files.test.ts`、`npm run check`、`npm run test:integration` → すべて成功
+- [x] **Step 7: コミットする** — `fix: build output names from the last extension and never overwrite the source file`
 
 ### Task 2: 一時 HTML
 
