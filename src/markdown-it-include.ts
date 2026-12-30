@@ -12,8 +12,11 @@ import { INCLUDE_START, createIncludeMatcher } from './include-syntax';
 import type { IncludeMatch, IncludeMatcher } from './include-syntax';
 
 export interface IncludeWarning {
-  /** error: shown in the document. html: left as written inside an HTML block. skipped: an ordinary link. */
-  readonly kind: 'error' | 'html' | 'skipped';
+  /**
+   * error: shown in the document. html: left as written inside an HTML block. skipped: an ordinary link.
+   * guarded: raw HTML changed because of an include.
+   */
+  readonly kind: 'error' | 'html' | 'skipped' | 'guarded';
   readonly message: string;
   readonly resolvedPath?: string;
   readonly hint?: string;
@@ -22,6 +25,8 @@ export interface IncludeWarning {
 export interface IncludeState {
   /** True while the block rules read an included file. */
   isInsideInclude(): boolean;
+  /** True once the text of a file was inserted. */
+  hasExpanded(): boolean;
 }
 
 // An unclosed comment runs to the end of the block.
@@ -93,6 +98,7 @@ export function markdownItInclude(md: MarkdownIt, options: {
   // Inline text is parsed after all blocks, so remember which file it came from.
   const contexts = new WeakMap<Token, IncludeContext>();
   let current = reader.rootContext;
+  let expanded = false;
 
   function withContext(context: IncludeContext, parse: () => void): void {
     const previous = current;
@@ -134,6 +140,7 @@ export function markdownItInclude(md: MarkdownIt, options: {
   function readFile(target: string): { text: string; context: IncludeContext } | { error: string } {
     const result = reader.read(target, current);
     if (result.ok) {
+      expanded = true;
       return result;
     }
     const { message, resolvedPath, hint } = result;
@@ -262,5 +269,5 @@ export function markdownItInclude(md: MarkdownIt, options: {
     }
   });
 
-  return { isInsideInclude: () => current !== reader.rootContext };
+  return { isInsideInclude: () => current !== reader.rootContext, hasExpanded: () => expanded };
 }

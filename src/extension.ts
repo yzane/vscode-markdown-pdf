@@ -23,6 +23,7 @@ import { mathBracketsPlugin } from './markdown-it-math-brackets';
 import { renderMath } from './math-renderer';
 import { createIncludeReader } from './include-access';
 import { markdownItInclude } from './markdown-it-include';
+import { installIncludeGuard } from './markdown-it-include-guard';
 import type { IncludeWarning } from './markdown-it-include';
 import { installPlantuml } from './markdown-it-plantuml-markers';
 import { buildIncludeReport } from './notification-text';
@@ -362,12 +363,17 @@ function convertMarkdownToHtml(
       // Include markdown fragment files with :[alt-text](relative-path-to-file.md) syntax
       // https://talk.commonmark.org/t/transclusion-or-including-sub-documents-for-reuse/270/13
       const includeWarnings: IncludeWarning[] = [];
+      const onIncludeWarning = function (warning: IncludeWarning) { includeWarnings.push(warning); };
       const includeState = vscode.workspace.getConfiguration('markdown-pdf')['markdown-it-include']['enable']
         ? markdownItInclude(md, {
           reader: createIncludeReader({ documentPath: filename, roots: [path.dirname(filename)] }),
-          onWarning: function (warning) { includeWarnings.push(warning); },
+          onWarning: onIncludeWarning,
         })
         : undefined;
+      // Without sanitizing, scripts run and could read the included text anyway.
+      if (includeState && sanitizeMode !== 'none') {
+        installIncludeGuard(md, { hasExpanded: includeState.hasExpanded, onWarning: onIncludeWarning });
+      }
 
       // PlantUML
       // https://github.com/gmunguia/markdown-it-plantuml

@@ -4,7 +4,7 @@
  * may change how the rest of the document is read.
  */
 import { findClosingTag, findCommentEnd, scanMarkup } from './html-scanner';
-import type { Markup } from './html-scanner';
+import type { Markup, ScannedAttribute } from './html-scanner';
 
 // Sanitize mode for raw HTML in Markdown. 'gfm' removes dangerous tags per
 // GitHub Flavored Markdown; 'gfm-allow-style' keeps <style>; 'none' disables.
@@ -33,7 +33,7 @@ export interface SanitizeResult {
 }
 
 type CommentMarkup = Extract<Markup, { kind: 'comment' }>;
-type TagMarkup = Extract<Markup, { kind: 'tag' }>;
+export type TagMarkup = Extract<Markup, { kind: 'tag' }>;
 
 interface Rules {
   disallowed: ReadonlySet<string>;
@@ -342,16 +342,29 @@ function appendRawTextContent(scan: Scan, name: string, opening: Step): Step {
 
 function stripDangerousAttributes(html: string, start: number, tag: TagMarkup): { kept: string; stripped: string[] } {
   const stripped: string[] = [];
+  const kept = removeAttributes(html, start, tag, ({ name, value }) => {
+    const danger = describeDanger(name, value);
+    if (danger !== null) {
+      stripped.push(danger);
+    }
+    return danger !== null;
+  });
+  return { kept, stripped };
+}
+
+/** Returns the tag at html[start] without the attributes that shouldRemove picks. */
+export function removeAttributes(
+  html: string,
+  start: number,
+  tag: TagMarkup,
+  shouldRemove: (attribute: ScannedAttribute) => boolean,
+): string {
   let kept = '';
   let copied = start;
   for (const attribute of tag.attributes) {
-    const danger = describeDanger(attribute.name, attribute.value);
     // A name that starts with "=" would become the value of the attribute before a removed one.
-    if (danger === null && !attribute.name.startsWith('=')) {
+    if (!shouldRemove(attribute) && !attribute.name.startsWith('=')) {
       continue;
-    }
-    if (danger !== null) {
-      stripped.push(danger);
     }
     // Unless a separator follows, keep or add a space, so that the neighbors do not join.
     const separated = /[\t\n\f\r >]/.test(html[attribute.end]);
@@ -359,7 +372,7 @@ function stripDangerousAttributes(html: string, start: number, tag: TagMarkup): 
     kept += separated ? '' : html.slice(attribute.wsStart, attribute.start) || ' ';
     copied = attribute.end;
   }
-  return { kept: kept + html.slice(copied, tag.end), stripped };
+  return kept + html.slice(copied, tag.end);
 }
 
 /** Returns how the report names an attribute that has to go; null when it may stay. */

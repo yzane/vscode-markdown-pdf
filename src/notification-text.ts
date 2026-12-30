@@ -34,11 +34,17 @@ export function buildIncludeReport(warnings: readonly IncludeWarning[], homeDir:
   readonly warnLines: readonly string[];
   readonly infoLines: readonly string[];
 } {
-  const failed = warnings.filter(({ kind }) => kind !== 'skipped');
+  const shown = warnings.filter(({ kind }) => kind !== 'skipped');
+  const guardedCount = shown.filter(({ kind }) => kind === 'guarded').length;
+  const failedCount = shown.length - guardedCount;
+  const sentences = [
+    failedCount > 0 && 'Some files could not be included (' + failedCount + ').',
+    guardedCount > 0 && 'Some raw HTML was changed because this document includes other files (' + guardedCount + ').',
+  ].filter(Boolean);
   const skipped = warnings.filter(({ kind }) => kind === 'skipped');
   return {
-    toast: failed.length > 0 ? 'Some files could not be included (' + failed.length + ').' : null,
-    warnLines: toLogLines(failed, homeDir),
+    toast: sentences.length > 0 ? sentences.join(' ') : null,
+    warnLines: toLogLines(shown, homeDir),
     infoLines: toLogLines(skipped, homeDir),
   };
 }

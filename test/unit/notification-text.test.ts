@@ -28,6 +28,21 @@ describe('buildIncludeReport', () => {
     assert.equal(report.toast, 'Some files could not be included (2).');
   });
 
+  it('counts the changes to raw HTML in a sentence of their own', () => {
+    const guarded: IncludeWarning = { kind: 'guarded', message: 'Removed [x](command:y).', hint: 'Use a code block.' };
+    const changed = 'Some raw HTML was changed because this document includes other files (2).';
+    const report = buildIncludeReport([guarded, guarded], HOME);
+    assert.deepEqual(report, {
+      toast: changed,
+      warnLines: ['Include: Removed [x](command:y). Use a code block.'],
+      infoLines: [],
+    });
+    assert.equal(
+      buildIncludeReport([guarded, ...errors(3), guarded], HOME).toast,
+      'Some files could not be included (3). ' + changed,
+    );
+  });
+
   it('writes skipped links to the log only', () => {
     const report = buildIncludeReport([{ kind: 'skipped', message: "'a.pdf' stays a link." }], HOME);
     assert.deepEqual(report, { toast: null, warnLines: [], infoLines: ["Include: 'a.pdf' stays a link."] });
