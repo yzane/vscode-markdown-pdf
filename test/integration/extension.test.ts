@@ -784,3 +784,47 @@ suite('Temporary HTML Tests', () => {
     }
   });
 });
+
+suite('Output Check Tests', () => {
+  // Generated and removed by the test. The base name must not match a fixture.
+  const MD_NAME = '_output-check.md';
+  const [mdPath, htmlPath, pdfPath, pngPath, jpegPath] = ['md', 'html', 'pdf', 'png', 'jpeg']
+    .map((extension) => path.resolve(FIXTURES_DIR, '_output-check.' + extension));
+  const generatedPaths = [mdPath, htmlPath, pdfPath, pngPath, jpegPath];
+
+  test('should report one error and export the other types when an output cannot be checked', async function () {
+    this.timeout(90000);
+    // The bundled extension shares this fs module, so the stubs reach it on every platform.
+    const originalStat = fs.statSync;
+    const originalShowError = vscode.window.showErrorMessage;
+    const errors: string[] = [];
+    generatedPaths.forEach((file) => fs.rmSync(file, { force: true }));
+    try {
+      fs.writeFileSync(mdPath, '# Output check\n', 'utf-8');
+      (fs as { statSync: unknown }).statSync = (filePath: fs.PathLike, options?: fs.StatSyncOptions) => {
+        if (path.basename(String(filePath)) === path.basename(pdfPath)) {
+          throw Object.assign(new Error('too many symbolic links'), { code: 'ELOOP' });
+        }
+        return originalStat(filePath, options);
+      };
+      (vscode.window as { showErrorMessage: unknown }).showErrorMessage = async (message: string) => {
+        errors.push(message);
+        return undefined;
+      };
+
+      await executeMarkdownPdfCommand(MD_NAME, 'extension.markdown-pdf.all');
+
+      assert.strictEqual(errors.length, 1, errors.join('\n'));
+      assert.ok(errors[0].startsWith('ERROR: Failed to export pdf.'), errors[0]);
+      for (const output of [htmlPath, pngPath, jpegPath]) {
+        await waitForFile(output, 10000);
+      }
+      (fs as { statSync: unknown }).statSync = originalStat;
+      assert.ok(!fs.existsSync(pdfPath), 'the unchecked output should not be written');
+    } finally {
+      (fs as { statSync: unknown }).statSync = originalStat;
+      (vscode.window as { showErrorMessage: unknown }).showErrorMessage = originalShowError;
+      generatedPaths.forEach(safeDelete);
+    }
+  });
+});

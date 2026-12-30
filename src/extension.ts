@@ -517,11 +517,17 @@ function exportPdf(
   if (!exportFilename) {
     return Promise.resolve();  // getOutputDir already showed an error toast
   }
-  if (isSameFile(uri.fsPath, exportFilename)) {
-    reportError({ operation: 'The output file is the same as the source file. The file was not generated.', where: 'exportPdf()' });
+  ctx.outputPath = exportFilename;
+  // A failed check never counts as "another file". Reporting it here lets the other types run.
+  try {
+    if (isSameFile(uri.fsPath, exportFilename)) {
+      reportError({ operation: 'The output file is the same as the source file. The file was not generated.', where: 'exportPdf()' });
+      return Promise.resolve();
+    }
+  } catch (error) {
+    reportError({ operation: 'Failed to export ' + type + '.', where: 'exportPdf()', error, context: diagnostics.buildContextSummary(ctx, homeDir), classify: true });
     return Promise.resolve();
   }
-  ctx.outputPath = exportFilename;
   logger.logInfo('Output: ' + diagnostics.maskHomePath(exportFilename, homeDir));
 
   return vscode.window.withProgress({
