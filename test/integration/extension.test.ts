@@ -679,6 +679,22 @@ suite('Temporary HTML Tests', () => {
     generatedPaths.forEach((file) => fs.rmSync(file, { recursive: true, force: true }));
   }
 
+  // Exports to PDF and returns the error notifications, which are not shown.
+  async function exportPdfCapturingErrors(): Promise<string[]> {
+    const originalShowError = vscode.window.showErrorMessage;
+    const errors: string[] = [];
+    try {
+      (vscode.window as { showErrorMessage: unknown }).showErrorMessage = async (message: string) => {
+        errors.push(message);
+        return undefined;
+      };
+      await executeMarkdownPdfCommand(MD_NAME, 'extension.markdown-pdf.pdf');
+    } finally {
+      (vscode.window as { showErrorMessage: unknown }).showErrorMessage = originalShowError;
+    }
+    return errors;
+  }
+
   async function exportPdfBeside(createBlocker: () => void, readBlocker: () => string): Promise<void> {
     removeGenerated();
     try {
@@ -714,5 +730,57 @@ suite('Temporary HTML Tests', () => {
       },
       () => fs.readFileSync(keptPath, 'utf-8')
     );
+  });
+
+  test('should remove the temporary HTML when the export fails', async function () {
+    this.timeout(60000);
+    const keptPath = path.join(pdfPath, 'keep.txt');
+    removeGenerated();
+    try {
+      fs.writeFileSync(mdPath, '# Temporary HTML\n', 'utf-8');
+      // The PDF cannot be written over a folder, which fails after the temporary HTML is made.
+      fs.mkdirSync(pdfPath);
+      fs.writeFileSync(keptPath, 'mine', 'utf-8');
+
+      const errors = await exportPdfCapturingErrors();
+
+      assert.strictEqual(errors.length, 1, errors.join('\n'));
+      assert.ok(errors[0].startsWith('ERROR: Failed to export pdf.'), errors[0]);
+      assert.ok(!fs.existsSync(blockerPath), 'the temporary HTML of the export should be removed');
+      assert.deepStrictEqual(fs.readdirSync(pdfPath), ['keep.txt']);
+      assert.strictEqual(fs.readFileSync(keptPath, 'utf-8'), 'mine');
+    } finally {
+      removeGenerated();
+    }
+  });
+
+  test('should report one error when the temporary HTML cannot be created', async function () {
+    this.timeout(60000);
+    // The bundled extension shares this fs module, so the stub reaches it on every platform.
+    const originalOpen = fs.promises.open;
+    let refused = 0;
+    removeGenerated();
+    try {
+      fs.writeFileSync(mdPath, '# Temporary HTML\n', 'utf-8');
+      fs.promises.open = async (...args: Parameters<typeof originalOpen>) => {
+        if (path.basename(String(args[0])) === path.basename(blockerPath)) {
+          refused += 1;
+          throw Object.assign(new Error('permission denied'), { code: 'EACCES' });
+        }
+        return originalOpen(...args);
+      };
+
+      const errors = await exportPdfCapturingErrors();
+
+      assert.strictEqual(refused, 1);
+      assert.deepStrictEqual(errors, [
+        'ERROR: Could not create a temporary HTML file next to the Markdown file. '
+          + 'Check that the folder is writable and has free space.',
+      ]);
+      assert.ok(!fs.existsSync(pdfPath), 'no PDF should be made');
+    } finally {
+      fs.promises.open = originalOpen;
+      removeGenerated();
+    }
   });
 });

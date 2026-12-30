@@ -177,10 +177,53 @@ describe('export-files', function () {
       assert.deepStrictEqual(fs.readdirSync(dir), []);
     });
 
-    it('logs a failed removal and still throws the write error', async function () {
-      const failure = new Error('disk full');
+    function collectWarnings(): string[] {
       const warnings: string[] = [];
       setLogSink({ info: () => {}, warn: (message) => warnings.push(message), error: () => {}, show: () => {} });
+      return warnings;
+    }
+
+    // close() really closes the file and then fails, so that the file can be removed.
+    function failClosing(failure: Error, writeFailure?: Error): void {
+      const realOpen = fs.promises.open;
+      mock.method(fs.promises, 'open', async (...args: Parameters<typeof realOpen>) => {
+        const handle = await realOpen(...args);
+        const realClose = handle.close.bind(handle);
+        mock.method(handle, 'close', async () => {
+          await realClose();
+          throw failure;
+        });
+        if (writeFailure) {
+          mock.method(handle, 'writeFile', async () => {
+            throw writeFailure;
+          });
+        }
+        return handle;
+      });
+    }
+
+    it('removes the file when closing fails after the write', async function () {
+      const failure = new Error('close failed');
+      const warnings = collectWarnings();
+      failClosing(failure);
+      await assert.rejects(createTmpHtml(source, HTML), (error) => error === failure);
+      assert.deepStrictEqual(fs.readdirSync(dir), []);
+      assert.deepStrictEqual(warnings, []);
+    });
+
+    it('logs a failed close after a write error and still throws the write error', async function () {
+      const failure = new Error('disk full');
+      const warnings = collectWarnings();
+      failClosing(new Error('close failed'), failure);
+      await assert.rejects(createTmpHtml(source, HTML), (error) => error === failure);
+      assert.deepStrictEqual(fs.readdirSync(dir), []);
+      assert.strictEqual(warnings.length, 1);
+      assert.ok(warnings[0].includes('close failed'), warnings[0]);
+    });
+
+    it('logs a failed removal and still throws the write error', async function () {
+      const failure = new Error('disk full');
+      const warnings = collectWarnings();
       failWriting(failure);
       mock.method(fs.promises, 'unlink', async () => {
         throw new Error('locked');

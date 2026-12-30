@@ -61,12 +61,18 @@ export async function removeTmpHtml(tmpPath: string): Promise<void> {
 }
 
 async function writeNewFile(handle: fs.promises.FileHandle, filePath: string, content: string): Promise<void> {
+  let closing = false;
   try {
     await handle.writeFile(content, 'utf-8');
+    closing = true;
     await handle.close();
   } catch (error) {
-    // Harmless if already closed. The write error is the one to report.
-    await handle.close().catch(() => undefined);
+    // Not needed if close() itself failed. The first error is the one to throw.
+    if (!closing) {
+      await handle.close().catch((closeError) => {
+        logWarn('Failed to close temporary HTML after a write error: ' + formatError(closeError));
+      });
+    }
     try {
       await removeTmpHtml(filePath);
     } catch (removeError) {
