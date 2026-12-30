@@ -68,6 +68,7 @@ describe('mathBracketsPlugin', () => {
     assert.ok(html(src).startsWith('<p>[^abc]: any other letter</p>\n<p>Text</p>\n'), html(src));
     assert.deepStrictEqual(mathContents(src), ['x']);
     assert.deepStrictEqual(mathContents('\\[^1] is not a note\n\nText \\]'), []);
+    assert.deepStrictEqual(mathContents('\\[^\\s]: not a space\n\nText\n\n\\[x\\]'), ['x']);
   });
 
   it('does not start inline math at an escaped footnote reference', () => {
@@ -75,6 +76,7 @@ describe('mathBracketsPlugin', () => {
       .filter((t) => t.type === 'math_inline').map((t) => t.content);
     assert.deepStrictEqual(inlineMath('\\[^abc]: literal and \\[x\\]'), ['x']);
     assert.deepStrictEqual(inlineMath('Text \\[^1] and \\[x\\]'), ['x']);
+    assert.deepStrictEqual(inlineMath('Text \\[^\\s] and \\[x\\]'), ['x']);
   });
 
   it('keeps math that starts with a superscript', () => {
