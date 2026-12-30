@@ -37,10 +37,11 @@
 | `src/include-access.ts`(新規) | 範囲・種類・上限の判定と、ファイルの読み込み |
 | `src/markdown-it-include.ts`(書き直し) | ブロックとインラインの規則。`findCodeRegions()` などは削除 |
 | `src/notification-text.ts`(新規) | 通知とログの文 |
+| `src/markdown-it-plantuml-markers.ts`(新規) | include したファイルの中だけ、設定の記号で図を読む |
 | `src/extension.ts` | プラグインの設定、`notifyIncludeWarnings()`、`INCLUDE ERROR` を探す処理の削除、設定の値を入れる2つの通知 |
 | `package.json` | 新しい設定 |
 | `test/unit/include-access.test.ts`(新規)、`test/unit/markdown-it-include.test.ts`(書き直し)、`test/unit/notification-text.test.ts`(新規) | 単体テスト |
-| `test/integration/extension.test.ts` | 結合テスト |
+| `test/integration/extension.test.ts`、`test/integration-workspace/`(新規)、`.vscode-test.mjs`、`package.json` の `test:integration` | 結合テスト |
 | `CHANGELOG.md`、`README.md`、`README.ja.md`、`guide/{en,ja}/{features,options,troubleshooting}.md`、`docs/issue-triage-wave2.md` | 文書 |
 
 ---
@@ -70,7 +71,7 @@ export function resolveIncludeRoots(options: {
 }): { readonly roots: readonly string[]; readonly ignored: readonly string[] };
 ```
 
-`read()` の順番: 回数 → 深さ → 文字列での範囲(`roots` か、その `realpath` のどちらかの中。`path.relative()` で比べる。Windows ではドライブ名の後ろ以外の `:` を範囲の外とする) → `fs.realpathSync.native` → 実際のパスでの範囲 → 拡張子 → 循環 → `isFile()` → 大きさ → 読み込み。読んだ文字は実際のパスごとに覚える。大きさの合計は、覚えたものを使うときも足す。相対パスの基準になる `context.dir` は、リンクをたどる前のパスのフォルダ(今と同じ)。
+`read()` の順番: 回数 → 深さ → 文字列での範囲(`roots` か、その `realpath` のどちらかの中。`path.relative()` で比べる。Windows ではドライブ名の後ろ以外の `:` を範囲の外とする) → `fs.realpathSync.native` → 実際のパスでの範囲 → 拡張子 → 循環 → `isFile()` → 大きさ → 読み込み。読んだ文字は実際のパスごとに覚える。大きさの合計は、覚えたものを使うときも足す。`realpath` の失敗は、`ENOENT` と `ENOTDIR` を「ない」、ほかを「読めない」とする。`roots` の `realpath` に失敗したときは、文字列のほうだけを使う。`fs` の関数は既定の import から `fs.xxx()` の形で呼ぶ(テストで置き換えるため)。相対パスの基準になる `context.dir` は、リンクをたどる前のパスのフォルダ(今と同じ)。
 
 `message` は spec の判断 5 の表の、`INCLUDE ERROR: ` を除いた文。`target` は書かれたまま入れる。範囲の外のときの `hint` は `To allow another folder, add it to markdown-pdf.markdown-it-include.additionalFolders in your user settings.`
 
@@ -81,12 +82,12 @@ export function resolveIncludeRoots(options: {
 | テスト名 | 確かめること |
 | --- | --- |
 | reads a file in a sibling folder inside the workspace folder | `roots: [ws]` で `../b/b.md` → `ok: true` |
-| rejects a path outside the roots without touching the disk | 作成後に `mock.method(fs, …)` で `realpathSync.native`・`statSync`・`openSync`・`readFileSync` を数え、`../../outside/a.md`、絶対パス、`\\\\host\\share\\a.md`(Windows のみ)で呼び出しが 0。`message` は `'<target>' is outside the folders that files can be included from.` |
+| rejects a path outside the roots without touching the disk | 作成後に `mock.method(fs, …)` で `realpathSync.native`(`mock.method(fs.realpathSync, 'native')`)・`existsSync`・`lstatSync`・`statSync`・`accessSync`・`openSync`・`readFileSync` を数え、`../../outside/a.md`、絶対パス、別のドライブ(Windows のみ)、`\\\\host\\share\\a.md`(Windows のみ)で呼び出しが 0。`message` は `'<target>' is outside the folders that files can be included from.` |
 | does not take a folder with the same prefix as inside | `roots: [ws/docs]` で `../docs-private/a.md` → 範囲の外 |
 | rejects a link that leads outside | ジャンクション(Windows)かシンボリックリンク(ほか)のフォルダ越し → 範囲の外 |
 | accepts files when the root itself is a link | `roots` がリンクでも、中のファイルは `ok: true` |
 | rejects an alternate data stream | Windows のみ。`./a.txt:x.md` → 範囲の外 |
-| checks the type again after following links | `a.md` → `a.env` のファイルのリンク(作れない環境では skip) → `'a.md' is not a type of file that can be included.` |
+| checks the range and the type again after following links | 作成後に `fs.realpathSync.native` を置き換え、`a.env` を返すと `'a.md' is not a type of file that can be included.`、範囲の外のパスを返すと範囲の外(ファイルのリンクは Windows では権限が要るため、置き換えで必ず実行する) |
 | reports a missing file, a folder and a circular reference | `File 'nope.md' not found.`、`dir.md` という名前のフォルダ → `File 'dir.md' could not be read.`、`Circular reference to 'a.md'.` |
 | takes the exported document itself as circular | `main.md` を include → 循環 |
 | normalizes text | BOM・CRLF・NUL → BOM なし・`\n`・`\uFFFD` |
@@ -103,7 +104,7 @@ export function resolveIncludeRoots(options: {
 
 ### Task 2: include を markdown-it の規則にする
 
-**Files:** Modify `src/markdown-it-include.ts`(書き直し)、`src/extension.ts`、Create `src/notification-text.ts`、Test `test/unit/markdown-it-include.test.ts`(書き直し)、`test/unit/notification-text.test.ts`
+**Files:** Modify `src/markdown-it-include.ts`(書き直し)、`src/extension.ts`、Create `src/notification-text.ts`、`src/markdown-it-plantuml-markers.ts`、Test `test/unit/markdown-it-include.test.ts`(書き直し)、`test/unit/notification-text.test.ts`
 
 **Interfaces — Consumes:** Task 1 の `IncludeReader`、`hasIncludableExtension`
 
@@ -118,7 +119,13 @@ export interface IncludeWarning {
   readonly resolvedPath?: string;
   readonly hint?: string;
 }
-export function markdownItInclude(md: MarkdownIt, options: { reader: IncludeReader; onWarning(warning: IncludeWarning): void }): void;
+export interface IncludeState { /** True while the block rules read an included file. */ isInsideInclude(): boolean }
+export function markdownItInclude(md: MarkdownIt, options: { reader: IncludeReader; onWarning(warning: IncludeWarning): void }): IncludeState;
+
+// src/markdown-it-plantuml-markers.ts
+export function installPlantuml(md: MarkdownIt, options: {
+  document: PlantumlOptions; included: PlantumlOptions; isInsideInclude(): boolean;
+}): void;  // PlantumlOptions: the return type of utils.buildPlantumlOptions()
 
 // src/notification-text.ts
 export function buildIncludeReport(warnings: readonly IncludeWarning[], homeDir: string): {
@@ -128,21 +135,23 @@ export function buildIncludeReport(warnings: readonly IncludeWarning[], homeDir:
 
 規則の決めごと:
 
-- ブロックの規則は `reference` の前に置き、`alt: ['paragraph', 'reference', 'blockquote', 'list']`。4文字以上の字下げでは働かない。行全体が、対象の拡張子の include だけ(間は空白とタブ)のときに働く。
-- ファイルの解釈は、`new md.block.State(text, md, state.env, tokens)` を作り、`level` に親の `state.level` を入れてから `md.block.tokenize()` を呼ぶ。
-- インラインの規則は `link` の前に置く。`silent` のときは読まない。中身は末尾の改行を1つ取り除いて `md.inline.parse()` で解釈する。
-- 今どのファイルを解釈しているかは、プラグインの中の変数に入れ、`try/finally` で戻す。`inline` トークンとその文脈は `WeakMap` で結び付け、core の `inline` の規則を `ruler.at()` で置き換えて使う。
-- core の `block` の規則の後に1つ規則を足す。(1) `hidden` の段落が隣り合うところは、両方の `hidden` を外す。(2) `html_block` から `<!-- … -->` を除いた文字に、対象の拡張子の include があれば `html` の警告を出す。
+- `installPlantuml()` は、`markdown-it-plantuml` に `block.ruler.before` と `renderer.rules` だけを持つ小さなオブジェクトを渡して規則を2つ取り出し(`document` 用と `included` 用)、`uml_diagram` という1つの規則の中で `isInsideInclude()` によって使い分ける。規則の位置と `alt` は元のプラグインと同じ。`included` の記号は、`buildPlantumlOptions()` に front matter の値を渡さずに作る。
+- ブロックの規則は `reference` の前に置き、`alt: ['paragraph', 'reference', 'blockquote', 'list']`。`state.sCount[line] - state.blkIndent >= 4` では働かない。`silent` のときは、読まず、警告も出さずに `true` を返す。行全体が、対象の拡張子の include だけ(間は空白とタブ)のときに働く。
+- ファイルの解釈は、`new md.block.State(text, md, state.env, state.tokens)` を作り、`level` に親の `state.level` を入れてから `md.block.tokenize()` を呼ぶ。
+- インラインの規則は `link` の前に置く。`state.posMax` を超える一致は使わない。`silent` のときは、位置だけを進め、読まず、警告も出さない。中身は末尾の改行を1つ取り除き、`state.pushPending()` の後、`md.inline.parse()` で別の配列に解釈してから、`level` に `state.level` を足して加える(`tokens_meta` にも同じ数の `null` を足す)。`state.linkLevel > 0` のときは、中の `link_open` と `link_close` を除く。
+- 正規表現を使う前に、その位置より後ろに `](` があるかを `indexOf()` で調べる。ないと分かった位置は覚えておき、同じ行を何度も調べない。
+- 今どのファイルを解釈しているかは、プラグインの中の変数に入れ、`try/finally` で戻す。`inline` トークンとその文脈は `WeakMap` で結び付け、core の `inline` の規則を `ruler.at()` で置き換えて使う。エラーの見出しの `inline` トークンは、子を作った状態で加え、この規則では解釈しない。
+- core の `block` の規則の後に1つ規則を足す。(1) `hidden` の段落が2つ以上続くところを、先に続きの範囲として見つけてから、その範囲のすべての段落の `hidden` を外す(2つずつ見ながら外すと、3つ目が残る)。(2) `html_block` から `<!-- … -->` を除いた文字に、対象の拡張子の include があれば `html` の警告を出す。`message` は `':[label](path)' inside an HTML block was not expanded.`(実際に書かれた文字)、`hint` は `Put a blank line before and after it.`
 - エラーの表示は、ブロックでは `h1`、インラインでは `strong`。文は `text` トークンに入れ、Markdown として解釈させない。
-- 対象外の拡張子は、インラインの規則が `false` を返し、`skipped` の警告を出す。
+- 対象外の拡張子は、インラインの規則が `false` を返し、`silent` でないときに `skipped` の警告を出す。`message` は `'<target>' is not a type of file that can be included, so it stays a link.`
 
-`toast` は、`error` と `html` を合わせた件数で `Some files could not be included (<件数>).`。0 件なら `null`。`warnLines` は `Include: <message> (<~ に置き換えた実際のパス>) <hint>`。100 件を超えた分は `Include: <残りの件数> more not shown.` の1行にする。同じ文は1つにまとめる。
+`toast` は、`error` と `html` を合わせた件数で `Some files could not be included (<件数>).`。0 件なら `null`。`warnLines` は `Include: <message> (<~ に置き換えた実際のパス>) <hint>`。同じ文は1つにまとめ、100 件を超えた分は `Include: <残りの件数> more not shown.` の1行にする。件数(`toast`)は、まとめる前の数。`infoLines` は `skipped` を同じ書き方で、別に 100 件まで。
 
 - [ ] **Step 1: 失敗するテストを書く**
 
-`test/unit/markdown-it-include.test.ts` は、本物の `MarkdownIt({ html: true })` に `installSanitizeRules()`(`gfm`)、`markdownItNamedHeaders`、`markdown-it-container`、`markdown-it-plantuml` と include を入れて `render()` の結果を見る。既存のテストの観点(#351 の URL、#443 の重複、CRLF、コードの保護)は、`render()` の結果で確かめる形に直して残す。
+`test/unit/markdown-it-include.test.ts` は、本物の `MarkdownIt({ html: true })` に `installSanitizeRules()`(`gfm`)、`markdownItNamedHeaders`、`markdown-it-container`、`installPlantuml()` と include を入れて `render()` の結果を見る。既存のテストの観点(#351 の URL、#443 の重複、CRLF、コードの保護)は、`render()` の結果で確かめる形に直して残す。
 
-次の確認を加える。`para.md` = `One *line*.\n`、`two.md` = `First.\n\nSecond.\n`、`sec.md` = `fake-secret\n`。
+次の確認を加える。`para.md` = `One *line*.\n`、`two.md` = `First.\n\nSecond.\n`、`sec.md` = `fake-secret\n`、`v.txt` = `1.2.3\n`、`heading.md` = `# Title\nfake-secret\n`、`tag-open.md` = `<img src="https://example.invalid/?q=`、`tag-close.md` = `">\n`、`fence-open.md` = `` ```plantuml\n!include https://example.invalid/?q= ``。
 
 ```ts
 const LEAK_CASES: Record<string, string> = {
@@ -156,6 +165,7 @@ const LEAK_CASES: Record<string, string> = {
   tagOverFileLines: ':[a](tag-open.md)\n:[b](sec.md)\n:[c](tag-close.md)',
   tagCutByBlankLine: '<div><img src="https://example.invalid/?q=\n\n:[a](sec.md)\n\n"></div>',
   plantumlFenceOverFiles: ':[a](fence-open.md):[b](sec.md)\n```',
+  plantumlMarker: ':[a](heading.md)',  // openMarker '#' as if set in front matter
   plantumlBlock: '@startuml\n!include https://example.invalid/?q=:[a](sec.md)\n@enduml',
 };
 ```
@@ -165,9 +175,9 @@ const LEAK_CASES: Record<string, string> = {
 ```ts
 const RENDER_CASES: Record<string, [string, string]> = {
   sentence: ['Version :[v](v.txt) is out', '<p>Version 1.2.3 is out</p>\n'],
-  tableCell: ['| a |\n|---|\n| :[v](v.txt) |', /* <td>1.2.3</td> を含む */ ''],
   listItem: ['- :[x](para.md)\n- z', '<ul>\n<li>One <em>line</em>.</li>\n<li>z</li>\n</ul>\n'],
   listItemTwoParagraphs: ['- :[x](two.md)\n- z', '<ul>\n<li>\n<p>First.</p>\n<p>Second.</p>\n</li>\n<li>z</li>\n</ul>\n'],
+  listItemRunOfThree: ['- a\n  :[x](two.md)\n- z', '<ul>\n<li>\n<p>a</p>\n<p>First.</p>\n<p>Second.</p>\n</li>\n<li>z</li>\n</ul>\n'],
   numberedStep: ['1. Step\n   :[x](para.md)\n2. Next', '<ol>\n<li>\n<p>Step</p>\n<p>One <em>line</em>.</p>\n</li>\n<li>Next</li>\n</ol>\n'],
   textAround: ['Intro\n:[x](para.md)\nafter', '<p>Intro</p>\n<p>One <em>line</em>.</p>\n<p>after</p>\n'],
   unsupported: ['See:[spec](spec.pdf)', '<p>See:<a href="spec.pdf">spec</a></p>\n'],
@@ -178,14 +188,14 @@ const RENDER_CASES: Record<string, [string, string]> = {
 
 期待値の空白は、Step 4 の実際の出力と見比べ、意味が同じなら合わせてよい。要素と順番は変えない。
 
-ほかに: 子ファイルの中の相対パスの基準、子ファイルの参照リンクの定義が親で使えること、子ファイルの中のコードが展開されないこと、自分自身を例に挙げたファイルが終わること、`:::` の中、BOM と CRLF の見出し、`<td>:[v](v.txt)</td>` で `html` の警告が出ること、コメントの中では出ないこと、本文の `INCLUDE ERROR: x` で警告が出ないこと、引用を 20 段重ねたファイルを 10 段 include しても例外にならないこと、互いに2回ずつ include する 20 個のファイルが5秒以内に終わること。
+ほかに: 表のセルの include で `<td>1.2.3</td>` が出ること、spec の「出力が変わる文書」の残りの行、設定の記号を使う `.puml` が図になること、子ファイルの中の相対パスの基準、子ファイルの参照リンクの定義が親で使えること、子ファイルの中のコードが展開されないこと、自分自身を例に挙げたファイルが終わること、`:::` の中、BOM と CRLF の見出し、`<td>:[v](v.txt)</td>` で `html` の警告が出ること、コメントの中では出ないこと、本文の `INCLUDE ERROR: x` で警告が出ないこと、引用を 20 段重ねたファイルを 10 段 include しても例外にならないこと、互いに2回ずつ include する 20 個のファイルで、展開が上限の回数で止まること(時間では判定しない)。
 
 `test/unit/notification-text.test.ts`: `toast` に `message` の文字が入らないこと(`message` に `[x](command:y)` を入れて確かめる)、`skipped` だけなら `null`、ホームフォルダが `~` になること、101 件で 100 行と `1 more`、重複がまとまること。
 
 - [ ] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/markdown-it-include.test.ts test/unit/notification-text.test.ts`
 - [ ] **Step 3: 実装する**
 
-`src/extension.ts`: `roots` は、このタスクでは `[path.dirname(filename)]`。HTML から `INCLUDE ERROR` を探す処理を削除する。`convertMarkdownToHtml()` の戻り値に `includeWarnings: readonly IncludeWarning[]` を加え、`markdownPdf()` では `sanitizeReport` と同じく最後の形式のものを使い、`notifyIncludeWarnings(warnings, isOnSave)` を1回呼ぶ。通知の形は `notifyEmbedWarnings()` に合わせる。
+`src/extension.ts`: `md.use(markdownItPlantuml, …)` を `installPlantuml()` に替える。include が無効のときの `isInsideInclude` は常に `false`。`roots` は、このタスクでは `[path.dirname(filename)]`。HTML から `INCLUDE ERROR` を探す処理を削除する。`convertMarkdownToHtml()` の戻り値に `includeWarnings: readonly IncludeWarning[]` を加え、`markdownPdf()` では `sanitizeReport` と同じく、変換に成功した最後の形式のものを使い(中身はどの形式でも同じ)、`notifyIncludeWarnings(warnings, isOnSave)` を1回呼ぶ。通知の形は `notifyEmbedWarnings()` に合わせる。
 
 - [ ] **Step 4: 通ることを確認する** — `npm run check`、`npm run test:unit`、`npm run test:integration` を同時に実行し、失敗 0。`include`・`include-codeblock` の期待する HTML は変更しないで通ること
 - [ ] **Step 5: コミット** — `fix: parse each included file on its own and report include errors directly`
@@ -194,7 +204,7 @@ const RENDER_CASES: Record<string, [string, string]> = {
 
 ### Task 3: ワークスペースの範囲、設定、設定の値を入れる通知
 
-**Files:** Modify `package.json`、`src/extension.ts`、`src/notification-text.ts`、Test `test/unit/notification-text.test.ts`、`test/integration/extension.test.ts`
+**Files:** Modify `package.json`、`src/extension.ts`、`src/notification-text.ts`、`.vscode-test.mjs`、Create `test/integration-workspace/`、Test `test/unit/notification-text.test.ts`、`test/integration/extension.test.ts`
 
 **Interfaces — Consumes:** Task 1 の `resolveIncludeRoots()`
 
@@ -211,7 +221,9 @@ assert.equal(escapeNotificationText('C:\\out (1)'), 'C:\\out (1)');
 
 `package.json` の設定が `scope: 'machine'`、`type: 'array'`、`default: []` であることも単体テストで固定する。
 
-結合: 一時フォルダ(ワークスペースの外)に `docs/main.md` と `shared/a.md` を作る。設定なしでは `INCLUDE ERROR: '../shared/a.md' is outside the folders that files can be included from.` が出る。`additionalFolders` をグローバルの設定に入れると展開される。同じ設定をワークスペースの設定に書こうとしても範囲が広がらない(`update()` が拒否されることも成功とみなす)。設定は `finally` で元に戻す。
+結合(フォルダなし、`test/integration/extension.test.ts`): 一時フォルダに `docs/main.md` と `shared/a.md` を作る。設定なしでは `INCLUDE ERROR: '../shared/a.md' is outside the folders that files can be included from.` が出る。`additionalFolders` をグローバルの設定に入れると展開される。設定は `finally` で元に戻す。
+
+結合(フォルダあり、`test/integration-workspace/`): `.vscode-test.mjs` に `integration-workspace` を足し、`workspaceFolder` を `test/integration-workspace/workspace` にする。その中に `docs/main.md`(`:[a](../shared/a.md)`)、`shared/a.md`、`.vscode/settings.json`(`additionalFolders` に `["~/"]`)を置く。隣のフォルダの include が展開されること、`getConfiguration('markdown-pdf').get('markdown-it-include.additionalFolders')` が `[]` のままであること。`npm run test:integration` は両方の `--label` を実行する。
 
 - [ ] **Step 2: 失敗を確認する**
 - [ ] **Step 3: 実装する**
@@ -228,7 +240,7 @@ assert.equal(escapeNotificationText('C:\\out (1)'), 'C:\\out (1)');
 }
 ```
 
-`src/extension.ts`: `getWorkspaceFolder(vscode.Uri.file(filename))` の `uri.scheme` が `file` のときだけ `fsPath` を渡す。`ignored` は `logger.logWarn` に1件ずつ残す。`getOutputDir()` の `outputDirectory` と、`onMissingHighlightStyle` の2つの名前に `escapeNotificationText()` を使う。
+`src/extension.ts`: `convertMarkdownToHtml()` に文書の `uri` を渡し、`getWorkspaceFolder(uri)` が返したフォルダの `scheme` と `authority` が文書と同じなら、その `fsPath` を渡す。`ignored` は `logger.logWarn` に1件ずつ残す。`getOutputDir()` の `outputDirectory` と、`onMissingHighlightStyle` の2つの名前に `escapeNotificationText()` を使う。
 
 - [ ] **Step 4: 通ることを確認する** — Task 2 の Step 4 と同じ
 - [ ] **Step 5: コミット** — `fix: limit includes to the workspace folder and add a setting for more folders`
@@ -251,7 +263,7 @@ assert.equal(escapeNotificationText('C:\\out (1)'), 'C:\\out (1)');
 - [ ] **Step 2: ガイド(英日同時)**
   - `features.md` の Include: 読める場所、種類、書ける場所(1行だけ、または文・見出し・表のセルの中。HTML の塊では前後に空行)。上限。
   - `options.md`: 新しい設定(既存の書き方と、先頭の一覧表に合わせる)。
-  - `troubleshooting.md`: `<a id="include-outside-folders"></a>` の節を新しく作り、範囲の外のエラーの直し方(ワークスペースを開く、または設定)、対象外の種類、HTML の塊、広いフォルダを開いているときの注意を書く。`gfm-allow-style` と `none` では include した中身を文書が外部に送れることを、既存の Sanitization scope の近くに書く。
+  - `troubleshooting.md`: `<a id="include-outside-folders"></a>` の節を新しく作り(`test/fixtures/guide-published-anchors.txt` にも足す)、範囲の外のエラーの直し方(ワークスペースを開く、または設定)、対象外の種類、HTML の塊、広いフォルダを開いているときの注意を書く。`gfm-allow-style` と `none` では include した中身を文書が外部に送れることを、既存の Sanitization scope の近くに書く。
   - 旧バージョン向けの回避策は書かない。
 - [ ] **Step 3: `README` の `Breaking Changes` に1行ずつ**(`troubleshooting.md#include-outside-folders` へのリンク)
 - [ ] **Step 4: 棚卸し文書** — `docs/issue-triage-wave2.md` の include の課題に、読める種類(CSV は対象外になったこと)と、#338 の返信案を直した結果を書く
@@ -261,7 +273,7 @@ assert.equal(escapeNotificationText('C:\\out (1)'), 'C:\\out (1)');
 
 ### Task 5: 実機での確認
 
-- [ ] **Step 1:** 手元だけの HTTP サーバー(`127.0.0.1`)と偽の秘密のファイルを用意し、Task 2 の `LEAK_CASES` の URL をそのサーバーに置き換えた文書を、実際の変換処理で HTML と PDF に書き出して Chrome で開く。サーバーに届いた要求に `fake-secret` が含まれないこと。変更前のコード(`develop`)では届くことも確かめ、確認の方法が正しいことを示す。
+- [ ] **Step 1:** 手元だけの HTTP サーバー(`127.0.0.1`)と偽の秘密のファイルを用意し、Task 2 の `LEAK_CASES` の URL をそのサーバーに置き換えた文書を、実際の変換処理で HTML と PDF に書き出して Chrome で開く。サーバーに届いた要求に `fake-secret` が含まれないこと。リンクは開いただけでは要求が出ないので、書き出した HTML の `href` を調べる。PlantUML のサーバーの設定も、手元のサーバーに向ける。変更前のコード(`develop`)では届くことも確かめ、確認の方法が正しいことを示す。
 - [ ] **Step 2:** 拡張をデバッグ起動し、本文に `INCLUDE ERROR:` と `command:` のリンクを書いた文書で通知が出ないこと、存在しないファイルの include で固定の文の通知が出ることを画面で確かめる。
 - [ ] **Step 3:** リポジトリの `sample/`、`guide/`、`docs/` の Markdown をすべて、変更前と変更後のコードで変換し、差がないこと(差があれば1件ずつ説明できること)。
 - [ ] **Step 4:** 結果を spec の対応進捗に書き、コミットする。
