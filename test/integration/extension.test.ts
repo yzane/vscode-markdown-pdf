@@ -601,7 +601,8 @@ suite('Include Guard Tests', () => {
       for (const [key, value] of originalValues) {
         await config.update(key, value, vscode.ConfigurationTarget.Global);
       }
-      fs.rmSync(tempDir, { recursive: true, force: true });
+      // On Windows, the file watcher of VS Code can still hold the folder for a moment.
+      fs.rmSync(tempDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   }
 
@@ -665,7 +666,8 @@ suite('Include Range Tests', () => {
       assert.ok((await exportHtml()).includes('<p>Text from the shared folder.</p>'));
     } finally {
       await config.update(key, originalValue, vscode.ConfigurationTarget.Global);
-      fs.rmSync(tempDir, { recursive: true, force: true });
+      // On Windows, the file watcher of VS Code can still hold the folder for a moment.
+      fs.rmSync(tempDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 });
