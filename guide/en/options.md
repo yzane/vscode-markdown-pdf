@@ -450,8 +450,8 @@
 
 #### `markdown-pdf.sanitize`
   - Sanitization mode for raw HTML in Markdown
-  - `"gfm"`: Strip GFM's disallowed tags and dangerous attributes (default)
-  - `"gfm-allow-style"`: Same as `"gfm"` but keeps `<style>` elements
+  - `"gfm"`: Strip GFM's disallowed tags, `<object>`, `<embed>` and `<link>` tags, and dangerous attributes (default)
+  - `"gfm-allow-style"`: Same as `"gfm"` but keeps `<style>` and `<link>` elements
   - `"none"`: Disable sanitization (legacy behavior, not recommended)
   - Default: `"gfm"`
 

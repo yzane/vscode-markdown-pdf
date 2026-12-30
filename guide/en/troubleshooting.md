@@ -12,20 +12,31 @@ Starting with 2.1.0, raw HTML inside the Markdown body is sanitized by default p
 
 | Mode | Behavior |
 | --- | --- |
-| `"gfm"` (default) | Strip GFM's disallowed tags and dangerous attributes. Recommended when opening Markdown files authored by others. |
-| `"gfm-allow-style"` | Same as `"gfm"` but keeps `<style>` so you can embed CSS directly in a Markdown file to produce a self-contained PDF. **Use only with content you trust** — even without `<script>`, CSS can issue requests to attacker-controlled URLs via `url(...)` / `@import` / `@font-face` and leak information (known as CSS exfiltration). |
+| `"gfm"` (default) | Strip GFM's disallowed tags, `<object>`, `<embed>` and `<link>` tags, and dangerous attributes. Recommended when opening Markdown files authored by others. |
+| `"gfm-allow-style"` | Same as `"gfm"` but keeps `<style>` and `<link>`, so you can embed CSS directly in a Markdown file to produce a self-contained PDF, or load a stylesheet with `<link>`. **Use only with content you trust** — even without `<script>`, CSS can issue requests to attacker-controlled URLs via `url(...)` / `@import` / `@font-face` and leak information (known as CSS exfiltration). |
 | `"none"` | Disable sanitization. Legacy behavior. Not recommended. |
 
 **What `"gfm"` removes**
 
-Disallowed tags:
+GFM's disallowed tags:
 `<title>`, `<textarea>`, `<style>`, `<xmp>`, `<iframe>`, `<noembed>`, `<noframes>`, `<script>`, `<plaintext>`
 
-Starting with 2.2.0, block-level `<style>` / `<script>` / `<iframe>` elements are removed together with their content, so CSS or JavaScript source no longer appears as literal text in the output. All other cases — the remaining disallowed tags, and inline occurrences of any disallowed tag — have their opening `<` escaped to `&lt;` (content preserved as visible text). In 2.1.0, everything was escaped.
+For the disallowed tags above, starting with 2.2.0, block-level `<style>` / `<script>` / `<iframe>` elements are removed together with their content, so CSS or JavaScript source no longer appears as literal text in the output. All other cases — the remaining disallowed tags, and inline occurrences of any disallowed tag — have their opening `<` escaped to `&lt;` (content preserved as visible text). In 2.1.0, everything was escaped.
+
+Tags removed while their content is kept:
+`<object>`, `<embed>`, `<link>`
+
+These tags are removed and do not appear as text. The content between `<object>` and `</object>`, such as a fallback image, stays in the output; without such content, nothing is shown. Use the following instead:
+
+- To show an SVG file, use `<img src="figure.svg">` or a Markdown image.
+- To load a stylesheet, use `markdown-pdf.styles`. For content you trust, you can also set `markdown-pdf.sanitize` to `"gfm-allow-style"` to keep `<link>`.
 
 Attributes:
 - `on*` event handlers (`onclick`, `onload`, …)
-- `href` / `src` whose value starts with `javascript:`
+- `href` / `src` / `xlink:href` / `action` / `formaction` whose value starts with `javascript:`
+- `http-equiv` of `<meta>`, unless its value is `content-type`, `content-language` or `x-ua-compatible`
+- `href` / `xlink:href` of the SVG `<use>` element, unless it refers to a shape in the same document by `#id`, as in `<use href="#icon">`
+- `attributeName` of an SVG animation that changes `href` or `xlink:href`. The animation no longer has any effect
 
 **Sanitize notification**
 
@@ -57,7 +68,7 @@ Not sanitized:
 
 ## Tips for raw HTML
 
-**Tag names in text.** When you mention a tag name such as `<html>` or `<head>` in ordinary text, put it in backquotes. Without them it is treated as raw HTML and may not appear as text in the output.
+**Tag names in text.** When you mention a tag name such as `<html>` or `<head>` in ordinary text, put it in backquotes. Without them it is treated as raw HTML and may not appear as text in the output. If sanitization removes the tag, as it does with `<embed>`, the text disappears and the sanitize notification also reports it.
 
 **Cut-off tags.** A tag without its closing `>`, for example because the closing quotation mark is missing as in `<p title="note>`, can appear as text in the output unless `markdown-pdf.sanitize` is `"none"`.
 

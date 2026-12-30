@@ -2031,6 +2031,10 @@ describe('utils', function () {
     it('should handle filename with dots', function () {
       assert.strictEqual(utils.generateTmpHtmlFilename('/path/to/my.file.name.md'), path.join('/path/to', 'my.file.name_tmp.html'));
     });
+
+    it('should number the name from the second attempt', function () {
+      assert.strictEqual(utils.generateTmpHtmlFilename('/path/to/file.md', 2), path.join('/path/to', 'file-2_tmp.html'));
+    });
   });
   describe('renderTemplate', function () {
     it('should replace triple-brace variables with view values', function () {

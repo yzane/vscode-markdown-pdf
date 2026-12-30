@@ -879,9 +879,10 @@ export function buildContainerRenderer(): { validate: (name: string) => number; 
 }
 
 /** Generates a temporary html filename derived from the source markdown filename. */
-export function generateTmpHtmlFilename(filename: string): string {
+export function generateTmpHtmlFilename(filename: string, attempt = 1): string {
   const f = path.parse(filename);
-  return path.join(f.dir, f.name + '_tmp.html');
+  const suffix = attempt > 1 ? '-' + attempt : '';
+  return path.join(f.dir, f.name + suffix + '_tmp.html');
 }
 
 /**

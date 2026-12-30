@@ -62,6 +62,25 @@ describe('installSanitizeRules', function () {
     });
   });
 
+  describe('embedding elements lose only their tags', function () {
+    it('keeps the content of a block <object> split by blank lines', function () {
+      const { html, report } = render('<object data="x">\n\n**a**\n\n</object>\n');
+      assert.match(html, /<strong>a<\/strong>/);
+      assert.doesNotMatch(html, /object/);
+      assert.deepEqual(report.removedElements, ['object']);
+    });
+
+    it('removes the tags of an inline <object>', function () {
+      const { html, report } = render('a <object data="x">b</object> c');
+      assert.equal(html, '<p>a b c</p>\n');
+      assert.deepEqual(report.removedElements, ['object']);
+    });
+
+    it('removes an inline <embed>', function () {
+      assert.equal(render('a <embed src="x"> b').html, '<p>a  b</p>\n');
+    });
+  });
+
   describe('mode interactions', function () {
     it('keeps block <style> in gfm-allow-style mode', function () {
       const { html, report } = render('<style>body{}</style>\n', 'gfm-allow-style');

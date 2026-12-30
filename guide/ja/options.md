@@ -449,8 +449,8 @@
 
 #### `markdown-pdf.sanitize`
   - Markdown 内の Raw HTML のサニタイズモード
-  - `"gfm"`: GFM の禁止タグおよび危険な属性を除去（既定）
-  - `"gfm-allow-style"`: `"gfm"` と同様、ただし `<style>` 要素は残す
+  - `"gfm"`: GFM の禁止タグ、`<object>` / `<embed>` / `<link>` のタグ、および危険な属性を除去（既定）
+  - `"gfm-allow-style"`: `"gfm"` と同様、ただし `<style>` 要素と `<link>` 要素は残す
   - `"none"`: サニタイズ無効（従来の動作、非推奨）
   - Default: `"gfm"`
 
