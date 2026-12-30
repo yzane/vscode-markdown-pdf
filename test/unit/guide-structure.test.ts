@@ -140,14 +140,6 @@ describe('guide structure', function () {
     assert.deepStrictEqual(problems, []);
   });
 
-  it('does not tell users to hide the header with an empty template', function () {
-    const empty = /"markdown-pdf\.(headerTemplate|footerTemplate)"\s*:\s*""/;
-    const offenders = allMarkdownUnderGuide()
-      .filter((file) => empty.test(read(file)))
-      .map((file) => path.relative(GUIDE_ROOT, file));
-    assert.deepStrictEqual(offenders, []);
-  });
-
   it('links each page to its counterpart in the other language', function () {
     const problems: string[] = [];
     for (const f of listGuideFiles('en')) {

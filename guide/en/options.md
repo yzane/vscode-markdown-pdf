@@ -233,15 +233,15 @@
   - Enables header and footer display
   - boolean. Default: true
   - Activating this option will display both the header and footer
-  - If you wish to display only one of them, set the template of the other to `"<div></div>"`. An empty string `""` does not hide it. See [Hide only the header or only the footer](headers-footers.md#hide-header-or-footer)
+  - If you wish to display only one of them, set the template of the other to an empty string (`""`). See [Hide only the header or only the footer](headers-footers.md#hide-header-or-footer)
   - For custom CSS, images, links and layout in the templates, see [Styles and images in PDF headers and footers](headers-footers.md#header-footer-styles-and-images) and [Header and footer recipes](headers-footers.md#header-footer-recipes)
   - To hide the header
     ```javascript
-    "markdown-pdf.headerTemplate": "<div></div>",
+    "markdown-pdf.headerTemplate": "",
     ```
   - To hide the footer
     ```javascript
-    "markdown-pdf.footerTemplate": "<div></div>",
+    "markdown-pdf.footerTemplate": "",
     ```
 
 #### `markdown-pdf.headerTemplate`

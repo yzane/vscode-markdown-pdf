@@ -423,7 +423,11 @@ interface PdfConfig {
   margin: { top: string; right: string; bottom: string; left: string };
 }
 
-/** Builds the options object passed to Puppeteer's page.pdf() call. */
+// Chromium treats an empty template as "not set" and prints its own header or footer,
+// which can include the full path of the temporary file. An empty element prints nothing.
+const HIDDEN_TEMPLATE = '<div></div>';
+
+/** Builds the options object passed to Puppeteer's page.pdf() call. An empty header or footer template hides that side. */
 export function buildPdfOptions(config: PdfConfig): Record<string, unknown> {
   let formatOption: string = '';
   if (!config.width && !config.height) {
@@ -436,8 +440,8 @@ export function buildPdfOptions(config: PdfConfig): Record<string, unknown> {
     path: config.path,
     scale: config.scale,
     displayHeaderFooter: config.displayHeaderFooter,
-    headerTemplate: transformTemplate(config.headerTemplate || '', now),
-    footerTemplate: transformTemplate(config.footerTemplate || '', now),
+    headerTemplate: transformTemplate(config.headerTemplate || HIDDEN_TEMPLATE, now),
+    footerTemplate: transformTemplate(config.footerTemplate || HIDDEN_TEMPLATE, now),
     printBackground: config.printBackground,
     landscape: config.orientation === 'landscape',
     pageRanges: config.pageRanges,

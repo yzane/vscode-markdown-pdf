@@ -1511,7 +1511,8 @@ describe('utils', function () {
       assert.deepStrictEqual(result.margin, margin);
     });
 
-    it('should handle empty headerTemplate and footerTemplate', function () {
+    // Chromium prints its own header or footer when the template is an empty string (#405).
+    const buildTemplates = (headerTemplate: string, footerTemplate: string) => {
       const result = utils.buildPdfOptions({
         path: '/out/test.pdf',
         width: '',
@@ -1520,14 +1521,21 @@ describe('utils', function () {
         orientation: '',
         scale: 1,
         displayHeaderFooter: true,
-        headerTemplate: '',
-        footerTemplate: '',
+        headerTemplate: headerTemplate,
+        footerTemplate: footerTemplate,
         printBackground: true,
         pageRanges: '',
         margin: { top: '', right: '', bottom: '', left: '' },
       });
-      assert.strictEqual(result.headerTemplate, '');
-      assert.strictEqual(result.footerTemplate, '');
+      return { header: result.headerTemplate, footer: result.footerTemplate };
+    };
+
+    it('should replace an empty headerTemplate with an empty element and keep the footer', function () {
+      assert.deepStrictEqual(buildTemplates('', '<p>footer</p>'), { header: '<div></div>', footer: '<p>footer</p>' });
+    });
+
+    it('should replace an empty footerTemplate with an empty element and keep the header', function () {
+      assert.deepStrictEqual(buildTemplates('<p>header</p>', ''), { header: '<p>header</p>', footer: '<div></div>' });
     });
   });
 

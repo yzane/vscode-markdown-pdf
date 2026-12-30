@@ -232,15 +232,15 @@
   - ヘッダーとフッター表示を有効にします
   - boolean. Default: true
   - このオプションを有効にすると、ヘッダーとフッターが両方表示されます
-  - 片方だけを表示したい場合は、表示しない側のテンプレートに `"<div></div>"` を指定します。空文字 `""` では消えません。[ヘッダーだけ、またはフッターだけを消す](headers-footers.md#hide-header-or-footer) を参照してください
+  - 片方だけを表示したい場合は、表示しない側のテンプレートに空文字 `""` を指定します。[ヘッダーだけ、またはフッターだけを消す](headers-footers.md#hide-header-or-footer) を参照してください
   - テンプレートでの CSS、画像、リンク、レイアウトの指定方法は、[PDF のヘッダー・フッターのスタイルと画像](headers-footers.md#header-footer-styles-and-images)と[ヘッダー・フッターのレシピ](headers-footers.md#header-footer-recipes)を参照してください
   - ヘッダー非表示
     ```javascript
-    "markdown-pdf.headerTemplate": "<div></div>",
+    "markdown-pdf.headerTemplate": "",
     ```
   - フッター非表示
     ```javascript
-    "markdown-pdf.footerTemplate": "<div></div>",
+    "markdown-pdf.footerTemplate": "",
     ```
 
 #### `markdown-pdf.headerTemplate`

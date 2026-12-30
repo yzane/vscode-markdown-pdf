@@ -534,3 +534,42 @@ suite('Browser Launch Tests', () => {
     }
   });
 });
+
+suite('Header and Footer Tests', () => {
+  // Generated and removed by the test. The base name must not match a fixture.
+  const MD_NAME = '_empty-header-footer.md';
+  const mdPath = path.resolve(FIXTURES_DIR, MD_NAME);
+  const pdfPath = path.resolve(FIXTURES_DIR, '_empty-header-footer.pdf');
+  const generatedPaths = [mdPath, pdfPath];
+
+  async function exportPdfSizeWith(settings: Record<string, unknown>): Promise<number> {
+    const config = vscode.workspace.getConfiguration('markdown-pdf');
+    const originalValues = Object.keys(settings).map((key) => [key, config.inspect(key)?.globalValue] as const);
+    generatedPaths.forEach((file) => fs.rmSync(file, { force: true }));
+    try {
+      fs.writeFileSync(mdPath, 'body\n', 'utf-8');
+      for (const [key, value] of Object.entries(settings)) {
+        await config.update(key, value, vscode.ConfigurationTarget.Global);
+      }
+      await executeMarkdownPdfCommand(MD_NAME, 'extension.markdown-pdf.pdf');
+      await waitForFile(pdfPath);
+      return fs.statSync(pdfPath).size;
+    } finally {
+      generatedPaths.forEach(safeDelete);
+      for (const [key, value] of originalValues) {
+        await config.update(key, value, vscode.ConfigurationTarget.Global);
+      }
+    }
+  }
+
+  test('should hide only the header or footer whose template is an empty string', async function () {
+    this.timeout(60000);
+    // PDF text is compressed, so compare sizes: a printed header or footer adds text and a font.
+    const withoutHeaderFooter = await exportPdfSizeWith({ displayHeaderFooter: false });
+    const withEmptyTemplates = await exportPdfSizeWith({ displayHeaderFooter: true, headerTemplate: '', footerTemplate: '' });
+    assert.strictEqual(withEmptyTemplates, withoutHeaderFooter);
+    // The footer must still be printed when only the header is empty.
+    const withEmptyHeader = await exportPdfSizeWith({ displayHeaderFooter: true, headerTemplate: '' });
+    assert.ok(withEmptyHeader > withoutHeaderFooter, 'the footer should still be printed');
+  });
+});
