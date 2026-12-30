@@ -7,7 +7,7 @@
 - 「和訳(確認用)」は投稿前に意味を確認するための参考訳(投稿はしない)。
 - 返信本文はコードフェンスで囲み、生 Markdown としてコピーできるようにしている(リッチコピペによるリンク二重化を防ぐため)。
 
-**Wave 1 = 58件を検証。** 今すぐクローズ(完全解消): **3** / stale クローズ(未再現): **1** / 返信付きクローズ(完全解消): **26** / 重複クローズ(解消済みではない): **1** / 部分解消・要判断: **2** / 解消見込み・ソフトクローズ: **7** / 残すバックログ: **18**(うち Mermaid 13)。※2026-07-13 に [#342](https://github.com/yzane/vscode-markdown-pdf/issues/342)/[#204](https://github.com/yzane/vscode-markdown-pdf/issues/204) を E(バックログ)→ D へ移動 — #342 は追試で再現せず、#204 は未追試のまま(当時はスニペット無し・PlantUML も対象と整理)D 節へ。※2026-08-08 に v2.2.0(2026-07-28 リリース)を反映 — 照合基準を v2.2.0 に更新し、D 節の返信文も v2.2.0 基準に、[#302](https://github.com/yzane/vscode-markdown-pdf/issues/302) は「Output Diagnostics」コマンド出荷済みを前提に作成。同日、D 節を「再確認依頼→返答待ち」から「説明付きクローズ+再発時コメント依頼(ソフトクローズ)」へ方針変更し、全ドラフトの「reopen してください」表現を「コメントでお知らせください(こちらで再オープン)」に統一(メンテナがクローズした issue は報告者では再オープン不可のため)。同日、[#434](https://github.com/yzane/vscode-markdown-pdf/issues/434) を B「完全解消」から分離 — 実体は open のままの [#429](https://github.com/yzane/vscode-markdown-pdf/issues/429) の重複であり、**解消済みではなく重複としてクローズする**(議論は #429 で継続)。※2026-08-09 に [#68](https://github.com/yzane/vscode-markdown-pdf/issues/68) を A-1(完全解消)→ D(ソフトクローズ)へ移動 — v1.0.3 更新後も未解消との報告があり、現行実装にもマルチルート対応の残課題があるため「修正済み」とは扱わない。同日、[#30](https://github.com/yzane/vscode-markdown-pdf/issues/30) を A-1→ B-2 へ移動 — 元の Mermaid 機能要望は完全解消しているが、後続の具体的な描画失敗報告を区別して説明する専用返信が必要なため。同日、[#72](https://github.com/yzane/vscode-markdown-pdf/issues/72) も A-1→ B-2 へ移動 — 元の container 対応は完全解消しているが、CSS未指定による無装飾と、セキュリティ上採用しない任意JavaScriptレンダラー要望を説明する専用返信が必要なため。同日、[#97](https://github.com/yzane/vscode-markdown-pdf/issues/97) も A-1→ B-2 へ移動 — 起動エラーは機能上解消している一方、`--no-sandbox`のセキュリティ上の制約と別途残す強化課題を専用返信で説明するため。同日、[#160](https://github.com/yzane/vscode-markdown-pdf/issues/160) も A-1→ B-2 へ移動 — #97 と同じ修正・制約であるため、WSL環境を明示した同等の専用返信を行い、セキュリティ強化課題は #97 と共通で扱う。同日、[#124](https://github.com/yzane/vscode-markdown-pdf/issues/124) と [#148](https://github.com/yzane/vscode-markdown-pdf/issues/148) も A-1→ B-2 へ移動 — v1.4.4のフォント修正をそれぞれの症状に即して説明する専用返信を行うため。同日、[#178](https://github.com/yzane/vscode-markdown-pdf/issues/178) も A-1→ B-2 へ移動 — include判定の修正内容と、現行実装がコード領域を保護することを説明する専用返信が必要なため。同日、[#204](https://github.com/yzane/vscode-markdown-pdf/issues/204) を D→E へ戻した — 後続コメントに具体的なネストした `stateDiagram` の再現スニペットがあり、同コメントでは PlantUML は正常と報告されていたため。#342 の `graph TD` の追試では代替できず、現行環境で #204 固有の再現確認を行うまで open のまま維持する。同日、[#166](https://github.com/yzane/vscode-markdown-pdf/issues/166) を C→B-2 へ移動 — 元のsandbox起動エラーは機能上解消しており、後続の共有ライブラリ不足はRemote Linux側の実行環境要件として専用返信で説明するため。セキュリティ強化は#97と共通で扱い、Remote環境向けREADME案内を別のdocs改善として本書に残す。
+**Wave 1 = 58件を検証。** 今すぐクローズ(完全解消): **3** / stale クローズ(未再現): **1** / 返信付きクローズ(完全解消): **26** / 重複クローズ(解消済みではない): **1** / 部分解消・要判断: **2** / 解消見込み・ソフトクローズ: **7** / 残すバックログ: **18**(うち Mermaid 13)。※2026-07-13 に [#342](https://github.com/yzane/vscode-markdown-pdf/issues/342)/[#204](https://github.com/yzane/vscode-markdown-pdf/issues/204) を E(バックログ)→ D へ移動 — #342 は追試で再現せず、#204 は未追試のまま(当時はスニペット無し・PlantUML も対象と整理)D 節へ。※2026-08-08 に v2.2.0(2026-07-28 リリース)を反映 — 照合基準を v2.2.0 に更新し、D 節の返信文も v2.2.0 基準に、[#302](https://github.com/yzane/vscode-markdown-pdf/issues/302) は「Output Diagnostics」コマンド出荷済みを前提に作成。同日、D 節を「再確認依頼→返答待ち」から「説明付きクローズ+再発時コメント依頼(ソフトクローズ)」へ方針変更し、全ドラフトの「reopen してください」表現を「コメントでお知らせください(こちらで再オープン)」に統一(メンテナがクローズした issue は報告者では再オープン不可のため)。同日、[#434](https://github.com/yzane/vscode-markdown-pdf/issues/434) を B「完全解消」から分離 — 実体は open のままの [#429](https://github.com/yzane/vscode-markdown-pdf/issues/429) の重複であり、**解消済みではなく重複としてクローズする**(議論は #429 で継続)。※2026-08-09 に [#68](https://github.com/yzane/vscode-markdown-pdf/issues/68) を A-1(完全解消)→ D(ソフトクローズ)へ移動 — v1.0.3 更新後も未解消との報告があり、現行実装にもマルチルート対応の残課題があるため「修正済み」とは扱わない。同日、[#30](https://github.com/yzane/vscode-markdown-pdf/issues/30) を A-1→ B-2 へ移動 — 元の Mermaid 機能要望は完全解消しているが、後続の具体的な描画失敗報告を区別して説明する専用返信が必要なため。同日、[#72](https://github.com/yzane/vscode-markdown-pdf/issues/72) も A-1→ B-2 へ移動 — 元の container 対応は完全解消しているが、CSS未指定による無装飾と、セキュリティ上採用しない任意JavaScriptレンダラー要望を説明する専用返信が必要なため。同日、[#97](https://github.com/yzane/vscode-markdown-pdf/issues/97) も A-1→ B-2 へ移動 — 起動エラーは機能上解消している一方、`--no-sandbox`のセキュリティ上の制約と別途残す強化課題を専用返信で説明するため。同日、[#160](https://github.com/yzane/vscode-markdown-pdf/issues/160) も A-1→ B-2 へ移動 — #97 と同じ修正・制約であるため、WSL環境を明示した同等の専用返信を行い、セキュリティ強化課題は #97 と共通で扱う。同日、[#124](https://github.com/yzane/vscode-markdown-pdf/issues/124) と [#148](https://github.com/yzane/vscode-markdown-pdf/issues/148) も A-1→ B-2 へ移動 — v1.4.4のフォント修正をそれぞれの症状に即して説明する専用返信を行うため。同日、[#178](https://github.com/yzane/vscode-markdown-pdf/issues/178) も A-1→ B-2 へ移動 — include判定の修正内容と、現行実装がコード領域を保護することを説明する専用返信が必要なため。同日、[#204](https://github.com/yzane/vscode-markdown-pdf/issues/204) を D→E へ戻した — 後続コメントに具体的なネストした `stateDiagram` の再現スニペットがあり、同コメントでは PlantUML は正常と報告されていたため。#342 の `graph TD` の追試では代替できず、現行環境で #204 固有の再現確認を行うまで open のまま維持する。同日、[#166](https://github.com/yzane/vscode-markdown-pdf/issues/166) を C→B-2 へ移動 — 元のsandbox起動エラーは機能上解消しており、後続の共有ライブラリ不足はRemote Linux側の実行環境要件として専用返信で説明するため。セキュリティ強化は#97と共通で扱い、Remote環境向けREADME案内を別のdocs改善として本書に残す。※2026-12-30 に E の18件のうち [#176](https://github.com/yzane/vscode-markdown-pdf/issues/176)/[#195](https://github.com/yzane/vscode-markdown-pdf/issues/195)/[#315](https://github.com/yzane/vscode-markdown-pdf/issues/315)/[#397](https://github.com/yzane/vscode-markdown-pdf/issues/397)/[#414](https://github.com/yzane/vscode-markdown-pdf/issues/414) の5件を修正した([20261230-03](superpowers/specs/20261230-03-escape-generated-html-design.md))。未リリースのため open のまま E に残し、リリース後に返信してクローズする。E の内訳は未対応 13件(うち Mermaid 8)・リリース待ち 5件。
 
 > ※ [#411](https://github.com/yzane/vscode-markdown-pdf/issues/411)(CVE XSS)は Wave 1 の58件には**含まれない**(クラスタ対象外。別途検証済み)。整合のため本書末尾に「番外」として掲載する。
 
@@ -19,7 +19,7 @@
 
 **2026-12-27 トリアージ完了:** Wave 1 の58件は38件クローズ・20件 open 維持（C 2件・E 18件）。番外の #411 もクローズ済み。実行フェーズの41チェック項目はすべて完了（open 維持の方針確定を含む）。残課題は各項で管理し、実装・ドキュメント改善は別作業とする。
 
-> 対応を実行したらチェックを入れ、末尾に完了日を追記する(例: `…(2026-08-08 クローズ確認済み)`)。**実行フェーズ順**(58件+番外 [#411](https://github.com/yzane/vscode-markdown-pdf/issues/411))。次の対象 = 最初の未チェック項目。返信文面は各セクションのドラフトを使用し、投稿は生 Markdown で行う。E 節の18件はバックログとして open のまま維持するため対応不要。
+> 対応を実行したらチェックを入れ、末尾に完了日を追記する(例: `…(2026-08-08 クローズ確認済み)`)。**実行フェーズ順**(58件+番外 [#411](https://github.com/yzane/vscode-markdown-pdf/issues/411))。次の対象 = 最初の未チェック項目。返信文面は各セクションのドラフトを使用し、投稿は生 Markdown で行う。E 節の18件のうち13件はバックログとして open のまま維持するため対応不要。残る5件は修正済みで、リリース後に返信する(2026-12-30 更新)。
 
 ### フェーズ1: 即クローズ(A-1・3件。返信は任意 — 使う場合は `v{VERSION}` 雛形)
 
@@ -93,9 +93,21 @@ B-3 重複クローズ(1件):
 - [x] [#175](https://github.com/yzane/vscode-markdown-pdf/issues/175) — open 維持・返信なし(2026-12-27 方針確定。無効化・不要な読み込み回避・オフライン対応は残課題)
 - [x] [#190](https://github.com/yzane/vscode-markdown-pdf/issues/190) — open 維持・返信なし(2026-12-27 方針確定。裸マーカーとカスタムマーカーの残課題を保持)
 
-### 対応不要(E・18件 — バックログとして open 維持)
+### 対応不要(E・18件のうち13件 — バックログとして open 維持)
 
-[#227](https://github.com/yzane/vscode-markdown-pdf/issues/227) [#241](https://github.com/yzane/vscode-markdown-pdf/issues/241) [#245](https://github.com/yzane/vscode-markdown-pdf/issues/245) [#429](https://github.com/yzane/vscode-markdown-pdf/issues/429) [#421](https://github.com/yzane/vscode-markdown-pdf/issues/421) [#176](https://github.com/yzane/vscode-markdown-pdf/issues/176) [#195](https://github.com/yzane/vscode-markdown-pdf/issues/195) [#204](https://github.com/yzane/vscode-markdown-pdf/issues/204) [#244](https://github.com/yzane/vscode-markdown-pdf/issues/244) [#268](https://github.com/yzane/vscode-markdown-pdf/issues/268) [#290](https://github.com/yzane/vscode-markdown-pdf/issues/290) [#306](https://github.com/yzane/vscode-markdown-pdf/issues/306) [#315](https://github.com/yzane/vscode-markdown-pdf/issues/315) [#320](https://github.com/yzane/vscode-markdown-pdf/issues/320) [#337](https://github.com/yzane/vscode-markdown-pdf/issues/337) [#397](https://github.com/yzane/vscode-markdown-pdf/issues/397) [#414](https://github.com/yzane/vscode-markdown-pdf/issues/414) [#433](https://github.com/yzane/vscode-markdown-pdf/issues/433) — アクションなし(方針が決まったら本書を更新。#421 のコメント投稿は任意)
+[#227](https://github.com/yzane/vscode-markdown-pdf/issues/227) [#241](https://github.com/yzane/vscode-markdown-pdf/issues/241) [#245](https://github.com/yzane/vscode-markdown-pdf/issues/245) [#429](https://github.com/yzane/vscode-markdown-pdf/issues/429) [#421](https://github.com/yzane/vscode-markdown-pdf/issues/421) [#204](https://github.com/yzane/vscode-markdown-pdf/issues/204) [#244](https://github.com/yzane/vscode-markdown-pdf/issues/244) [#268](https://github.com/yzane/vscode-markdown-pdf/issues/268) [#290](https://github.com/yzane/vscode-markdown-pdf/issues/290) [#306](https://github.com/yzane/vscode-markdown-pdf/issues/306) [#320](https://github.com/yzane/vscode-markdown-pdf/issues/320) [#337](https://github.com/yzane/vscode-markdown-pdf/issues/337) [#433](https://github.com/yzane/vscode-markdown-pdf/issues/433) — アクションなし(方針が決まったら本書を更新。#421 のコメント投稿は任意)
+
+※2026-12-30: [#176](https://github.com/yzane/vscode-markdown-pdf/issues/176) [#195](https://github.com/yzane/vscode-markdown-pdf/issues/195) [#315](https://github.com/yzane/vscode-markdown-pdf/issues/315) [#397](https://github.com/yzane/vscode-markdown-pdf/issues/397) [#414](https://github.com/yzane/vscode-markdown-pdf/issues/414) の5件は、修正したため下の「リリース後の返信」へ移した。
+
+### リリース後の返信(E・5件 — 修正済み・リリース待ち)
+
+修正版のリリース後に、E 節の返信案を投稿してクローズする。
+
+- [ ] [#176](https://github.com/yzane/vscode-markdown-pdf/issues/176) — 専用返信を投稿してクローズ
+- [ ] [#195](https://github.com/yzane/vscode-markdown-pdf/issues/195) — 専用返信を投稿してクローズ
+- [ ] [#315](https://github.com/yzane/vscode-markdown-pdf/issues/315) — 専用返信を投稿してクローズ
+- [ ] [#397](https://github.com/yzane/vscode-markdown-pdf/issues/397) — 専用返信を投稿してクローズ(Mermaid 10 以降が必要なことも伝える)
+- [ ] [#414](https://github.com/yzane/vscode-markdown-pdf/issues/414) — 専用返信を投稿してクローズ
 
 ---
 
@@ -670,7 +682,7 @@ Options: keep this open as a feature request for a real `markdown-pdf.mermaid.en
 
 ---
 
-## E. 残すバックログ — 未対応(18件)
+## E. 残すバックログ — 未対応(13件)と修正済み・リリース待ち(5件)
 
 - **PlantUML サーバ側機能**: [#241](https://github.com/yzane/vscode-markdown-pdf/issues/241)(`!include`)、[#245](https://github.com/yzane/vscode-markdown-pdf/issues/245)(`newpage` 複数ページ)— リモートの PlantUML サーバ依存で、クライアント側未実装。
 - **外部IDE**: [#429](https://github.com/yzane/vscode-markdown-pdf/issues/429)(Antigravity インストール失敗)— 本リポジトリ外。**未解決のため open のまま残す**。同一問題の [#434](https://github.com/yzane/vscode-markdown-pdf/issues/434) は重複として本 issue に集約(B-3 参照)。
@@ -683,10 +695,18 @@ Options: keep this open as a feature request for a real `markdown-pdf.mermaid.en
 
   和訳(確認用): 「ご指摘のとおり、これはドキュメントの陳腐化です。README の mermaid スクリーンショットは古い mermaid バージョンで撮影されたもので、`markdown-pdf.mermaidServer` は最新の mermaid を既定とするため、実際の出力が異なります。README スクリーンショットの更新(および/またはバージョン固定)の docs タスクとして open のまま残します。正確な診断をありがとうございます。」
 
-- **Mermaid(13件 — 未解決)**:
+- **Mermaid(13件 — 未解決 8件、修正済み・リリース待ち 5件)**:
+
+  未解決:
 
   ```
-  #176  #195  #204  #244  #268  #290  #306  #315  #320  #337  #397  #414  #433
+  #204  #244  #268  #290  #306  #320  #337  #433
+  ```
+
+  修正済み・リリース待ち(2026-12-30。返信案は本節の最後):
+
+  ```
+  #176  #195  #315  #397  #414
   ```
 
   > ※ [#422](https://github.com/yzane/vscode-markdown-pdf/issues/422) は当初ここ(描画レースの重複)に分類していたが、実ブラウザ指定で解消することから旧 Chromium 起因の可能性が高く、2.0/2.1 で報告時の前提が変わったため、**セクション D へ移動**した。[#312](https://github.com/yzane/vscode-markdown-pdf/issues/312)/[#318](https://github.com/yzane/vscode-markdown-pdf/issues/318)(既定 URL 切れ)も、2026-07-13 の再検証で既定 URL が復活し非 ESM バンドル(mermaid 11.16.0)を配信していることを確認したため、**セクション D へ移動**した。[#366](https://github.com/yzane/vscode-markdown-pdf/issues/366)(invisible links)も、報告条件(v1.5.0 = 旧 Chromium 80 でのエクスポート・mermaid 10.9.0 は「10.5 前後以降」に該当)が旧 Chromium 起因説と整合するため、**実装先行の再検証をやめてセクション D へ移動**した(2026-07-13 の再現確認で描画成功も確認済み — D 節参照)。[#342](https://github.com/yzane/vscode-markdown-pdf/issues/342) も**セクション D(解消見込み・ソフトクローズ)へ移動**した — **2026-07-13 に v2.1.0 ベースの現行開発ビルド・既定設定で再現確認を実施し、再現せず**(PDF/PNG とも描画成功)。一方、[#204](https://github.com/yzane/vscode-markdown-pdf/issues/204) は後続コメントに具体的なネストした `stateDiagram` の再現スニペットがあり、同コメントでは PlantUML は正常と報告されていることを再確認した。#342 の `graph TD` の追試結果はこのケースに適用できず、現行環境で #204 のスニペットを未追試であるため、**2026-08-09 に D から E へ戻した**。現行 v2.2.0 相当で PDF/PNG/JPEG を再検証するまで open のまま維持する。
@@ -694,18 +714,128 @@ Options: keep this open as a feature request for a real `markdown-pdf.mermaid.en
   重複統合マップ:
   - PDFに生コード(旧・描画レース疑い): **[#342](https://github.com/yzane/vscode-markdown-pdf/issues/342)**(アンカー)— **2026-07-13 の追試で再現せず、セクション D へ移動済み**(上記注記)。[#204](https://github.com/yzane/vscode-markdown-pdf/issues/204) は症状が重なるが、後続コメントのネストした `stateDiagram` は未追試であるため**セクション E で open 維持**。同コメントでは PlantUML は正常と報告されている。[#366](https://github.com/yzane/vscode-markdown-pdf/issues/366) は症状が似るが旧 Chromium 起因の可能性が高く**セクション D へ移動済み**(同上)
   - バージョン依存の syntax error(原因未確定): [#290](https://github.com/yzane/vscode-markdown-pdf/issues/290)(HTML エクスポートは成功・PDF のみ失敗), [#337](https://github.com/yzane/vscode-markdown-pdf/issues/337)(同一 10.4.0 でも jsDelivr 指定では成功する報告あり)
-  - `<<>>` アノテーション: **[#176](https://github.com/yzane/vscode-markdown-pdf/issues/176)**(アンカー)← [#195](https://github.com/yzane/vscode-markdown-pdf/issues/195), [#315](https://github.com/yzane/vscode-markdown-pdf/issues/315)。[#397](https://github.com/yzane/vscode-markdown-pdf/issues/397) は同系統の症状だが v9/v10/v11 すべてで失敗(バージョン起因でない。原因候補は `namespace` + アノテーション)のため**独立課題として個別調査**(下記)
+  - `<` を含む図(`<<>>` アノテーション、`Map<String, Object>` など): **[#176](https://github.com/yzane/vscode-markdown-pdf/issues/176)**(アンカー)← [#195](https://github.com/yzane/vscode-markdown-pdf/issues/195), [#315](https://github.com/yzane/vscode-markdown-pdf/issues/315), [#397](https://github.com/yzane/vscode-markdown-pdf/issues/397), [#414](https://github.com/yzane/vscode-markdown-pdf/issues/414)。原因はどれも、図の中の `<` を拡張がエスケープせずに出力し、ブラウザがタグとして読んでいたこと。旧 mermaid のバグや `namespace` が原因ではなかった — **2026-12-30 に [20261230-03](superpowers/specs/20261230-03-escape-generated-html-design.md) で修正済み(リリース待ち)**
   - 既定URL切れ: [#312](https://github.com/yzane/vscode-markdown-pdf/issues/312) ← [#318](https://github.com/yzane/vscode-markdown-pdf/issues/318) — **2026-07-13 再検証で外部解消を確認し、セクション D へ移動済み**
   - 幅/レイアウト: [#268](https://github.com/yzane/vscode-markdown-pdf/issues/268), [#306](https://github.com/yzane/vscode-markdown-pdf/issues/306) / ELK: [#433](https://github.com/yzane/vscode-markdown-pdf/issues/433) / 設定: [#244](https://github.com/yzane/vscode-markdown-pdf/issues/244)
 
-  **根本原因の分析(2系統。確度に注意 — 13件全体の解決策ではなく、対象は下記のとおり):**
+  **根本原因の分析(3系統。確度に注意 — 13件全体の解決策ではなく、対象は下記のとおり):**
   1. 図の描画完了前に PDF 化している疑い([#342](https://github.com/yzane/vscode-markdown-pdf/issues/342) はセクション D へ移動済み、[#204](https://github.com/yzane/vscode-markdown-pdf/issues/204) は未追試のため E で open 維持)— `exportPdf()` が `waitUntil: 'networkidle0'` の直後に `page.pdf()`/`screenshot()` を呼び、Mermaid の描画完了を明示的に待っていないのは**コード構造上の事実**(`src/extension.ts:585`)であり、この構造は現行コードにも残っている。2026-07-13 の v2.1.0 ベース開発ビルド・既定設定での実エクスポート(#342 記載の再現ケース、単発実行)では PDF/PNG とも描画に成功したが、**単発の非再現は断続的なレースの反証にはならない**。よって仮説を棄却するのではなく、**能動的な実装(描画完了待ちの追加)を裏付けとなる再現証拠がないため保留(優先度下げ)**とする。#204 は後続コメントのネストした `stateDiagram` を現行 v2.2.0 相当で PDF/PNG/JPEG に出力して再検証する。#342 の再検討条件は D 節の同項に記録(反復試験での間欠失敗/低速回線・CDN 遅延・大きな図/別 OS・ブラウザでの失敗報告)。
   2. `markdown-pdf.mermaidServer` の既定がバージョン無固定(`https://unpkg.com/mermaid/dist/mermaid.min.js`)— 配信される mermaid のメジャーバージョンが時間とともに変わるため、既定挙動が非決定的になる。mermaid 10.0.0 時点では `dist/mermaid.min.js` の配信が止まり URL 切れが実際に起きた([#312](https://github.com/yzane/vscode-markdown-pdf/issues/312)/[#318](https://github.com/yzane/vscode-markdown-pdf/issues/318) — 現在は復旧し非 ESM バンドルを配信、D 節参照)。つまり**現在進行中の障害ではなく再発防止・安定性の課題**であり、[#290](https://github.com/yzane/vscode-markdown-pdf/issues/290)/[#337](https://github.com/yzane/vscode-markdown-pdf/issues/337) のような「配信元・時期によって挙動が変わる」報告の背景要因でもある。
+  3. 図の中の `<` を拡張がエスケープせずに出力し、ブラウザがタグとして読んでいたこと([#176](https://github.com/yzane/vscode-markdown-pdf/issues/176)/[#195](https://github.com/yzane/vscode-markdown-pdf/issues/195)/[#315](https://github.com/yzane/vscode-markdown-pdf/issues/315)/[#397](https://github.com/yzane/vscode-markdown-pdf/issues/397)/[#414](https://github.com/yzane/vscode-markdown-pdf/issues/414))— ブラウザが図の元の文字を壊し、Mermaid が構文エラーを出したり、余分な状態を描いたりしていた。**2026-12-30 に [20261230-03](superpowers/specs/20261230-03-escape-generated-html-design.md) で修正済み(リリース待ち)**。
 
   含意される修正: (a) 描画完了待ちの追加は **#342 の再現確認(2026-07-13)で再現証拠が得られなかったため保留・優先度下げ**(D 節 #342 の項の再検討条件を満たす報告が出たら再開)。(b) `mermaidServer` のバージョン固定または Mermaid のローカル同梱を、再現性・オフライン対応・セキュリティを改善する別の堅牢化として扱う。ESM 読み込みは必要に応じた互換性対応として検討する。**ただし (b) で13件すべてが解決するわけではない:**
   - **原因未確定・(b) 適用後に再検証**: [#290](https://github.com/yzane/vscode-markdown-pdf/issues/290), [#337](https://github.com/yzane/vscode-markdown-pdf/issues/337) — バージョン依存の syntax error だが、無固定 URL との因果は確定できない。#290 は HTML エクスポート(Puppeteer 不使用)では成功し PDF のみ失敗(旧同梱 Chromium との相互作用の疑い)、#337 は同一 10.4.0 でも jsDelivr 指定では成功する報告があり「mermaid 10.4.0 の非互換」では説明できない。
-  - **(b) 適用後に再検証**: [#176](https://github.com/yzane/vscode-markdown-pdf/issues/176)/[#195](https://github.com/yzane/vscode-markdown-pdf/issues/195)/[#315](https://github.com/yzane/vscode-markdown-pdf/issues/315)(アノテーション)、[#320](https://github.com/yzane/vscode-markdown-pdf/issues/320)(`<br>`)— 旧 mermaid のバグ/仕様の可能性が高い(既定 URL が現在 mermaid 11 系を配信しているため、(b) 適用前でも現行既定での再検証に意味がある)。
-  - **独立課題(個別対応が必要)**: [#397](https://github.com/yzane/vscode-markdown-pdf/issues/397)(`namespace` + `<<Abstract>>`/`<<Interface>>` — v9/v10/v11 すべてで失敗しバージョン起因でないため、(b) では解消しない見込み)、[#244](https://github.com/yzane/vscode-markdown-pdf/issues/244)(設定注入)、[#268](https://github.com/yzane/vscode-markdown-pdf/issues/268)/[#306](https://github.com/yzane/vscode-markdown-pdf/issues/306)(幅・レイアウト)、[#414](https://github.com/yzane/vscode-markdown-pdf/issues/414)(HTML エクスポートの `<` エスケープ)、[#433](https://github.com/yzane/vscode-markdown-pdf/issues/433)(ELK 対応)。
+  - **(b) と関係なく修正済み(リリース待ち)**: [#176](https://github.com/yzane/vscode-markdown-pdf/issues/176)/[#195](https://github.com/yzane/vscode-markdown-pdf/issues/195)/[#315](https://github.com/yzane/vscode-markdown-pdf/issues/315)/[#397](https://github.com/yzane/vscode-markdown-pdf/issues/397)/[#414](https://github.com/yzane/vscode-markdown-pdf/issues/414) — 上記 3 のエスケープの不足が原因で、mermaid のバージョンが原因ではなかった。[#176](https://github.com/yzane/vscode-markdown-pdf/issues/176)/[#315](https://github.com/yzane/vscode-markdown-pdf/issues/315)/[#414](https://github.com/yzane/vscode-markdown-pdf/issues/414) は 9.4.3・10.9.3・11 で構文エラーになっていたが、修正後はどれでも描ける。[#195](https://github.com/yzane/vscode-markdown-pdf/issues/195) は余分な空の状態が出なくなった。[#397](https://github.com/yzane/vscode-markdown-pdf/issues/397) は 10.9.3 と 11 で描けるようになったが、9.4.3 では構文エラーのままなので、Mermaid 10 以降が必要(既定の URL は最新版を読み込む)。
+  - **別の原因で未対応**: [#320](https://github.com/yzane/vscode-markdown-pdf/issues/320)(timeline の `<br>`)— Mermaid が `<br>` を文字として表示しており、拡張の出力は正しい。上記の修正でも変わらない。
+  - **独立課題(個別対応が必要)**: [#244](https://github.com/yzane/vscode-markdown-pdf/issues/244)(設定注入)、[#268](https://github.com/yzane/vscode-markdown-pdf/issues/268)/[#306](https://github.com/yzane/vscode-markdown-pdf/issues/306)(幅・レイアウト)、[#433](https://github.com/yzane/vscode-markdown-pdf/issues/433)(ELK 対応)。
+
+### 返信案 — リリース後に投稿(5件)
+
+> 5件とも、図の中の `<` をエスケープせずに出力していたことが原因で、[20261230-03](superpowers/specs/20261230-03-escape-generated-html-design.md) で修正した。修正版のリリース後に、`{VERSION}` をリリースした番号に置き換えて使う(投稿とクローズはユーザーが行う)。
+
+#### [#176](https://github.com/yzane/vscode-markdown-pdf/issues/176) — クラス図のアノテーション(`<<enumeration>>`)
+
+````markdown
+Thank you for the report and the example, and sorry for the late reply. This is fixed in **v{VERSION}**.
+
+The extension wrote the text of the diagram to the output without escaping `<`, so the browser read `<<enumeration>>` as an HTML tag and Mermaid received broken text. The text is now escaped, and your diagram is drawn with its annotation.
+
+The workarounds in the comments, such as writing `&lt;`, are no longer needed. Diagrams that already use `&lt;` still work, so you don't have to change them.
+
+Closing as resolved. If it still occurs on the latest version, please leave a comment and we'll reopen.
+````
+
+和訳(確認用): 「ご報告と例をありがとうございます。返信が遅くなり申し訳ありません。**v{VERSION}** で修正しました。
+
+拡張機能が図の文字を出力するときに `<` をエスケープしていなかったため、ブラウザが `<<enumeration>>` を HTML のタグとして読み、Mermaid に壊れた文字が渡っていました。現在はエスケープするようになり、ご提示の図はアノテーションも含めて描画されます。
+
+`&lt;` と書くなど、コメントにある回避策は不要になりました。すでに `&lt;` を使っている図もそのまま動くので、書き直す必要はありません。
+
+解決済みとしてクローズします。最新版でも発生する場合はコメントでお知らせください — こちらで再オープンします。」
+
+#### [#195](https://github.com/yzane/vscode-markdown-pdf/issues/195) — 状態遷移図の `<<join>>`
+
+````markdown
+Thank you for the report, and sorry for the late reply. This is fixed in **v{VERSION}**.
+
+You were right about the cause: the extension did not escape `<` inside Mermaid diagrams. The browser read `<<join>>` as an HTML tag and added a closing `</join>` tag, which Mermaid drew as an extra state. The text is now escaped, and the extra state is gone.
+
+If you wrote `&lt;` in your diagrams to avoid this, it is no longer needed, but it still works.
+
+Closing as resolved. If it still occurs on the latest version, please leave a comment and we'll reopen.
+````
+
+和訳(確認用): 「ご報告ありがとうございます。返信が遅くなり申し訳ありません。**v{VERSION}** で修正しました。
+
+原因はご指摘のとおりで、拡張機能が Mermaid の図の中の `<` をエスケープしていませんでした。ブラウザが `<<join>>` を HTML のタグとして読んで閉じタグ `</join>` を補い、Mermaid がそれを余分な状態として描いていました。現在はエスケープするようになり、余分な状態は表示されません。
+
+この問題を避けるために図の中で `&lt;` と書いていた場合、その必要はなくなりましたが、そのままでも動きます。
+
+解決済みとしてクローズします。最新版でも発生する場合はコメントでお知らせください — こちらで再オープンします。」
+
+#### [#315](https://github.com/yzane/vscode-markdown-pdf/issues/315) — クラス図のアノテーションで構文エラー
+
+````markdown
+Thank you for the report and for narrowing it down to the annotation. Sorry for the late reply. This is fixed in **v{VERSION}**.
+
+Annotations are supported. The problem was in the extension: it did not escape `<` inside Mermaid diagrams, so the browser read an annotation such as `<<interface>>` as an HTML tag, and Mermaid reported a syntax error. The text is now escaped, and class diagrams with annotations are drawn in both HTML and PDF.
+
+If you wrote `&lt;` in your diagrams to avoid the error, it is no longer needed, but it still works.
+
+Closing as resolved. If it still occurs on the latest version, please leave a comment and we'll reopen.
+````
+
+和訳(確認用): 「ご報告と、アノテーションが原因であることの切り分けをありがとうございます。返信が遅くなり申し訳ありません。**v{VERSION}** で修正しました。
+
+アノテーションには対応しています。問題は拡張機能の側にあり、Mermaid の図の中の `<` をエスケープしていなかったため、ブラウザが `<<interface>>` のようなアノテーションを HTML のタグとして読み、Mermaid が構文エラーを出していました。現在はエスケープするようになり、アノテーションのあるクラス図は HTML でも PDF でも描画されます。
+
+エラーを避けるために図の中で `&lt;` と書いていた場合、その必要はなくなりましたが、そのままでも動きます。
+
+解決済みとしてクローズします。最新版でも発生する場合はコメントでお知らせください — こちらで再オープンします。」
+
+#### [#397](https://github.com/yzane/vscode-markdown-pdf/issues/397) — `namespace` の中のアノテーションで構文エラー(Mermaid 10 以降が必要)
+
+````markdown
+Thank you for the full example and for narrowing it down. Sorry for the late reply. This is fixed in **v{VERSION}**.
+
+The extension did not escape `<` inside Mermaid diagrams, so the browser read `<<Abstract>>` and `<<Interface>>` as HTML tags, and Mermaid reported a syntax error. The text is now escaped, and your diagram is drawn with Mermaid 10.9.3 and 11.
+
+This diagram needs Mermaid 10 or later; with 9.4.3 it is still a syntax error. The default setting loads the latest version, so you only need to change `markdown-pdf.mermaidServer` if you set it to a 9.x URL.
+
+If you wrote `&lt;` in your diagrams to avoid the error, it is no longer needed, but it still works.
+
+Closing as resolved. If it still occurs on the latest version, please leave a comment and we'll reopen.
+````
+
+和訳(確認用): 「完全な例と原因の切り分けをありがとうございます。返信が遅くなり申し訳ありません。**v{VERSION}** で修正しました。
+
+拡張機能が Mermaid の図の中の `<` をエスケープしていなかったため、ブラウザが `<<Abstract>>` と `<<Interface>>` を HTML のタグとして読み、Mermaid が構文エラーを出していました。現在はエスケープするようになり、ご提示の図は Mermaid 10.9.3 と 11 で描画されます。
+
+この図には Mermaid 10 以降が必要で、9.4.3 では構文エラーのままです。既定の設定では最新版を読み込むため、`markdown-pdf.mermaidServer` に 9.x の URL を設定している場合だけ変更してください。
+
+エラーを避けるために図の中で `&lt;` と書いていた場合、その必要はなくなりましたが、そのままでも動きます。
+
+解決済みとしてクローズします。最新版でも発生する場合はコメントでお知らせください — こちらで再オープンします。」
+
+#### [#414](https://github.com/yzane/vscode-markdown-pdf/issues/414) — シーケンス図の `Map<String, Object>` で構文エラー
+
+````markdown
+Thank you for the report and the clear example. This is fixed in **v{VERSION}**.
+
+The extension did not escape `<` inside Mermaid diagrams, so the browser read `<String, Object>` as an HTML tag, and Mermaid reported a syntax error. The text is now escaped, and you can write `Map<String, Object>` as it is.
+
+Replacing `<` with `&lt;` is no longer needed, so the same diagram also works in other editors. Diagrams that already use `&lt;` still work here.
+
+Closing as resolved. If it still occurs on the latest version, please leave a comment and we'll reopen.
+````
+
+和訳(確認用): 「ご報告と分かりやすい例をありがとうございます。**v{VERSION}** で修正しました。
+
+拡張機能が Mermaid の図の中の `<` をエスケープしていなかったため、ブラウザが `<String, Object>` を HTML のタグとして読み、Mermaid が構文エラーを出していました。現在はエスケープするようになり、`Map<String, Object>` をそのまま書けます。
+
+`<` を `&lt;` に置き換える必要はなくなったので、同じ図をほかのエディターでも使えます。すでに `&lt;` を使っている図も、この拡張機能ではそのまま動きます。
+
+解決済みとしてクローズします。最新版でも発生する場合はコメントでお知らせください — こちらで再オープンします。」
 
 ---
 
@@ -803,7 +933,7 @@ Please upgrade to v2.1.0 or later. Closing as resolved. If this can still be rep
 | [#429](https://github.com/yzane/vscode-markdown-pdf/issues/429) | Google Antigravity で拡張のインストールが失敗する(未解決・open 維持。[#434](https://github.com/yzane/vscode-markdown-pdf/issues/434) の集約先)。 |
 | [#421](https://github.com/yzane/vscode-markdown-pdf/issues/421) | README に載っている Mermaid の出力例(スクショ)が実際の出力と異なる。 |
 | [#176](https://github.com/yzane/vscode-markdown-pdf/issues/176) | classDiagram のアノテーション(`<<enumeration>>` 等)で出力が空になる。 |
-| [#195](https://github.com/yzane/vscode-markdown-pdf/issues/195) | classDiagram の `<<join>>` アノテーションが欠け `</join>` と表示される。 |
+| [#195](https://github.com/yzane/vscode-markdown-pdf/issues/195) | 状態遷移図(stateDiagram)の `<<join>>` アノテーションが欠け `</join>` と表示される。 |
 | [#204](https://github.com/yzane/vscode-markdown-pdf/issues/204) | 後続コメントのネストした Mermaid `stateDiagram` が HTML では描画されるが PDF/JPG/PNG では syntax error になる。PlantUML は同コメントでは正常。#342 の `graph TD` 追試では代替できないため、現行環境で未追試のまま open 維持。 |
 | [#244](https://github.com/yzane/vscode-markdown-pdf/issues/244) | `<script>` で mermaid の設定(sequenceConfig 等)を追加できない。 |
 | [#268](https://github.com/yzane/vscode-markdown-pdf/issues/268) | Mermaid を含む PDF を横向きにすると図の幅が収まらない。 |
