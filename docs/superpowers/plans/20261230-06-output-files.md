@@ -109,7 +109,7 @@ describe('buildExportFilename', function () {
 - `createTmpHtml(sourcePath: string, html: string): Promise<string>` — 作成したパスを返す
 - `removeTmpHtml(tmpPath: string): Promise<void>` — `ENOENT` は無視し、ほかのエラーは投げる
 
-- [ ] **Step 1: 失敗するテストを書く**
+- [x] **Step 1: 失敗するテストを書く**
 
 `utils.test.ts`: `generateTmpHtmlFilename('/path/to/file.md', 2)` → `path.join('/path/to', 'file-2_tmp.html')`
 
@@ -124,24 +124,24 @@ describe('buildExportFilename', function () {
 - フォルダが存在しなければ、`code` が `ENOENT` のエラーになる。
 - `removeTmpHtml()` は、作ったファイルだけを消す。既にないときはエラーにならない。フォルダを渡すとエラーになり、中身は残る。
 
-- [ ] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/export-files.test.ts test/unit/utils.test.ts` → 追加した分が FAIL
-- [ ] **Step 3: 実装する**
+- [x] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/export-files.test.ts test/unit/utils.test.ts` → 追加した分が FAIL
+- [x] **Step 3: 実装する**
 
   `createTmpHtml()` は `fs.promises.open(candidate, 'wx')` を使い、`EEXIST` のときだけ次に進む。開いた後の書き込みか `close()` で失敗したら、そのファイルを消してから元のエラーを投げる。消すのに失敗したら `logWarn()` で記録し、元のエラーを投げる。
 
-- [ ] **Step 4: `src/extension.ts` で使う**
+- [x] **Step 4: `src/extension.ts` で使う**
 
   - 一時 HTML を作る2行を `tmpfilename = await createTmpHtml(uri.fsPath, data)` にする。この行だけを `try` で囲み、失敗したら `reportError()` に上のエラー文と `where`、`error`、`context` を渡して `return` する(`classify` は渡さない)。
   - `finally` では、`tmpfilename` があり `debug` でなければ `await removeTmpHtml(tmpfilename)` を呼ぶ。`isExistsPath()` の確認はやめる。失敗時の `logWarn` は変えない。
   - `debug` のときは `logger.logInfo('Temporary HTML kept: ' + diagnostics.maskHomePath(tmpfilename, homeDir))` を呼ぶ。
   - `deleteFile()` を削除する。
 
-- [ ] **Step 5: 結合テストを追加する**
+- [x] **Step 5: 結合テストを追加する**
 
   テストの中で `_tmp-html.md` を作り、終わったら、作ったものを `fs.rmSync(…, { recursive: true, force: true })` で消す。`_tmp-html.md` の隣に、`_tmp-html_tmp.html` という名前のファイルを置いた場合と、同じ名前のフォルダ(中にファイルを1つ置く)を置いた場合について、PDF に書き出す。PDF ができ、置いたものの中身が変わらず、`_tmp-html-2_tmp.html` が残っていないことを確かめる。
 
-- [ ] **Step 6: 確認する** — `npm run test:unit`、`npm run check`、`npm run build`、`npm run test:integration` → すべて成功。`npx tsx --test --experimental-test-coverage test/unit/export-files.test.ts` → `src/export-files.ts` の行・分岐が 80% 以上
-- [ ] **Step 7: コミットする** — `fix: never overwrite or delete existing files with the temporary HTML file`
+- [x] **Step 6: 確認する** — `npm run test:unit`、`npm run check`、`npm run build`、`npm run test:integration` → すべて成功。`npx tsx --test --experimental-test-coverage test/unit/export-files.test.ts` → `src/export-files.ts` の行・分岐が 80% 以上
+- [x] **Step 7: コミットする** — `fix: never overwrite or delete existing files with the temporary HTML file`
 
 ### Task 3: 文書
 
