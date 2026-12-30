@@ -13,9 +13,9 @@
 ## Global Constraints
 
 - **ブランチ:** `bugfix/output-files`。作業場所は `.worktrees/bugfix-output-files`。サブエージェントにはこのブランチ名を渡し、切り替えないよう指示する。`npm install` は実行しない(`node_modules` はリポジトリ直下へのジャンクション)。プッシュしない。GitHub に投稿しない。
-- 一時 HTML の名前は `<name>_tmp.html`、2個目からは `<name>-<n>_tmp.html`。上限は 100 個。
+- 一時 HTML の名前は `<name>_tmp.html`、2個目からは `<name>-<n>_tmp.html`。上限は 1,000 個。
 - 作成は `wx`。消すのは自分が作成したパスだけで、`unlink` を使う。`rmSync` と `recursive` は使わない。
-- エラー文は `The output file is the same as the source file. The file was not generated.`
+- エラー文は次の2つ。`The output file is the same as the source file. The file was not generated.`、`Could not create a temporary HTML file next to the Markdown file. Check that the folder is writable and has free space.`
 - 既存のテストは変更しない。コードのコメントは英語。
 - 結合テストは `TEMP` と `TMP` に専用のフォルダを指定して実行する。
 
@@ -72,14 +72,15 @@ describe('buildExportFilename', function () {
 
 `isSameFile` は、`fs.mkdtempSync()` で作ったフォルダで確かめる。
 
-- 同じパスと、`sub/../page.html` のような書き方の違い → `true`
+- 同じパスと、`dir + '/sub/../page.html'`(`sub` は作っておく) → `true`
+- `fs.linkSync()` で作ったハードリンク → `true`
 - 別のファイル、存在しない出力 → `false`
 - 大文字と小文字だけを変えたパス → `fs.existsSync(変えたパス)` と同じ値(ファイルシステムによって変わるため)
 
 - [ ] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/export-files.test.ts` → モジュールが見つからず FAIL
 - [ ] **Step 3: `src/export-files.ts` に実装する**
 
-  `isSameFile` は両方の `fs.realpathSync.native()` を比べる。どちらかが `ENOENT` なら `false`。ほかのエラーなら `path.resolve()` の結果を比べる。
+  `isSameFile` は `fs.statSync(…, { bigint: true })` の `dev` と `ino` を比べる。どちらかが `ENOENT` なら `false`。`ino` が `0n` なら `fs.realpathSync.native()` の結果を比べる。ほかのエラーは投げる(`exportPdf()` の呼び出し元の `catch` が報告する)。
 
 - [ ] **Step 4: `src/extension.ts` で使う**
 
@@ -88,7 +89,12 @@ describe('buildExportFilename', function () {
 
 - [ ] **Step 5: 結合テストを追加する**
 
-  `_output-name.md` というフォルダを `FIXTURES_DIR` に作り、`doc.md` と `README`(言語モードを `markdown` に設定する)を `extension.markdown-pdf.html` で書き出す。`doc.html` と `README.html` ができ、`doc.md` の中身が変わらないことを確かめる。`page.html` を言語モード `markdown` で開いて HTML に書き出し、中身が変わらないことを確かめる。終わったらフォルダを消す。
+  `FIXTURES_DIR` に `_output-name.md` というフォルダを作り、テストの後に `fs.rmSync(…, { recursive: true, force: true })` で消す。言語モードを変えて書き出す補助関数 `exportAsMarkdown(filePath, command)` を加える。`vscode.languages.setTextDocumentLanguage(doc, 'markdown')` が返す文書を `showTextDocument()` で開き直してから、コマンドを実行して2秒待つ(既存の `executeMarkdownPdfCommand()` と同じ)。`outputDirectory` は既存のテストと同じく、終わったら元の値に戻す。
+
+  - `doc.md` と `README` を HTML に書き出す → `doc.html` と `README.html` ができる。
+  - `outputDirectory` をこのフォルダにして同じことをする → 同じ結果になり、`doc.md` と `README` の中身が変わらない。
+  - `doc.md` を PDF に書き出す → `doc.pdf` ができる。
+  - `page.html` を HTML に書き出す → 中身が変わらない。
 
 - [ ] **Step 6: 確認する** — `npx tsx --test test/unit/export-files.test.ts`、`npm run check`、`npm run test:integration` → すべて成功
 - [ ] **Step 7: コミットする** — `fix: build output names from the last extension and never overwrite the source file`
@@ -113,25 +119,26 @@ describe('buildExportFilename', function () {
 - `doc_tmp.html` というファイルがあれば、中身は変わらず、`doc-2_tmp.html` が返る。
 - `doc_tmp.html` というフォルダ(中にファイルを1つ置く)があっても同じ。
 - `await Promise.all()` で同時に5回呼ぶと、返るパスが5つとも違い、それぞれの中身が渡した `html` と一致する。
-- 100 個の名前がすべてあると、`/temporary HTML file/` に一致するエラーになり、101 個目は作られない。
+- `mock.method(fs.promises, 'open', …)` が常に `EEXIST` を投げると、1,000 回呼んだ後にエラーになり、文に `doc_tmp.html` を含む。
+- 作成した後に書き込みが失敗したとき(`mock.method()` で、`writeFile` が失敗するハンドルを返す。実際のハンドルを包む)、元のエラーが投げられ、ファイルは残らない。
 - フォルダが存在しなければ、`code` が `ENOENT` のエラーになる。
 - `removeTmpHtml()` は、作ったファイルだけを消す。既にないときはエラーにならない。フォルダを渡すとエラーになり、中身は残る。
 
 - [ ] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/export-files.test.ts test/unit/utils.test.ts` → 追加した分が FAIL
 - [ ] **Step 3: 実装する**
 
-  `createTmpHtml()` は `fs.promises.open(candidate, 'wx')` を使い、`EEXIST` のときだけ次に進む。開いた後の書き込みか `close()` で失敗したら、そのファイルを消してから元のエラーを投げる。消すのに失敗しても、元のエラーを投げる。
+  `createTmpHtml()` は `fs.promises.open(candidate, 'wx')` を使い、`EEXIST` のときだけ次に進む。開いた後の書き込みか `close()` で失敗したら、そのファイルを消してから元のエラーを投げる。消すのに失敗したら `logWarn()` で記録し、元のエラーを投げる。
 
 - [ ] **Step 4: `src/extension.ts` で使う**
 
-  - 一時 HTML を作る2行を `tmpfilename = await createTmpHtml(uri.fsPath, data)` にする。失敗は既存の `catch` に渡り、エラーは1回だけ出る。
+  - 一時 HTML を作る2行を `tmpfilename = await createTmpHtml(uri.fsPath, data)` にする。この行だけを `try` で囲み、失敗したら `reportError()` に上のエラー文と `where`、`error`、`context` を渡して `return` する(`classify` は渡さない)。
   - `finally` では、`tmpfilename` があり `debug` でなければ `await removeTmpHtml(tmpfilename)` を呼ぶ。`isExistsPath()` の確認はやめる。失敗時の `logWarn` は変えない。
   - `debug` のときは `logger.logInfo('Temporary HTML kept: ' + diagnostics.maskHomePath(tmpfilename, homeDir))` を呼ぶ。
   - `deleteFile()` を削除する。
 
 - [ ] **Step 5: 結合テストを追加する**
 
-  `_tmp-html.md` の隣に、`_tmp-html_tmp.html` という名前のファイルを置いた場合と、同じ名前のフォルダ(中にファイルを1つ置く)を置いた場合について、PDF に書き出す。PDF ができ、置いたものの中身が変わらず、`_tmp-html-2_tmp.html` が残っていないことを確かめる。
+  テストの中で `_tmp-html.md` を作り、終わったら、作ったものを `fs.rmSync(…, { recursive: true, force: true })` で消す。`_tmp-html.md` の隣に、`_tmp-html_tmp.html` という名前のファイルを置いた場合と、同じ名前のフォルダ(中にファイルを1つ置く)を置いた場合について、PDF に書き出す。PDF ができ、置いたものの中身が変わらず、`_tmp-html-2_tmp.html` が残っていないことを確かめる。
 
 - [ ] **Step 6: 確認する** — `npm run test:unit`、`npm run check`、`npm run build`、`npm run test:integration` → すべて成功。`npx tsx --test --experimental-test-coverage test/unit/export-files.test.ts` → `src/export-files.ts` の行・分岐が 80% 以上
 - [ ] **Step 7: コミットする** — `fix: never overwrite or delete existing files with the temporary HTML file`
@@ -143,14 +150,14 @@ describe('buildExportFilename', function () {
 - [ ] **Step 1: `CHANGELOG.md` の未リリースの節の `### Fixes` に追加する**
 
 ```markdown
-* Fix: PDF, PNG and JPEG export overwrote and then deleted a file or folder named `<document>_tmp.html` next to the Markdown file. The temporary file now gets another name when that one is taken, and only the file created by the export is deleted
-* Fix: export failed, or overwrote the Markdown file when `markdown-pdf.outputDirectory` was set, if the name of a parent folder contained the extension of the document (e.g. `notes.md/test.md`). Export also failed for a document without an extension [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226)
+* Fix: PDF, PNG and JPEG export deleted a file or folder named `<document>_tmp.html` next to the Markdown file. The temporary file now gets another name when that one is taken, and only the file created by the export is deleted
+* Fix: export failed when the name of a parent folder contained the extension of the document (e.g. `notes.md/test.md`) or when the document had no extension. In these cases, HTML export to the folder of the document set in `markdown-pdf.outputDirectory` overwrote the document itself [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226)
 * Fix: a document that has the same name as its output file (e.g. an `.html` file opened in the Markdown language mode and exported to HTML) was overwritten. The export now stops with an error
 ```
 
 - [ ] **Step 2: `docs/issue-triage-wave2.md` を更新する**
 
-  不具合の一覧の #226 の行と、#226 の節に「2026-12-30: `bugfix/output-files` で修正」と書く。#226 の節の見出しを「返信案(リリース後)」に変え、次の返信案と和訳を加える。投稿者に確認や再テストは頼まない。
+  不具合の一覧の #226 の行と、#226 の節に「2026-12-30: `bugfix/output-files` で修正」と書く。フェーズ5の #226 の行と、#226 の節の「返信なし・open 維持」は、「修正の前の判断。リリース後に返信してクローズする」と書き足す。節の見出しを「返信案(リリース後)」に変え、次の返信案と和訳を加える。投稿者に確認や再テストは頼まない。
 
 ````markdown
 Sorry for the long wait. Two cases of this error are fixed in vX.Y.Z:
