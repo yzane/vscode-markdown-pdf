@@ -1770,7 +1770,7 @@ I'm closing this issue as this is a limitation of the supported Markdown syntax 
 #### [#405](https://github.com/yzane/vscode-markdown-pdf/issues/405) の修正と返信案(関連: [#385](https://github.com/yzane/vscode-markdown-pdf/issues/385) [#331](https://github.com/yzane/vscode-markdown-pdf/issues/331) [#123](https://github.com/yzane/vscode-markdown-pdf/issues/123))
 
 - **原因:** Chromium は空のテンプレートを「指定なし」とみなし、既定のヘッダー(日時とタイトル)やフッター(ファイルの URL とページ番号)を出力する。フッターの URL は変換用の一時 HTML のフルパスなので、`footerTemplate` を空にすると、フォルダー名やユーザー名が PDF に印字されていた。
-- **2026-12-30 修正:** `bugfix/empty-header-footer` で、`buildPdfOptions`(`src/utils.ts`)が空文字列の代わりに `<div></div>` を渡すようにした。Chrome 159 で、ヘッダーだけ、フッターだけ、両方を空にした PDF を確認した。
+- **2026-12-30 修正:** `bugfix/empty-header-footer` で修正し、`develop` にマージ済み。`buildPdfOptions`(`src/utils.ts`)が空文字列の代わりに `<div></div>` を渡すようにした。Chrome 159 で、ヘッダーだけ、フッターだけ、両方を空にした PDF を確認した。
 - **影響:** 出力が変わるのは、テンプレートを空文字列にしている場合だけ。`"<div></div>"` や空白1文字による従来の回避策は、これまでどおり使える。隠しても余白(`markdown-pdf.margin.*`)は変わらない。
 - **ガイド:** `headers-footers.md` と `options.md` の説明を空文字列に戻した。2.2.0 以前向けの回避策は、最新版に更新すれば済むため書かない(2026-12-30 決定)。
 
