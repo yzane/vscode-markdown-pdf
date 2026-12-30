@@ -128,7 +128,7 @@
 
 **Files:** Modify `CHANGELOG.md`、`package.json`、`guide/en/troubleshooting.md`、`guide/ja/troubleshooting.md`、`guide/en/options.md`、`guide/ja/options.md`、`docs/superpowers/specs/20261230-01-html-tag-scan-design.md`、spec と plan の進捗
 
-- [ ] **Step 1: `CHANGELOG.md`** の未リリースの節の先頭に `### Breaking Changes` を作り、次を書く。
+- [x] **Step 1: `CHANGELOG.md`** の未リリースの節の先頭に `### Breaking Changes` を作り、次を書く。
 
 ```markdown
 * Sanitization now also covers `<object>`, `<embed>` and `<link>`: with `markdown-pdf.sanitize` set to `"gfm"` (default) or `"gfm-allow-style"`, `<object>` and `<embed>` tags in the Markdown body are removed. `"gfm"` also removes `<link>`; `"gfm-allow-style"` keeps it. The content between `<object>` and `</object>`, such as a fallback image, is kept; without it, nothing is shown. To show an SVG file, use `<img>` or a Markdown image; to load a stylesheet, use `markdown-pdf.styles`
@@ -140,7 +140,7 @@
 * Security: raw HTML sanitization now reads attribute values the way browsers do, and covers more attributes that can hold a script URL. It also removes `http-equiv` from `<meta>` (except `content-type`, `content-language` and `x-ua-compatible`), SVG `<use>` references other than `#id`, and SVG animations of `href`
 ```
 
-- [ ] **Step 2: ガイドの `troubleshooting.md`(英日を同じコミットで)**
+- [x] **Step 2: ガイドの `troubleshooting.md`(英日を同じコミットで)**
 
   - モードの表の `"gfm-allow-style"`: 「`<style>` と `<link>` を残す」に変える。
   - 「`"gfm"` で除去される対象」: 段落「タグだけを取り除く要素」を加える。`<object>`、`<embed>`、`<link>` のタグを取り除き、`<object>` の中の代わりの内容は残すこと、SVG の表示には `<img>` か Markdown の画像を、CSS の読み込みには `markdown-pdf.styles` を使うことを書く。すぐ上の「ほかの場合はエスケープする」という段落は、GFM の禁止タグだけの説明であることを明記する。
@@ -148,9 +148,9 @@
   - 「文章の中のタグ名」のヒント: `<embed>` などのタグ名をそのまま書くと、文字が消えて通知も出ることを加える。
   - `<object>` などの扱いが変わった版の番号は書かない(リリースの準備で決まるため)。
 
-- [ ] **Step 3: `options.md`(英日)と `package.json`**: `gfm` の説明は、GFM の禁止タグに加えて `<object>`、`<embed>`、`<link>` を取り除くことを書く。`gfm-allow-style` の説明の `<style>` を「`<style>` と `<link>`」に変える。`package.json` は `'gfm-allow-style' keeps <style> and <link> for PDF layout customization` とする。
-- [ ] **Step 4: 前の設計書**の「別に扱う課題」のうち、`javascript:` の書き方の項目と、対象外の属性・要素の項目の末尾に「→ [20261230-05](20261230-05-sanitize-remaining-html-design.md) で対応」を付ける。
-- [ ] **Step 5: 確認してコミットする** — `npm run test:unit` → 成功(ガイドのリンクと構成のテストを含む)。`docs: describe the wider raw HTML sanitization`
+- [x] **Step 3: `options.md`(英日)と `package.json`**: `gfm` の説明は、GFM の禁止タグに加えて `<object>`、`<embed>`、`<link>` を取り除くことを書く。`gfm-allow-style` の説明の `<style>` を「`<style>` と `<link>`」に変える。`package.json` は `'gfm-allow-style' keeps <style> and <link> for PDF layout customization` とする。
+- [x] **Step 4: 前の設計書**の「別に扱う課題」のうち、`javascript:` の書き方の項目と、対象外の属性・要素の項目の末尾に「→ [20261230-05](20261230-05-sanitize-remaining-html-design.md) で対応」を付ける。
+- [x] **Step 5: 確認してコミットする** — `npm run test:unit` → 成功(ガイドのリンクと構成のテストを含む)。`docs: describe the wider raw HTML sanitization`
 
 ## 最後の確認
 

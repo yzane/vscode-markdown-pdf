@@ -197,8 +197,8 @@
 
 ほかは、タグの区切り方ではなく、値の解釈や除去の対象に関わるもの。
 
-- `href="java&#10;script:…"` のように、文字参照や改行を挟んだり、前に制御文字を置いたりした `javascript:` は除去されない。
-- `xlink:href`、`action`、`formaction` などの `javascript:` と、`object`、`embed`、`meta` は対象外(GFM の一覧にない)。
+- `href="java&#10;script:…"` のように、文字参照や改行を挟んだり、前に制御文字を置いたりした `javascript:` は除去されない。 → [20261230-05](20261230-05-sanitize-remaining-html-design.md) で対応
+- `xlink:href`、`action`、`formaction` などの `javascript:` と、`object`、`embed`、`meta` は対象外(GFM の一覧にない)。 → [20261230-05](20261230-05-sanitize-remaining-html-design.md) で対応
 - `none` では、SVG の `foreignObject` の中に書いた `<![CDATA[ … > … ]]>`(HTML としては不正)の後ろの画像パスが変換されない。逆に、`<svg class=a/>` のように囲まない値の末尾が `/` の場合や、対応しない `</math>` がある場合は、SVG の CDATA の中の `<img>` の例が書き換わることがある。どれも通常は使わない書き方で、直すには要素の入れ子の追跡が必要になるため見送る。
 - `<a href=http://x/>` のように、囲まない値の末尾が `/` のタグは、自己閉じとみなされて値の `/` が消える(PDF / PNG / JPEG)。
 - `<img src="100%.png">` で `convertImgPath()` が例外を投げる件([embedImages の設計書](20260713-03-embed-images-design.md)に記載済み)と、`%26amp%3B` を含むファイル名の `&` が文字参照として読まれる件。

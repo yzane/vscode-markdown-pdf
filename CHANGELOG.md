@@ -2,6 +2,10 @@
 
 ## X.Y.Z (YYYY/MM/DD)
 
+### Breaking Changes
+
+* Sanitization now also covers `<object>`, `<embed>` and `<link>`: with `markdown-pdf.sanitize` set to `"gfm"` (default) or `"gfm-allow-style"`, `<object>` and `<embed>` tags in the Markdown body are removed. `"gfm"` also removes `<link>`; `"gfm-allow-style"` keeps it. The content between `<object>` and `</object>`, such as a fallback image, is kept; without it, nothing is shown. To show an SVG file, use `<img>` or a Markdown image; to load a stylesheet, use `markdown-pdf.styles`
+
 ### Changes
 
 * Add `markdown-pdf.stylesInline` option (default: `false`) to embed local stylesheets from `markdown-pdf.styles` in the output instead of linking to them, so that an exported HTML file keeps its styles when it is opened on another computer [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427)
@@ -21,6 +25,7 @@
 * Security: raw HTML sanitization now finds tags, attributes and comments by the same rules as browsers. Malformed HTML could previously keep disallowed elements and attributes in the output. A tag that is cut off before its `>`, for example by a missing closing quotation mark, can now appear as text
 * Fix: Mermaid diagrams that contain text in angle brackets, such as `<<interface>>` in a class diagram or `Map<String, Object>` in a sequence diagram, failed with a syntax error or were drawn incorrectly [#176](https://github.com/yzane/vscode-markdown-pdf/issues/176) [#195](https://github.com/yzane/vscode-markdown-pdf/issues/195) [#315](https://github.com/yzane/vscode-markdown-pdf/issues/315) [#397](https://github.com/yzane/vscode-markdown-pdf/issues/397) [#414](https://github.com/yzane/vscode-markdown-pdf/issues/414)
 * Security: the text of Mermaid diagrams and the names of `:::` containers are now escaped in the output, in every `markdown-pdf.sanitize` mode. HTML written in these places was previously not covered by `markdown-pdf.sanitize`. An arrow (`-->`) in a diagram also no longer ends an HTML comment that was opened inside an HTML block before it
+* Security: raw HTML sanitization now reads attribute values the way browsers do, and covers more attributes that can hold a script URL. It also removes `http-equiv` from `<meta>` (except `content-type`, `content-language` and `x-ua-compatible`), SVG `<use>` references other than `#id`, and SVG animations of `href`
 
 ## 2.2.0 (2026/07/28)
 
