@@ -530,6 +530,7 @@ suite('Removed Tags Tests', () => {
       for (const removed of ['<object', '<link', 'refresh']) {
         assert.ok(!body.includes(removed), removed + ' should not remain');
       }
+      assert.ok(body.includes('<meta content="0;url=x.html">'), 'meta should stay without http-equiv');
     } finally {
       generatedPaths.forEach(safeDelete);
       for (const [key, value] of originalValues) {
