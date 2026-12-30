@@ -758,7 +758,7 @@ Closing as resolved. If it still occurs on the latest version, please leave a co
 ````markdown
 Thank you for the report, and sorry for the late reply. This is fixed in **v{VERSION}**.
 
-You were right about the cause: the extension did not escape `<` inside Mermaid diagrams. The browser read `<<join>>` as an HTML tag and added a closing `</join>` tag, which Mermaid drew as an extra state. The text is now escaped, and the extra state is gone.
+You were right about the cause: the extension did not escape `<` inside Mermaid diagrams. The browser read `<<join>>` as an HTML tag and added a closing `</join>` tag, which showed up in the diagram as a stray label or an extra state. The text is now escaped, and neither appears.
 
 If you wrote `&lt;` in your diagrams to avoid this, it is no longer needed, but it still works.
 
@@ -767,7 +767,7 @@ Closing as resolved. If it still occurs on the latest version, please leave a co
 
 和訳(確認用): 「ご報告ありがとうございます。返信が遅くなり申し訳ありません。**v{VERSION}** で修正しました。
 
-原因はご指摘のとおりで、拡張機能が Mermaid の図の中の `<` をエスケープしていませんでした。ブラウザが `<<join>>` を HTML のタグとして読んで閉じタグ `</join>` を補い、Mermaid がそれを余分な状態として描いていました。現在はエスケープするようになり、余分な状態は表示されません。
+原因はご指摘のとおりで、拡張機能が Mermaid の図の中の `<` をエスケープしていませんでした。ブラウザが `<<join>>` を HTML のタグとして読んで閉じタグ `</join>` を補い、それが図の中に余分なラベルや状態として表示されていました。現在はエスケープするようになり、どちらも表示されません。
 
 この問題を避けるために図の中で `&lt;` と書いていた場合、その必要はなくなりましたが、そのままでも動きます。
 
@@ -824,7 +824,7 @@ Thank you for the report and the clear example. This is fixed in **v{VERSION}**.
 
 The extension did not escape `<` inside Mermaid diagrams, so the browser read `<String, Object>` as an HTML tag, and Mermaid reported a syntax error. The text is now escaped, and you can write `Map<String, Object>` as it is.
 
-Replacing `<` with `&lt;` is no longer needed, so the same diagram also works in other editors. Diagrams that already use `&lt;` still work here.
+Replacing `<` with `&lt;` is no longer needed for this extension, so you can keep the diagram as you write it for other editors. Diagrams that already use `&lt;` still work here.
 
 Closing as resolved. If it still occurs on the latest version, please leave a comment and we'll reopen.
 ````
@@ -833,7 +833,7 @@ Closing as resolved. If it still occurs on the latest version, please leave a co
 
 拡張機能が Mermaid の図の中の `<` をエスケープしていなかったため、ブラウザが `<String, Object>` を HTML のタグとして読み、Mermaid が構文エラーを出していました。現在はエスケープするようになり、`Map<String, Object>` をそのまま書けます。
 
-`<` を `&lt;` に置き換える必要はなくなったので、同じ図をほかのエディターでも使えます。すでに `&lt;` を使っている図も、この拡張機能ではそのまま動きます。
+この拡張機能のために `<` を `&lt;` に置き換える必要はなくなったので、ほかのエディター向けに書いた図をそのまま使えます。すでに `&lt;` を使っている図も、この拡張機能ではそのまま動きます。
 
 解決済みとしてクローズします。最新版でも発生する場合はコメントでお知らせください — こちらで再オープンします。」
 

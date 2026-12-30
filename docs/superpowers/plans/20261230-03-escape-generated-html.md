@@ -191,7 +191,7 @@ Expected: すべて成功。
 
 ```markdown
 * Fix: Mermaid diagrams that contain text in angle brackets, such as `<<interface>>` in a class diagram or `Map<String, Object>` in a sequence diagram, failed with a syntax error or were drawn incorrectly [#176](https://github.com/yzane/vscode-markdown-pdf/issues/176) [#195](https://github.com/yzane/vscode-markdown-pdf/issues/195) [#315](https://github.com/yzane/vscode-markdown-pdf/issues/315) [#397](https://github.com/yzane/vscode-markdown-pdf/issues/397) [#414](https://github.com/yzane/vscode-markdown-pdf/issues/414)
-* Security: the text of Mermaid diagrams and the names of `:::` containers are now escaped in the output, in every `markdown-pdf.sanitize` mode. As a result, an arrow (`-->`) in a diagram no longer ends an HTML comment that was opened inside an HTML block before it. Previously, HTML written there was not covered by `markdown-pdf.sanitize`
+* Security: the text of Mermaid diagrams and the names of `:::` containers are now escaped in the output, in every `markdown-pdf.sanitize` mode. HTML written in these places was previously not covered by `markdown-pdf.sanitize`. An arrow (`-->`) in a diagram also no longer ends an HTML comment that was opened inside an HTML block before it
 ```
 
 - [x] **Step 2: ガイド**の「サニタイズの適用範囲」/「Sanitization scope」の、拡張が生成する HTML の行を書き換える(英日同じコミット)。
@@ -227,5 +227,5 @@ Expected: すべて成功。
   | #397 | 構文エラーのまま | 描ける | 描ける |
 
 - [x] **Step 5:** superpowers:verification-before-completion に従って全テストを実行し、結果を spec に記録する。
-- [ ] **Step 6:** `develop` との差分全体を Fable 5.2 と Codex(GPT-6.2 Sol)でレビューする。修正は `AGENTS.md` の Review のとおりに再レビューする。
+- [x] **Step 6:** `develop` との差分全体を Fable 5.2 と Codex(GPT-6.2 Sol)でレビューする。修正は `AGENTS.md` の Review のとおりに再レビューする。
 - [ ] **Step 7:** `develop` へのマージの承認を求める。
