@@ -8,7 +8,7 @@ import type { TagMarkup } from './html-sanitizer';
 import { scanMarkup } from './html-scanner';
 import type { IncludeWarning } from './markdown-it-include';
 
-const MERMAID_RE = /mermaid/i;
+const HTML_SPACES_RE = /[\t\n\f\r ]+/;
 
 // Browsers always end these at their closing tag when only text and <br> come
 // between. Others can stay open and take in what follows: <body> adds its class to
@@ -27,8 +27,27 @@ const BASE_WARNING: IncludeWarning = {
   hint: 'Write full URLs instead.',
 };
 
-function readClasses(tag: TagMarkup): readonly string[] {
-  return tag.attributes.filter(({ name }) => name === 'class').map(({ value }) => value ?? '');
+const CLASS_NOTE: IncludeWarning = {
+  kind: 'note',
+  message: 'A class written with "&" was removed, because this document includes other files.',
+};
+
+const ANIMATION_NOTE: IncludeWarning = {
+  kind: 'note',
+  message: 'An attributeName that could change a class was removed, because this document includes other files.',
+};
+
+function readValues(tag: TagMarkup, attributeName: string): readonly string[] {
+  return tag.attributes.filter(({ name }) => name === attributeName).map(({ value }) => value ?? '');
+}
+
+/** A character reference could spell a name that is not visible here. */
+function hasReference(value: string): boolean {
+  return value.includes('&');
+}
+
+function hasMermaidClass(classes: string): boolean {
+  return classes.split(HTML_SPACES_RE).some((name) => name.toLowerCase() === 'mermaid');
 }
 
 /** True when the element ends in this HTML, with nothing but text and <br> inside. */
@@ -59,18 +78,19 @@ function guardTag(
   onWarning: (warning: IncludeWarning) => void,
 ): string {
   const removed = new Set<string>();
-  if (tag.name === 'base' && tag.attributes.some(({ name }) => name === 'href')) {
+  if (tag.name === 'base' && readValues(tag, 'href').length > 0) {
     onWarning(BASE_WARNING);
     removed.add('href');
   }
-  const classes = readClasses(tag);
-  const isMermaid = classes.some((value) => MERMAID_RE.test(value));
-  // A character reference could spell the name.
-  const isCandidate = isMermaid || classes.some((value) => value.includes('&'));
-  if (isCandidate && !(isBlock && isWholeDiagram(html, tag))) {
-    if (isMermaid) {
-      onWarning(DIAGRAM_WARNING);
-    }
+  // SVG animations can add the class later. The scanner lowercases the names of attributes.
+  if (readValues(tag, 'attributename').some((value) => /class/i.test(value) || hasReference(value))) {
+    onWarning(ANIMATION_NOTE);
+    removed.add('attributename');
+  }
+  const classes = readValues(tag, 'class');
+  const isMermaid = classes.some(hasMermaidClass);
+  if ((isMermaid || classes.some(hasReference)) && !(isBlock && isWholeDiagram(html, tag))) {
+    onWarning(isMermaid ? DIAGRAM_WARNING : CLASS_NOTE);
     removed.add('class');
   }
   return removed.size > 0
@@ -124,7 +144,7 @@ export function installIncludeGuard(md: MarkdownIt, options: {
   if (renderContainer) {
     md.renderer.rules.container__open = function (...args) {
       const [tokens, idx] = args;
-      if (!hasExpanded() || !MERMAID_RE.test(tokens[idx].info)) {
+      if (!hasExpanded() || !hasMermaidClass(tokens[idx].info)) {
         return renderContainer.apply(this, args);
       }
       onWarning(DIAGRAM_WARNING);

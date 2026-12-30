@@ -204,7 +204,7 @@ async function markdownPdf(option_type: string, isOnSave = false): Promise<void>
           includeWarnings = converted.includeWarnings;
           // Only the html export produces these, so collect them across export types.
           embedWarnings = [...embedWarnings, ...converted.embedWarnings];
-          const html = makeHtml(converted.html, uri, ctx, homeDir);
+          const html = makeHtml(converted.html, converted.lockDiagramStyles, uri, ctx, homeDir);
           if (html === undefined) {
             // makeHtml already logged the failure and showed an error toast. Skip this type.
             continue;
@@ -305,6 +305,7 @@ function convertMarkdownToHtml(
   report: utils.SanitizeReport;
   embedWarnings: readonly string[];
   includeWarnings: readonly IncludeWarning[];
+  lockDiagramStyles: boolean;
 } | undefined {
   const matterParts = utils.parseFrontMatter(text);
   let statusbarmessage: vscode.Disposable | undefined;
@@ -390,8 +391,9 @@ function convertMarkdownToHtml(
         })
         : undefined;
       // Without sanitizing, scripts run and could read the included text anyway.
-      if (includeState && sanitizeMode !== 'none') {
-        installIncludeGuard(md, { hasExpanded: includeState.hasExpanded, onWarning: onIncludeWarning });
+      const guardedState = sanitizeMode !== 'none' ? includeState : undefined;
+      if (guardedState) {
+        installIncludeGuard(md, { hasExpanded: guardedState.hasExpanded, onWarning: onIncludeWarning });
       }
 
       // PlantUML
@@ -470,7 +472,13 @@ function convertMarkdownToHtml(
       statusbarmessage.dispose();
       const html = md.render(matterParts.content);
 
-      return { html: html, report: sanitizeReport, embedWarnings: imageEmbedder?.getWarnings() ?? [], includeWarnings };
+      return {
+        html: html,
+        report: sanitizeReport,
+        embedWarnings: imageEmbedder?.getWarnings() ?? [],
+        includeWarnings,
+        lockDiagramStyles: guardedState?.hasExpanded() ?? false,
+      };
 
     } catch (error) {
       if (statusbarmessage) {
@@ -492,6 +500,7 @@ function convertMarkdownToHtml(
 // ctx/homeDir are used only in the catch block(s) to add diagnostic context to error logs.
 function makeHtml(
   data: string | undefined,
+  lockDiagramStyles: boolean,
   uri: vscode.Uri,
   ctx: diagnostics.ConvertContext,
   homeDir: string
@@ -514,7 +523,8 @@ function makeHtml(
       content: data as string,
       title: title,
       style: style,
-      mermaidServer: vscode.workspace.getConfiguration('markdown-pdf')['mermaidServer'] || ''
+      mermaidServer: vscode.workspace.getConfiguration('markdown-pdf')['mermaidServer'] || '',
+      lockDiagramStyles: lockDiagramStyles
     });
     return utils.renderTemplate(template as string, view);
   } catch (error) {

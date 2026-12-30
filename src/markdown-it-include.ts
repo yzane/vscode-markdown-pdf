@@ -14,9 +14,9 @@ import type { IncludeMatch, IncludeMatcher } from './include-syntax';
 export interface IncludeWarning {
   /**
    * error: shown in the document. html: left as written inside an HTML block. skipped: an ordinary link.
-   * guarded: raw HTML changed because of an include.
+   * guarded: raw HTML changed because of an include. note: the same, but only worth a line in the log.
    */
-  readonly kind: 'error' | 'html' | 'skipped' | 'guarded';
+  readonly kind: 'error' | 'html' | 'skipped' | 'guarded' | 'note';
   readonly message: string;
   readonly resolvedPath?: string;
   readonly hint?: string;

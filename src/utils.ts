@@ -558,15 +558,33 @@ interface HtmlViewDataConfig {
   style: string;
   content: string;
   mermaidServer: string;
+  /** Keeps the settings inside diagrams from adding CSS, which would apply conditions to the whole page. */
+  lockDiagramStyles?: boolean;
 }
 
+// Settings that a diagram may not change. The list replaces the one of Mermaid, so it
+// starts with those. The others become text in the style sheet of the diagram.
+const MERMAID_SECURE_KEYS = [
+  'secure', 'securityLevel', 'startOnLoad', 'maxTextSize', 'suppressErrorRendering', 'maxEdges',
+  'themeCSS', 'fontFamily', 'altFontFamily',
+];
+
 /** Builds the view model passed to the HTML template renderer. */
-export function buildHtmlViewData(config: HtmlViewDataConfig): { title: string; style: string; content: string; mermaid: string } {
+export function buildHtmlViewData(config: HtmlViewDataConfig): {
+  title: string;
+  style: string;
+  content: string;
+  mermaid: string;
+  mermaidSecure: string;
+} {
   return {
     title: config.title,
     style: config.style,
     content: config.content,
     mermaid: '<script src="' + config.mermaidServer + '"></script>',
+    mermaidSecure: config.lockDiagramStyles
+      ? '\n      secure: [' + MERMAID_SECURE_KEYS.map((key) => "'" + key + "'").join(', ') + '],'
+      : '',
   };
 }
 

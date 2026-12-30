@@ -570,6 +570,68 @@ suite('Header and Footer Tests', () => {
   });
 });
 
+suite('Include Guard Tests', () => {
+  const SOURCE = [
+    ':[a](part.md)',
+    '::: mermaid\nA\n:::',
+    '<base href="https://example.invalid/">',
+    '```mermaid\nflowchart LR\nA --> B\n```',
+  ].join('\n\n');
+  const CONTAINER = '<div class="mermaid">\n<p>A</p>';
+  const BASE = '<base href="https://example.invalid/">';
+  const FENCE = '<div class="mermaid">flowchart LR\nA --&gt; B\n</div>';
+  const SECURE = "secure: ['secure', ";
+
+  async function exportHtmlWith(settings: Record<string, unknown>): Promise<string> {
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'markdown-pdf-guard-'));
+    const mdPath = path.join(tempDir, 'main.md');
+    const htmlPath = path.join(tempDir, 'main.html');
+    const config = vscode.workspace.getConfiguration('markdown-pdf');
+    const originalValues = Object.keys(settings).map((key) => [key, config.inspect(key)?.globalValue] as const);
+    try {
+      fs.writeFileSync(mdPath, SOURCE, 'utf-8');
+      fs.writeFileSync(path.join(tempDir, 'part.md'), 'Included text.\n', 'utf-8');
+      for (const [key, value] of Object.entries(settings)) {
+        await config.update(key, value, vscode.ConfigurationTarget.Global);
+      }
+      await executeMarkdownPdfCommand(mdPath, 'extension.markdown-pdf.html');
+      await waitForFile(htmlPath);
+      return normalizeHtml(await readFileUntilContains(htmlPath, '</html>'));
+    } finally {
+      for (const [key, value] of originalValues) {
+        await config.update(key, value, vscode.ConfigurationTarget.Global);
+      }
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    }
+  }
+
+  test('should limit raw HTML and diagrams in a document that includes a file', async function () {
+    this.timeout(60000);
+    const html = await exportHtmlWith({});
+    assert.ok(html.includes('<p>Included text.</p>'));
+    assert.ok(html.includes('<div>\n<p>A</p>'), 'the container should have no class');
+    assert.ok(html.includes('<base>'), 'the base element should have no href');
+    assert.ok(html.includes(FENCE), 'the code block should still be a diagram');
+    assert.ok(html.includes(SECURE), 'diagrams should not be able to set CSS');
+  });
+
+  test('should change nothing when sanitize is none', async function () {
+    this.timeout(60000);
+    const html = await exportHtmlWith({ sanitize: 'none' });
+    assert.ok(html.includes('<p>Included text.</p>'));
+    assert.ok([CONTAINER, BASE, FENCE].every((text) => html.includes(text)));
+    assert.ok(!html.includes(SECURE));
+  });
+
+  test('should change nothing when includes are disabled', async function () {
+    this.timeout(60000);
+    const html = await exportHtmlWith({ 'markdown-it-include.enable': false });
+    assert.ok(!html.includes('Included text.'));
+    assert.ok([CONTAINER, BASE, FENCE].every((text) => html.includes(text)));
+    assert.ok(!html.includes(SECURE));
+  });
+});
+
 suite('Include Range Tests', () => {
   test('should include from another folder only after it is added to additionalFolders', async function () {
     this.timeout(60000);

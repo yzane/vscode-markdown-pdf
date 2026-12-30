@@ -56,6 +56,15 @@ describe('buildIncludeReport', () => {
     );
   });
 
+  it('writes notes to the log only', () => {
+    const report = buildIncludeReport([{ kind: 'note', message: 'Removed.' }, ...skipped(1)], HOME);
+    assert.deepEqual(report, {
+      toast: null,
+      warnLines: [],
+      infoLines: ['Include: Removed.', "Include: '0.pdf' stays a link."],
+    });
+  });
+
   it('writes skipped links to the log only', () => {
     const report = buildIncludeReport([{ kind: 'skipped', message: "'a.pdf' stays a link." }], HOME);
     assert.deepEqual(report, { toast: null, warnLines: [], infoLines: ["Include: 'a.pdf' stays a link."] });

@@ -36,6 +36,15 @@ const BASE_WARNING: IncludeWarning = {
   hint: 'Write full URLs instead.',
 };
 
+const CLASS_NOTE: IncludeWarning = {
+  kind: 'note',
+  message: 'A class written with "&" was removed, because this document includes other files.',
+};
+const ANIMATION_NOTE: IncludeWarning = {
+  kind: 'note',
+  message: 'An attributeName that could change a class was removed, because this document includes other files.',
+};
+
 let dir: string;
 
 before(() => {
@@ -63,7 +72,7 @@ function render(source: string, useGuard = true): { html: string; guarded: reado
   if (useGuard) {
     installIncludeGuard(md, { hasExpanded: () => include.hasExpanded(), onWarning });
   }
-  return { html: md.render(source), guarded: warnings.filter(({ kind }) => kind === 'guarded') };
+  return { html: md.render(source), guarded: warnings.filter(({ kind }) => kind === 'guarded' || kind === 'note') };
 }
 
 function assertUnchanged(source: string): void {
@@ -94,7 +103,8 @@ describe('installIncludeGuard', () => {
       'an element inside a sentence of an included file': ':[a](inline-diagram.md)',
       'an element of an included file': ':[a](block-diagram.md)',
       'a container': '::: mermaid\n:[a](sec.md)\n:::',
-      'a container with more words': '::: note Mermaid\nA\n:::' + INCLUDE,
+      'a container with more words': '::: note\tMermaid\nA\n:::' + INCLUDE,
+      'one of several classes': '<div class="a\tMermaid b">\n\nA\n\n</div>' + INCLUDE,
       'a container of an included file': ':[a](container-diagram.md)',
       // Browsers do not end these at the closing tag, whatever is between the tags.
       'the body element': '<body class="mermaid">A</body>' + INCLUDE,
@@ -111,11 +121,11 @@ describe('installIncludeGuard', () => {
       });
     }
 
-    it('removes a class written with character references without a warning', () => {
+    it('only logs the removal of a class written with character references', () => {
       for (const source of ['x <b class="merm&#97;id">A</b>', '<div class="&#109;ermaid">\n\nA\n\n</div>']) {
         const { html, guarded } = render(source + INCLUDE);
         assert.doesNotMatch(html, /class/);
-        assert.deepEqual(guarded, []);
+        assert.deepEqual(guarded, [CLASS_NOTE]);
       }
     });
 
@@ -143,6 +153,9 @@ describe('installIncludeGuard', () => {
       'text that looks like markup': '<div class="mermaid">\nclassDiagram\nA <|-- B\nA <-- C\n1 < 2 & 3\n</div>',
       'a diagram next to other elements': '<div>\n<div class="mermaid">A</div>\n<b>x</b></div>',
       'other classes': '<div class="note">\n\nA <b class="note">x</b>\n\n</div>\n\n::: note & tip\nA\n:::',
+      'classes that contain the word': '<div class="mermaid-wrapper">\n\nA <b class="about-mermaid">x</b>\n\n</div>'
+        + '\n\n::: mermaid-note\nA\n:::',
+      'an animation of another attribute': '<svg><rect><animate attributeName="width" to="9"/></rect></svg>',
       'text about Mermaid': 'mermaid `<div class="mermaid">` &lt;div class="mermaid"&gt; <b title="mermaid">x</b>',
       'a comment': '<!-- <div class="mermaid"> <base href="x"> -->\n\nA <!-- <b class="mermaid"> --> b',
       'a base element without href': '<base target="_blank">',
@@ -152,6 +165,25 @@ describe('installIncludeGuard', () => {
     }
 
     it('a whole element in an included file', () => assertUnchanged(':[a](kept-diagram.md)'));
+  });
+
+  describe('animations of a class', () => {
+    const cases: Record<string, string> = {
+      'a block': '<div><svg><set attributeName="class" to="mermaid"/></svg></div>' + INCLUDE,
+      'inside a sentence': 'x <svg><set attributeName="class" to="mermaid"/></svg> :[a](sec.md)',
+      'another name for the class': '<div><svg><set attributeName="CLASSNAME" to="mermaid"/></svg></div>' + INCLUDE,
+      'a character reference': '<div><svg><set attributeName="cl&#97;ss" to="mermaid"/></svg></div>' + INCLUDE,
+      'two attributes': '<div><svg><set attributeName="x" attributeName=class to="mermaid"/></svg></div>' + INCLUDE,
+      'an element of any name': 'x <b attributename="class" to="mermaid"/> y' + INCLUDE,
+    };
+    for (const [name, source] of Object.entries(cases)) {
+      it('removes the attributeName: ' + name, () => {
+        const { html, guarded } = render(source);
+        assert.doesNotMatch(html, /attributename/i);
+        assert.match(html, /<(?:set|b) to="mermaid"\/>/);
+        assert.deepEqual(guarded, [ANIMATION_NOTE]);
+      });
+    }
   });
 
   describe('base elements', () => {
@@ -185,6 +217,7 @@ describe('installIncludeGuard', () => {
       '<div class="mermaid">\n\nA\n\n</div>',
       '::: mermaid\nA\n:::',
       '<base href="https://example.invalid/leak/">',
+      '<div><svg><set attributeName="class" to="mermaid"/></svg></div>',
     ].join('\n\n');
 
     it('do not change when there is no include', () => assertUnchanged(source));
