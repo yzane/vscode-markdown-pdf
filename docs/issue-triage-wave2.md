@@ -1919,7 +1919,7 @@ Since this covers what the two options would do, I decided not to add them, and 
 | [#334](https://github.com/yzane/vscode-markdown-pdf/issues/334) | markdown-it プラグイン群の VS Code プレビューへの contribute(設計判断) |
 | [#381](https://github.com/yzane/vscode-markdown-pdf/issues/381) | 全コンテンツ 1 ページの高さ自動 PDF(コンテンツ高の計測実装が必要) |
 | [#388](https://github.com/yzane/vscode-markdown-pdf/issues/388) | front matter からの表紙ページ生成(回避策: 先頭 HTML+`<div class="page"></div>`+ユーザー CSS) |
-| [#398](https://github.com/yzane/vscode-markdown-pdf/issues/398) | 出力形式ごとの highlightStyle(設定スキーマ拡張で可能) |
+| [#398](https://github.com/yzane/vscode-markdown-pdf/issues/398) | 出力形式ごとの highlightStyle(設定スキーマ拡張で可能)。 2026-12-31: 設定は追加せず、既存の `markdown-pdf.styles` での書き方をガイドに追加。返信案は [pr-triage-wave1.md](pr-triage-wave1.md) の B-8 |
 | [#426](https://github.com/yzane/vscode-markdown-pdf/issues/426) | コードブロックの行番号(パッチ提案は 1.x の template 直改造ベースで 2.x には直接適用不可。オプトイン設定として再設計要。[#146](https://github.com/yzane/vscode-markdown-pdf/issues/146) の後継) |
 | [#338](https://github.com/yzane/vscode-markdown-pdf/issues/338) | ファイル取り込みの拡張要望。Markdown/HTML 取り込みは v2.2.0 の include 処理で確認済み、CSV は v2.2.0 ではテキストとして取り込めたが、`bugfix/include-file-access` で include の対象外になった(表変換も未対応)。プレゼンテーション機能は対象外。 |
 | [#269](https://github.com/yzane/vscode-markdown-pdf/issues/269) | VS Code on the Web 対応。現行は Node.js のファイルアクセスとローカル Chromium に依存。HTML のみの対応も含め設計検討対象(対応予定は未定)。 |
@@ -2371,7 +2371,7 @@ The fix for #473 will be included in the next release. Could you try exporting w
 | [#388](https://github.com/yzane/vscode-markdown-pdf/issues/388) | front matter のタイトル/タグから表紙ページを生成し CSS で装飾したい。 |
 | [#390](https://github.com/yzane/vscode-markdown-pdf/issues/390) | `![x](url =400x300)` 形式(ADO wiki 構文)での画像リサイズ対応。 |
 | [#393](https://github.com/yzane/vscode-markdown-pdf/issues/393) | 残りスペースに収まらない画像がページ境界で分断される。 |
-| [#398](https://github.com/yzane/vscode-markdown-pdf/issues/398) | 出力形式ごと(PDF はライト・HTML はダーク等)に highlightStyle を切り替えたい。 |
+| [#398](https://github.com/yzane/vscode-markdown-pdf/issues/398) | 出力形式ごと(PDF はライト・HTML はダーク等)に highlightStyle を切り替えたい。 2026-12-31: 設定は追加せず、既存の `markdown-pdf.styles` での書き方をガイドに追加。返信案は [pr-triage-wave1.md](pr-triage-wave1.md) の B-8 |
 | [#402](https://github.com/yzane/vscode-markdown-pdf/issues/402) | tasks.json からエクスポートコマンドに引数(ファイルパス)を渡して一括実行したい。 |
 | [#405](https://github.com/yzane/vscode-markdown-pdf/issues/405) | headerTemplate を空にしてもヘッダが消えず、逆に Chrome 既定ヘッダが出る。 |
 | [#406](https://github.com/yzane/vscode-markdown-pdf/issues/406) | GitHub 対応のハイライト/アラートボックス記法の対応。 |

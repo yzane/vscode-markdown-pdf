@@ -159,6 +159,7 @@
   - 現在の `highlight.js` のスタイルファイル名を指定します。例: `github.css`, `monokai.css`, `base16/solarized-dark.css`
   - [ファイル名のリスト](https://github.com/highlightjs/highlight.js/tree/main/src/styles)
   - [highlight.js demo](https://highlightjs.org/demo)
+  - PDF と HTML で配色を変えるには、[PDF と HTML でコードの色を変える](styling.md#code-colors-by-format) を参照してください
 
 ```javascript
 "markdown-pdf.highlightStyle": "github.css",

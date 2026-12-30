@@ -168,6 +168,22 @@ Inline code needs the selector `:not(pre):not(.hljs) > code`. The built-in style
 }
 ```
 
+<a id="code-colors-by-format"></a>
+
+### Different code colors in PDF and HTML
+
+To use light code colors in PDF and dark ones in HTML, leave [markdown-pdf.highlightStyle](options.md#markdown-pdfhighlightstyle) at its default and add this line at the top of your stylesheet:
+
+```css
+@import url("https://cdn.jsdelivr.net/npm/highlight.js@11/styles/monokai.min.css") screen;
+```
+
+`screen` applies the style to HTML, PNG and JPEG. PDF, which uses `print`, keeps the default light colors. For another style, replace `monokai` with a name from the [list of styles](https://github.com/highlightjs/highlight.js/tree/main/src/styles).
+
+- HTML, PNG and JPEG always get the same colors.
+- Some colors and spacing of the default style remain where the added style does not set them.
+- An internet connection is needed, both when you export and when the HTML is opened. To avoid this, copy the content of the style file into your stylesheet and wrap it in `@media screen { ... }`.
+
 ### Background color of the whole page
 
 ```css

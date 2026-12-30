@@ -89,7 +89,7 @@ dependabot(A-2。(a) は依存名を差し替え、(b) は共通):
 - [ ] [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250)(B-5: footnote)— 実装 → 返信+クローズ
 - [ ] [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376)(B-6: front-matter ヘッダ/フッタ)— **保留**(2026-12-30 決定。front matter で使える設定を増やすときに、まとめて対応する)。それまで open のまま
 - [x] [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358)(B-7: embedImages・スコープ変更採用)— 実装済み(2026-12-29、`feature/embed-images`)→ Markdown の書き出しは採用しないことだけを伝えて返信+クローズ(返信案は B-7。HTML / PDF には触れない) (2026-12-29 投稿・クローズ確認済み)
-- [ ] [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409)(B-8: フォーマット別ハイライト)— 実装 → 返信+クローズ
+- [ ] [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409)(B-8: フォーマット別ハイライト)— **不採用**(2026-12-31 決定。既存の設定での書き方をガイドに追加)→ 返信+クローズ(返信案は B-8。[#398](https://github.com/yzane/vscode-markdown-pdf/issues/398) も同時)
 
 ### 対応不要(C. バックログ・保留 2件)
 
@@ -447,10 +447,51 @@ I decided not to add an export to Markdown with embedded images, so I am closing
 
 和訳(確認用): 「PR をありがとうございます。返信が遅くなり申し訳ありません。画像を埋め込んだ Markdown の書き出しは追加しないことにしたので、この PR はクローズします。この拡張機能は Markdown を他の形式に変換するものなので、その範囲にとどめたいと考えています。」
 
-### B-8.(中・要改修) [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) — 出力フォーマット別のコードハイライトスタイル
+### B-8.(中・要改修) [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) — 出力フォーマット別のコードハイライトスタイル → **不採用(ガイドで案内)**
 
+- **2026-12-31 方針変更:** 出力形式ごとに指定する設定(`markdown-pdf.highlightStyleByFormat`)は追加しない。既存の `markdown-pdf.styles` で実現できるため、書き方をガイドに載せた(`feature/code-colors-guide`、[styling.md](../guide/ja/styling.md#code-colors-by-format))。以下の「状況」と「実装面」は方針変更前の記録。
+  - **既存の設定で足りる:** スタイルシートに `@import url(...) screen;` と書くと、HTML / PNG / JPEG と PDF で配色が分かれる。VS Code からの書き出し(develop、Windows)で、HTML / PNG / JPEG が monokai、PDF が既定の明るい配色になることを確認した。`@media screen` で囲んで手元に置く書き方も確認済み。
+  - **要望が少ない:** [#398](https://github.com/yzane/vscode-markdown-pdf/issues/398) と [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) の1件ずつで、どちらもコメントやリアクションはない。用途は「PDF はライト、HTML はダーク」で、上の書き方で足りる。
+  - **できないこと:** HTML と PNG / JPEG を別々の配色にはできない。要望が来たら、[20260713-04 の設計書](superpowers/specs/20260713-04-per-format-highlight-style-design.md)をもとに検討する。
+  - **PR のコード:** `extension.js` が develop にないため競合する。また、出力形式を元の `.md` の拡張子で判定しており、コードを読む限り常に `default` の値になる。
 - **状況:** `highlightStyle` は**単一文字列のみ**([extension.ts](../src/extension.ts) で string 読込、`package.json` の型も `["string","null"]`)。フォーマット別(pdf=ライト/html=ダーク 等)は真に未実装。妥当な需要(印刷用 PDF はライト、画面用 HTML はダーク)。
 - **実装面:** PR の旧 JS は `path.extname(uri.fsPath)` で形式判定するが、現行 `readStyles(uri, htmlBody)` は**ソース `.md` の uri** を受け取り、出力 `type` は `makeHtml`→`readStyles` に渡っていない(`type` は呼び出し側のループ内には在る)。**`type` を `makeHtml`→`readStyles`→`buildStyleTags` に通す**改修 + `package.json` のスキーマ改修。スキーマは要注意: 現行 `highlightStyle` には CSS ファイル名の **`enum` が現存**するため、`type` に `object` を足すだけでは object 値が enum 違反になり設定として拒否される([#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) の patch も同じ欠陥を持つ)。**`anyOf` で「従来の string+enum 枝」と「`pdf`/`html`/`png`/`jpeg`/`default` プロパティを持つ object 枝」に分離**する。既存フォールバック(`onMissingHighlightStyle`/レガシー別名)を各フォーマット解決値にも適用。
+
+[#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) の返信案(投稿とクローズはユーザーが行う。リリースやプッシュを待たずに投稿できる):
+
+````markdown
+Thank you for this PR, and sorry for the late reply.
+
+I decided not to add a setting for this, because the existing `markdown-pdf.styles` setting can already do it. Leave `markdown-pdf.highlightStyle` at its default, and add this line at the top of a CSS file listed in `markdown-pdf.styles`:
+
+```css
+@import url("https://cdn.jsdelivr.net/npm/highlight.js@11/styles/monokai.min.css") screen;
+```
+
+HTML, PNG and JPEG then use the dark style, and PDF keeps the default light one. HTML, PNG and JPEG always get the same colors.
+
+I am adding this to the user guide, and closing this PR.
+````
+
+和訳(確認用): 「この PR をありがとうございます。返信が遅くなり申し訳ありません。既存の `markdown-pdf.styles` 設定で実現できるため、このための設定は追加しないことにしました。`markdown-pdf.highlightStyle` は既定値のままにし、`markdown-pdf.styles` に指定した CSS ファイルの先頭に次の行を追加してください。(CSS)こうすると、HTML、PNG、JPEG は暗い配色になり、PDF は既定の明るい配色のままです。HTML、PNG、JPEG は常に同じ配色になります。この書き方はユーザーガイドに追加します。この PR はクローズします。」
+
+[#398](https://github.com/yzane/vscode-markdown-pdf/issues/398) の返信案(投稿とクローズはユーザーが行う。こちらもリリースを待たずに投稿できる):
+
+````markdown
+Sorry for the late reply. You can do this with the existing `markdown-pdf.styles` setting.
+
+Leave `markdown-pdf.highlightStyle` at its default, and add this line at the top of a CSS file listed in `markdown-pdf.styles`:
+
+```css
+@import url("https://cdn.jsdelivr.net/npm/highlight.js@11/styles/monokai.min.css") screen;
+```
+
+HTML, PNG and JPEG then use the dark style, and PDF keeps the default light one. To use another style, replace `monokai` with a name from the [list of styles](https://github.com/highlightjs/highlight.js/tree/main/src/styles).
+
+I am adding this to the user guide, and closing this issue.
+````
+
+和訳(確認用): 「返信が遅くなり申し訳ありません。これは既存の `markdown-pdf.styles` 設定で実現できます。`markdown-pdf.highlightStyle` は既定値のままにし、`markdown-pdf.styles` に指定した CSS ファイルの先頭に次の行を追加してください。(CSS)こうすると、HTML、PNG、JPEG は暗い配色になり、PDF は既定の明るい配色のままです。別のスタイルを使うには、`monokai` をスタイルの一覧にある名前に置き換えてください。この書き方はユーザーガイドに追加します。この issue はクローズします。」
 
 ---
 
@@ -514,7 +555,7 @@ I decided not to add an export to Markdown with embedded images, so I am closing
 | [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250) | Footnote 対応 | プラグイン未登録。markdown-it-footnote 追加(B-5) |
 | [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) | front-matter からヘッダ/フッタ | **保留**(2026-12-30)。front matter の対応設定を増やすときにまとめて対応する(B-6) |
 | [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) | Markdown を画像 base64 埋め込みでエクスポート(新コマンド) | **スコープ変更採用**: md エクスポート自体は不採用。目的(自己完結1ファイル共有)を HTML 画像埋め込み(`embedImages`)として opt-in 実装(B-7) |
-| [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) | フォーマット別ハイライト | 機能欠落。type を通す改修(B-8) |
+| [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) | フォーマット別ハイライト | 不採用(2026-12-31 変更)。既存の `markdown-pdf.styles` での書き方をガイドに追加(B-8) |
 
 ### C. バックログ・保留(2件)
 

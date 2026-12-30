@@ -168,6 +168,22 @@ pre code {
 }
 ```
 
+<a id="code-colors-by-format"></a>
+
+### PDF と HTML でコードの色を変える
+
+PDF のコードは明るい配色、HTML のコードは暗い配色にするには、[markdown-pdf.highlightStyle](options.md#markdown-pdfhighlightstyle) を既定値のままにし、スタイルシートの先頭に次の行を追加します。
+
+```css
+@import url("https://cdn.jsdelivr.net/npm/highlight.js@11/styles/monokai.min.css") screen;
+```
+
+`screen` を付けると、このスタイルは HTML、PNG、JPEG に適用されます。PDF は `print` として扱われるため、既定の明るい配色のままです。別のスタイルを使うには、`monokai` を[スタイルの一覧](https://github.com/highlightjs/highlight.js/tree/main/src/styles)にある名前に置き換えます。
+
+- HTML、PNG、JPEG は常に同じ配色になります。
+- 追加したスタイルが指定していない色や余白は、既定のスタイルのものが残ります。
+- 出力するときと HTML を開くときに、インターネット接続が必要です。接続なしで使うには、スタイルのファイルの内容をスタイルシートにコピーし、`@media screen { ... }` で囲みます。
+
 ### 用紙全体の背景色
 
 ```css

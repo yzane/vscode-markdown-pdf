@@ -1,5 +1,7 @@
 # 出力フォーマット別コードハイライトスタイル Implementation Plan
 
+> **不採用 (2026-12-31):** この設定は実装しない。既存の `markdown-pdf.styles` で PDF と HTML の配色を分けられるため、書き方をガイドに載せた。理由は [pr-triage-wave1.md](../../pr-triage-wave1.md) の B-8 を参照。HTML と PNG / JPEG を別々の配色にする要望が来たら、この文書をもとに検討する。
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 > 改訂 (2026-07-13): Codex レビューを反映。スキーマ方式が spec 側で新設定 `highlightStyleByFormat` に確定したため実装前の決定ゲートを撤去。`resolveHighlightStyle()` の包含検証(トラバーサル防止)タスクを追加し、承認後の develop マージ実行・README/CHANGELOG 引き継ぎステップを追加。
