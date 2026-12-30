@@ -1,0 +1,309 @@
+import { afterEach, beforeEach, describe, it, mock } from 'node:test';
+import assert from 'node:assert';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {
+  INCLUDE_LIMITS,
+  createIncludeReader,
+  hasIncludableExtension,
+  resolveIncludeRoots,
+} from '../../src/include-access';
+import type { IncludeLimits, IncludeReader, IncludeResult } from '../../src/include-access';
+
+const isWindows = process.platform === 'win32';
+
+const HINT = 'To allow another folder, add it to markdown-pdf.markdown-it-include.additionalFolders in your user settings.';
+
+function outsideMessage(target: string): string {
+  return `'${target}' is outside the folders that files can be included from.`;
+}
+
+function limitMessage(target: string): string {
+  return `'${target}' was not included because the document includes too much content.`;
+}
+
+let tmp: string;
+let ws: string;
+let documentPath: string;
+
+function writeFile(relativePath: string, content = 'x'): string {
+  const filePath = path.join(tmp, relativePath);
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  fs.writeFileSync(filePath, content);
+  return filePath;
+}
+
+// The 'junction' type needs no privilege on Windows and is ignored elsewhere.
+function linkFolder(target: string, relativePath: string): string {
+  const linkPath = path.join(tmp, relativePath);
+  fs.symlinkSync(target, linkPath, 'junction');
+  return linkPath;
+}
+
+function createReader(roots: readonly string[] = [ws], limits?: IncludeLimits): IncludeReader {
+  return createIncludeReader({ documentPath, roots, limits });
+}
+
+function read(reader: IncludeReader, target: string): IncludeResult {
+  return reader.read(target, reader.rootContext);
+}
+
+function messageOf(result: IncludeResult): string {
+  return result.ok ? assert.fail('expected the include to fail') : result.message;
+}
+
+/** Counts the calls of every fs function that could reach a path. */
+function spyOnFileSystem(): () => number {
+  const spies = [
+    mock.method(fs.realpathSync, 'native'),
+    mock.method(fs, 'existsSync'),
+    mock.method(fs, 'lstatSync'),
+    mock.method(fs, 'statSync'),
+    mock.method(fs, 'accessSync'),
+    mock.method(fs, 'openSync'),
+    mock.method(fs, 'readFileSync'),
+  ];
+  return () => spies.reduce((total, spy) => total + spy.mock.callCount(), 0);
+}
+
+beforeEach(function () {
+  tmp = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'include-access-')));
+  ws = path.join(tmp, 'ws');
+  documentPath = writeFile('ws/docs/main.md', 'main');
+  writeFile('ws/b/b.md', 'from b');
+  writeFile('ws/docs-private/a.md', 'private');
+  writeFile('outside/a.md', 'outside');
+});
+
+afterEach(function () {
+  mock.restoreAll();
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+describe('createIncludeReader', function () {
+  it('reads a file in a sibling folder inside the workspace folder', function () {
+    const result = read(createReader(), '../b/b.md');
+    assert.deepStrictEqual(result, {
+      ok: true,
+      text: 'from b',
+      context: { dir: path.join(ws, 'b'), chain: [documentPath, path.join(ws, 'b', 'b.md')] },
+    });
+  });
+
+  it('resolves a nested include from the folder of the including file', function () {
+    writeFile('ws/b/c.md', 'from c');
+    const reader = createReader();
+    const first = read(reader, '../b/b.md');
+    assert.ok(first.ok);
+    const second = reader.read('c.md', first.context);
+    assert.ok(second.ok);
+    assert.strictEqual(second.text, 'from c');
+  });
+
+  it('rejects a path outside the roots without touching the disk', function () {
+    const reader = createReader();
+    const targets = ['../../outside/a.md', path.join(tmp, 'outside', 'a.md')];
+    if (isWindows) {
+      const otherDrive = tmp[0].toUpperCase() === 'Z' ? 'Y' : 'Z';
+      targets.push(otherDrive + ':\\a.md', '\\\\host\\share\\a.md');
+    }
+    const countCalls = spyOnFileSystem();
+    for (const target of targets) {
+      const result = read(reader, target);
+      assert.deepStrictEqual(result, {
+        ok: false,
+        message: outsideMessage(target),
+        resolvedPath: path.resolve(path.dirname(documentPath), target),
+        hint: HINT,
+      });
+    }
+    assert.strictEqual(countCalls(), 0);
+  });
+
+  it('does not take a folder with the same prefix as inside', function () {
+    const reader = createReader([path.join(ws, 'docs')]);
+    const target = '../docs-private/a.md';
+    assert.strictEqual(messageOf(read(reader, target)), outsideMessage(target));
+  });
+
+  it('takes a name that starts with two dots as inside', function () {
+    writeFile('ws/..notes.md', 'notes');
+    assert.ok(read(createReader(), '../..notes.md').ok);
+  });
+
+  it('takes everything under a file system root as inside', function () {
+    assert.ok(read(createReader([path.parse(tmp).root]), '../../outside/a.md').ok);
+  });
+
+  it('ignores the case of the path on Windows', { skip: !isWindows }, function () {
+    assert.ok(read(createReader([ws.toUpperCase()]), '../b/b.md').ok);
+  });
+
+  it('rejects a link that leads outside', function () {
+    linkFolder(path.join(tmp, 'outside'), 'ws/link');
+    const result = read(createReader(), '../link/a.md');
+    assert.strictEqual(messageOf(result), outsideMessage('../link/a.md'));
+    assert.strictEqual(result.ok ? '' : result.resolvedPath, path.join(tmp, 'outside', 'a.md'));
+  });
+
+  it('accepts files when the root itself is a link', function () {
+    const link = linkFolder(ws, 'ws-link');
+    documentPath = path.join(link, 'docs', 'main.md');
+    const reader = createReader([link]);
+    assert.ok(read(reader, '../b/b.md').ok);
+    assert.ok(read(reader, path.join(ws, 'b', 'b.md')).ok);
+  });
+
+  it('rejects an alternate data stream', { skip: !isWindows }, function () {
+    writeFile('ws/docs/a.txt');
+    const reader = createReader();
+    const countCalls = spyOnFileSystem();
+    assert.strictEqual(messageOf(read(reader, './a.txt:x.md')), outsideMessage('./a.txt:x.md'));
+    assert.strictEqual(countCalls(), 0);
+  });
+
+  it('checks the range and the type again after following links', function () {
+    writeFile('ws/docs/a.md');
+    const reader = createReader();
+
+    // One fake only: restoreAll() does not undo two fakes of the same method.
+    let linkTarget = path.join(ws, 'docs', 'a.env');
+    mock.method(fs.realpathSync, 'native', () => linkTarget);
+    assert.strictEqual(messageOf(read(reader, 'a.md')), "'a.md' is not a type of file that can be included.");
+
+    linkTarget = path.join(tmp, 'outside', 'a.md');
+    assert.strictEqual(messageOf(read(reader, 'a.md')), outsideMessage('a.md'));
+  });
+
+  it('reports a missing file, a folder and a circular reference', function () {
+    fs.mkdirSync(path.join(ws, 'docs', 'dir.md'));
+    writeFile('ws/docs/a.md');
+    const reader = createReader();
+    assert.strictEqual(messageOf(read(reader, 'nope.md')), "File 'nope.md' not found.");
+    assert.strictEqual(messageOf(read(reader, 'a.md/nope.md')), "File 'a.md/nope.md' not found.");
+    assert.strictEqual(messageOf(read(reader, 'dir.md')), "File 'dir.md' could not be read.");
+    const first = read(reader, 'a.md');
+    assert.ok(first.ok);
+    assert.strictEqual(messageOf(reader.read('a.md', first.context)), "Circular reference to 'a.md'.");
+  });
+
+  it('reports a file that cannot be read without its full path', function () {
+    writeFile('ws/docs/a.md');
+    const reader = createReader();
+    mock.method(fs, 'readFileSync', () => {
+      throw Object.assign(new Error('EACCES: ' + ws), { code: 'EACCES' });
+    });
+    assert.strictEqual(messageOf(read(reader, 'a.md')), "File 'a.md' could not be read.");
+  });
+
+  it('takes the exported document itself as circular', function () {
+    assert.strictEqual(messageOf(read(createReader(), 'main.md')), "Circular reference to 'main.md'.");
+  });
+
+  it('normalizes text', function () {
+    writeFile('ws/docs/a.md', '\uFEFF# A\r\nb\rc\0');
+    const result = read(createReader(), 'a.md');
+    assert.strictEqual(result.ok ? result.text : '', '# A\nb\nc\uFFFD');
+  });
+
+  it('reads the same file from the disk only once', function () {
+    const reader = createReader();
+    const spy = mock.method(fs, 'readFileSync');
+    read(reader, '../b/b.md');
+    const again = read(reader, '../b/b.md');
+    assert.strictEqual(again.ok ? again.text : '', 'from b');
+    assert.strictEqual(spy.mock.callCount(), 1);
+  });
+
+  it('has the default limits', function () {
+    assert.deepStrictEqual(INCLUDE_LIMITS, { maxCount: 1000, maxTotalBytes: 10 * 1024 * 1024, maxDepth: 20 });
+  });
+
+  it('stops at each limit', function () {
+    writeFile('ws/docs/a.md', '0123456789');
+
+    const byCount = createReader([ws], { ...INCLUDE_LIMITS, maxCount: 2 });
+    read(byCount, 'nope.md');
+    assert.ok(read(byCount, 'a.md').ok);
+    const countCalls = spyOnFileSystem();
+    assert.strictEqual(messageOf(read(byCount, 'a.md')), limitMessage('a.md'));
+    assert.strictEqual(countCalls(), 0);
+    mock.restoreAll();
+
+    const bySize = createReader([ws], { ...INCLUDE_LIMITS, maxTotalBytes: 15 });
+    assert.ok(read(bySize, 'a.md').ok);
+    assert.strictEqual(messageOf(read(bySize, 'a.md')), limitMessage('a.md'));
+
+    const byDepth = createReader([ws], { ...INCLUDE_LIMITS, maxDepth: 1 });
+    const first = read(byDepth, '../b/b.md');
+    assert.ok(first.ok);
+    assert.strictEqual(messageOf(byDepth.read('../docs/a.md', first.context)), limitMessage('../docs/a.md'));
+  });
+
+  it('does not read a file that is larger than what is left', function () {
+    writeFile('ws/docs/a.md', '0123456789');
+    const reader = createReader([ws], { ...INCLUDE_LIMITS, maxTotalBytes: 9 });
+    const spy = mock.method(fs, 'readFileSync');
+    assert.strictEqual(messageOf(read(reader, 'a.md')), limitMessage('a.md'));
+    assert.strictEqual(spy.mock.callCount(), 0);
+  });
+});
+
+describe('hasIncludableExtension', function () {
+  it('accepts Markdown, text, HTML, SVG and PlantUML files in any case', function () {
+    const extensions = [
+      'md', 'mkd', 'mdwn', 'mdown', 'markdown', 'markdn', 'mdtxt', 'mdtext', 'workbook',
+      'txt', 'html', 'htm', 'svg', 'puml', 'plantuml',
+    ];
+    for (const extension of extensions) {
+      assert.ok(hasIncludableExtension('a.' + extension), extension);
+    }
+    assert.ok(hasIncludableExtension('a.MD'));
+  });
+
+  it('rejects other targets', function () {
+    for (const target of ['a.md#frag', 'a.pdf', '.env', 'a.csv']) {
+      assert.strictEqual(hasIncludableExtension(target), false, target);
+    }
+  });
+});
+
+describe('resolveIncludeRoots', function () {
+  function resolveRoots(workspaceFolder: string | undefined, additionalFolders: unknown) {
+    return resolveIncludeRoots({ documentPath, workspaceFolder, additionalFolders, homeDir: path.join(tmp, 'home') });
+  }
+
+  it('uses the workspace folder of the document', function () {
+    assert.deepStrictEqual(resolveRoots(ws, []), { roots: [ws], ignored: [] });
+  });
+
+  it('uses the folder of the document without a workspace folder', function () {
+    assert.deepStrictEqual(resolveRoots(undefined, []), { roots: [path.join(ws, 'docs')], ignored: [] });
+  });
+
+  it('adds absolute folders and folders under the home folder', function () {
+    fs.mkdirSync(path.join(tmp, 'home', 'x'), { recursive: true });
+    const outside = path.join(tmp, 'outside');
+    assert.deepStrictEqual(resolveRoots(ws, ['~/x', outside]), {
+      roots: [ws, path.join(tmp, 'home', 'x'), outside],
+      ignored: [],
+    });
+  });
+
+  it('ignores other values', function () {
+    fs.mkdirSync(path.join(tmp, 'home'));
+    const missing = path.join(tmp, 'missing');
+    const file = path.join(tmp, 'outside', 'a.md');
+    assert.deepStrictEqual(resolveRoots(ws, ['../outside', '~user/x', '~', missing, file, 1, null]), {
+      roots: [ws],
+      ignored: ['../outside', '~user/x', '~', missing, file, '1', 'null'],
+    });
+  });
+
+  it('ignores a value that is not an array', function () {
+    for (const value of [undefined, null, path.join(tmp, 'outside'), {}]) {
+      assert.deepStrictEqual(resolveRoots(ws, value), { roots: [ws], ignored: [] });
+    }
+  });
+});
