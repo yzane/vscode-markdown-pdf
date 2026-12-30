@@ -260,7 +260,7 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 
 - [ ] [#113](https://github.com/yzane/vscode-markdown-pdf/issues/113) — 返信案あり(クローズしない) **【README待ち: R8】**
 - [x] [#135](https://github.com/yzane/vscode-markdown-pdf/issues/135) — 現行で数 MB 単位の増加は未再現、Noto Color Emoji で検証 (2026-12-27 クローズ確認済み)
-- [x] [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) — 実機でパス誤生成を再現、代表 Issue として返信せず open 維持 (2026-12-27 確認済み)。修正の前の判断。リリース後に返信してクローズする(2026-12-30: `bugfix/output-files` で修正。[返信案(リリース後)](#sec-226))
+- [ ] [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) — 実機でパス誤生成を再現(2026-12-27)。`bugfix/output-files` で修正済み(2026-12-30)。リリース後に返信+クローズ([返信案](#sec-226))
 - [x] [#408](https://github.com/yzane/vscode-markdown-pdf/issues/408) — #226 への重複統合 (2026-12-27 クローズ確認済み)
 
 <a id="phase-6"></a>
