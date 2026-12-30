@@ -183,7 +183,7 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 - [x] [#316](https://github.com/yzane/vscode-markdown-pdf/issues/316)(2026-12-13 クローズ確認済み)
 - [x] [#240](https://github.com/yzane/vscode-markdown-pdf/issues/240)(2026-12-13 クローズ確認済み)
 - [ ] [#361](https://github.com/yzane/vscode-markdown-pdf/issues/361) **【README待ち: R5】**
-- [ ] [#331](https://github.com/yzane/vscode-markdown-pdf/issues/331) **【README待ち: R1】**
+- [ ] [#331](https://github.com/yzane/vscode-markdown-pdf/issues/331) — #405 の修正で返信案を差し替え(2026-12-30)。リリース後に返信+クローズ([#405 の修正と返信案](#sec-405)) **【README待ち: R1】**
 - [ ] [#377](https://github.com/yzane/vscode-markdown-pdf/issues/377) **【README待ち: R7】**
 - [ ] [#407](https://github.com/yzane/vscode-markdown-pdf/issues/407) **【README待ち: R4/R6】**
 - [ ] [#256](https://github.com/yzane/vscode-markdown-pdf/issues/256) **【README待ち: R7】**
@@ -196,7 +196,7 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 
 [B-6](#sec-b6) 重複統合クローズ(15件・共通テンプレ。→ は集約先):
 
-- [ ] [#385](https://github.com/yzane/vscode-markdown-pdf/issues/385) → [#405](https://github.com/yzane/vscode-markdown-pdf/issues/405) **【README待ち: R1】**
+- [ ] [#385](https://github.com/yzane/vscode-markdown-pdf/issues/385) → [#405](https://github.com/yzane/vscode-markdown-pdf/issues/405) — 修正済み(2026-12-30)。リリース後に返信+クローズ([#405 の修正と返信案](#sec-405)) **【README待ち: R1】**
 - [x] [#396](https://github.com/yzane/vscode-markdown-pdf/issues/396) → [#367](https://github.com/yzane/vscode-markdown-pdf/issues/367)(2026-12-14 #367 の重複としてクローズ確認済み)
 - [x] [#193](https://github.com/yzane/vscode-markdown-pdf/issues/193) → [#367](https://github.com/yzane/vscode-markdown-pdf/issues/367)(2026-12-14 #367 の重複としてクローズ確認済み)
 - [x] [#158](https://github.com/yzane/vscode-markdown-pdf/issues/158) → [#209](https://github.com/yzane/vscode-markdown-pdf/issues/209)(2026-12-14 #209 の重複としてクローズ確認済み)
@@ -272,7 +272,7 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 - [ ] [#372](https://github.com/yzane/vscode-markdown-pdf/issues/372) — 返信は #213 と共通(PR #427 マージ待ち)
 - [ ] [#213](https://github.com/yzane/vscode-markdown-pdf/issues/213) — 同上
 - [ ] [#103](https://github.com/yzane/vscode-markdown-pdf/issues/103) **【README待ち: R7】**
-- [ ] [#123](https://github.com/yzane/vscode-markdown-pdf/issues/123) **【README待ち: R1】**
+- [ ] [#123](https://github.com/yzane/vscode-markdown-pdf/issues/123) — #405 の修正で返信案を差し替え(2026-12-30)。リリース後に返信+クローズ([#405 の修正と返信案](#sec-405)) **【README待ち: R1】**
 - [ ] [#263](https://github.com/yzane/vscode-markdown-pdf/issues/263) **【README待ち: R15】**
 - [x] [#370](https://github.com/yzane/vscode-markdown-pdf/issues/370) — 見出し内 checkbox 誤変換を再現、修正対象として E-1 に記録、返信せず open 維持 (2026-12-27 確認済み)
 - [x] [#295](https://github.com/yzane/vscode-markdown-pdf/issues/295) — エスケープ誤変換を再現、修正対象として E-1 に記録、返信せず open 維持 (2026-12-27 確認済み)
@@ -857,7 +857,7 @@ Since this is the parser's intended behavior, I'm closing this. If the raw-HTML 
 | [#316](https://github.com/yzane/vscode-markdown-pdf/issues/316) | What was pasted is a PDF opened as text (normal binary). If CJK characters show as boxes in a PDF viewer, install CJK fonts on the Linux host that generates the PDF (e.g. fonts-noto-cjk). See the dedicated reply below |
 | [#240](https://github.com/yzane/vscode-markdown-pdf/issues/240) | Working as intended: `page.pdf()` renders with print media, so `@media print { * { color:black !important } }` legitimately overrides highlight colors — scope the rule or exclude `pre *`/`code *` |
 | [#361](https://github.com/yzane/vscode-markdown-pdf/issues/361) | `text-decoration` doesn't draw under images; use `border-bottom` on the wrapping div in the header template |
-| [#331](https://github.com/yzane/vscode-markdown-pdf/issues/331) | Set `"markdown-pdf.headerTemplate": "<div></div>"` to remove the date/filename header while keeping the footer (empty string doesn't work — tracked in #405) |
+| [#331](https://github.com/yzane/vscode-markdown-pdf/issues/331) | Set `"markdown-pdf.headerTemplate": "<div></div>"` to remove the date/filename header while keeping the footer (empty string doesn't work — tracked in #405) ※2026-12-30: この骨子は使わず、[#405 の修正と返信案](#sec-405)を使う |
 | [#377](https://github.com/yzane/vscode-markdown-pdf/issues/377) | Adjustable today via `markdown-pdf.styles`, e.g. `h2 { line-height: 1.5; }` |
 | [#407](https://github.com/yzane/vscode-markdown-pdf/issues/407) | Insert `<div class="page"></div>` for explicit page breaks (prefer the paired form — the self-closing `<div class="page"/>` works for PDF since v2.0.1 but is not normalized in HTML export, see #248); add `pre, table { page-break-inside: avoid; }` via `markdown-pdf.styles` for automatic control |
 | [#256](https://github.com/yzane/vscode-markdown-pdf/issues/256) | Watermarks work today with fixed-position CSS via `markdown-pdf.styles` + a `::: container` block — full worked example in the thread |
@@ -926,7 +926,7 @@ Consolidating: this is the same request / root cause as #{N}. {EXTRA} Closing as
 
 | # | 集約先 {N} | {EXTRA}(英語・任意) |
 |---|---|---|
-| [#385](https://github.com/yzane/vscode-markdown-pdf/issues/385) | [#405](https://github.com/yzane/vscode-markdown-pdf/issues/405) | You are right — verified. Until the fix, `"<div></div>"` is the correct way to hide the header. |
+| [#385](https://github.com/yzane/vscode-markdown-pdf/issues/385) | [#405](https://github.com/yzane/vscode-markdown-pdf/issues/405) | You are right — verified. Until the fix, `"<div></div>"` is the correct way to hide the header. ※2026-12-30: この文面は使わず、[#405 の修正と返信案](#sec-405)を使う |
 | [#396](https://github.com/yzane/vscode-markdown-pdf/issues/396) | [#367](https://github.com/yzane/vscode-markdown-pdf/issues/367) | v2.1.0 の既定サニタイズは生の `<script>` タグをエスケープし、v2.2.0 ではブロックを内容ごと削除する。YAML front matter を利用する要望は #367 で追跡。専用返信は下記 |
 | [#193](https://github.com/yzane/vscode-markdown-pdf/issues/193) | [#367](https://github.com/yzane/vscode-markdown-pdf/issues/367) | Current behavior is as documented (`class='title'` = file name); front-matter title injection is tracked there. |
 | [#158](https://github.com/yzane/vscode-markdown-pdf/issues/158) | [#209](https://github.com/yzane/vscode-markdown-pdf/issues/209) | Interim workaround: hard-code the desired text in `headerTemplate` instead of `<span class='title'>`. |
@@ -1195,6 +1195,8 @@ You can override this today without touching extension files: add a stylesheet v
 #### [#123](https://github.com/yzane/vscode-markdown-pdf/issues/123) — displayHeaderFooter の分割オプション
 
 > 検証: 現状も `"<div></div>"` で片側のみ非表示は可能。[#405](https://github.com/yzane/vscode-markdown-pdf/issues/405) 修正(空文字=非表示)が入れば新オプションは不要になる見込み。設計判断として open 継続。
+>
+> ※2026-12-30: #405 を修正したため、下の文面は使わず、[#405 の修正と返信案](#sec-405)を使う(新しい設定を足さずに要望を満たせるので、クローズに変更)。
 
 ````markdown
 Today, setting either template to `"<div></div>"` hides that side. Once #405 (empty template = hidden) is fixed, an empty string will also work — so we lean toward that fix rather than adding two new settings, to avoid config churn. Will revisit if the empty-template fix proves insufficient.
@@ -1753,7 +1755,7 @@ I'm closing this issue as this is a limitation of the supported Markdown syntax 
 | # | 内容と根拠 | 修正候補 |
 |---|---|---|
 | [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) | **出力パス破壊バグ([#408](https://github.com/yzane/vscode-markdown-pdf/issues/408) を集約済み、2026-12-27)**: 拡張子なしの md ファイルで `path.extname()==''` となり、`filename = mdfilename.replace(ext, '.' + type)`(master `src/extension.ts:124`)が**先頭に `.pdf` を挿入**して出力/一時パスを破壊。パス途中に拡張子文字列を含むディレクトリ名でも誤置換する。代表 Issue #226 は E-7 でトリアージ対応済みだが、修正は未実施のため本節の残課題として扱う。※調査メモ: issue 本文はファイル名を `fadsfa.md` と記載しているが、提示された破損パスと実装挙動は拡張子なし(`ext === ''`)の症状と一致する(当初の canonical 選定はこの実装挙動に基づくが、2026-12-27 に #226 を代表とする方針へ変更)。※2026-12-12: [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) に「`.md` ファイルでも発生」の新コメント(2026-09-21)。`exportHtml` が一時 HTML を await なしの `fs.writeFile` で書いてから `page.goto` する点(master `src/extension.ts:475-482`)が別原因の可能性あり — 修正時に併せて確認 | `path.parse` ベースで basename のみ拡張子付替え |
-| [#405](https://github.com/yzane/vscode-markdown-pdf/issues/405) | **空 headerTemplate が Chrome 既定ヘッダにフォールバック(canonical)**: `transformTemplate(config.headerTemplate \|\| '')`(`src/utils.ts:378`)が空文字を素通しし、Chromium printToPDF が既定ヘッダ(日時)を印字することを実機再現。README の「空にすれば隠せる」記述(README.md:584-591 付近)も誤り。[#385](https://github.com/yzane/vscode-markdown-pdf/issues/385) は重複、[#123](https://github.com/yzane/vscode-markdown-pdf/issues/123)/[#331](https://github.com/yzane/vscode-markdown-pdf/issues/331) にも波及 | 明示的な空設定を `'<div></div>'` に置換+README 修正 |
+| [#405](https://github.com/yzane/vscode-markdown-pdf/issues/405) | **空 headerTemplate が Chrome 既定ヘッダにフォールバック(canonical)**: `transformTemplate(config.headerTemplate \|\| '')`(`src/utils.ts:378`)が空文字を素通しし、Chromium printToPDF が既定ヘッダ(日時)を印字することを実機再現。README の「空にすれば隠せる」記述(README.md:584-591 付近)も誤り。[#385](https://github.com/yzane/vscode-markdown-pdf/issues/385) は重複、[#123](https://github.com/yzane/vscode-markdown-pdf/issues/123)/[#331](https://github.com/yzane/vscode-markdown-pdf/issues/331) にも波及 | 明示的な空設定を `'<div></div>'` に置換+README 修正。※2026-12-30: `bugfix/empty-header-footer` で修正。[#405 の修正と返信案](#sec-405) |
 | [#329](https://github.com/yzane/vscode-markdown-pdf/issues/329) | **include パスの URL エンコード未デコード**: `src/markdown-it-include.ts` に `decodeURIComponent` が皆無(grep 0件)で、VS Code が挿入する `%20` 入りパスが解決不能。画像側(`src/utils.ts:163`)はデコード済みで include 側だけ欠落 | `existsSync` 失敗時に `decodeURIComponent` を試すフォールバック |
 | [#287](https://github.com/yzane/vscode-markdown-pdf/issues/287) | **HTML エクスポート経路でリモート URL を decodeURIComponent が破壊**: HTML 出力時の `transformImageHref`(`src/utils.ts:564`)が `%2B`→`+` 等の変換をリモート URL にも適用しリンク切れを生む。デコードはローカルパス解決用でリモートには適用すべきでない。※`convertImgPath`(`:162-189`)は冒頭でデコードするもののリモート URL には元の `src` を返すため、PDF 等の経路では破壊しない — バグは HTML 出力経路に限定 | HTML 経路でもリモート URL(http/https)はデコードをスキップ |
 | [#301](https://github.com/yzane/vscode-markdown-pdf/issues/301) | **設定説明の typo**: `package.json:891` に `"Oppening delimiter used for the plantuml parser."` が現存 | 1行修正(修正後 B クローズ) |
@@ -1762,6 +1764,83 @@ I'm closing this issue as this is a limitation of the supported Markdown syntax 
 | [#370](https://github.com/yzane/vscode-markdown-pdf/issues/370) (C から修正対象として参照) | **見出し内 checkbox 誤変換による ID 不一致**: 2026-12-27、master (v2.2.0) の Markdown 変換処理で `## [ ] 1.2.3 Title` が `id="123-title"` を生成しリンク先の `#--123-title` と不一致になることを再現。checkbox プラグインを外すと `--123-title` となる。絵文字 `⬜` のケースは期待どおり `-123-title`。PDF 全体の実エクスポートは未実施。 | 見出し内で checkbox 変換をスキップし、見出し ID と既存の checkbox 記法の回帰テストを追加 |
 | [#295](https://github.com/yzane/vscode-markdown-pdf/issues/295) (C から修正対象として参照) | **エスケープされた checkbox 記法の誤変換**: 2026-12-27、master (v2.2.0) の Markdown 変換処理で行頭の `\[ ]`、`\[ \]`、`\[&nbsp;\]` がすべて checkbox に変換されることを再現。前置テキストの消失は解消済み。checkbox 処理が `text_join` 後のためエスケープ由来トークンを判別できない。 | エスケープ情報を保持する処理位置・判定を検討し、#370 と併せて checkbox プラグインの回帰テストを追加 |
 | [#115](https://github.com/yzane/vscode-markdown-pdf/issues/115) (C から修正対象として参照) | **C# 補間文字列の色指定不足**: 2026-12-27、highlight.js 11.11.1 の C# 変換で `{name}` 等に `hljs-subst` が付くこと、v2.2.0 の既定 `styles/tomorrow.css` には同クラスの色指定がないこと、`github.css` にはあることを確認。ブラウザ描画は未検証。 | 既定 CSS に `.hljs-subst` の適切な色指定を追加して補間部分が文字列色を継承しないようにする |
+
+<a id="sec-405"></a>
+
+#### [#405](https://github.com/yzane/vscode-markdown-pdf/issues/405) の修正と返信案(関連: [#385](https://github.com/yzane/vscode-markdown-pdf/issues/385) [#331](https://github.com/yzane/vscode-markdown-pdf/issues/331) [#123](https://github.com/yzane/vscode-markdown-pdf/issues/123))
+
+- **原因:** Chromium は空のテンプレートを「指定なし」とみなし、既定のヘッダー(日時とタイトル)やフッター(ファイルの URL とページ番号)を出力する。フッターの URL は変換用の一時 HTML のフルパスなので、`footerTemplate` を空にすると、フォルダー名やユーザー名が PDF に印字されていた。
+- **2026-12-30 修正:** `bugfix/empty-header-footer` で、`buildPdfOptions`(`src/utils.ts`)が空文字列の代わりに `<div></div>` を渡すようにした。Chrome 159 で、ヘッダーだけ、フッターだけ、両方を空にした PDF を確認した。
+- **影響:** 出力が変わるのは、テンプレートを空文字列にしている場合だけ。`"<div></div>"` や空白1文字による従来の回避策は、これまでどおり使える。隠しても余白(`markdown-pdf.margin.*`)は変わらない。
+- **ガイド:** `headers-footers.md` と `options.md` の説明を空文字列に戻し、2.2.0 以前では `"<div></div>"` を使うことを書いた。
+
+返信案(投稿とクローズはユーザーが行う。リリース後に投稿し、`X.Y.Z` はリリース時の番号に置き換える。ガイドへのリンクも `master` への反映後に有効になる):
+
+[#405](https://github.com/yzane/vscode-markdown-pdf/issues/405):
+
+````markdown
+Thank you for the report. This is fixed in version X.Y.Z.
+
+Your setting was correct. The browser that creates the PDF treats an empty template as "not set" and prints its own default header instead. Now an empty string hides the header, and the footer stays as it is:
+
+```json
+"markdown-pdf.headerTemplate": ""
+```
+
+`"markdown-pdf.footerTemplate": ""` hides the footer in the same way.
+
+I am closing this issue as completed.
+````
+
+和訳(確認用): 「ご報告ありがとうございます。バージョン X.Y.Z で修正しました。設定は正しく書かれていました。PDF を作成するブラウザーが、空のテンプレートを「指定なし」とみなし、代わりに既定のヘッダーを出力していました。今後は、空文字列を指定するとヘッダーが消え、フッターはそのまま残ります。`"markdown-pdf.footerTemplate": ""` で、同じようにフッターを消せます。対応が完了したので、この issue をクローズします。」
+
+[#385](https://github.com/yzane/vscode-markdown-pdf/issues/385):
+
+````markdown
+Thank you for pointing this out. You were right: the documentation said that an empty string hides the header, but it did not work. The same was true for the footer.
+
+This is fixed in version X.Y.Z, so both now work as documented. `"<div></div>"` also keeps working, so you do not need to change your settings.
+
+I am closing this issue as completed. The same problem was also reported in #405.
+````
+
+和訳(確認用): 「ご指摘ありがとうございます。おっしゃるとおり、ドキュメントには空文字列でヘッダーを消せると書かれていましたが、実際には消えませんでした。フッターも同じでした。バージョン X.Y.Z で修正し、どちらもドキュメントのとおりに動くようになりました。`"<div></div>"` も引き続き使えるので、設定を変える必要はありません。対応が完了したので、この issue をクローズします。同じ問題は #405 でも報告されていました。」
+
+[#331](https://github.com/yzane/vscode-markdown-pdf/issues/331):
+
+````markdown
+To remove the date and the file name, set the header template to an empty string. The footer with the page numbers stays:
+
+```json
+"markdown-pdf.headerTemplate": ""
+```
+
+This works in version X.Y.Z and later. In earlier versions, use `"<div></div>"` instead of the empty string.
+
+For details, see [Hide only the header or only the footer](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/headers-footers.md#hide-header-or-footer).
+
+I am closing this issue as answered. If this does not work for you, please leave a comment.
+````
+
+和訳(確認用): 「日付とファイル名を消すには、ヘッダーのテンプレートに空文字列を指定してください。ページ番号のあるフッターは残ります。バージョン X.Y.Z 以降で使えます。それより前のバージョンでは、空文字列の代わりに `"<div></div>"` を指定してください。詳しくは「Hide only the header or only the footer」を参照してください。回答済みとしてクローズします。うまくいかない場合はコメントでお知らせください。」
+
+[#123](https://github.com/yzane/vscode-markdown-pdf/issues/123):
+
+````markdown
+Thank you for the suggestion, and sorry for the late reply.
+
+You can now hide the header or the footer separately by setting its template to an empty string. This hides the header and keeps the footer:
+
+```json
+"markdown-pdf.headerTemplate": ""
+```
+
+This works in version X.Y.Z and later. The `"<div></div>"` you are using also keeps working.
+
+Since this covers what the two options would do, I decided not to add them, and I am closing this issue. For details, see [Hide only the header or only the footer](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/headers-footers.md#hide-header-or-footer).
+````
+
+和訳(確認用): 「ご提案ありがとうございます。返信が遅くなり申し訳ありません。テンプレートに空文字列を指定すると、ヘッダーとフッターを別々に消せるようになりました。上の例では、ヘッダーを消してフッターを残します。バージョン X.Y.Z 以降で使えます。お使いの `"<div></div>"` も引き続き使えます。2つのオプションで行いたいことはこれでできるため、オプションは追加せず、この issue をクローズします。詳しくは「Hide only the header or only the footer」を参照してください。」
 
 ### E-2. 実装候補として有望(低コスト・高価値)(10件)
 
@@ -1967,7 +2046,7 @@ This is the same issue as #226, so I'll close this as a duplicate and keep the d
 
 > ※2026-12-13: 下の4項目は上の「README 追記候補」に取り込み済み(1 → R1、2 → 追記済みの FAQ と R5、3 → R4。4 は README ではなくテンプレートの課題として残す)。
 
-1. 「headerTemplate を空にすればヘッダを隠せる」記述の誤り(→ [#405](https://github.com/yzane/vscode-markdown-pdf/issues/405) 修正とセット)
+1. 「headerTemplate を空にすればヘッダを隠せる」記述の誤り(→ [#405](https://github.com/yzane/vscode-markdown-pdf/issues/405) 修正とセット)※2026-12-30: 修正に合わせて、ガイドの説明を空文字列に戻した
 2. ヘッダ/フッタ内の画像は base64 data URI のみ可、外部 URL/ファイル不可の FAQ 追記([#59](https://github.com/yzane/vscode-markdown-pdf/issues/59)/[#140](https://github.com/yzane/vscode-markdown-pdf/issues/140)/[#191](https://github.com/yzane/vscode-markdown-pdf/issues/191))
 3. `<div class="page"/>` 表記を `<div class="page"></div>` に統一([#248](https://github.com/yzane/vscode-markdown-pdf/issues/248))
 4. `template/template.html` の `<html>` に `lang` 属性が無い(CJK フォントフォールバック再発予防。[#299](https://github.com/yzane/vscode-markdown-pdf/issues/299)/[#394](https://github.com/yzane/vscode-markdown-pdf/issues/394) 関連)

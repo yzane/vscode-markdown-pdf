@@ -87,7 +87,7 @@ dependabot(A-2。(a) は依存名を差し替え、(b) は共通):
 - [ ] [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418)(B-3: 実装は #267 と共通)— 実装済み(2026-12-30)→ 返信+クローズ(返信案は B-3)
 - [x] [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286)(B-4: Chromium 追加引数)— **不採用**(2026-12-30 決定。実装なし)→ 返信+クローズ(返信案は B-4) (2026-12-30 投稿・クローズ確認済み)
 - [ ] [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250)(B-5: footnote)— 実装 → 返信+クローズ
-- [ ] [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376)(B-6: front-matter ヘッダ/フッタ)— 実装 → 返信+クローズ
+- [ ] [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376)(B-6: front-matter ヘッダ/フッタ)— **保留**(2026-12-30 決定。front matter で使える設定を増やすときに、まとめて対応する)。それまで open のまま
 - [x] [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358)(B-7: embedImages・スコープ変更採用)— 実装済み(2026-12-29、`feature/embed-images`)→ Markdown の書き出しは採用しないことだけを伝えて返信+クローズ(返信案は B-7。HTML / PDF には触れない) (2026-12-29 投稿・クローズ確認済み)
 - [ ] [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409)(B-8: フォーマット別ハイライト)— 実装 → 返信+クローズ
 
@@ -421,6 +421,13 @@ I am closing this PR. If there is an argument you still need, please open an iss
 
 - **状況:** `headerTemplate`/`footerTemplate` は**設定からのみ**読込([extension.ts](../src/extension.ts) で `getConfiguration`)。front-matter 上書きは `breaks`/`emoji`/`plantuml*`/`math.*` で既に確立済のパターンなのに、この2キーだけ未対応。**インフラ流用で最安**。
 - **実装面:** `convertMarkdownToHtml` で解析済の `matterParts` を `exportPdf` の pdfConfig 構築まで渡し、`getFrontMatterString(matterParts.data, 'headerTemplate') ?? <setting>` で解決(ヘルパー `getFrontMatterString` は既存)。
+- **2026-12-30 方針変更:** ヘッダー・フッターだけを先に対応することはしない。セキュリティなどの理由で向かないものを除き、設定全般を front matter から指定できるようにするときに、まとめて対応する。PR はそれまで open のまま。空文字列でヘッダーが消えない不具合([#405](https://github.com/yzane/vscode-markdown-pdf/issues/405))は、front matter とは別に `bugfix/empty-header-footer` で修正した。
+- **調査結果(2026-12-30、設計時の参考):**
+  - **PR の実装:** 値が空文字列だと無視するため、「この文書だけヘッダーなし」ができない。front matter を独自の正規表現で読み直しており、編集中の内容ではなくディスク上のファイルを読む。いずれも現行の `parseFrontMatter` を使えば解消する。
+  - **関連する要望:** 文書ごとの設定は [#82](https://github.com/yzane/vscode-markdown-pdf/issues/82) [#147](https://github.com/yzane/vscode-markdown-pdf/issues/147) [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173)。「レイアウトは共通で、題名や版だけを変えたい」という要望([#367](https://github.com/yzane/vscode-markdown-pdf/issues/367) [#193](https://github.com/yzane/vscode-markdown-pdf/issues/193) [#396](https://github.com/yzane/vscode-markdown-pdf/issues/396))には、テンプレートの上書きよりも、front matter の値を `%%title%%` のように埋め込む方法が合う。
+  - **キーの名前:** `format` や `width` のような一般的な名前は、ほかのツールも front matter で使う。そのまま読むと、既存の文書の出力が変わるおそれがある。`headerTemplate` / `footerTemplate` / `displayHeaderFooter` は重なりにくい。Markdown Extended は `puppeteer:` の下に、md-to-pdf は `pdf_options:` の下にまとめている。
+  - **テンプレートの安全性(Chrome 159 で確認):** `<script>` と `onerror` / `onload` は実行されない。HTTP の画像・背景画像・iframe は通信せず、`file:` の iframe も表示されない。外部の CSS(`<link>` と `@import`)を書くと PDF の生成自体が失敗する。`javascript:` のリンクは PDF に残る。本文用のサニタイズはテンプレートに適用されない。
+  - **YAML の書き方:** `headerTemplate: <div style="font-size: 9px">` のように引用符なしの1行で書くと、`: ` が原因で YAML エラーになり、変換全体が失敗する。`>-` を使えば書ける。
 
 ### B-7.(中・任意・**スコープ変更採用**) [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) — 画像を base64 data URI で埋め込み(自己完結出力。PR の md エクスポート自体は不採用)
 
