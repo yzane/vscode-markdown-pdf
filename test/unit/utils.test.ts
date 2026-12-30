@@ -1343,6 +1343,23 @@ describe('utils', function () {
       assert.ok(result.indexOf('<pre class="hljs"><code><div>') === 0);
       assert.ok(result.indexOf('&lt;b&gt;') > 0);
     });
+
+    it('should escape only angle brackets in a mermaid diagram', function () {
+      const highlight = utils.buildHighlightCallback(hljs, escapeHtml);
+      const source = 'graph TD\nA["<b>x</b>"] & B --> C["\'1 &lt; 2\'"]\n';
+      assert.strictEqual(
+        highlight(source, 'mermaid'),
+        '<div class="mermaid">graph TD\nA["&lt;b&gt;x&lt;/b&gt;"] & B --&gt; C["\'1 &lt; 2\'"]\n</div>'
+      );
+    });
+
+    it('should keep </br> in a mermaid diagram as a line break', function () {
+      const highlight = utils.buildHighlightCallback(hljs, escapeHtml);
+      assert.strictEqual(
+        highlight('A->>B: a</br>b</BR >c</br/>d<br/>e</brx>f', 'mermaid'),
+        '<div class="mermaid">A-&gt;&gt;B: a&lt;br&gt;b&lt;br&gt;c&lt;br&gt;d&lt;br/&gt;e&lt;/brx&gt;f</div>'
+      );
+    });
   });
 
   describe('buildMarkdownItOptions', function () {

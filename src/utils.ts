@@ -485,11 +485,22 @@ export function buildImageOptions(config: ImageConfig): Record<string, unknown> 
   };
 }
 
-/** Returns a markdown-it highlight callback that renders mermaid blocks as <div> and other languages via highlight.js. */
+// Mermaid reads the text of the <div>, so angle brackets are escaped to keep it from
+// being read as HTML. "&" stays: Mermaid decodes character references once, so
+// escaping it would change diagrams that write them. A browser reads "</br>" as
+// "<br>" but Mermaid does not, so it is rewritten before escaping.
+function escapeMermaidSource(source: string): string {
+  return source
+    .replace(/<\/br[\t\n\f\r \/]*>/gi, '<br>')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+/** Returns a markdown-it highlight callback that renders mermaid blocks as <div> with angle brackets escaped, and other languages via highlight.js. */
 export function buildHighlightCallback(hljs: HLJSApi, escapeHtml: (str: string) => string): (str: string, lang: string) => string {
   return function (str: string, lang: string): string {
     if (lang && lang.match(/\bmermaid\b/i)) {
-      return '<div class="mermaid">' + str + '</div>';
+      return '<div class="mermaid">' + escapeMermaidSource(str) + '</div>';
     }
 
     if (lang && hljs.getLanguage(lang)) {
