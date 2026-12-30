@@ -1772,7 +1772,7 @@ I'm closing this issue as this is a limitation of the supported Markdown syntax 
 - **原因:** Chromium は空のテンプレートを「指定なし」とみなし、既定のヘッダー(日時とタイトル)やフッター(ファイルの URL とページ番号)を出力する。フッターの URL は変換用の一時 HTML のフルパスなので、`footerTemplate` を空にすると、フォルダー名やユーザー名が PDF に印字されていた。
 - **2026-12-30 修正:** `bugfix/empty-header-footer` で、`buildPdfOptions`(`src/utils.ts`)が空文字列の代わりに `<div></div>` を渡すようにした。Chrome 159 で、ヘッダーだけ、フッターだけ、両方を空にした PDF を確認した。
 - **影響:** 出力が変わるのは、テンプレートを空文字列にしている場合だけ。`"<div></div>"` や空白1文字による従来の回避策は、これまでどおり使える。隠しても余白(`markdown-pdf.margin.*`)は変わらない。
-- **ガイド:** `headers-footers.md` と `options.md` の説明を空文字列に戻し、2.2.0 以前では `"<div></div>"` を使うことを書いた。
+- **ガイド:** `headers-footers.md` と `options.md` の説明を空文字列に戻した。2.2.0 以前向けの回避策は、最新版に更新すれば済むため書かない(2026-12-30 決定)。
 
 返信案(投稿とクローズはユーザーが行う。リリース後に投稿し、`X.Y.Z` はリリース時の番号に置き換える。ガイドへのリンクも `master` への反映後に有効になる):
 
@@ -1815,14 +1815,14 @@ To remove the date and the file name, set the header template to an empty string
 "markdown-pdf.headerTemplate": ""
 ```
 
-This works in version X.Y.Z and later. In earlier versions, use `"<div></div>"` instead of the empty string.
+This works in version X.Y.Z and later, so please update the extension if you are on an earlier version.
 
 For details, see [Hide only the header or only the footer](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/headers-footers.md#hide-header-or-footer).
 
 I am closing this issue as answered. If this does not work for you, please leave a comment.
 ````
 
-和訳(確認用): 「日付とファイル名を消すには、ヘッダーのテンプレートに空文字列を指定してください。ページ番号のあるフッターは残ります。バージョン X.Y.Z 以降で使えます。それより前のバージョンでは、空文字列の代わりに `"<div></div>"` を指定してください。詳しくは「Hide only the header or only the footer」を参照してください。回答済みとしてクローズします。うまくいかない場合はコメントでお知らせください。」
+和訳(確認用): 「日付とファイル名を消すには、ヘッダーのテンプレートに空文字列を指定してください。ページ番号のあるフッターは残ります。バージョン X.Y.Z 以降で使えるので、それより前のバージョンをお使いの場合は拡張機能を更新してください。詳しくは「Hide only the header or only the footer」を参照してください。回答済みとしてクローズします。うまくいかない場合はコメントでお知らせください。」
 
 [#123](https://github.com/yzane/vscode-markdown-pdf/issues/123):
 

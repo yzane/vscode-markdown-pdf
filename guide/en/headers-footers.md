@@ -26,8 +26,6 @@ Hide the footer and keep the header:
 }
 ```
 
-In version 2.2.0 and earlier, an empty string does not hide the header or the footer: Chromium prints its own default header (date and title) or footer (file URL and page numbers) instead. In those versions, use an empty element, `"<div></div>"`. It also works in later versions.
-
 To hide both the header and the footer, set `"markdown-pdf.displayHeaderFooter": false`.
 
 <a id="header-footer-styles-and-images"></a>
