@@ -76,7 +76,7 @@ export function resolveIncludeRoots(options: {
 
 `message` は spec の判断 5 の表の、`INCLUDE ERROR: ` を除いた文。`target` は書かれたまま入れる。範囲の外のときの `hint` は `To allow another folder, add it to markdown-pdf.markdown-it-include.additionalFolders in your user settings.`
 
-- [ ] **Step 1: 失敗するテストを書く**
+- [x] **Step 1: 失敗するテストを書く**
 
 一時フォルダに `ws/docs/main.md`、`ws/b/b.md`、`ws/docs-private/a.md`、`outside/a.md` を作り、`createIncludeReader()` を直接呼ぶ。
 
@@ -96,10 +96,10 @@ export function resolveIncludeRoots(options: {
 | hasIncludableExtension | `a.MD`・`x.svg`・`x.puml` は真、`a.md#frag`・`a.pdf`・`.env`・`a.csv` は偽 |
 | resolveIncludeRoots | ワークスペースあり/なし、`~/x`、絶対パスは採用。相対パス・`~user/x`・存在しないフォルダ・文字列でない値は `ignored`。配列でない値は無視 |
 
-- [ ] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/include-access.test.ts` → `Cannot find module`
-- [ ] **Step 3: `src/include-access.ts` を実装する**
-- [ ] **Step 4: 通ることを確認する** — 同じコマンドで失敗 0。`npm run check` も成功
-- [ ] **Step 5: コミット** — `feat: add checks for the files an include can read`
+- [x] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/include-access.test.ts` → `Cannot find module`
+- [x] **Step 3: `src/include-access.ts` を実装する**
+- [x] **Step 4: 通ることを確認する** — 同じコマンドで失敗 0。`npm run check` も成功
+- [x] **Step 5: コミット** — `feat: add checks for the files an include can read`
 
 ---
 
@@ -148,7 +148,7 @@ export function buildIncludeReport(warnings: readonly IncludeWarning[], homeDir:
 
 `toast` は、`error` と `html` を合わせた件数で `Some files could not be included (<件数>).`。0 件なら `null`。`warnLines` は `Include: <message> (<~ に置き換えた実際のパス>) <hint>`。同じ文は1つにまとめ、100 件を超えた分は `Include: <残りの件数> more not shown.` の1行にする。件数(`toast`)は、まとめる前の数。`infoLines` は `skipped` を同じ書き方で、別に 100 件まで。
 
-- [ ] **Step 1: 失敗するテストを書く**
+- [x] **Step 1: 失敗するテストを書く**
 
 `test/unit/markdown-it-include.test.ts` は、本物の `MarkdownIt({ html: true })` に `installSanitizeRules()`(`gfm`)、`markdownItNamedHeaders`、`markdown-it-container`、`installPlantuml()` と include を入れて `render()` の結果を見る。既存のテストの観点(#351 の URL、#443 の重複、CRLF、コードの保護)は、`render()` の結果で確かめる形に直して残す。
 
@@ -193,13 +193,13 @@ const RENDER_CASES: Record<string, [string, string]> = {
 
 `test/unit/notification-text.test.ts`: `toast` に `message` の文字が入らないこと(`message` に `[x](command:y)` を入れて確かめる)、`skipped` だけなら `null`、ホームフォルダが `~` になること、101 件で 100 行と `1 more`、重複がまとまること。
 
-- [ ] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/markdown-it-include.test.ts test/unit/notification-text.test.ts`
-- [ ] **Step 3: 実装する**
+- [x] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/markdown-it-include.test.ts test/unit/notification-text.test.ts`
+- [x] **Step 3: 実装する**
 
 `src/extension.ts`: `md.use(markdownItPlantuml, …)` を `installPlantuml()` に替える。include が無効のときの `isInsideInclude` は常に `false`。`roots` は、このタスクでは `[path.dirname(filename)]`。HTML から `INCLUDE ERROR` を探す処理を削除する。`convertMarkdownToHtml()` の戻り値に `includeWarnings: readonly IncludeWarning[]` を加え、`markdownPdf()` では `sanitizeReport` と同じく、変換に成功した最後の形式のものを使い(中身はどの形式でも同じ)、`notifyIncludeWarnings(warnings, isOnSave)` を1回呼ぶ。通知の形は `notifyEmbedWarnings()` に合わせる。
 
-- [ ] **Step 4: 通ることを確認する** — `npm run check`、`npm run test:unit`、`npm run test:integration` を同時に実行し、失敗 0。`include`・`include-codeblock` の期待する HTML は変更しないで通ること
-- [ ] **Step 5: コミット** — `fix: parse each included file on its own and report include errors directly`
+- [x] **Step 4: 通ることを確認する** — `npm run check`、`npm run test:unit`、`npm run test:integration` を同時に実行し、失敗 0。`include`・`include-codeblock` の期待する HTML は変更しないで通ること
+- [x] **Step 5: コミット** — `fix: parse each included file on its own and report include errors directly`
 
 ---
 
@@ -237,16 +237,16 @@ export function installIncludeGuard(md: MarkdownIt, options: { hasExpanded(): bo
 - `<base>` の開始タグからは、`href` 属性をすべて取り除く(`html_block` と `html_inline` のどちらでも)。`message` は `The href of a <base> element was removed, because this document includes other files.`、`hint` は `Write full URLs instead.`
 - `toast` は、include の件数の文と、`guarded` の件数の文 `Some raw HTML was changed because this document includes other files (<件数>).` を、それぞれ 1 件以上のときだけ、半角の空白でつなぐ。
 
-- [ ] **Step 1: 失敗するテストを書く** — 次を、実際のサニタイズ(`gfm`)、コンテナ、include、この規則を入れた `render()` の結果で確かめる。`sec.md` = `fake-secret`
+- [x] **Step 1: 失敗するテストを書く** — 次を、実際のサニタイズ(`gfm`)、コンテナ、include、この規則を入れた `render()` の結果で確かめる。`sec.md` = `fake-secret`
   - include を使う文書で、`class` に `mermaid` を持つ要素の開始タグが残らないもの: 文の途中の `<span class="mermaid">…:[a](sec.md)…</span>`、`<div class="mermaid">` の後に空行を挟んで include、`<div class="mermaid">` の中に `<div>` などほかのタグがあるもの、終了タグがないもの、終了タグが属性の値やコメントの中にだけあるもの、`class` が文字参照・大文字・引用符なし・改行をまたぐ・同じタグに2つ、`::: mermaid`、子ファイルの側に書いたもの、include が図より**後ろ**にだけあるもの
   - 残るもの: ` ```mermaid `、空行のない `<div class="mermaid">` … `</div>` と、中に `<br>` があるもの、`A <|-- B` や `A --> B` を含むもの、`class="note"` の要素
   - `<base href="https://example.invalid/leak/">` の `href` が残らないもの: 親の側、子ファイルの側、大文字、`href` が2つ、引用符なし。`target` 属性は残る。`![x][token]` と `[token]: fake-secret` を書いた子ファイルの組み合わせも加える
   - include を使わない文書と、include がすべて失敗した文書では、出力が1文字も変わらないこと
   - `toast` の文(include だけ、図だけ、両方)と、文書の文字が入らないこと
-- [ ] **Step 2: 失敗を確認する**
-- [ ] **Step 3: 実装する**
-- [ ] **Step 4: 通ることを確認する** — Task 2 の Step 4 と同じ
-- [ ] **Step 5: コミット** — `fix: limit raw HTML that would apply to included content`
+- [x] **Step 2: 失敗を確認する**
+- [x] **Step 3: 実装する**
+- [x] **Step 4: 通ることを確認する** — Task 2 の Step 4 と同じ
+- [x] **Step 5: コミット** — `fix: limit raw HTML that would apply to included content`
 
 ---
 
@@ -258,7 +258,7 @@ export function installIncludeGuard(md: MarkdownIt, options: { hasExpanded(): bo
 
 **Interfaces — Produces:** `export function escapeNotificationText(text: string): string`(`src/notification-text.ts`。`](` を `] (` に変える)
 
-- [ ] **Step 1: 失敗するテストを書く**
+- [x] **Step 1: 失敗するテストを書く**
 
 単体:
 
@@ -273,8 +273,8 @@ assert.equal(escapeNotificationText('C:\\out (1)'), 'C:\\out (1)');
 
 結合(フォルダあり、`test/integration-workspace/`): `.vscode-test.mjs` に `integration-workspace` を足し、`workspaceFolder` を `test/integration-workspace/workspace` にする。その中に `docs/main.md`(`:[a](../shared/a.md)`)、`shared/a.md`、`.vscode/settings.json`(`additionalFolders` に `["~/"]`)を置く。隣のフォルダの include が展開されること、`getConfiguration('markdown-pdf').get('markdown-it-include.additionalFolders')` が `[]` のままであること。`npm run test:integration` は両方の `--label` を実行する。
 
-- [ ] **Step 2: 失敗を確認する**
-- [ ] **Step 3: 実装する**
+- [x] **Step 2: 失敗を確認する**
+- [x] **Step 3: 実装する**
 
 `package.json`(`markdown-it-include.enable` の後):
 
@@ -290,8 +290,8 @@ assert.equal(escapeNotificationText('C:\\out (1)'), 'C:\\out (1)');
 
 `src/extension.ts`: `convertMarkdownToHtml()` に文書の `uri` を渡し、`getWorkspaceFolder(uri)` が返したフォルダの `scheme` と `authority` が文書と同じなら、その `fsPath` を渡す。`ignored` は `logger.logWarn` に1件ずつ残す。`getOutputDir()` の `outputDirectory` と、`onMissingHighlightStyle` の2つの名前に `escapeNotificationText()` を使う。
 
-- [ ] **Step 4: 通ることを確認する** — Task 2 の Step 4 と同じ
-- [ ] **Step 5: コミット** — `fix: limit includes to the workspace folder and add a setting for more folders`
+- [x] **Step 4: 通ることを確認する** — Task 2 の Step 4 と同じ
+- [x] **Step 5: コミット** — `fix: limit includes to the workspace folder and add a setting for more folders`
 
 ---
 
@@ -299,7 +299,7 @@ assert.equal(escapeNotificationText('C:\\out (1)'), 'C:\\out (1)');
 
 **Files:** Modify `CHANGELOG.md`、`README.md`、`README.ja.md`、`guide/{en,ja}/features.md`、`guide/{en,ja}/options.md`、`guide/{en,ja}/troubleshooting.md`、`docs/issue-triage-wave2.md`、spec の対応進捗
 
-- [ ] **Step 1: `CHANGELOG.md`(`X.Y.Z`)に書く**
+- [x] **Step 1: `CHANGELOG.md`(`X.Y.Z`)に書く**
 
 `### Breaking Changes`(`### Changes` の前に新しく作る):
 
@@ -308,21 +308,21 @@ assert.equal(escapeNotificationText('C:\\out (1)'), 'C:\\out (1)');
 
 `### Fixes`: include したファイルの中のコードの展開と終わらない変換、読めないファイルで変換全体が失敗したこと、`Security:` として、範囲の制限・URL に入らないこと・通知に文書の文を出さないこと・フルパスを出さないこと・上限。抜け道の具体的な書き方は書かない。
 
-- [ ] **Step 2: ガイド(英日同時)**
+- [x] **Step 2: ガイド(英日同時)**
   - `features.md` の Include: 読める場所、種類、書ける場所(1行だけ、または文・見出し・表のセルの中。HTML の塊では前後に空行)。上限。
   - `options.md`: 新しい設定(既存の書き方と、先頭の一覧表に合わせる)。
   - `troubleshooting.md`: `<a id="include-outside-folders"></a>` の節を新しく作り(`test/fixtures/guide-published-anchors.txt` にも足す)、範囲の外のエラーの直し方(ワークスペースを開く、または設定)、対象外の種類、HTML の塊、広いフォルダを開いているときの注意を書く。`gfm-allow-style` と `none` では include した中身を文書が外部に送れることを、既存の Sanitization scope の近くに書く。
   - 旧バージョン向けの回避策は書かない。
-- [ ] **Step 3: `README` の `Breaking Changes` に1行ずつ**(`troubleshooting.md#include-outside-folders` へのリンク)
-- [ ] **Step 4: 棚卸し文書** — `docs/issue-triage-wave2.md` の include の課題に、読める種類(CSV は対象外になったこと)と、#338 の返信案を直した結果を書く
-- [ ] **Step 5: `npm run test:unit`(ガイドの構造のテストを含む)が通ることを確認してコミット** — `docs: describe the limits on includes`
+- [x] **Step 3: `README` の `Breaking Changes` に1行ずつ**(`troubleshooting.md#include-outside-folders` へのリンク)
+- [x] **Step 4: 棚卸し文書** — `docs/issue-triage-wave2.md` の include の課題に、読める種類(CSV は対象外になったこと)と、#338 の返信案を直した結果を書く
+- [x] **Step 5: `npm run test:unit`(ガイドの構造のテストを含む)が通ることを確認してコミット** — `docs: describe the limits on includes`
 
 ---
 
 ### Task 5: 実機での確認
 
-- [ ] **Step 1:** 手元だけの HTTP サーバー(`127.0.0.1`)と偽の秘密のファイルを用意し、Task 2 の `LEAK_CASES` の URL をそのサーバーに置き換えた文書を、実際の変換処理で HTML と PDF に書き出して Chrome で開く。サーバーに届いた要求に `fake-secret` が含まれないこと。リンクは開いただけでは要求が出ないので、書き出した HTML の `href` を調べる。PlantUML のサーバーの設定も、手元のサーバーに向ける。変更前のコード(`develop`)では届くことも確かめ、確認の方法が正しいことを示す。
-- [ ] **Step 1b:** 同じ方法で、Task 6 の Mermaid(図の中の `themeCSS` と `fontFamily` を含む)と `<base>` の書き方を、Mermaid の本体を読み込んだ状態で Chrome に開き、手元のサーバーに `fake-secret` が届かないこと。変更前では届くことも確かめる。
-- [ ] **Step 2:** 拡張をデバッグ起動し、本文に `INCLUDE ERROR:` と `command:` のリンクを書いた文書で通知が出ないこと、存在しないファイルの include で固定の文の通知が出ることを画面で確かめる。
-- [ ] **Step 3:** リポジトリの `sample/`、`guide/`、`docs/` の Markdown をすべて、変更前と変更後のコードで変換し、差がないこと(差があれば1件ずつ説明できること)。
-- [ ] **Step 4:** 結果を spec の対応進捗に書き、コミットする。
+- [x] **Step 1:** 手元だけの HTTP サーバー(`127.0.0.1`)と偽の秘密のファイルを用意し、Task 2 の `LEAK_CASES` の URL をそのサーバーに置き換えた文書を、実際の変換処理で HTML と PDF に書き出して Chrome で開く。サーバーに届いた要求に `fake-secret` が含まれないこと。リンクは開いただけでは要求が出ないので、書き出した HTML の `href` を調べる。PlantUML のサーバーの設定も、手元のサーバーに向ける。変更前のコード(`develop`)では届くことも確かめ、確認の方法が正しいことを示す。
+- [x] **Step 1b:** 同じ方法で、Task 6 の Mermaid(図の中の `themeCSS` と `fontFamily` を含む)と `<base>` の書き方を、Mermaid の本体を読み込んだ状態で Chrome に開き、手元のサーバーに `fake-secret` が届かないこと。変更前では届くことも確かめる。
+- [x] **Step 2:** 拡張をデバッグ起動し、本文に `INCLUDE ERROR:` と `command:` のリンクを書いた文書で通知が出ないこと、存在しないファイルの include で固定の文の通知が出ることを画面で確かめる。
+- [x] **Step 3:** リポジトリの `sample/`、`guide/`、`docs/` の Markdown をすべて、変更前と変更後のコードで変換し、差がないこと(差があれば1件ずつ説明できること)。
+- [x] **Step 4:** 結果を spec の対応進捗に書き、コミットする。
