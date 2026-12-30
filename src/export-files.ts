@@ -1,6 +1,10 @@
-// File name and file identity rules for exports. Free of vscode so it can be unit tested.
+// File name, file identity and temporary file rules for exports. Free of vscode so it can be unit tested.
 import fs from 'fs';
 import path from 'path';
+import { generateTmpHtmlFilename } from './utils';
+import { logWarn, formatError } from './logger';
+
+const TMP_HTML_ATTEMPTS = 1000;
 
 /** Replaces the last extension of the source path, or appends one if there is none. */
 export function buildExportFilename(sourcePath: string, type: string): string {
@@ -31,4 +35,60 @@ export function isSameFile(a: string, b: string): boolean {
     return fs.realpathSync.native(a) === fs.realpathSync.native(b);
   }
   return statA.dev === statB.dev && statA.ino === statB.ino;
+}
+
+// Resolves to undefined if something already has the name.
+async function openNewFile(filePath: string): Promise<fs.promises.FileHandle | undefined> {
+  try {
+    return await fs.promises.open(filePath, 'wx');
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'EEXIST') {
+      return undefined;
+    }
+    throw error;
+  }
+}
+
+/** Removes a file made by createTmpHtml(). A file that is already gone is not an error. */
+export async function removeTmpHtml(tmpPath: string): Promise<void> {
+  try {
+    await fs.promises.unlink(tmpPath);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+      throw error;
+    }
+  }
+}
+
+async function writeNewFile(handle: fs.promises.FileHandle, filePath: string, content: string): Promise<void> {
+  try {
+    await handle.writeFile(content, 'utf-8');
+    await handle.close();
+  } catch (error) {
+    // Harmless if already closed. The write error is the one to report.
+    await handle.close().catch(() => undefined);
+    try {
+      await removeTmpHtml(filePath);
+    } catch (removeError) {
+      logWarn('Failed to delete temporary HTML after a write error: ' + formatError(removeError));
+    }
+    throw error;
+  }
+}
+
+/**
+ * Writes the HTML to a new file next to the source and returns its path.
+ * Never touches anything that already exists.
+ */
+export async function createTmpHtml(sourcePath: string, html: string): Promise<string> {
+  for (let attempt = 1; attempt <= TMP_HTML_ATTEMPTS; attempt++) {
+    const candidate = generateTmpHtmlFilename(sourcePath, attempt);
+    // Exclusive creation checks and creates in one step, so parallel exports cannot collide.
+    const handle = await openNewFile(candidate);
+    if (handle) {
+      await writeNewFile(handle, candidate, html);
+      return candidate;
+    }
+  }
+  throw new Error('No free name for the temporary HTML file: ' + generateTmpHtmlFilename(sourcePath));
 }

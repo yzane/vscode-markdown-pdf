@@ -1,9 +1,10 @@
-import { describe, it, before, after, mock } from 'node:test';
+import { describe, it, before, after, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'assert';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { buildExportFilename, isSameFile } from '../../src/export-files';
+import { buildExportFilename, createTmpHtml, isSameFile, removeTmpHtml } from '../../src/export-files';
+import { setLogSink } from '../../src/logger';
 
 describe('export-files', function () {
   describe('buildExportFilename', function () {
@@ -87,6 +88,111 @@ describe('export-files', function () {
       } finally {
         stat.mock.restore();
       }
+    });
+  });
+
+  describe('temporary HTML', function () {
+    const HTML = '<p>\u65e5\u672c\u8a9e</p>';
+    let dir = '';
+    let source = '';
+
+    beforeEach(function () {
+      dir = fs.mkdtempSync(path.join(os.tmpdir(), 'export-files-tmp-'));
+      source = path.join(dir, 'doc.md');
+    });
+
+    afterEach(function () {
+      mock.restoreAll();
+      setLogSink(undefined);
+      fs.rmSync(dir, { recursive: true, force: true });
+    });
+
+    function inDir(name: string): string {
+      return path.join(dir, name);
+    }
+
+    function failWriting(failure: Error): void {
+      const realOpen = fs.promises.open;
+      mock.method(fs.promises, 'open', async (...args: Parameters<typeof realOpen>) => {
+        const handle = await realOpen(...args);
+        mock.method(handle, 'writeFile', async () => {
+          throw failure;
+        });
+        return handle;
+      });
+    }
+
+    it('creates <name>_tmp.html with the HTML in UTF-8', async function () {
+      const created = await createTmpHtml(source, HTML);
+      assert.strictEqual(created, inDir('doc_tmp.html'));
+      assert.deepStrictEqual(fs.readFileSync(created), Buffer.from(HTML, 'utf-8'));
+    });
+
+    it('leaves an existing file alone and takes the next name', async function () {
+      fs.writeFileSync(inDir('doc_tmp.html'), 'mine', 'utf-8');
+      assert.strictEqual(await createTmpHtml(source, HTML), inDir('doc-2_tmp.html'));
+      assert.strictEqual(fs.readFileSync(inDir('doc_tmp.html'), 'utf-8'), 'mine');
+    });
+
+    it('leaves an existing folder alone and takes the next name', async function () {
+      fs.mkdirSync(inDir('doc_tmp.html'));
+      fs.writeFileSync(path.join(inDir('doc_tmp.html'), 'keep.txt'), 'mine', 'utf-8');
+      assert.strictEqual(await createTmpHtml(source, HTML), inDir('doc-2_tmp.html'));
+      assert.strictEqual(fs.readFileSync(path.join(inDir('doc_tmp.html'), 'keep.txt'), 'utf-8'), 'mine');
+    });
+
+    it('gives simultaneous exports their own files', async function () {
+      const contents = [1, 2, 3, 4, 5].map((n) => `<p>${n}</p>`);
+      const created = await Promise.all(contents.map((html) => createTmpHtml(source, html)));
+      assert.strictEqual(new Set(created).size, contents.length);
+      assert.deepStrictEqual(created.map((file) => fs.readFileSync(file, 'utf-8')), contents);
+    });
+
+    it('gives up after 1,000 names', async function () {
+      const open = mock.method(fs.promises, 'open', async () => {
+        throw Object.assign(new Error('exists'), { code: 'EEXIST' });
+      });
+      await assert.rejects(createTmpHtml(source, HTML), /doc_tmp\.html/);
+      assert.strictEqual(open.mock.callCount(), 1000);
+    });
+
+    it('removes the file it created when writing fails', async function () {
+      const failure = new Error('disk full');
+      failWriting(failure);
+      await assert.rejects(createTmpHtml(source, HTML), (error) => error === failure);
+      assert.deepStrictEqual(fs.readdirSync(dir), []);
+    });
+
+    it('logs a failed removal and still throws the write error', async function () {
+      const failure = new Error('disk full');
+      const warnings: string[] = [];
+      setLogSink({ info: () => {}, warn: (message) => warnings.push(message), error: () => {}, show: () => {} });
+      failWriting(failure);
+      mock.method(fs.promises, 'unlink', async () => {
+        throw new Error('locked');
+      });
+      await assert.rejects(createTmpHtml(source, HTML), (error) => error === failure);
+      assert.strictEqual(warnings.length, 1);
+      assert.ok(warnings[0].includes('locked'), warnings[0]);
+    });
+
+    it('reports a missing folder as ENOENT', async function () {
+      await assert.rejects(createTmpHtml(path.join(dir, 'none', 'doc.md'), HTML), { code: 'ENOENT' });
+    });
+
+    it('removes only the created file, and not twice', async function () {
+      fs.writeFileSync(inDir('other.html'), 'mine', 'utf-8');
+      const created = await createTmpHtml(source, HTML);
+      await removeTmpHtml(created);
+      await removeTmpHtml(created);
+      assert.deepStrictEqual(fs.readdirSync(dir), ['other.html']);
+    });
+
+    it('does not remove a folder', async function () {
+      fs.mkdirSync(inDir('doc_tmp.html'));
+      fs.writeFileSync(path.join(inDir('doc_tmp.html'), 'keep.txt'), 'mine', 'utf-8');
+      await assert.rejects(removeTmpHtml(inDir('doc_tmp.html')));
+      assert.strictEqual(fs.readFileSync(path.join(inDir('doc_tmp.html'), 'keep.txt'), 'utf-8'), 'mine');
     });
   });
 });

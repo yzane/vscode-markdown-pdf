@@ -649,3 +649,54 @@ suite('Output Name Tests', () => {
     assert.strictEqual(fs.readFileSync(source, 'utf-8'), content);
   });
 });
+
+suite('Temporary HTML Tests', () => {
+  // Generated and removed by the test. The base name must not match a fixture.
+  const MD_NAME = '_tmp-html.md';
+  const mdPath = path.resolve(FIXTURES_DIR, MD_NAME);
+  const pdfPath = path.resolve(FIXTURES_DIR, '_tmp-html.pdf');
+  const blockerPath = path.resolve(FIXTURES_DIR, '_tmp-html_tmp.html');
+  const nextTmpPath = path.resolve(FIXTURES_DIR, '_tmp-html-2_tmp.html');
+  const generatedPaths = [mdPath, pdfPath, blockerPath, nextTmpPath];
+
+  function removeGenerated(): void {
+    generatedPaths.forEach((file) => fs.rmSync(file, { recursive: true, force: true }));
+  }
+
+  async function exportPdfBeside(createBlocker: () => void, readBlocker: () => string): Promise<void> {
+    removeGenerated();
+    try {
+      fs.writeFileSync(mdPath, '# Temporary HTML\n', 'utf-8');
+      createBlocker();
+
+      await executeMarkdownPdfCommand(MD_NAME, 'extension.markdown-pdf.pdf');
+      await waitForFile(pdfPath);
+
+      assert.ok(fs.statSync(pdfPath).size > 0, 'PDF file should not be empty');
+      assert.strictEqual(readBlocker(), 'mine');
+      assert.ok(!fs.existsSync(nextTmpPath), 'the temporary HTML of the export should be removed');
+    } finally {
+      removeGenerated();
+    }
+  }
+
+  test('should keep a file that has the temporary HTML name', async function () {
+    this.timeout(60000);
+    await exportPdfBeside(
+      () => fs.writeFileSync(blockerPath, 'mine', 'utf-8'),
+      () => fs.readFileSync(blockerPath, 'utf-8')
+    );
+  });
+
+  test('should keep a folder that has the temporary HTML name', async function () {
+    this.timeout(60000);
+    const keptPath = path.join(blockerPath, 'keep.txt');
+    await exportPdfBeside(
+      () => {
+        fs.mkdirSync(blockerPath);
+        fs.writeFileSync(keptPath, 'mine', 'utf-8');
+      },
+      () => fs.readFileSync(keptPath, 'utf-8')
+    );
+  });
+});
