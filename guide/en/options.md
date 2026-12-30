@@ -399,6 +399,7 @@
   - Folders outside the workspace folder that files can be included from.
   - Use absolute paths or paths that start with `~/`.
   - This setting works only in user or remote settings, not in workspace settings.
+  - An entry that is not an existing folder written this way is ignored and recorded in the log.
   - array of strings. Default: []
 
 ```javascript

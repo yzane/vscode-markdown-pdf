@@ -14,7 +14,13 @@
 - [x] 実装 plan の作成([20261230-04-include-file-access.md](../plans/20261230-04-include-file-access.md)、2026-12-30)
 - [x] spec と plan のレビューと反映(Fable 5.2 / Codex、2026-12-30)
 - [x] ユーザーの承認(2026-12-30。include した中身が前後の文字とつながらなくなることも、仕様として承認)
-- [ ] 実装・テスト・CHANGELOG・ガイド(英日)
+- [x] 実装・テスト・CHANGELOG・ガイド(英日)
+  - [x] Task 1(2026-12-30)
+  - [x] Task 2(2026-12-30)
+  - [x] Task 3(2026-12-30)
+  - [x] Task 4: 文書(2026-12-30)
+  - [x] Task 6(2026-12-30)
+- [ ] 実機確認
 - [ ] マージ前レビュー(Fable 5.2 / Codex)
 - [ ] `develop` へマージ
 

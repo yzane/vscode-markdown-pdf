@@ -28,6 +28,12 @@
 
 バージョン 2 以降で既存動作に影響する変更です。詳細はユーザーガイドの [移行](guide/ja/migration.md) を参照してください。
 
+### X.Y.Z
+
+- Include で読めるのは Markdown・テキスト・HTML・SVG・PlantUML のファイルだけになり、既定ではワークスペースのフォルダ(なければ文書のフォルダ)の中に限られます（[詳細](guide/ja/troubleshooting.md#include-outside-folders)）
+- Include したファイルは1つずつ独立して解釈されるため、Include を使う一部の文書は出力が変わります（[詳細](guide/ja/troubleshooting.md#include-output-changes)）
+- Include を使う文書では、HTML で書いた Mermaid の図など、一部の生 HTML が制限されます（[詳細](guide/ja/troubleshooting.md#includes-and-raw-html)）
+
 ### 2.2.0
 
 - `markdown-pdf.sanitize` が `"gfm"`（既定）または `"gfm-allow-style"` の場合、ブロックレベルの `<script>` / `<iframe>` 要素はエスケープして可視テキストとして残す代わりに、中身ごと除去されるようになりました。ブロックレベルの `<style>` 要素も `"gfm"` では同様に除去され、`"gfm-allow-style"` では残ります。エクスポート時に除去が発生した場合は通知で報告されます。

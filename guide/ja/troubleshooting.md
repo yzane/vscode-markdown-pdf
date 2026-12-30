@@ -51,6 +51,8 @@ PDF レイアウト調整のために Markdown 本文内で `<style>` を使っ�
 - 拡張内蔵の CSS およびテンプレート HTML
 - 拡張自身が生成する HTML（mermaid、highlight.js、emoji、PlantUML の出力）。Mermaid の図のソースや `:::` の後ろの名前など、本文から取り込む文字はエスケープされ、ブラウザが HTML として読むことはありません。図のラベルの中の HTML は、Mermaid が独自の規則で処理します
 
+**Include したファイル:** `"gfm-allow-style"` と `"none"` では、文書が Include したファイルの内容を別のサーバーへ送ることができます。この2つのモードは、信頼できる文書にだけ使ってください。
+
 <a id="raw-html-tips"></a>
 
 ## 生 HTML を書くときの注意
@@ -78,6 +80,62 @@ PDF レイアウト調整のために Markdown 本文内で `<style>` を使っ�
 ```
 
 PDF から `file:` のリンクを開けるかどうかは、PDF ビューアによります。
+
+<a id="include-outside-folders"></a>
+
+## ファイルが Include されないのはなぜ？
+
+[Include](features.md#include) が読めるファイルは限られています。他者が作成した文書によって、PC の中の任意のファイルが出力に取り込まれないようにするためです。ファイルを Include できないと、その位置に `INCLUDE ERROR` のメッセージが表示されます。手動エクスポートでは通知も表示されるので、**Show Details** を押して対象のファイルを確認してください。自動変換の場合は、**Markdown PDF** 出力チャネルを確認してください。
+
+**`… is outside the folders that files can be included from.`** 対象のファイルは、文書が入っているワークスペースのフォルダの中(文書がワークスペースの外にある場合は、文書のフォルダの中)に置く必要があります。次のいずれかで解決します。
+
+- 文書と対象のファイルの両方を含むフォルダを開く
+- 対象のファイルのフォルダを、ユーザー設定かリモート設定の [markdown-pdf.markdown-it-include.additionalFolders](options.md#markdown-pdfmarkdown-it-includeadditionalfolders) に追加する
+
+シンボリックリンクやジャンクションは、リンク先もこれらのフォルダの中にある必要があります。複数のフォルダを開いたワークスペースでは、文書が入っているフォルダだけが対象です。
+
+ドライブやホームフォルダのような大きなフォルダを開くと、その中のすべてが Include の対象になります。他者が作成した文書の出力は、人に渡す前に内容を確認してください。
+
+**Include が普通のリンクのままになる**: Include できるのは、Markdown・テキスト・HTML・SVG・PlantUML のファイルだけです。拡張子は [Include](features.md#include) を参照してください。この場合はメッセージも通知も表示されず、ログにだけ記録されます。
+
+**`… inside an HTML block was not expanded.`** Include は書いたとおりに残り、通知とログで知らせます。Include の前後に空行を入れてください。
+
+```markdown
+<div class="note">
+
+:[Note](note.md)
+
+</div>
+```
+
+**`… was not included because the document includes too much content.`** 文書が [上限](features.md#include) を超えています。
+
+<a id="include-output-changes"></a>
+
+### Include を使う文書の出力が変わったのはなぜ？
+
+Include したファイルは1つずつ独立して解釈されるようになり、ファイルをまたいで文がつながることはなくなりました。
+
+- 表の行だけを書いたファイルは、本体の文書の表の続きになりません。
+- 文や別の Include の行のすぐ上や下に書いた Include の行は、別の段落になります。
+- リストや引用のすぐ下にある、字下げも `>` もない Include の行は、リストや引用に含まれません。
+- Include のすぐ下の `---` や `===` で、差し込んだ文が見出しになることはありません。
+- 複数のファイルに分けた番号付きリストは、ファイルごとに、そこに書いた番号から始まります。
+- 複数の段落があるファイルを文の途中に Include すると、1つの段落になります。
+- Include したファイルの中のコードは、Include の記法が含まれていても、書いたとおりに表示されます。
+- front matter で変えた PlantUML の記号は、本体の文書だけで使われます。Include したファイルでは、設定の記号が使われます。
+
+<a id="includes-and-raw-html"></a>
+
+### Include と生 HTML
+
+次の制限は、ファイルを1つでも Include した文書に適用されます(`markdown-pdf.sanitize` が `"none"` の場合を除く)。内容を変更した場合は、通知かログで知らせます。
+
+- **Mermaid:** 図は ` ```mermaid ` のコードブロックで書いてください。生 HTML で書いた図が描かれるのは、中身が文字と `<br>` だけの `div`・`p`・`pre`・`span` 要素を、1つのブロックとして書いた場合だけです。1つの HTML ブロックにするため、開始タグは行の先頭に書き(`span` は開始タグだけの行にします)、終了タグまで空行を入れないでください。`::: mermaid` は図になりません。
+- 図の中で指定した `themeCSS`・`fontFamily`・`altFontFamily` は無視されます。`theme` と `themeVariables` は今までどおり使えます。
+- `<base>` 要素の `href` は取り除かれます。完全な URL を書いてください。
+
+他者が作成した、ファイルを Include する文書を扱う場合は、Mermaid 13 以降を使ってください([Mermaid のバージョン](features.md#mermaid-version) を参照)。
 
 <a id="how-do-i-troubleshoot-a-failed-export"></a>
 

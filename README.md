@@ -28,6 +28,12 @@ Highlights of new features and improvements since v2. See [Breaking Changes](#br
 
 Changes since v2 that may affect existing behavior. See the [Migration](guide/en/migration.md) page of the user guide for details.
 
+### X.Y.Z
+
+- Includes can read only Markdown, text, HTML, SVG and PlantUML files, by default only in the workspace folder (or the folder of the document) ([details](guide/en/troubleshooting.md#include-outside-folders))
+- Each included file is read on its own, so some documents that use includes look different ([details](guide/en/troubleshooting.md#include-output-changes))
+- In documents that include files, some raw HTML, such as Mermaid diagrams written in HTML, is limited ([details](guide/en/troubleshooting.md#includes-and-raw-html))
+
 ### 2.2.0
 
 - With `markdown-pdf.sanitize: "gfm"` (default) or `"gfm-allow-style"`, block-level `<script>` and `<iframe>` elements are now removed together with their content, instead of being escaped and left as visible text in the output. Block-level `<style>` elements are also removed with `"gfm"`; `"gfm-allow-style"` keeps them. A notification reports what was removed during an export.
