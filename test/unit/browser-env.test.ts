@@ -9,7 +9,7 @@ describe('buildBrowserEnv', () => {
     assert.deepEqual(buildBrowserEnv(env, 'win32'), { Path: 'C:\\Windows', HTTP_PROXY: '' });
   });
 
-  it('removes layers that the user selected as well, because Edge exits with any layer', () => {
+  it('removes layers that a user would select as well, because Edge also exits with them', () => {
     for (const layer of ['RunAsInvoker', 'Installer', 'DetectorsAppHealth RunAsInvoker']) {
       assert.deepEqual(buildBrowserEnv({ __COMPAT_LAYER: layer }, 'win32'), {}, layer);
     }

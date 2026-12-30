@@ -6,8 +6,8 @@ const COMPAT_LAYER_KEY = '__COMPAT_LAYER';
 // Returns the environment to launch the browser with. Windows can start VS Code with
 // a compatibility layer such as DetectorsAppHealth, and child processes inherit it in
 // __COMPAT_LAYER. Edge then relaunches itself and the first process exits with code 0,
-// so Puppeteer loses the browser it started. This happens with any layer, including
-// ones the user selected, so the whole variable is removed.
+// so Puppeteer loses the browser it started. Edge 159 did this with every layer
+// tried, including ones a user would select (RunAsInvoker), so the whole variable is removed.
 export function buildBrowserEnv(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): NodeJS.ProcessEnv {
   if (platform !== 'win32') {
     return env;

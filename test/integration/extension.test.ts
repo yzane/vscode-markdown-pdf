@@ -1,5 +1,6 @@
 import assert from 'assert';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import * as vscode from 'vscode';
 import { getEdgeAndChromiumCandidates } from '../../src/chromium-resolver';
@@ -493,7 +494,8 @@ suite('Raw HTML Scan Tests', () => {
 
 suite('Browser Launch Tests', () => {
   // Windows can start VS Code with a compatibility layer, and Edge then relaunches
-  // itself and exits, so the export failed with "Code: 0" (#473).
+  // itself and exits, so the export failed with "Code: 0" (#473). If this test fails for
+  // that reason, the relaunched msedge.exe processes stay and have to be ended by hand.
   test('exports with Edge when a Windows compatibility layer is inherited', async function () {
     this.timeout(60000);
 
@@ -504,18 +506,19 @@ suite('Browser Launch Tests', () => {
       this.skip();
     }
 
-    const generatedPdfPath = path.resolve(FIXTURES_DIR, 'checkbox.pdf');
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'markdown-pdf-edge-'));
+    const mdPath = path.join(tempDir, 'edge.md');
+    const generatedPdfPath = path.join(tempDir, 'edge.pdf');
     const config = vscode.workspace.getConfiguration('markdown-pdf');
     const originalExecutablePath = config.inspect('executablePath')?.globalValue;
     const originalLayer = process.env.__COMPAT_LAYER;
 
-    fs.rmSync(generatedPdfPath, { force: true });
-
     try {
+      fs.writeFileSync(mdPath, '# Edge\n', 'utf-8');
       await config.update('executablePath', edgePath, vscode.ConfigurationTarget.Global);
       process.env.__COMPAT_LAYER = 'DetectorsAppHealth';
 
-      await executeMarkdownPdfCommand('checkbox.md', 'extension.markdown-pdf.pdf');
+      await executeMarkdownPdfCommand(mdPath, 'extension.markdown-pdf.pdf');
       await waitForFile(generatedPdfPath, 15000);
 
       assert.ok(fs.statSync(generatedPdfPath).size > 0, 'PDF file should not be empty');
@@ -526,8 +529,8 @@ suite('Browser Launch Tests', () => {
       } else {
         process.env.__COMPAT_LAYER = originalLayer;
       }
-      safeDelete(generatedPdfPath);
       await config.update('executablePath', originalExecutablePath, vscode.ConfigurationTarget.Global);
+      fs.rmSync(tempDir, { recursive: true, force: true });
     }
   });
 });
