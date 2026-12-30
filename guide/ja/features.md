@@ -237,7 +237,7 @@ Preview
 
 ```json
 {
-  "markdown-pdf.mermaidServer": "https://unpkg.com/mermaid@11/dist/mermaid.min.js"
+  "markdown-pdf.mermaidServer": "https://unpkg.com/mermaid@13/dist/mermaid.min.js"
 }
 ```
 

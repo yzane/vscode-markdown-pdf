@@ -8,5 +8,5 @@
 - [Styling](styling.md): CSS, page breaks, emoji size
 - [Headers and Footers](headers-footers.md): PDF header and footer templates
 - [Chromium](chromium.md): how the browser is chosen and downloaded
-- [Troubleshooting](troubleshooting.md): failed exports, raw HTML, fonts, PDF viewers
+- [Troubleshooting](troubleshooting.md): failed exports, raw HTML, includes, fonts, PDF viewers
 - [Migration](migration.md): changes when upgrading to v2.x

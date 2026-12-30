@@ -85,7 +85,7 @@ Whether a `file:` link can be opened from the PDF depends on the PDF viewer.
 
 ## Why is a file not included?
 
-[Include](features.md#include) reads only some files, so that a document from someone else cannot copy any file on your computer into the output. When a file cannot be included, an `INCLUDE ERROR` message appears where the include is. After a manual export a notification also appears; click **Show Details** to see the files. With Auto convert, look at the **Markdown PDF** output channel.
+[Include](features.md#include) reads only some files, so that a document from someone else cannot use it to copy any file on your computer into the output. When a file cannot be included, an `INCLUDE ERROR` message appears where the include is. After a manual export a notification also appears; click **Show Details** to see the files. With Auto convert, look at the **Markdown PDF** output channel.
 
 **`… is outside the folders that files can be included from.`** The file must be in the workspace folder that contains the document, or in the folder of the document when it is outside the workspace. Either:
 
@@ -112,7 +112,7 @@ If you open a very large folder, such as a drive or your home folder, everything
 
 <a id="include-output-changes"></a>
 
-### Why does a document with includes look different?
+## Why does a document with includes look different?
 
 Each included file is now read on its own, so text is no longer joined across files:
 
@@ -127,12 +127,12 @@ Each included file is now read on its own, so text is no longer joined across fi
 
 <a id="includes-and-raw-html"></a>
 
-### Includes and raw HTML
+## Includes and raw HTML
 
-These limits apply to a document that includes at least one file, unless `markdown-pdf.sanitize` is `"none"`. A notification or the log tells you when something was changed.
+These limits apply to a document that includes at least one file, unless `markdown-pdf.sanitize` is `"none"`. A notification or the log tells you when raw HTML was changed. Ignored diagram settings are not reported.
 
-- **Mermaid:** write diagrams as ` ```mermaid ` code blocks. A diagram written in raw HTML is drawn only when it is a `div`, `p`, `pre` or `span` element with nothing but text and `<br>` inside, written as one HTML block: start a line with the opening tag (put a `span` opening tag on a line of its own), and leave no blank line before the closing tag. `::: mermaid` is not drawn.
-- `themeCSS`, `fontFamily` and `altFontFamily` set inside a diagram are ignored. `theme` and `themeVariables` still work.
+- **Mermaid:** write diagrams as ` ```mermaid ` code blocks. A diagram written in raw HTML is drawn only when it is a `div`, `p`, `pre` or `span` element with nothing but text and `<br>` inside, written as one HTML block: start a line with the opening tag (put a `span` opening tag on a line of its own, with a blank line before it), and leave no blank line before the closing tag. `::: mermaid` is not drawn.
+- `themeCSS`, `fontFamily` and `altFontFamily` set inside a diagram are ignored. `theme` and `themeVariables` still work (with Mermaid 12 or older, except `fontFamily` inside `themeVariables`).
 - The `href` of a `<base>` element is removed. Write full URLs instead.
 
 If a document that includes files comes from someone else, use Mermaid 13 or later (see [Mermaid version](features.md#mermaid-version)).

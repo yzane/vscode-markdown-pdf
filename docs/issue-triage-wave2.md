@@ -1284,10 +1284,10 @@ Partially available today: create an index.md listing `:[label](file.md)` includ
 [#338](https://github.com/yzane/vscode-markdown-pdf/issues/338) 向け:
 
 ````markdown
-Markdown and HTML fragments can be imported with `:[label](file.md)` or `:[label](file.html)` include directives (recursive). The files need to be inside the workspace folder that contains your document; other folders can be added with the `markdown-pdf.markdown-it-include.additionalFolders` setting. CSV files cannot be included, and CSV-to-table conversion is not implemented. Presentation mode is out of scope for this extension (dedicated tools like Marp cover it).
+Markdown and HTML fragments can be imported with `:[label](file.md)` or `:[label](file.html)` include directives (recursive). The files need to be inside the workspace folder that contains your document (or in the folder of the document when it is outside the workspace); other folders can be added with the `markdown-pdf.markdown-it-include.additionalFolders` setting. CSV files cannot be included, and CSV-to-table conversion is not implemented. Presentation mode is out of scope for this extension (dedicated tools like Marp cover it).
 ````
 
-和訳(確認用): 「Markdown と HTML の断片は、`:[label](file.md)` / `:[label](file.html)` の include ディレクティブで取り込めます(再帰対応)。ファイルは、文書が入っているワークスペースのフォルダの中に置く必要があります。ほかのフォルダは `markdown-pdf.markdown-it-include.additionalFolders` 設定で追加できます。CSV ファイルは include できず、CSV から表への変換も実装していません。presentation モードは本拡張のスコープ外です(Marp など専用ツールの領分です)。」
+和訳(確認用): 「Markdown と HTML の断片は、`:[label](file.md)` / `:[label](file.html)` の include ディレクティブで取り込めます(再帰対応)。ファイルは、文書が入っているワークスペースのフォルダの中(文書がワークスペースの外にある場合は、文書のフォルダの中)に置く必要があります。ほかのフォルダは `markdown-pdf.markdown-it-include.additionalFolders` 設定で追加できます。CSV ファイルは include できず、CSV から表への変換も実装していません。presentation モードは本拡張のスコープ外です(Marp など専用ツールの領分です)。」
 
 > ※この返信案は、`bugfix/include-file-access` を含むバージョンのリリース後に使う。
 

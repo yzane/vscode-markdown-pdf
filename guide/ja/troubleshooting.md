@@ -85,7 +85,7 @@ PDF から `file:` のリンクを開けるかどうかは、PDF ビューアに
 
 ## ファイルが Include されないのはなぜ？
 
-[Include](features.md#include) が読めるファイルは限られています。他者が作成した文書によって、PC の中の任意のファイルが出力に取り込まれないようにするためです。ファイルを Include できないと、その位置に `INCLUDE ERROR` のメッセージが表示されます。手動エクスポートでは通知も表示されるので、**Show Details** を押して対象のファイルを確認してください。自動変換の場合は、**Markdown PDF** 出力チャネルを確認してください。
+[Include](features.md#include) が読めるファイルは限られています。他者が作成した文書が Include を使って、PC の中の任意のファイルを出力に取り込めないようにするためです。ファイルを Include できないと、その位置に `INCLUDE ERROR` のメッセージが表示されます。手動エクスポートでは通知も表示されるので、**Show Details** を押して対象のファイルを確認してください。自動変換の場合は、**Markdown PDF** 出力チャネルを確認してください。
 
 **`… is outside the folders that files can be included from.`** 対象のファイルは、文書が入っているワークスペースのフォルダの中(文書がワークスペースの外にある場合は、文書のフォルダの中)に置く必要があります。次のいずれかで解決します。
 
@@ -112,7 +112,7 @@ PDF から `file:` のリンクを開けるかどうかは、PDF ビューアに
 
 <a id="include-output-changes"></a>
 
-### Include を使う文書の出力が変わったのはなぜ？
+## Include を使う文書の出力が変わったのはなぜ？
 
 Include したファイルは1つずつ独立して解釈されるようになり、ファイルをまたいで文がつながることはなくなりました。
 
@@ -127,12 +127,12 @@ Include したファイルは1つずつ独立して解釈されるようにな�
 
 <a id="includes-and-raw-html"></a>
 
-### Include と生 HTML
+## Include と生 HTML
 
-次の制限は、ファイルを1つでも Include した文書に適用されます(`markdown-pdf.sanitize` が `"none"` の場合を除く)。内容を変更した場合は、通知かログで知らせます。
+次の制限は、ファイルを1つでも Include した文書に適用されます(`markdown-pdf.sanitize` が `"none"` の場合を除く)。生 HTML を変更した場合は、通知かログで知らせます。図の中の設定を無視した場合は、知らせません。
 
-- **Mermaid:** 図は ` ```mermaid ` のコードブロックで書いてください。生 HTML で書いた図が描かれるのは、中身が文字と `<br>` だけの `div`・`p`・`pre`・`span` 要素を、1つのブロックとして書いた場合だけです。1つの HTML ブロックにするため、開始タグは行の先頭に書き(`span` は開始タグだけの行にします)、終了タグまで空行を入れないでください。`::: mermaid` は図になりません。
-- 図の中で指定した `themeCSS`・`fontFamily`・`altFontFamily` は無視されます。`theme` と `themeVariables` は今までどおり使えます。
+- **Mermaid:** 図は ` ```mermaid ` のコードブロックで書いてください。生 HTML で書いた図が描かれるのは、中身が文字と `<br>` だけの `div`・`p`・`pre`・`span` 要素を、1つのブロックとして書いた場合だけです。1つの HTML ブロックにするため、開始タグは行の先頭に書き(`span` は前に空行を入れ、開始タグだけの行にします)、終了タグまで空行を入れないでください。`::: mermaid` は図になりません。
+- 図の中で指定した `themeCSS`・`fontFamily`・`altFontFamily` は無視されます。`theme` と `themeVariables` は今までどおり使えます(Mermaid 12 以前では、`themeVariables` の中の `fontFamily` を除く)。
 - `<base>` 要素の `href` は取り除かれます。完全な URL を書いてください。
 
 他者が作成した、ファイルを Include する文書を扱う場合は、Mermaid 13 以降を使ってください([Mermaid のバージョン](features.md#mermaid-version) を参照)。
