@@ -2,6 +2,7 @@ import assert from 'assert';
 import fs from 'fs';
 import path from 'path';
 import * as vscode from 'vscode';
+import { getEdgeAndChromiumCandidates } from '../../src/chromium-resolver';
 
 const FIXTURES_DIR = path.resolve(__dirname, 'fixtures');
 const EXPECTED_DIR = path.resolve(__dirname, 'expected');
@@ -487,5 +488,46 @@ suite('Raw HTML Scan Tests', () => {
     const html = await exportHtmlWith(true);
     assert.ok(html.includes('<img alt="lt" src="data:image/png;base64,' + PNG_BASE64 + '">'), 'image should be embedded');
     assert.ok(html.includes(VIDEO_TAG), 'video tag should be kept as written');
+  });
+});
+
+suite('Browser Launch Tests', () => {
+  // Windows can start VS Code with a compatibility layer, and Edge then relaunches
+  // itself and exits, so the export failed with "Code: 0" (#473).
+  test('exports with Edge when a Windows compatibility layer is inherited', async function () {
+    this.timeout(60000);
+
+    const edgePath = process.platform === 'win32'
+      ? getEdgeAndChromiumCandidates().find((candidate) => /msedge\.exe$/i.test(candidate) && fs.existsSync(candidate))
+      : undefined;
+    if (!edgePath) {
+      this.skip();
+    }
+
+    const generatedPdfPath = path.resolve(FIXTURES_DIR, 'checkbox.pdf');
+    const config = vscode.workspace.getConfiguration('markdown-pdf');
+    const originalExecutablePath = config.inspect('executablePath')?.globalValue;
+    const originalLayer = process.env.__COMPAT_LAYER;
+
+    fs.rmSync(generatedPdfPath, { force: true });
+
+    try {
+      await config.update('executablePath', edgePath, vscode.ConfigurationTarget.Global);
+      process.env.__COMPAT_LAYER = 'DetectorsAppHealth';
+
+      await executeMarkdownPdfCommand('checkbox.md', 'extension.markdown-pdf.pdf');
+      await waitForFile(generatedPdfPath, 15000);
+
+      assert.ok(fs.statSync(generatedPdfPath).size > 0, 'PDF file should not be empty');
+      assert.strictEqual(process.env.__COMPAT_LAYER, 'DetectorsAppHealth', 'the environment of VS Code should not change');
+    } finally {
+      if (originalLayer === undefined) {
+        delete process.env.__COMPAT_LAYER;
+      } else {
+        process.env.__COMPAT_LAYER = originalLayer;
+      }
+      safeDelete(generatedPdfPath);
+      await config.update('executablePath', originalExecutablePath, vscode.ConfigurationTarget.Global);
+    }
   });
 });

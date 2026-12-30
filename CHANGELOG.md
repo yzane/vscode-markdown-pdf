@@ -15,6 +15,7 @@
 * Fix: HTML export failed when an image path contained percent-encoding that is not valid UTF-8 (e.g. `![](img%FF.png)`)
 * Fix: a link to a URL written right after a colon (e.g. `See:[docs](https://example.com/)`) was taken as an include directive and replaced with an `INCLUDE ERROR` message [#181](https://github.com/yzane/vscode-markdown-pdf/issues/181) [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351)
 * Fix: images and other tags disappeared from the output when they followed a `<` used as text in raw HTML (e.g. `1 < 2`)
+* Fix: on Windows, export with Microsoft Edge failed with `Failed to launch the browser process: Code: 0` when Windows had started VS Code with a compatibility layer (the `__COMPAT_LAYER` environment variable) [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473)
 * Fix: raw HTML tags that have an attribute without a value were broken (e.g. `<video controls src="a.mp4">`)
 * Security: raw HTML sanitization now finds tags, attributes and comments by the same rules as browsers. Malformed HTML could previously keep disallowed elements and attributes in the output. A tag that is cut off before its `>`, for example by a missing closing quotation mark, can now appear as text
 
