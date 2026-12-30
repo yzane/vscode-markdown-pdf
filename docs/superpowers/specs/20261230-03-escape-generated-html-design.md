@@ -10,7 +10,7 @@
 - [x] spec 単独のレビューと反映(Fable 5.2 / Codex、2026-12-30)
 - [x] 実装 plan の作成([20261230-03-escape-generated-html.md](../plans/20261230-03-escape-generated-html.md)、2026-12-30)
 - [x] spec と plan のレビューと反映(Fable 5.2 / Codex、2026-12-30)
-- [ ] ユーザーの承認
+- [x] ユーザーの承認(2026-12-30)
 - [ ] 実装・テスト・CHANGELOG・ガイド(英日)・issue の返信案
 - [ ] マージ前レビュー(Fable 5.2 / Codex)
 - [ ] `develop` へマージ(**要ユーザー承認**)
