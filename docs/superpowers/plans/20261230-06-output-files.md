@@ -174,5 +174,5 @@ In both cases the extension built a wrong path for the output and temporary file
 
 ## 最後の確認
 
-- [ ] spec の「原因」の表の各行を、ビルドした拡張で確かめる。同時の書き出しは、同じ文書の PDF と PNG を続けて実行する。
-- [ ] `git diff develop --stat` に、上の表にないファイルがない。
+- [x] spec の「原因」の表の各行を、ビルドした拡張で確かめる。同時の書き出しは、同じ文書の PDF と PNG を続けて実行する。
+- [x] `git diff develop --stat` に、上の表にないファイルがない。
