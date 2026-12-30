@@ -300,7 +300,7 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 
 ### [棚卸しの後に対応した issue](#sec-f)(F・208件には含めない)
 
-- [ ] [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473) — 2026-12-30 `bugfix/edge-compat-layer` で修正。返信、リリース後にクローズ
+- [ ] [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473) — 2026-12-30 `bugfix/edge-compat-layer` で修正し、`develop` にマージ済み。返信、リリース後にクローズ
 - [ ] [#451](https://github.com/yzane/vscode-markdown-pdf/issues/451) — #473 と同じ原因の可能性が高い。返信、リリース後に報告者の確認を待つ
 
 ---
