@@ -847,7 +847,8 @@ export function buildContainerRenderer(): { validate: (name: string) => number; 
     },
     render: function (tokens: Array<{ info: string }>, idx: number): string {
       if (tokens[idx].info.trim() !== '') {
-        return '<div class="' + tokens[idx].info.trim() + '">\n';
+        // The name is document text: unescaped, it could close the attribute or the tag.
+        return '<div class="' + escapeHtmlAttribute(tokens[idx].info.trim()) + '">\n';
       }
       return '</div>\n';
     },

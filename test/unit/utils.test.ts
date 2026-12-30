@@ -1957,6 +1957,16 @@ describe('utils', function () {
         const tokens = [{ info: 'alert danger' }];
         assert.strictEqual(renderer.render(tokens, 0), '<div class="alert danger">\n');
       });
+
+      it('should escape the class name', function () {
+        const tokens = [{ info: ' a&b "c" <d> \'e\' ' }];
+        assert.strictEqual(renderer.render(tokens, 0), '<div class="a&amp;b &quot;c&quot; &lt;d&gt; &#39;e&#39;">\n');
+      });
+
+      it('should keep a non-ASCII class name as it is', function () {
+        const tokens = [{ info: ' 注意 重要' }];
+        assert.strictEqual(renderer.render(tokens, 0), '<div class="注意 重要">\n');
+      });
     });
   });
 
