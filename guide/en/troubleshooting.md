@@ -21,15 +21,15 @@ Starting with 2.1.0, raw HTML inside the Markdown body is sanitized by default p
 GFM's disallowed tags:
 `<title>`, `<textarea>`, `<style>`, `<xmp>`, `<iframe>`, `<noembed>`, `<noframes>`, `<script>`, `<plaintext>`
 
-This paragraph applies only to the disallowed tags above. Starting with 2.2.0, block-level `<style>` / `<script>` / `<iframe>` elements are removed together with their content, so CSS or JavaScript source no longer appears as literal text in the output. All other cases — the remaining disallowed tags, and inline occurrences of any disallowed tag — have their opening `<` escaped to `&lt;` (content preserved as visible text). In 2.1.0, everything was escaped.
+For the disallowed tags above, starting with 2.2.0, block-level `<style>` / `<script>` / `<iframe>` elements are removed together with their content, so CSS or JavaScript source no longer appears as literal text in the output. All other cases — the remaining disallowed tags, and inline occurrences of any disallowed tag — have their opening `<` escaped to `&lt;` (content preserved as visible text). In 2.1.0, everything was escaped.
 
-Tags removed without their content:
+Tags removed while their content is kept:
 `<object>`, `<embed>`, `<link>`
 
 These tags are removed and do not appear as text. The content between `<object>` and `</object>`, such as a fallback image, stays in the output; without such content, nothing is shown. Use the following instead:
 
 - To show an SVG file, use `<img src="figure.svg">` or a Markdown image.
-- To load a stylesheet, use `markdown-pdf.styles`.
+- To load a stylesheet, use `markdown-pdf.styles`. For content you trust, you can also set `markdown-pdf.sanitize` to `"gfm-allow-style"` to keep `<link>`.
 
 Attributes:
 - `on*` event handlers (`onclick`, `onload`, …)
