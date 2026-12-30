@@ -10,7 +10,7 @@
 - [x] spec 単独のレビューと反映(Fable 5.2 / Codex、2026-12-30。Codex は抜け道の探索を除いて実施)
 - [x] 実装 plan の作成([20261230-05-sanitize-remaining-html.md](../plans/20261230-05-sanitize-remaining-html.md)、2026-12-30)
 - [x] spec と plan のレビューと反映(Fable 5.2 / Codex、2026-12-30)
-- [ ] ユーザーの承認
+- [x] ユーザーの承認(2026-12-30)
 - [ ] 実装・テスト・CHANGELOG・ガイド(英日)
 - [ ] マージ前レビュー(Fable 5.2 / Codex)
 - [ ] `develop` へマージ
