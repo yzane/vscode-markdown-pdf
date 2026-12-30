@@ -134,6 +134,7 @@ These limits apply to a document that includes at least one file, unless `markdo
 - **Mermaid:** write diagrams as ` ```mermaid ` code blocks. A diagram written in raw HTML is drawn only when it is a `div`, `p`, `pre` or `span` element with nothing but text and `<br>` inside, written as one HTML block: start a line with the opening tag (put a `span` opening tag on a line of its own, with a blank line before it), and leave no blank line before the closing tag. `::: mermaid` is not drawn.
 - `themeCSS`, `fontFamily` and `altFontFamily` set inside a diagram are ignored. `theme` and `themeVariables` still work (with Mermaid 12 or older, except `fontFamily` inside `themeVariables`).
 - The `href` of a `<base>` element is removed. Write full URLs instead.
+- The `loading` attribute is removed, so images load at once.
 
 If a document that includes files comes from someone else, use Mermaid 13 or later (see [Mermaid version](features.md#mermaid-version)).
 

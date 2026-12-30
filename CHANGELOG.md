@@ -6,7 +6,7 @@
 
 * Includes (`:[label](path.md)`) can now read only Markdown, text, HTML, SVG and PlantUML files in the workspace folder that contains the document, or in the folder of the document when it is outside the workspace. A link to another file type stays an ordinary link. To include from other folders, add them to the new `markdown-pdf.markdown-it-include.additionalFolders` setting. See [Why is a file not included?](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/troubleshooting.md#include-outside-folders)
 * Each included file is now read on its own. The output changes when one table, paragraph or numbered list is split across files, and an include inside an HTML block is no longer expanded unless blank lines surround it. See [Why does a document with includes look different?](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/troubleshooting.md#include-output-changes)
-* In a document that includes files, some Mermaid diagrams written as raw HTML, and `::: mermaid` blocks, are not drawn (write them as `mermaid` code blocks), the `href` of `<base>` is removed, and `themeCSS`, `fontFamily` and `altFontFamily` set inside a diagram are ignored. This does not apply when `markdown-pdf.sanitize` is `"none"`. See [Includes and raw HTML](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/troubleshooting.md#includes-and-raw-html)
+* In a document that includes files, some Mermaid diagrams written as raw HTML, and `::: mermaid` blocks, are not drawn (write them as `mermaid` code blocks), the `href` of `<base>` and the `loading` attribute are removed, and `themeCSS`, `fontFamily` and `altFontFamily` set inside a diagram are ignored. This does not apply when `markdown-pdf.sanitize` is `"none"`. See [Includes and raw HTML](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/troubleshooting.md#includes-and-raw-html)
 
 ### Changes
 
@@ -22,7 +22,7 @@
 * Fix: a byte order mark at the start of an included file stayed in the text, so a heading on the first line was not a heading
 * Security: includes are limited to the folders and file types described above, and are limited in number, total size and depth
 * Security: each included file is read on its own, so its text does not become part of a link URL or image address written in another file, and cannot complete an HTML tag left open there (except when `markdown-pdf.sanitize` is `"none"`)
-* Security: include warnings in notifications no longer contain text from the document, setting values shown in notifications can no longer become links, and include error messages in the exported file no longer contain full paths
+* Security: include warnings in notifications no longer contain text from the document, setting values shown in notifications can no longer become links, and include error messages in the exported file no longer add the full path of the file
 * Fix: stylesheets set by URL in `markdown-pdf.styles` were not applied when the URL contained `@` (e.g. a versioned CDN URL such as `water.css@2`)
 * Fix: HTML export failed when an image path contained percent-encoding that is not valid UTF-8 (e.g. `![](img%FF.png)`)
 * Fix: a link to a URL written right after a colon (e.g. `See:[docs](https://example.com/)`) was taken as an include directive and replaced with an `INCLUDE ERROR` message [#181](https://github.com/yzane/vscode-markdown-pdf/issues/181) [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351)

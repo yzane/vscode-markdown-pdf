@@ -79,6 +79,31 @@ function isInside(folders: readonly string[], filePath: string): boolean {
   });
 }
 
+interface PathParts {
+  readonly root: string;
+  readonly names: readonly string[];
+}
+
+/** Lowercases only A-Z in the root: a drive or a share has no fixed spelling on disk. */
+function splitPath(filePath: string): PathParts {
+  const { root } = path.parse(filePath);
+  return {
+    root: root.replace(/[\\/]+$/, '').replace(/[A-Z]/g, (letter) => letter.toLowerCase()),
+    names: filePath.slice(root.length).split(path.sep).filter(Boolean),
+  };
+}
+
+/**
+ * Compares real paths exactly, because names that differ only in case can be two
+ * folders, also on Windows. Real paths have the spelling on disk. A folder whose
+ * real path cannot be read stays as written, so another spelling is refused.
+ */
+function isInsideRealFolder(folders: readonly PathParts[], realPath: string): boolean {
+  const file = splitPath(realPath);
+  return folders.some(({ root, names }) =>
+    root === file.root && names.length < file.names.length && names.every((name, index) => name === file.names[index]));
+}
+
 /**
  * On Windows, a colon after the drive letter names an alternate data stream. It
  * also appears in a share path such as \\C:\dir, which isInside() accepts
@@ -112,6 +137,7 @@ export function createIncludeReader(options: {
   const realRoots = writtenRoots.map(getRealPathOrSelf);
   // A path may be written either through a linked root or through its real location.
   const textRoots = [...writtenRoots, ...realRoots];
+  const realRootParts = realRoots.map(splitPath);
   const cache = new Map<string, LoadedFile>();
   let count = 0;
   let totalBytes = 0;
@@ -148,8 +174,12 @@ export function createIncludeReader(options: {
     }
     // Has to stay before the first file system call: on Windows, merely touching
     // a path on a network share connects to the server it names.
-    if (!isInside(textRoots, filePath) || hasStrayColon(filePath)) {
+    if (!isInside(textRoots, filePath)) {
       return fail('outside', target, filePath);
+    }
+    // No file can have such a name, so allowing another folder would not help.
+    if (hasStrayColon(filePath)) {
+      return fail('notFound', target, filePath);
     }
     let realPath: string;
     try {
@@ -159,7 +189,7 @@ export function createIncludeReader(options: {
       return fail(code === 'ENOENT' || code === 'ENOTDIR' ? 'notFound' : 'unreadable', target, filePath);
     }
     // A link inside the roots can lead anywhere, so check what it points at.
-    if (!isInside(realRoots, realPath)) {
+    if (!isInsideRealFolder(realRootParts, realPath)) {
       return fail('outside', target, realPath);
     }
     if (!hasIncludableExtension(realPath)) {

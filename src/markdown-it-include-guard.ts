@@ -1,7 +1,7 @@
 // Limits the raw HTML that a browser would apply to included text: elements that
-// Mermaid reads as a diagram, and <base>. Included files are parsed on their own,
-// but the document around them can still load URLs built from their text. Kept
-// free of any 'vscode' import so it stays unit-testable.
+// Mermaid reads as a diagram, <base>, and lazy loading. Included files are parsed
+// on their own, but the document around them can still load URLs built from their
+// text. Kept free of any 'vscode' import so it stays unit-testable.
 import type MarkdownIt from 'markdown-it';
 import { removeAttributes } from './html-sanitizer';
 import type { TagMarkup } from './html-sanitizer';
@@ -35,6 +35,11 @@ const CLASS_NOTE: IncludeWarning = {
 const ANIMATION_NOTE: IncludeWarning = {
   kind: 'note',
   message: 'An attributeName that could change a class was removed, because this document includes other files.',
+};
+
+const LOADING_NOTE: IncludeWarning = {
+  kind: 'note',
+  message: 'A loading attribute was removed, because this document includes other files.',
 };
 
 function readValues(tag: TagMarkup, attributeName: string): readonly string[] {
@@ -86,6 +91,11 @@ function guardTag(
   if (readValues(tag, 'attributename').some((value) => /class/i.test(value) || hasReference(value))) {
     onWarning(ANIMATION_NOTE);
     removed.add('attributename');
+  }
+  // Whether a lazy image is requested depends on the length of the text above it.
+  if (readValues(tag, 'loading').length > 0) {
+    onWarning(LOADING_NOTE);
+    removed.add('loading');
   }
   const classes = readValues(tag, 'class');
   const isMermaid = classes.some(hasMermaidClass);

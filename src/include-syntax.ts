@@ -21,8 +21,8 @@ const LABEL_END = '](';
 // A target that starts with a URL scheme (`https:`, `mailto:`, ...) is an
 // ordinary link written right after a colon, not an include. A single letter
 // before the colon is a Windows drive, and a space after it means a file name
-// (`notes: draft.md`).
-const URL_RE = /<?[a-z][a-z0-9+.-]+:\S/iy;
+// (`notes: draft.md`). `//host/path` is a URL that takes the scheme of the page.
+const URL_RE = /<?(?:[a-z][a-z0-9+.-]+:\S|\/\/)/iy;
 const SPACES_RE = /\s*/y;
 const LINE_BREAK_RE = /[\n\r\u2028\u2029]/g;
 
@@ -51,6 +51,15 @@ function startsWithUrl(src: string, pos: number): boolean {
   return URL_RE.test(src);
 }
 
+/** Returns, for every position, whether the number of backticks before it is odd. */
+function readBacktickParity(src: string): Uint8Array {
+  const parity = new Uint8Array(src.length + 1);
+  for (let i = 0; i < src.length; i++) {
+    parity[i + 1] = src[i] === '`' ? 1 - parity[i] : parity[i];
+  }
+  return parity;
+}
+
 export function createIncludeMatcher(src: string): IncludeMatcher {
   const findLabelEnd = createFinder((pos) => src.indexOf(LABEL_END, pos));
   const findDot = createFinder((pos) => src.indexOf('.', pos));
@@ -59,6 +68,7 @@ export function createIncludeMatcher(src: string): IncludeMatcher {
     LINE_BREAK_RE.lastIndex = pos;
     return LINE_BREAK_RE.exec(src)?.index ?? -1;
   });
+  let backtickParity: Uint8Array | undefined;
   let spacesBeforeClose = { close: -1, start: -1 };
   let lastTarget: { labelEnd: number; match: IncludeMatch | null } = { labelEnd: -1, match: null };
 
@@ -112,6 +122,11 @@ export function createIncludeMatcher(src: string): IncludeMatcher {
     // the target of a later link.
     const labelEnd = findLabelEnd(labelStart);
     if (labelEnd >= max || labelEnd === labelStart || findLineBreak(labelStart) < labelEnd) {
+      return null;
+    }
+    // With an odd number of backticks, the label ends inside inline code.
+    backtickParity ??= readBacktickParity(src);
+    if (backtickParity[labelStart] !== backtickParity[labelEnd]) {
       return null;
     }
     if (lastTarget.labelEnd !== labelEnd) {

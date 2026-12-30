@@ -20,6 +20,7 @@ const FILES: Record<string, string> = {
   'kept-diagram.md': '<div class="mermaid">\nA --> B\n</div>\n',
   'container-diagram.md': '::: mermaid\nA\n:::\n',
   'base.md': '<base href="https://example.invalid/leak/">\n',
+  'lazy.md': '<img src="a.png" loading="lazy">\n',
   'token.md': '![x][token]\n\n[token]: fake-secret\n',
 };
 
@@ -43,6 +44,10 @@ const CLASS_NOTE: IncludeWarning = {
 const ANIMATION_NOTE: IncludeWarning = {
   kind: 'note',
   message: 'An attributeName that could change a class was removed, because this document includes other files.',
+};
+const LOADING_NOTE: IncludeWarning = {
+  kind: 'note',
+  message: 'A loading attribute was removed, because this document includes other files.',
 };
 
 let dir: string;
@@ -226,8 +231,28 @@ describe('installIncludeGuard', () => {
     });
   });
 
+  describe('loading attributes', () => {
+    const cases: Record<string, string> = {
+      'a block': '<div><img src="a.png" loading="lazy"></div>' + INCLUDE,
+      'inside a sentence': 'x <img src="a.png" loading="lazy"> :[a](sec.md)',
+      'uppercase': '<DIV><IMG src="a.png" LOADING="LAZY"></DIV>' + INCLUDE,
+      'no quotes': '<div><img src="a.png" loading=lazy></div>' + INCLUDE,
+      'an included file': ':[a](lazy.md)',
+    };
+    for (const [name, source] of Object.entries(cases)) {
+      it('are removed: ' + name, () => {
+        const { html, guarded } = render(source);
+        assert.match(html, /<img src="a\.png">/i);
+        assert.doesNotMatch(html, /loading/i);
+        assert.deepEqual(guarded, [LOADING_NOTE]);
+      });
+    }
+  });
+
   describe('documents without included text', () => {
     const source = [
+      'x <img src="a.png" loading="lazy">',
+      '<div><img src="a.png" loading="lazy"></div>',
       'x <span class="mermaid">A</span> <b class="a&amp;b">y</b>',
       '<div class="mermaid">\n\nA\n\n</div>',
       '::: mermaid\nA\n:::',

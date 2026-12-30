@@ -30,6 +30,7 @@ export function installPlantuml(md: MarkdownIt, options: {
   document: PlantumlOptions;
   included: PlantumlOptions;
   isInsideInclude(): boolean;
+  withoutIncludes<T>(run: () => T): T;
 }): void {
   const document = extractRules(md, options.document);
   const included = extractRules(md, options.included);
@@ -37,7 +38,8 @@ export function installPlantuml(md: MarkdownIt, options: {
   // Same position and options as in the plugin.
   md.block.ruler.before('fence', 'uml_diagram', (state, startLine, endLine, silent) => {
     const rule = options.isInsideInclude() ? included.block : document.block;
-    return rule(state, startLine, endLine, silent);
+    // The rule reads the caption as inline text, but includes do not work in a diagram.
+    return options.withoutIncludes(() => rule(state, startLine, endLine, silent));
   }, { alt: ['paragraph', 'reference', 'blockquote', 'list'] });
   md.renderer.rules.uml_diagram = document.render;
 }

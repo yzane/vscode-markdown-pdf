@@ -41,6 +41,7 @@ const FILES: Record<string, string> = {
   'pipe.txt': 'a | b\n',
   'data.csv': '1,2\n',
   'diagram.puml': '@startuml\nA -> B\n@enduml\n',
+  'caption.md': '@startuml :[x](para.md)\nA -> B\n@enduml\n\n:[x](para.md)\n',
   'marked.puml': '@@start\nA -> B\n@@end\n',
   'bom-crlf.md': '\uFEFF# Title\r\n\r\nText\r\n',
   'code.md': '`:[x](para.md)`\n\n```\n:[x](para.md)\n```\n\n    :[x](para.md)\n',
@@ -98,6 +99,7 @@ function render(source: string, options: RenderOptions = {}): Rendered {
     }),
     included: buildPlantumlOptions({ ...settings, frontmatterOpenMarker: undefined, frontmatterCloseMarker: undefined }),
     isInsideInclude: () => include.isInsideInclude(),
+    withoutIncludes: include.withoutIncludes,
   });
   const defaultFence = md.renderer.rules.fence!;
   md.renderer.rules.fence = (tokens, idx, mdOptions, env, self) =>
@@ -214,6 +216,7 @@ describe('expanding includes', () => {
       '<p><a href="https://example.invalid/out">a in <b>bold</b> b</a></p>\n',
     ],
     rawLink: ['a :[x](raw-link.md)', '<p>a <a href="https://example.invalid/in">in</a> <b>bold</b></p>\n'],
+    codeInTheLabel: [':[`a`](v.txt) and :[`a`](v.txt)', '<p>1.2.3 and 1.2.3</p>\n'],
     altText: ['![a :[x](v.txt)](b.png)', '<p><img src="b.png" alt="a 1.2.3"></p>\n'],
   };
 
@@ -252,6 +255,27 @@ describe('expanding includes', () => {
     for (const html of [plain, marked]) {
       assert.equal(readDiagrams(html).length, 1);
       assert.match(readDiagrams(html)[0], /A -> B/);
+    }
+  });
+
+  it('does not expand an include in the caption of a diagram', () => {
+    for (const source of [FILES['caption.md'], ':[x](caption.md)']) {
+      const targets: string[] = [];
+      const { html, warnings } = render(source, {
+        wrapReader: (reader) => ({
+          rootContext: reader.rootContext,
+          read: (target, context) => {
+            targets.push(target);
+            return reader.read(target, context);
+          },
+        }),
+      });
+      assert.match(html, /<img src="[^"]+" alt=":\[x\]\(para\.md\)">/);
+      assert.equal(readDiagrams(html).length, 1);
+      // Only the include after the diagram is read.
+      assert.deepEqual(targets.filter((target) => target === 'para.md'), ['para.md']);
+      assert.match(html, /<p>One <em>line<\/em>\.<\/p>\n$/);
+      assert.deepEqual(warnings, []);
     }
   });
 
@@ -321,6 +345,12 @@ describe('text that is not an include', () => {
   const UNTOUCHED_CASES: Record<string, string> = {
     'a URL with spaces around it': 'See:[docs](  https://example.com/a.md  )',
     'a URL in angle brackets': 'See:[docs](<https://example.com/a.md>)',
+    'a URL without a scheme': 'See:[docs](//example.invalid/a.md)',
+    'a URL without a scheme in angle brackets': 'See:[docs](<//example.invalid/a.md>)',
+    'a URL without a scheme on its own line': ':[docs](//example.invalid/a.md)',
+    'inline code after a label without a target': 'Options:[optional] use `:[label](part.md)` to include',
+    'inline code before and after such a label': 'Syntax `:[a](part.md)` then :[c] and `:[d](part.md)`',
+    'inline code over two lines after such a label': ':[c] and `:[d](part.md)\nmore` end',
     'a URL link before a later link': 'See:[docs](https://example.com/a.md) and [part](part.md).',
     'a file of another type': ':[data](data.csv)',
     'a target with a fragment': ':[x](part.md#title)',

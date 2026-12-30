@@ -416,6 +416,7 @@ function convertMarkdownToHtml(
           frontmatterCloseMarker: undefined,
         }),
         isInsideInclude: function () { return includeState?.isInsideInclude() ?? false; },
+        withoutIncludes: function (run) { return includeState ? includeState.withoutIncludes(run) : run(); },
       });
 
       // Math rendering via KaTeX

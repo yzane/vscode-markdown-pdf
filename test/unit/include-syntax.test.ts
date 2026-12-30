@@ -27,6 +27,12 @@ describe('createIncludeMatcher', () => {
     'no closing parenthesis': [':[a](b.md', null],
     'a URL': [':[a](https://example.invalid/a.md)', null],
     'a URL in angle brackets after a space': [':[a]( <HTTPS://example.invalid/a.md>)', null],
+    'a URL without a scheme': [':[a](//example.invalid/a.md)', null],
+    'a URL without a scheme in angle brackets': [':[a]( <//example.invalid/a.md>)', null],
+    'a share path': [':[a](\\\\host\\share\\b.md)', '\\\\host\\share\\b.md'],
+    'an absolute path': [':[a](/b.md)', '/b.md'],
+    'code in the label': [':[`a` and `b`](b.md)', 'b.md'],
+    'a label that ends inside code': [':[a] `:[b](b.md)', null],
     'a Windows drive': [':[a](C:\\b.md)', 'C:\\b.md'],
     'a colon followed by a space': [':[a](notes: b.md)', 'notes: b.md'],
   };
@@ -80,6 +86,7 @@ describe('createIncludeMatcher', () => {
   const LONG_CASES: Record<string, string> = {
     'spaces around an unfinished path': ':[a](' + ' '.repeat(N) + 'x.' + ' '.repeat(N) + 'b',
     'labels that share one end': ':['.repeat(N) + '](',
+    'labels with code that share one end': ':[`'.repeat(N) + '](b.md)',
     'labels that share one URL': ':['.repeat(N) + '](https://example.invalid/)',
     'paths without a dot': ':[a](x'.repeat(N) + '.y',
     'paths without an end': ':[a](x.y'.repeat(N),

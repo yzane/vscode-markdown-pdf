@@ -107,8 +107,6 @@ describe('createIncludeReader', function () {
     if (isWindows) {
       const otherDrive = tmp[0].toUpperCase() === 'Z' ? 'Y' : 'Z';
       targets.push(otherDrive + ':\\a.md', '\\\\host\\share\\a.md');
-      // path.relative() takes this share path for a file inside the root.
-      targets.push('\\\\' + path.join(ws, 'b', 'b.md'));
     }
     const countCalls = spyOnFileSystem();
     for (const target of targets) {
@@ -167,11 +165,18 @@ describe('createIncludeReader', function () {
     assert.strictEqual(messageOf(read(reader, '../../outside/a.md')), outsideMessage('../../outside/a.md'));
   });
 
-  it('rejects an alternate data stream', { skip: !isWindows }, function () {
+  it('takes a path with a stray colon as missing without touching the disk', { skip: !isWindows }, function () {
     writeFile('ws/docs/a.txt');
     const reader = createReader();
     const countCalls = spyOnFileSystem();
-    assert.strictEqual(messageOf(read(reader, './a.txt:x.md')), outsideMessage('./a.txt:x.md'));
+    // path.relative() takes the last one, a share path, for a file inside the root.
+    for (const target of ['./a.txt:x.md', 'notes: p.md', '\\\\' + path.join(ws, 'b', 'b.md')]) {
+      assert.deepStrictEqual(read(reader, target), {
+        ok: false,
+        message: `File '${target}' not found.`,
+        resolvedPath: path.resolve(path.dirname(documentPath), target),
+      });
+    }
     assert.strictEqual(countCalls(), 0);
   });
 
@@ -186,6 +191,67 @@ describe('createIncludeReader', function () {
 
     linkTarget = path.join(tmp, 'outside', 'a.md');
     assert.strictEqual(messageOf(read(reader, 'a.md')), outsideMessage('a.md'));
+  });
+
+  describe('comparing real paths', function () {
+    /** Reads a.md, with fakes for the real path of the root and of the file. */
+    function readWithRealPaths(realRoot: string, realFile: string): IncludeResult {
+      let realPath = realRoot;
+      mock.method(fs.realpathSync, 'native', () => realPath);
+      mock.method(fs, 'statSync', () => ({ isFile: () => true, size: 1 }));
+      mock.method(fs, 'readFileSync', () => Buffer.from('x'));
+      const reader = createReader();
+      const { rootContext } = reader;
+      realPath = realFile;
+      return reader.read('a.md', { ...rootContext, chain: [] });
+    }
+
+    const WINDOWS_CASES: Record<string, [string, string, boolean]> = {
+      'the same spelling': ['C:\\ws\\Docs', 'C:\\ws\\Docs\\a.md', true],
+      'a sibling folder that differs in case': ['C:\\ws\\Docs', 'C:\\ws\\docs\\a.md', false],
+      'a sibling folder with a Kelvin sign': ['C:\\ws\\k', 'C:\\ws\\\u212A\\a.md', false],
+      'a folder with the same prefix': ['C:\\ws\\docs', 'C:\\ws\\docs-private\\a.md', false],
+      'the folder itself': ['C:\\ws\\a.md', 'C:\\ws\\a.md', false],
+      'a drive root': ['C:\\', 'C:\\ws\\a.md', true],
+      'another drive': ['C:\\', 'D:\\ws\\a.md', false],
+      'a lower-case drive letter': ['c:\\ws', 'C:\\ws\\a.md', true],
+      'a share root that differs in case': ['\\\\Host\\Share\\', '\\\\host\\share\\ws\\a.md', true],
+      'a share root without a separator at the end': ['\\\\host\\share', '\\\\host\\share\\a.md', true],
+      'a folder on a share that differs in case': ['\\\\host\\share\\ws', '\\\\host\\share\\WS\\a.md', false],
+      'another share': ['\\\\host\\share', '\\\\host\\share2\\a.md', false],
+      'another share with a Kelvin sign': ['\\\\host\\k', '\\\\host\\\u212A\\a.md', false],
+    };
+    const POSIX_CASES: Record<string, [string, string, boolean]> = {
+      'the same spelling': ['/ws/Docs', '/ws/Docs/a.md', true],
+      'a sibling folder that differs in case': ['/ws/Docs', '/ws/docs/a.md', false],
+      'a folder with the same prefix': ['/ws/docs', '/ws/docs-private/a.md', false],
+      'the root folder': ['/', '/ws/a.md', true],
+    };
+
+    for (const [name, [realRoot, realFile, isInside]] of Object.entries(isWindows ? WINDOWS_CASES : POSIX_CASES)) {
+      it(`${isInside ? 'accepts' : 'rejects'} ${name}`, function () {
+        const result = readWithRealPaths(realRoot, realFile);
+        assert.strictEqual(result.ok ? 'inside' : result.message, isInside ? 'inside' : outsideMessage('a.md'));
+      });
+    }
+
+    it('rejects a file when the real path of the root cannot be read and its case differs', { skip: !isWindows }, function () {
+      const fake = mock.method(fs.realpathSync, 'native', () => {
+        throw Object.assign(new Error('denied'), { code: 'EPERM' });
+      });
+      const reader = createReader([ws.toUpperCase()]);
+      fake.mock.restore();
+      assert.strictEqual(messageOf(read(reader, '../b/b.md')), outsideMessage('../b/b.md'));
+    });
+  });
+
+  it('does not read something that is not a file', function () {
+    writeFile('ws/docs/a.md');
+    const reader = createReader();
+    mock.method(fs, 'statSync', () => ({ isFile: () => false, size: 0 }));
+    const spy = mock.method(fs, 'readFileSync');
+    assert.strictEqual(messageOf(read(reader, 'a.md')), "File 'a.md' could not be read.");
+    assert.strictEqual(spy.mock.callCount(), 0);
   });
 
   it('reports a missing file, a folder and a circular reference', function () {

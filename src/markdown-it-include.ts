@@ -27,6 +27,8 @@ export interface IncludeState {
   isInsideInclude(): boolean;
   /** True once the text of a file was inserted. */
   hasExpanded(): boolean;
+  /** Runs a rule that parses text in which includes stay as written. */
+  withoutIncludes<T>(run: () => T): T;
 }
 
 // An unclosed comment runs to the end of the block.
@@ -99,6 +101,7 @@ export function markdownItInclude(md: MarkdownIt, options: {
   const contexts = new WeakMap<Token, IncludeContext>();
   let current = reader.rootContext;
   let expanded = false;
+  let suppressed = false;
 
   function withContext(context: IncludeContext, parse: () => void): void {
     const previous = current;
@@ -107,6 +110,16 @@ export function markdownItInclude(md: MarkdownIt, options: {
       parse();
     } finally {
       current = previous;
+    }
+  }
+
+  function withoutIncludes<T>(run: () => T): T {
+    const previous = suppressed;
+    suppressed = true;
+    try {
+      return run();
+    } finally {
+      suppressed = previous;
     }
   }
 
@@ -230,7 +243,7 @@ export function markdownItInclude(md: MarkdownIt, options: {
       return false;
     }
     if (!hasIncludableExtension(match.target)) {
-      if (!silent) {
+      if (!silent && !suppressed) {
         onWarning({
           kind: 'skipped',
           message: `'${shortenTarget(match.target)}' is not a type of file that can be included, so it stays a link.`,
@@ -238,7 +251,10 @@ export function markdownItInclude(md: MarkdownIt, options: {
       }
       return false;
     }
-    if (!silent) {
+    if (!silent && suppressed) {
+      // Without this, the link rule would read it.
+      state.pending += state.src.slice(state.pos, match.end);
+    } else if (!silent) {
       includeInline(state, match.target);
     }
     state.pos = match.end;
@@ -269,5 +285,5 @@ export function markdownItInclude(md: MarkdownIt, options: {
     }
   });
 
-  return { isInsideInclude: () => current !== reader.rootContext, hasExpanded: () => expanded };
+  return { isInsideInclude: () => current !== reader.rootContext, hasExpanded: () => expanded, withoutIncludes };
 }

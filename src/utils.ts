@@ -564,6 +564,7 @@ interface HtmlViewDataConfig {
 
 // Settings that a diagram may not change. The list replaces the one of Mermaid, so it
 // starts with those. The others become text in the style sheet of the diagram.
+// Compare it with the defaults of Mermaid when Mermaid gets a new major version.
 const MERMAID_SECURE_KEYS = [
   'secure', 'securityLevel', 'startOnLoad', 'maxTextSize', 'suppressErrorRendering', 'maxEdges',
   'themeCSS', 'fontFamily', 'altFontFamily',

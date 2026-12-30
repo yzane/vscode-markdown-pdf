@@ -134,6 +134,7 @@ Include したファイルは1つずつ独立して解釈されるようにな�
 - **Mermaid:** 図は ` ```mermaid ` のコードブロックで書いてください。生 HTML で書いた図が描かれるのは、中身が文字と `<br>` だけの `div`・`p`・`pre`・`span` 要素を、1つのブロックとして書いた場合だけです。1つの HTML ブロックにするため、開始タグは行の先頭に書き(`span` は前に空行を入れ、開始タグだけの行にします)、終了タグまで空行を入れないでください。`::: mermaid` は図になりません。
 - 図の中で指定した `themeCSS`・`fontFamily`・`altFontFamily` は無視されます。`theme` と `themeVariables` は今までどおり使えます(Mermaid 12 以前では、`themeVariables` の中の `fontFamily` を除く)。
 - `<base>` 要素の `href` は取り除かれます。完全な URL を書いてください。
+- `loading` 属性は取り除かれ、画像はすぐに読み込まれます。
 
 他者が作成した、ファイルを Include する文書を扱う場合は、Mermaid 13 以降を使ってください([Mermaid のバージョン](features.md#mermaid-version) を参照)。
 
