@@ -573,3 +573,79 @@ suite('Header and Footer Tests', () => {
     assert.ok(withEmptyHeader > withoutHeaderFooter, 'the footer should still be printed');
   });
 });
+
+suite('Output Name Tests', () => {
+  // A folder named like a Markdown file: only the last extension may be replaced.
+  const DIR = path.resolve(FIXTURES_DIR, '_output-name.md');
+  const SOURCES = ['doc.md', 'README'];
+
+  async function exportAsMarkdown(filePath: string, command: string): Promise<void> {
+    const opened = await vscode.workspace.openTextDocument(filePath);
+    const doc = await vscode.languages.setTextDocumentLanguage(opened, 'markdown');
+    await vscode.window.showTextDocument(doc);
+    await vscode.commands.executeCommand(command);
+    await new Promise<void>((resolve) => setTimeout(resolve, 2000));
+  }
+
+  function writeSource(name: string, content: string): string {
+    const filePath = path.join(DIR, name);
+    fs.writeFileSync(filePath, content, 'utf-8');
+    return filePath;
+  }
+
+  async function assertExportsHtml(name: string): Promise<void> {
+    const content = `# Source ${name}\n`;
+    const source = writeSource(name, content);
+    const output = path.join(DIR, path.parse(name).name + '.html');
+
+    await exportAsMarkdown(source, 'extension.markdown-pdf.html');
+    await waitForFile(output, 10000);
+    await readFileUntilContains(output, '</html>', 10000);
+
+    assert.strictEqual(fs.readFileSync(source, 'utf-8'), content, `${name} should not change`);
+  }
+
+  setup(function () {
+    fs.rmSync(DIR, { recursive: true, force: true });
+    fs.mkdirSync(DIR);
+  });
+
+  teardown(function () {
+    fs.rmSync(DIR, { recursive: true, force: true });
+  });
+
+  SOURCES.forEach((name) => {
+    test(`should export ${name} to HTML next to it`, async function () {
+      this.timeout(60000);
+      await assertExportsHtml(name);
+    });
+
+    test(`should export ${name} to HTML in outputDirectory without overwriting it`, async function () {
+      this.timeout(60000);
+      const config = vscode.workspace.getConfiguration('markdown-pdf');
+      const originalValue = config.inspect('outputDirectory')?.globalValue;
+      try {
+        await config.update('outputDirectory', DIR, vscode.ConfigurationTarget.Global);
+        await assertExportsHtml(name);
+      } finally {
+        await config.update('outputDirectory', originalValue, vscode.ConfigurationTarget.Global);
+      }
+    });
+  });
+
+  test('should export doc.md to PDF next to it', async function () {
+    this.timeout(60000);
+    await exportAsMarkdown(writeSource('doc.md', '# Source\n'), 'extension.markdown-pdf.pdf');
+    await waitForFile(path.join(DIR, 'doc.pdf'), 30000);
+  });
+
+  test('should not overwrite an HTML source with its HTML export', async function () {
+    this.timeout(60000);
+    const content = '<p>hand written</p>\n';
+    const source = writeSource('page.html', content);
+
+    await exportAsMarkdown(source, 'extension.markdown-pdf.html');
+
+    assert.strictEqual(fs.readFileSync(source, 'utf-8'), content);
+  });
+});

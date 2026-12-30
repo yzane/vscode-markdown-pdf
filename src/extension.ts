@@ -11,6 +11,7 @@ import * as diagnostics from './diagnostics';
 import { buildBrowserEnv } from './browser-env';
 import { createImageEmbedder } from './embed-images';
 import { installSanitizeRules } from './markdown-it-sanitize';
+import { buildExportFilename, isSameFile } from './export-files';
 import hljs from 'highlight.js';
 import markdownIt from 'markdown-it';
 import { markdownItCheckbox } from './markdown-it-checkbox';
@@ -142,7 +143,6 @@ async function markdownPdf(option_type: string, isOnSave = false): Promise<void>
 
     const uri = editor.document.uri;
     const mdfilename = uri.fsPath;
-    const ext = path.extname(mdfilename);
     if (!utils.isExistsPath(mdfilename)) {
       if (editor.document.isUntitled) {
         logger.logWarn('Export aborted: document is untitled (unsaved).');
@@ -174,7 +174,7 @@ async function markdownPdf(option_type: string, isOnSave = false): Promise<void>
       for (let i = 0; i < types.length; i++) {
         const type = types[i];
         if (types_format.indexOf(type) >= 0) {
-          filename = mdfilename.replace(ext, '.' + type);
+          filename = buildExportFilename(mdfilename, type);
           const text = editor.document.getText();
           const ctx: diagnostics.ConvertContext = {
             sourceFile: mdfilename,
@@ -516,6 +516,10 @@ function exportPdf(
 
   if (!exportFilename) {
     return Promise.resolve();  // getOutputDir already showed an error toast
+  }
+  if (isSameFile(uri.fsPath, exportFilename)) {
+    reportError({ operation: 'The output file is the same as the source file. The file was not generated.', where: 'exportPdf()' });
+    return Promise.resolve();
   }
   ctx.outputPath = exportFilename;
   logger.logInfo('Output: ' + diagnostics.maskHomePath(exportFilename, homeDir));
