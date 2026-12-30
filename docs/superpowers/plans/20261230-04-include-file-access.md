@@ -227,6 +227,8 @@ export function installIncludeGuard(md: MarkdownIt, options: { hasExpanded(): bo
 - `html_block`、`html_inline`、`container__open` の描画の規則を包む。サニタイズと画像の埋め込みが終わった**後**の文字に対して働く。`hasExpanded()` が偽なら、何もしない。`sanitize` が `none` のときと、include が無効のときは入れない。
 - 文字を `scanMarkup()` で先頭から順に読み、開始タグの `class` 属性(同じタグに複数あれば、どれか)の値が `/mermaid/i` に一致するか、`&` を含むとき(文字参照で書かれているおそれ)に、図の候補とする。
 - `html_block` の候補は、開始タグの後ろに続くマークアップが、文字、`<br>`、`<br/>` だけで、その次が同じ名前の終了タグなら、そのまま残す。属性の付いた `br` は認めない。それ以外は、開始タグから `class` 属性をすべて取り除く。隣の属性どうしがつながらないようにする。
+- 残せるのは `div`、`p`、`pre`、`span` だけ。ほかの要素は常に取り除く。
+- `attributeName` 属性の値が `/class/i` に一致するか `&` を含むときは、その属性を取り除く(警告は出さない)。
 - `html_inline` の候補は、常に取り除く。
 - `container__open` は、`info` が `/mermaid/i` に一致すれば、`class` のない `<div>` にする。
 - 取り除くたびに、`kind: 'guarded'`、`message` は `A Mermaid diagram written as raw HTML was not drawn, because this document includes other files.`、`hint` は `Write it as a mermaid code block.` の警告を出す。`&` だけで候補になったもの(`/mermaid/i` に一致しない)は、警告を出さずに取り除く。
