@@ -17,7 +17,7 @@
 - **ブランチ:** `bugfix/sanitize-remaining-html`。作業場所は `.worktrees/bugfix-sanitize-remaining-html`。サブエージェントにはこのブランチ名を渡し、切り替えないよう指示する。`npm install` は実行しない(`node_modules` はリポジトリ直下へのジャンクション)。プッシュしない。GitHub に投稿しない。
 - タグだけを取り除く要素: `gfm` は `object`、`embed`、`link`。`gfm-allow-style` は `object`、`embed`。`none` はなし。
 - 残す `http-equiv`: `content-type`、`content-language`、`x-ua-compatible`(大文字小文字は区別しない。文字参照は解釈しない)。
-- 記録する名前: `http-equiv`、`<属性名>(javascript:)`、`<属性名>(external)`、`attributeName(href)`。属性名は小文字。
+- 記録する名前: `http-equiv`、`<属性名>(javascript:)`、`<属性名>(external)`(属性名は小文字)と、固定の文字列 `attributeName(href)`。
 - `getDisallowedTags()`、`html-scanner.ts`、通知とログの形式は変えない。
 - 既存のテストは変更しない。コードのコメントは英語。コミットメッセージ、CHANGELOG、ガイドに、すり抜ける入力の具体例を書かない。
 - 結合テストは `TEMP` と `TMP` に専用のフォルダを指定して実行する。
@@ -63,22 +63,24 @@
 | `meta` | `http-equiv` | `Content-Type`、`content-language`、`X-UA-Compatible` | `null` |
 | `meta` | `charset` / `name` / `content` | `utf-8` / `viewport` / `0;url=a` | `null` |
 | `p` | `http-equiv` | `refresh` | `null` |
-| `use` | `href` / `xlink:href` | `a.svg#b`、`https://example.com/a.svg#b`、`&#9;a.svg#b`、空文字 | `<属性名>(external)` |
-| `use` | `href` / `xlink:href` | `#b`、` #b` | `null` |
+| `use` | `href` / `xlink:href` | `a.svg#b`、`https://example.com/a.svg#b`、`&#9;a.svg#b`、` #b`、`&#9;#b`、`&nbsp;#b`、`&#x3000;#b`、空文字、`null` | `<属性名>(external)` |
+| `use` | `href` | `javascript:x` | `href(javascript:)` |
+| `use` | `href` / `xlink:href` | `#b`、`&#35;b` | `null` |
 | `image` | `href` | `a.png` | `null` |
-| `set` | `attributename` | `href`、`&#104;ref`、` HREF `、`xlink:href` | `attributeName(href)` |
-| `animate` | `attributename` | `x`、`fill`、`hreflang` | `null` |
+| `set` / `animate` / `p` | `attributename` | `href`、`&#104;ref`、` HREF `、`xlink:href`、`a:href` | `attributeName(href)` |
+| `animate` | `attributename` | `x`、`fill`、`hreflang`、`null` | `null` |
 
 `sanitizeRawHtml()` を通したテストも加える(`gfm`)。
 
 - `<meta http-equiv="content-type" http-equiv="refresh" content="1">` → `<meta http-equiv="content-type" content="1">`
 - `<meta charset="utf-8">` → 変わらず、記録も空
+- `<set attributeName="href" to="x"/>` → `<set to="x"/>`、`strippedAttributes` は `['attributeName(href)']`
 - 同じ入力を `none` で渡すと変わらない
 
 - [ ] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/dangerous-attributes.test.ts` → モジュールが見つからず FAIL
 - [ ] **Step 3: 実装する**
 
-`html-sanitizer.ts` の `describeDanger()` を新しいファイルに移して広げ、呼び出しに `tag.name` を渡す。URL の値は、`decodeHTMLAttribute()` → `[\t\n\r]` をすべて除く → 先頭の `[\0-\x20\s]+` を除く、の順に処理した1つの文字列で、`javascript:` と `#` の両方を判定する。`on*` の条件 `/^on[a-z]{3}/` は変えない。
+`html-sanitizer.ts` の `describeDanger()` を新しいファイルに移して広げ、呼び出しに `tag.name` を渡す。URL の値は、まず `decodeHTMLAttribute()` で戻す。`javascript:` は、そこから `[\t\n\r]` をすべて除き、先頭の `[\0-\x20\s]+` を除いた文字列で判定する。`use` の `#` は、戻しただけの文字列の先頭で判定する。`javascript:` を先に調べる。`null` は空文字と同じに扱う。`on*` の条件 `/^on[a-z]{3}/` は変えない。
 
 - [ ] **Step 4: 確認する** — `npm run test:unit`、`npm run check` → すべて成功。`npx tsx --test --experimental-test-coverage test/unit/dangerous-attributes.test.ts` → `src/dangerous-attributes.ts` の行・分岐が 80% 以上
 - [ ] **Step 5: コミットする** — `fix: judge attribute values in raw HTML the way browsers read them`
@@ -109,15 +111,15 @@
 `markdown-it-sanitize.test.ts`(既存の `render()` を使う):
 
 - ブロックの `<object data="x">`、空行、`**a**`、空行、`</object>` → `<strong>a</strong>` が残り、`object` の文字がない。
-- 文中の `a <object data="x">b</object> c` → `<p>a b c</p>`
-- 文中の `a <embed src="x"> b` → `<p>a  b</p>`
+- 文中の `a <object data="x">b</object> c` → `<p>a b c</p>\n`
+- 文中の `a <embed src="x"> b` → `<p>a  b</p>\n`
 
-`extension.test.ts`: `object`(中に `<img src="fallback.png">`)、`link`、`meta http-equiv="refresh"` を含む一時的な文書を HTML に書き出す。`body` に `<object`、`<link`、`refresh` がなく、`<img src="fallback.png">` があることを確かめる。
+`extension.test.ts`: `object`(中に `<img src="fallback.png">`)、`link`、`meta http-equiv="refresh"` を含む一時的な文書を、`sanitize` を `gfm`、`embedImages` を `false` にして HTML に書き出す(設定は既存のテストと同じく、終わったら元の値に戻す)。`body` に `<object`、`<link`、`refresh` がなく、`<img src="fallback.png">` があることを確かめる。
 
 - [ ] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/sanitize-removed-tags.test.ts test/unit/markdown-it-sanitize.test.ts` → 追加した分が FAIL
 - [ ] **Step 3: 実装する**
 
-`Rules` に、タグだけを取り除く要素名の集合を足し、`buildRules()` でモードから作る。`sanitizeTag()` の先頭で調べ、`{ output: '', next: tag.end, dropped: true }` を返す。開始タグなら `report.removedElements` に名前を入れる。`SanitizeReport.removedElements` のコメント(`removed with their content`)を、`object` の中身は残ることに合わせて直す。
+`Rules` に、タグだけを取り除く要素名の集合を足し(`getDisallowedTags()` に加えると、9 件であることを確かめる既存のテストが失敗する)、`buildRules()` でモードから作る。`sanitizeTag()` の先頭で調べ、`{ output: '', next: tag.end, dropped: true }` を返す。開始タグなら `report.removedElements` に名前を入れる。`SanitizeReport.removedElements` のコメント(`removed with their content`)を、`object` の中身は残ることに合わせて直す。`SanitizeMode` と `sanitizeRawHtml()` のコメントも、増えた対象に合わせる。
 
 - [ ] **Step 4: 確認する** — `npm run test:unit`、`npm run check`、`npm run build`、`npm run test:integration` → すべて成功
 - [ ] **Step 5: コミットする** — `fix: remove object, embed and link tags from raw HTML`
@@ -129,27 +131,32 @@
 - [ ] **Step 1: `CHANGELOG.md`** の未リリースの節の先頭に `### Breaking Changes` を作り、次を書く。
 
 ```markdown
-* Sanitization now also covers `<object>`, `<embed>` and `<link>`: with `markdown-pdf.sanitize` set to `"gfm"` (default) or `"gfm-allow-style"`, `<object>` and `<embed>` tags in the Markdown body are removed. `"gfm"` also removes `<link>`; `"gfm-allow-style"` keeps it. The content between `<object>` and `</object>`, such as a fallback image, is kept. To show an SVG file, use `<img>` or a Markdown image; to load a stylesheet, use `markdown-pdf.styles`
+* Sanitization now also covers `<object>`, `<embed>` and `<link>`: with `markdown-pdf.sanitize` set to `"gfm"` (default) or `"gfm-allow-style"`, `<object>` and `<embed>` tags in the Markdown body are removed. `"gfm"` also removes `<link>`; `"gfm-allow-style"` keeps it. The content between `<object>` and `</object>`, such as a fallback image, is kept; without it, nothing is shown. To show an SVG file, use `<img>` or a Markdown image; to load a stylesheet, use `markdown-pdf.styles`
 ```
 
   `### Fixes` に次を書く。
 
 ```markdown
-* Security: raw HTML sanitization now reads attribute values the way browsers do, and covers more attributes that can hold a script URL. It also removes `http-equiv` from `<meta>` (except `content-type`, `content-language` and `x-ua-compatible`), references from SVG `<use>` to other files, and SVG animations of links
+* Security: raw HTML sanitization now reads attribute values the way browsers do, and covers more attributes that can hold a script URL. It also removes `http-equiv` from `<meta>` (except `content-type`, `content-language` and `x-ua-compatible`), SVG `<use>` references other than `#id`, and SVG animations of `href`
 ```
 
 - [ ] **Step 2: ガイドの `troubleshooting.md`(英日を同じコミットで)**
 
   - モードの表の `"gfm-allow-style"`: 「`<style>` と `<link>` を残す」に変える。
-  - 「`"gfm"` で除去される対象」: 段落「タグだけを取り除く要素」を加える。`<object>`、`<embed>`、`<link>` のタグを取り除き、`<object>` の中の代わりの内容は残すこと、SVG の表示には `<img>` か Markdown の画像を、CSS の読み込みには `markdown-pdf.styles` を使うことを書く。
-  - 属性の一覧: `href` / `src` の行に `xlink:href`、`action`、`formaction` を加える。`<meta>` の `http-equiv`(3つの例外つき)、`<use>` の別のファイルへの参照、`href` を変える SVG のアニメーションの行を加える。
+  - 「`"gfm"` で除去される対象」: 段落「タグだけを取り除く要素」を加える。`<object>`、`<embed>`、`<link>` のタグを取り除き、`<object>` の中の代わりの内容は残すこと、SVG の表示には `<img>` か Markdown の画像を、CSS の読み込みには `markdown-pdf.styles` を使うことを書く。すぐ上の「ほかの場合はエスケープする」という段落は、GFM の禁止タグだけの説明であることを明記する。
+  - 属性の一覧: `href` / `src` の行に `xlink:href`、`action`、`formaction` を加える。`<meta>` の `http-equiv`(3つの例外つき)、`<use>` の `#id` 以外の参照、`href` を変える SVG のアニメーションの行を加える。
+  - 「文章の中のタグ名」のヒント: `<embed>` などのタグ名をそのまま書くと、文字が消えて通知も出ることを加える。
   - `<object>` などの扱いが変わった版の番号は書かない(リリースの準備で決まるため)。
 
-- [ ] **Step 3: `options.md`(英日)と `package.json`**: `gfm-allow-style` の説明の `<style>` を「`<style>` と `<link>`」に変える。`package.json` は `'gfm-allow-style' keeps <style> and <link> for PDF layout customization` とする。
+- [ ] **Step 3: `options.md`(英日)と `package.json`**: `gfm` の説明は、GFM の禁止タグに加えて `<object>`、`<embed>`、`<link>` を取り除くことを書く。`gfm-allow-style` の説明の `<style>` を「`<style>` と `<link>`」に変える。`package.json` は `'gfm-allow-style' keeps <style> and <link> for PDF layout customization` とする。
 - [ ] **Step 4: 前の設計書**の「別に扱う課題」のうち、`javascript:` の書き方の項目と、対象外の属性・要素の項目の末尾に「→ [20261230-05](20261230-05-sanitize-remaining-html-design.md) で対応」を付ける。
 - [ ] **Step 5: 確認してコミットする** — `npm run test:unit` → 成功(ガイドのリンクと構成のテストを含む)。`docs: describe the wider raw HTML sanitization`
 
 ## 最後の確認
 
-- [ ] 実装したコードで、設計書の「試作による確認」の4つ(個別の書き方、ランダムな文書、`javascript:` の判定、普通の文書への影響)をもう一度行い、結果を設計書に書く。個別の書き方は、Chrome と Firefox の両方で、`gfm` と `gfm-allow-style` について行う。PDF への書き出しも含める。
+- [ ] 実装したコードで、設計書の「試作による確認」をもう一度行い、結果を設計書に書く。スクリプトは設計のときに使ったものを使う(リポジトリには入れない)。
+  - 個別の書き方: 97 種類を `gfm` と `gfm-allow-style` で HTML にし、Chrome と Firefox で開いてクリックする → 実行 0。36 種類は Chrome で PDF にも書き出す → 実行、移動、`javascript:` のリンクが 0。
+  - ランダムな文書: 2つのモードで 15,000 件ずつ、シードを変えて2回 → 0 件。
+  - 普通の文書: リポジトリの作業フォルダにあるすべての `.md`(`node_modules` を含み、`.git`、`.worktrees`、`.vscode-test` を除く)を3つのモードで変換し、`develop` と比べる → HTML と記録の差が 0。
+  - 外部の CSS: `<link rel="stylesheet">` を含む文書を HTML と PDF にする → `gfm` では読み込まれず、`gfm-allow-style` では読み込まれる。
 - [ ] `git diff develop --stat` に、上の表にないファイルがない。
