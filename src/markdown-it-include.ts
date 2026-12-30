@@ -283,8 +283,11 @@ export function markdownItInclude(md: MarkdownIt, options: {
     }
   });
 
+  // Runs last: plugins such as footnotes move blocks out of the way, which can
+  // bring two paragraphs together.
+  md.core.ruler.push('include_paragraphs', (state) => showAdjacentParagraphs(state.tokens));
+
   md.core.ruler.after('block', 'include_blocks', (state) => {
-    showAdjacentParagraphs(state.tokens);
     for (const token of state.tokens) {
       if (token.type === 'html_block') {
         findIncludesInHtml(token.content).forEach((written) => onWarning({

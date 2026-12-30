@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import MarkdownIt from 'markdown-it';
+import markdownItContainer from 'markdown-it-container';
 import type { IncludeReader } from '../../src/include-access';
+import { markdownItCheckbox } from '../../src/markdown-it-checkbox';
 import { installFootnotes } from '../../src/markdown-it-footnotes';
 import { markdownItInclude } from '../../src/markdown-it-include';
+import { mathBracketsPlugin } from '../../src/markdown-it-math-brackets';
 import { markdownItNamedHeaders } from '../../src/markdown-it-named-headers';
 import { installPlantuml } from '../../src/markdown-it-plantuml-markers';
 import { installSanitizeRules } from '../../src/markdown-it-sanitize';
@@ -14,6 +17,7 @@ interface RenderOptions {
   sanitize?: SanitizeMode;
   include?: boolean;
   plantuml?: boolean;
+  mathBrackets?: boolean;
 }
 
 function fakeReader(files: Record<string, string>): IncludeReader {
@@ -33,7 +37,12 @@ function fakeReader(files: Record<string, string>): IncludeReader {
 function createMd(options: RenderOptions = {}): MarkdownIt {
   const md = new MarkdownIt({ html: true });
   installSanitizeRules(md, options.sanitize ?? 'gfm', { removedElements: [], strippedAttributes: [] });
+  md.use(markdownItCheckbox);
   md.use(markdownItNamedHeaders);
+  md.use(markdownItContainer, '', { validate: () => true });
+  if (options.mathBrackets) {
+    md.use(mathBracketsPlugin);
+  }
   if (options.include === false) {
     installFootnotes(md, { getFileChain: () => ['main.md'] });
     return md;
@@ -137,6 +146,31 @@ describe('footnotes', () => {
     });
   }
 
+  it('gives one note to labels that differ only in case', () => {
+    const html = render('A[^Note] B[^NOTE]\n\n[^note]: n\n\n[^Note]: second');
+    assert.deepEqual(refs(html), [1, 1], html);
+    assert.deepEqual(notes(html), ['n'], html);
+  });
+
+  it('prints a reference without a definition in the case it was written', () => {
+    assert.equal(render('A[^Zz]\n\n[^a]: a'), '<p>A[^Zz]</p>\n');
+  });
+
+  for (const mathBrackets of [false, true]) {
+    it(`prints an escaped definition line as text, math brackets ${mathBrackets ? 'on' : 'off'}`, () => {
+      const html = render('\\[^abc]: any other letter\n\nA[^abc]\n\n\\[\nx\n\\]', { mathBrackets });
+      assert.ok(html.startsWith('<p>[^abc]: any other letter</p>\n<p>A[^abc]</p>\n'), html);
+      assert.ok(!html.includes('class="footnotes"'), html);
+    });
+  }
+
+  it('reads a reference in a task item', () => {
+    const html = render('- [ ] task[^1]\n\n[^1]: one');
+    assert.ok(html.includes('type="checkbox"'), html);
+    assert.deepEqual(refs(html), [1]);
+    assert.deepEqual(notes(html), ['one']);
+  });
+
   it('does not read ^[...] as a footnote', () => {
     assert.equal(render('10^[3]\n\n[^1]: one'), '<p>10^[3]</p>\n');
   });
@@ -185,6 +219,11 @@ describe('footnotes and sanitize', () => {
     const html = render(SOURCE, { sanitize: 'gfm' });
     assert.ok(!html.includes('onclick') && !html.includes('<script'), html);
     assert.ok(html.includes('<b>k</b>'), html);
+  });
+
+  it('leaves no onerror behind an unclosed comment in an earlier note', () => {
+    const html = render('A[^1] B[^2]\n\n[^1]: <!--\n\n[^2]: <img src="x" onerror="y()">', { sanitize: 'gfm' });
+    assert.ok(!html.includes('onerror'), html);
   });
 
   it('keeps raw HTML in a note when sanitize is none', () => {
@@ -264,6 +303,27 @@ describe('footnotes in included files', () => {
       assert.deepEqual(notes(html), expectedNotes, html);
     });
   }
+
+  const WRAPPERS: Record<string, string> = {
+    'a list item': '- :[x](a.md)',
+    'a quote': '> :[x](a.md)',
+    'a container': '::: box\n:[x](a.md)\n:::',
+  };
+
+  for (const [name, include] of Object.entries(WRAPPERS)) {
+    it(`keeps the labels of an include in ${name} apart`, () => {
+      const html = render(`M[^1]\n\n${include}\n\n[^1]: main`, { files: { 'a.md': 'A[^1]\n\n[^1]: na' } });
+      assert.deepEqual(refs(html), [1, 2], html);
+      assert.deepEqual(notes(html), ['main', 'na'], html);
+    });
+  }
+
+  it('keeps paragraphs apart when a definition between them is moved away', () => {
+    const html = render('- before[^x]\n  [^x]: a note\n  :[file](a.md)\n- next', {
+      files: { 'a.md': 'Included body' },
+    });
+    assert.match(html, /<p>before<sup[\s\S]*?<\/sup><\/p>\n<p>Included body<\/p>/);
+  });
 
   it('works when include is off', () => {
     const html = render('M[^1]\n\n[^1]: main', { include: false });

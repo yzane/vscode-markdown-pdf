@@ -61,13 +61,17 @@ function findDefinition(scopes: Scopes, chain: FileChain, label: string): string
  * Replaces the label of each definition with a key of its own, which is what the
  * plugin then uses to join a note with its place in the list.
  */
-function readDefinitions(tokens: readonly Token[], getFileChain: (token: Token) => FileChain): Scopes {
+function readDefinitions(
+  tokens: readonly Token[],
+  getFileChain: (token: Token) => FileChain,
+  normalize: (label: string) => string,
+): Scopes {
   const scopes: Scopes = new Map();
   let count = 0;
   for (const token of tokens) {
     if (token.type === 'footnote_reference_open') {
       const key = String(++count);
-      addDefinition(scopes, getFileChain(token), token.meta.label, key);
+      addDefinition(scopes, getFileChain(token), normalize(token.meta.label), key);
       token.meta = { label: key };
     }
   }
@@ -132,6 +136,8 @@ export function installFootnotes(md: MarkdownIt, options: {
   getFileChain(token?: Token): FileChain;
 }): void {
   const { getFileChain } = options;
+  // Labels ignore case, as on GitHub.
+  const { normalizeReference } = md.utils;
   let scopes: Scopes = new Map();
 
   function readReference(state: StateInline, silent: boolean): boolean {
@@ -141,7 +147,7 @@ export function installFootnotes(md: MarkdownIt, options: {
       return false;
     }
     const end = REFERENCE_RE.lastIndex;
-    const key = findDefinition(scopes, getFileChain(), match[1]);
+    const key = findDefinition(scopes, getFileChain(), normalizeReference(match[1]));
     if (key === undefined) {
       return false;
     }
@@ -165,7 +171,7 @@ export function installFootnotes(md: MarkdownIt, options: {
     scopes = new Map();
   });
   md.core.ruler.before('inline', 'footnote_scope', (state) => {
-    scopes = readDefinitions(state.tokens, getFileChain);
+    scopes = readDefinitions(state.tokens, getFileChain, normalizeReference);
   });
   md.core.ruler.before('footnote_tail', 'footnote_number', numberReferences);
 }
