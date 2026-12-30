@@ -134,6 +134,21 @@ describe('installIncludeGuard', () => {
       assert.match(html, /^<div id="a" title="b">\n<p>A<\/p>\n<\/div>/);
     });
 
+    it('compares the name of a container the way it is written', () => {
+      // trim() removes these, but they do not separate class names in HTML.
+      for (const space of ['\u00a0', '\u3000', '\ufeff', '\u2028', '\v']) {
+        for (const name of [space + 'mermaid', 'mermaid' + space, ' ' + space + ' Mermaid' + space]) {
+          const source = '::: ' + name + '\nA\n:::' + INCLUDE;
+          assert.match(render(source, false).html, /^<div class="mermaid">/i);
+          const { html, guarded } = render(source);
+          assert.match(html, /^<div>\n<p>A<\/p>/, JSON.stringify(name));
+          assert.deepEqual(guarded, [DIAGRAM_WARNING]);
+        }
+        assertUnchanged('::: note' + space + 'mermaid\nA\n:::' + INCLUDE);
+        assertUnchanged('<div class="' + space + 'mermaid">\n\nA\n\n</div>' + INCLUDE);
+      }
+    });
+
     it('writes a container without a class', () => {
       assert.match(render('::: mermaid\nA\n:::' + INCLUDE).html, /^<div>\n<p>A<\/p>\n<\/div>\n/);
     });

@@ -144,7 +144,8 @@ export function installIncludeGuard(md: MarkdownIt, options: {
   if (renderContainer) {
     md.renderer.rules.container__open = function (...args) {
       const [tokens, idx] = args;
-      if (!hasExpanded() || !hasMermaidClass(tokens[idx].info)) {
+      // Trimmed like the class that buildContainerRenderer() writes: trim() removes more than HTML spaces.
+      if (!hasExpanded() || !hasMermaidClass(tokens[idx].info.trim())) {
         return renderContainer.apply(this, args);
       }
       onWarning(DIAGRAM_WARNING);
