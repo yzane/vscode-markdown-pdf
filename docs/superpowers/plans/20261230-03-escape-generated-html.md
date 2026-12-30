@@ -45,7 +45,7 @@
 
 **Interfaces — Produces:** `escapeMermaidSource(source: string): string`(`src/utils.ts`、export しない。`buildHighlightCallback()` を通してテストする)
 
-- [ ] **Step 1: 失敗するテストを書く**
+- [x] **Step 1: 失敗するテストを書く**
 
 `test/unit/utils.test.ts` の `describe('buildHighlightCallback')` に追加する。
 
@@ -88,18 +88,18 @@ it('escapes a mermaid fence in none mode as well', function () {
 
 `commented()` は使われなくなるため削除する。
 
-- [ ] **Step 2: 失敗を確認する**
+- [x] **Step 2: 失敗を確認する**
 
 Run: `npx tsx --test test/unit/utils.test.ts test/unit/markdown-it-sanitize.test.ts`
 Expected: 上で加えた5件(表の1件を含む)だけが失敗する。
 
-- [ ] **Step 3: 実装する**
+- [x] **Step 3: 実装する**
 
 `escapeMermaidSource()` を作り、mermaid の分岐で使う。`</br>` の置き換えは `/<\/br[\t\n\f\r \/]*>/gi` とする(`\s` はブラウザの空白と違うため使わない)。`&` を変えない理由(Mermaid が文字参照を1段戻すため、文字参照を書いた図が変わってしまう)と、`</br>` を置き換える理由(ブラウザは `<br>` として読むが、Mermaid は読まない)を、英語のコメントで書く。`buildHighlightCallback()` の JSDoc も合わせる。
 
 `markdown-it-sanitize.ts` から `endsOpenComment()`、`renderFence` と `fence` の規則の上書き(その上のコメントも)、使わなくなった `findCommentEnd` と `scanMarkup` の import を削除する。不要になったコードの削除なので、テストの結果は変わらない。Step 5 の `git grep` で確かめる。
 
-- [ ] **Step 4: 結合テストを更新する**
+- [x] **Step 4: 結合テストを更新する**
 
 `test/integration/fixtures/mermaid.md` の末尾に、`<<interface>>` を持つクラス図を加える。
 
@@ -128,12 +128,12 @@ classDiagram
 </div></code></pre>
 ```
 
-- [ ] **Step 5: 成功を確認する**
+- [x] **Step 5: 成功を確認する**
 
 Run: `npm run test:unit`、`npm run check`、`npm run test:integration`
 Expected: すべて成功。`git grep -nE "endsOpenComment|findCommentEnd|scanMarkup|renderFence" -- src/markdown-it-sanitize.ts` は何も出さない。
 
-- [ ] **Step 6: コミットする**(`fix: escape the text of Mermaid diagrams in the output`)
+- [x] **Step 6: コミットする**(`fix: escape the text of Mermaid diagrams in the output`)
 
 ---
 
@@ -141,7 +141,7 @@ Expected: すべて成功。`git grep -nE "endsOpenComment|findCommentEnd|scanMa
 
 **Files:** Modify `src/utils.ts`(`buildContainerRenderer()`)、Test `test/unit/utils.test.ts`、`test/integration/fixtures/container.md`、`test/integration/expected/container.html`
 
-- [ ] **Step 1: 失敗するテストを書く**
+- [x] **Step 1: 失敗するテストを書く**
 
 `test/unit/utils.test.ts` の `describe('buildContainerRenderer')` の `describe('render')` に追加する。
 
@@ -157,14 +157,14 @@ it('should keep a non-ASCII class name as it is', function () {
 });
 ```
 
-- [ ] **Step 2: 失敗を確認する**
+- [x] **Step 2: 失敗を確認する**
 
 Run: `npx tsx --test test/unit/utils.test.ts`
 Expected: `should escape the class name` だけが失敗する。
 
-- [ ] **Step 3: 実装する**(`render()` で `escapeHtmlAttribute(tokens[idx].info.trim())` を使う)
+- [x] **Step 3: 実装する**(`render()` で `escapeHtmlAttribute(tokens[idx].info.trim())` を使う)
 
-- [ ] **Step 4: 結合テストを更新する**
+- [x] **Step 4: 結合テストを更新する**
 
 `container.md` の末尾に `::: note "quoted" <name>` / `Escaped name.` / `:::` を加え、`expected/container.html` の `note` のブロックの後ろに次を加える(改行は LF)。
 
@@ -174,12 +174,12 @@ Expected: `should escape the class name` だけが失敗する。
 </div>
 ```
 
-- [ ] **Step 5: 成功を確認する**
+- [x] **Step 5: 成功を確認する**
 
 Run: `npm run test:unit`、`npm run check`、`npm run test:integration`
 Expected: すべて成功。
 
-- [ ] **Step 6: コミットする**(`fix: escape the names of ::: containers in the output`)
+- [x] **Step 6: コミットする**(`fix: escape the names of ::: containers in the output`)
 
 ---
 
@@ -187,27 +187,27 @@ Expected: すべて成功。
 
 **Files:** Modify `CHANGELOG.md`、`guide/en/troubleshooting.md`、`guide/ja/troubleshooting.md`、`docs/issue-triage-wave1.md`、`docs/superpowers/specs/20261230-01-html-tag-scan-design.md`
 
-- [ ] **Step 1: `CHANGELOG.md`** の未リリースの節の `### Fixes` の末尾に加える。
+- [x] **Step 1: `CHANGELOG.md`** の未リリースの節の `### Fixes` の末尾に加える。
 
 ```markdown
 * Fix: Mermaid diagrams that contain text in angle brackets, such as `<<interface>>` in a class diagram or `Map<String, Object>` in a sequence diagram, failed with a syntax error or were drawn incorrectly [#176](https://github.com/yzane/vscode-markdown-pdf/issues/176) [#195](https://github.com/yzane/vscode-markdown-pdf/issues/195) [#315](https://github.com/yzane/vscode-markdown-pdf/issues/315) [#397](https://github.com/yzane/vscode-markdown-pdf/issues/397) [#414](https://github.com/yzane/vscode-markdown-pdf/issues/414)
 * Security: the text of Mermaid diagrams and the names of `:::` containers are now escaped in the output, in every `markdown-pdf.sanitize` mode. Previously, HTML written there was not covered by `markdown-pdf.sanitize`. As a result, an arrow (`-->`) in a diagram no longer ends an HTML comment that was opened inside an HTML block before it
 ```
 
-- [ ] **Step 2: ガイド**の「サニタイズの適用範囲」/「Sanitization scope」の、拡張が生成する HTML の行を書き換える(英日同じコミット)。
+- [x] **Step 2: ガイド**の「サニタイズの適用範囲」/「Sanitization scope」の、拡張が生成する HTML の行を書き換える(英日同じコミット)。
 
 ```markdown
 - HTML emitted by the extension itself (mermaid, highlight.js, emoji, PlantUML). Text taken from the document, such as the source of a Mermaid diagram or the name after `:::`, is escaped so that the browser does not read it as HTML. Mermaid handles HTML in diagram labels by its own rules
 - 拡張自身が生成する HTML（mermaid、highlight.js、emoji、PlantUML の出力）。Mermaid の図のソースや `:::` の後ろの名前など、本文から取り込む文字はエスケープされ、ブラウザが HTML として読むことはありません。図のラベルの中の HTML は、Mermaid が独自の規則で処理します
 ```
 
-- [ ] **Step 3: 前の設計書**の判断 2 の mermaid の記述と「別に扱う課題」の最初の2項目に、本設計で対応したことと、リンクを書き足す。
-- [ ] **Step 4: `docs/issue-triage-wave1.md`** を直す。
+- [x] **Step 3: 前の設計書**の判断 2 の mermaid の記述と「別に扱う課題」の最初の2項目に、本設計で対応したことと、リンクを書き足す。
+- [x] **Step 4: `docs/issue-triage-wave1.md`** を直す。
   - E 節の重複統合マップの「`<<>>` アノテーション」、「(b) 適用後に再検証」の #176・#195・#315、「独立課題」の #397・#414 を、原因が `<` のエスケープの不足だったことと、本設計で対応したことに書き換える。#320 は「別の原因で未対応」として残す。
   - 「対応進捗」の最後に「リリース後の返信(5件)」の節を作り、#176、#195、#315、#397、#414 を未チェックで並べる。「対応不要(E・18件)」の一覧からはこの5件を移したと分かるようにする。
   - 返信案(英語、コードブロック、和訳つき)を加える。原因、直った版(既存の雛形と同じ `v{VERSION}`)、`&lt;` の回避策は不要になるが残してもよいことを書く。#397 には mermaid 10 以降が必要なことも書く。
   - 付録の依頼内容の要約は変えない。ただし #195 の `classDiagram` は、issue の内容に合わせて状態遷移図に直す。
-- [ ] **Step 5:** `npm run test:unit`(ガイドの検査を含む)が成功することを確認し、コミットする(`docs: describe the escaping of diagrams and container names`)。
+- [x] **Step 5:** `npm run test:unit`(ガイドの検査を含む)が成功することを確認し、コミットする(`docs: describe the escaping of diagrams and container names`)。
 
 ---
 
@@ -215,10 +215,10 @@ Expected: すべて成功。
 
 確認用のスクリプトと入力は、git の管理外の `.superpowers/sdd/20261230-03-escape-generated-html/verify/` に置いた。`build.cjs` が `src/extension.ts` の変換処理を VS Code なしで動く形にまとめ、ほかのスクリプトがそれを使って Chrome(`puppeteer-core`)で調べる。比較元は `develop` の `7f8a553`(`git archive` で別のフォルダに取り出してまとめる)。どの確認でも、変換とページの読み込みが成功していることと、比較元のコードでは問題を検出できることを、合格の前提にする。結果は spec の「試作による確認」の後ろに記録する。
 
-- [ ] **Step 1:** `repro.cjs` で、spec の「原因の確認」の各入力(3モード、HTML 用と PDF 用)が実行されないことを確認する。
-- [ ] **Step 2:** `diagrams.cjs` を実装したコードの出力を使うように直し、31 種類の図を mermaid 8.14.0、9.4.3、10.9.3、11.17.2 で描いて、比較元で正しく描ける図が変わらないことを確認する。
-- [ ] **Step 3:** `fuzz.cjs` で、`gfm` と `gfm-allow-style` のそれぞれ 50,000 件(試作の件数とは別)のすり抜けが0件であることを確認する。
-- [ ] **Step 4:** `issues.cjs` で issue の図を描き、次のとおりになることを確認する。11.17.2 では、拡張と同じ方法で PDF と PNG にも書き出し、目で見る。
+- [x] **Step 1:** `repro.cjs` で、spec の「原因の確認」の各入力(3モード、HTML 用と PDF 用)が実行されないことを確認する。
+- [x] **Step 2:** `diagrams.cjs` を実装したコードの出力を使うように直し、31 種類の図を mermaid 8.14.0、9.4.3、10.9.3、11.17.2 で描いて、比較元で正しく描ける図が変わらないことを確認する。
+- [x] **Step 3:** `fuzz.cjs` で、`gfm` と `gfm-allow-style` のそれぞれ 50,000 件(試作の件数とは別)のすり抜けが0件であることを確認する。
+- [x] **Step 4:** `issues.cjs` で issue の図を描き、次のとおりになることを確認する。11.17.2 では、拡張と同じ方法で PDF と PNG にも書き出し、目で見る。
 
   | 図 | 9.4.3 | 10.9.3 | 11.17.2 |
   | --- | --- | --- | --- |
@@ -226,6 +226,6 @@ Expected: すべて成功。
   | #195 | 描けて、余分な空の状態がない | 同左 | 同左 |
   | #397 | 構文エラーのまま | 描ける | 描ける |
 
-- [ ] **Step 5:** superpowers:verification-before-completion に従って全テストを実行し、結果を spec に記録する。
+- [x] **Step 5:** superpowers:verification-before-completion に従って全テストを実行し、結果を spec に記録する。
 - [ ] **Step 6:** `develop` との差分全体を Fable 5.2 と Codex(GPT-6.2 Sol)でレビューする。修正は `AGENTS.md` の Review のとおりに再レビューする。
 - [ ] **Step 7:** `develop` へのマージの承認を求める。
