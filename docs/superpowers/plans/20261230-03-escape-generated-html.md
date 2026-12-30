@@ -228,4 +228,4 @@ Expected: すべて成功。
 
 - [x] **Step 5:** superpowers:verification-before-completion に従って全テストを実行し、結果を spec に記録する。
 - [x] **Step 6:** `develop` との差分全体を Fable 5.2 と Codex(GPT-6.2 Sol)でレビューする。修正は `AGENTS.md` の Review のとおりに再レビューする。
-- [ ] **Step 7:** `develop` へのマージの承認を求める。
+- [x] **Step 7:** `develop` へのマージの承認を求める。
