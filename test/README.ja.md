@@ -48,7 +48,7 @@
 
 統合スイートは `test/integration/extension.test.ts` で VS Code ハーネスを使い、同じコマンドパレットのエントリを走らせます。
 HTML 系テストでは fixture Markdown を開いてエクスポートし、ファイル URI やタイムスタンプなど実行ごとに変動する値を正規化のうえで登録済みスナップショットと比較します。
-フィクスチャは拡張機能の構文カバレッジを広く取り、checkbox / container / emoji / image / syntax-highlighting / breaks / page-break / mermaid / include（成功・missing・code-block・target）/ front matter（breaks・no-emoji）/ math（有効と無効）/ PlantUML を `@startuml`/`@enduml` ブロックマーカー形式と ` ```plantuml ` フェンス形式の両方で確認します（両形式は同じエンコード済み画像 URL を生成するはずです）。
+フィクスチャは拡張機能の構文カバレッジを広く取り、checkbox / container / emoji / image / syntax-highlighting / breaks / page-break / mermaid / include（成功・missing・code-block・target）/ front matter（breaks・no-emoji）/ math（有効と無効）/ footnotes（同じラベルを使う include 先を含む）/ PlantUML を `@startuml`/`@enduml` ブロックマーカー形式と ` ```plantuml ` フェンス形式の両方で確認します（両形式は同じエンコード済み画像 URL を生成するはずです）。
 PlantUML 系 fixture は例外フィルターを使い、ローカルに Java VM がない環境でも比較が成立するよう設計されています — 生成された画像バイトではなく決定論的な `<img src="...">` URL を比較します。
 バイナリ生成テストは Markdown fixture を組み合わせて PDF/PNG/JPEG を生成し、それぞれの存在、サイズ、マジックバイトを確認します。
 異常系テストでは非 Markdown ファイルや未保存ドキュメントを使ってコマンドを実行し、余計な HTML を吐かず安全に完了することを確かめます。

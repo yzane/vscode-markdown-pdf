@@ -161,6 +161,14 @@ describe('footnotes', () => {
     assert.ok(html.includes('alt="[^1]"'), html);
   });
 
+  it('keeps a diagram caption as text when md is used again', () => {
+    const md = createMd({ plantuml: true });
+    const source = '@startuml [^1]\nA -> B\n@enduml\n\n[^1]: one';
+    for (const html of [md.render(source), md.render(source)]) {
+      assert.ok(html.includes('alt="[^1]"'), html);
+    }
+  });
+
   it('gives the same result when md is used again', () => {
     const md = createMd();
     const source = 'A[^1]\n\n[^1]: one';

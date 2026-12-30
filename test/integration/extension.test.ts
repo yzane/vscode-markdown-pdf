@@ -79,6 +79,7 @@ const HTML_FEATURES: HtmlFeature[] = [
   { name: 'math' },
   { name: 'math-disabled' },
   { name: 'page-break' },
+  { name: 'footnotes' },
 ];
 
 suite('Integration HTML Snapshot Tests', () => {
