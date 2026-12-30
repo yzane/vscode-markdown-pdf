@@ -517,11 +517,14 @@ suite('Header and Footer Tests', () => {
     }
   }
 
-  test('should print no header or footer when both templates are empty strings', async function () {
+  test('should hide only the header or footer whose template is an empty string', async function () {
     this.timeout(60000);
     // PDF text is compressed, so compare sizes: a printed header or footer adds text and a font.
     const withoutHeaderFooter = await exportPdfSizeWith({ displayHeaderFooter: false });
     const withEmptyTemplates = await exportPdfSizeWith({ displayHeaderFooter: true, headerTemplate: '', footerTemplate: '' });
     assert.strictEqual(withEmptyTemplates, withoutHeaderFooter);
+    // The footer must still be printed when only the header is empty.
+    const withEmptyHeader = await exportPdfSizeWith({ displayHeaderFooter: true, headerTemplate: '' });
+    assert.ok(withEmptyHeader > withoutHeaderFooter, 'the footer should still be printed');
   });
 });
