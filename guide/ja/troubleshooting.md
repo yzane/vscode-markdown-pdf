@@ -49,7 +49,7 @@ PDF レイアウト調整のために Markdown 本文内で `<style>` を使っ�
 サニタイズ対象外:
 - `markdown-pdf.styles` で指定された外部 CSS（意図的に対象外。ユーザー設定による明示指定が信頼境界）
 - 拡張内蔵の CSS およびテンプレート HTML
-- 拡張自身が生成する HTML（mermaid、highlight.js、emoji、PlantUML の出力）
+- 拡張自身が生成する HTML（mermaid、highlight.js、emoji、PlantUML の出力）。Mermaid の図のソースや `:::` の後ろの名前など、本文から取り込む文字はエスケープされ、ブラウザが HTML として読むことはありません。図のラベルの中の HTML は、Mermaid が独自の規則で処理します
 
 <a id="raw-html-tips"></a>
 

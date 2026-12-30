@@ -19,6 +19,8 @@
 * Fix: on Windows, export with Microsoft Edge failed with `Failed to launch the browser process: Code: 0` when Windows had started VS Code with a compatibility layer (the `__COMPAT_LAYER` environment variable) [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473)
 * Fix: raw HTML tags that have an attribute without a value were broken (e.g. `<video controls src="a.mp4">`)
 * Security: raw HTML sanitization now finds tags, attributes and comments by the same rules as browsers. Malformed HTML could previously keep disallowed elements and attributes in the output. A tag that is cut off before its `>`, for example by a missing closing quotation mark, can now appear as text
+* Fix: Mermaid diagrams that contain text in angle brackets, such as `<<interface>>` in a class diagram or `Map<String, Object>` in a sequence diagram, failed with a syntax error or were drawn incorrectly [#176](https://github.com/yzane/vscode-markdown-pdf/issues/176) [#195](https://github.com/yzane/vscode-markdown-pdf/issues/195) [#315](https://github.com/yzane/vscode-markdown-pdf/issues/315) [#397](https://github.com/yzane/vscode-markdown-pdf/issues/397) [#414](https://github.com/yzane/vscode-markdown-pdf/issues/414)
+* Security: the text of Mermaid diagrams and the names of `:::` containers are now escaped in the output, in every `markdown-pdf.sanitize` mode. HTML written in these places was previously not covered by `markdown-pdf.sanitize`. An arrow (`-->`) in a diagram also no longer ends an HTML comment that was opened inside an HTML block before it
 
 ## 2.2.0 (2026/07/28)
 

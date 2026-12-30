@@ -49,7 +49,7 @@ Sanitized:
 Not sanitized:
 - External CSS loaded via `markdown-pdf.styles` (by design — user-configured trust boundary)
 - The extension's built-in stylesheets and HTML template
-- HTML emitted by the extension itself (mermaid, highlight.js, emoji, PlantUML)
+- HTML emitted by the extension itself (mermaid, highlight.js, emoji, PlantUML). Text taken from the document, such as the source of a Mermaid diagram or the name after `:::`, is escaped so that the browser does not read it as HTML. Mermaid handles HTML in diagram labels by its own rules
 
 <a id="raw-html-tips"></a>
 

@@ -176,25 +176,24 @@ describe('installSanitizeRules: comment ends outside raw HTML', function () {
     return md.render(source);
   }
 
-  const commented = (body: string): string => '<div>\n<!-- old\n\n' + body + '\n\n-->\n</div>\n\n' + later;
-
   function assertLaterHtmlKept(html: string): void {
     for (const expected of ['<p>After</p>', '<img src="a.png">', '<b>bold</b>']) {
       assert.ok(html.includes(expected), html);
     }
   }
 
-  it('takes an unescaped arrow in a mermaid fence as the end of the comment', function () {
-    assertLaterHtmlKept(renderHighlighted(commented('```mermaid\ngraph TD\nA --> B\n```')));
-  });
-
-  it('stays in a comment that a mermaid fence opens again', function () {
-    const html = renderHighlighted(commented('```mermaid\nA --> B\n%% <!-- again\n```').replace('\n\n-->\n</div>', ''));
-    assert.ok(!html.includes('<p>After</p>'), html);
+  it('keeps a commented-out mermaid fence hidden up to the closing "-->"', function () {
+    const source = '<div>\n<!-- old\n\n```mermaid\nA --> B\n```\n\n<p>Hidden</p>\n\n</div> -->\n\n' + later;
+    const html = renderHighlighted(source);
+    assert.ok(html.includes('A --&gt; B'), html);
+    assert.ok(!html.includes('<p>Hidden</p>'), html);
+    assert.ok(html.includes('</code></pre>\n-->\n<p>After</p>'), html);
+    assertLaterHtmlKept(html);
   });
 
   for (const [name, body] of [
     ['a highlighted fence', '```js\nx --> 0;\n```'],
+    ['a mermaid fence', '```mermaid\nA --> B\n```'],
     ['inline code', 'code `a --> b` here'],
     ['image alt text', '![a --> b](a.png)'],
   ]) {
@@ -205,8 +204,8 @@ describe('installSanitizeRules: comment ends outside raw HTML', function () {
     });
   }
 
-  it('does not change a mermaid fence in none mode', function () {
-    const source = commented('```mermaid\nA --> B\n```');
-    assert.ok(renderHighlighted(source, 'none').includes('<div class="mermaid">A --> B\n</div>'));
+  it('escapes a mermaid fence in none mode as well', function () {
+    const source = '```mermaid\nA --> B<br/>\n```\n';
+    assert.ok(renderHighlighted(source, 'none').includes('<div class="mermaid">A --&gt; B&lt;br/&gt;\n</div>'));
   });
 });
