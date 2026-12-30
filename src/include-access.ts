@@ -36,6 +36,10 @@ const INCLUDABLE_EXTENSIONS: ReadonlySet<string> = new Set([
   '.txt', '.html', '.htm', '.svg', '.puml', '.plantuml',
 ]);
 
+// Longer than any extension above. path.extname() reads the whole text, and an
+// unfinished include can make the target as long as the document.
+const EXTENSION_SEARCH_LENGTH = 32;
+
 const OUTSIDE_HINT =
   'To allow another folder, add it to markdown-pdf.markdown-it-include.additionalFolders in your user settings.';
 
@@ -58,7 +62,7 @@ interface LoadedFile {
 }
 
 export function hasIncludableExtension(target: string): boolean {
-  return INCLUDABLE_EXTENSIONS.has(path.extname(target).toLowerCase());
+  return INCLUDABLE_EXTENSIONS.has(path.extname(target.slice(-EXTENSION_SEARCH_LENGTH)).toLowerCase());
 }
 
 function fail(failure: Failure, target: string, resolvedPath: string): IncludeResult {

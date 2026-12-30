@@ -4,6 +4,7 @@ import { maskHomePath } from './diagnostics';
 import type { IncludeWarning } from './markdown-it-include';
 
 const MAX_LOG_LINES = 100;
+const LINE_BREAKS_RE = /[\r\n\u2028\u2029]+/g;
 
 function toLogLine(warning: IncludeWarning, homeDir: string): string {
   const parts = [
@@ -11,7 +12,8 @@ function toLogLine(warning: IncludeWarning, homeDir: string): string {
     warning.resolvedPath && '(' + maskHomePath(warning.resolvedPath, homeDir) + ')',
     warning.hint,
   ];
-  return parts.filter(Boolean).join(' ');
+  // Text from the document could otherwise add lines that look like log entries.
+  return parts.filter(Boolean).join(' ').replace(LINE_BREAKS_RE, ' ');
 }
 
 function toLogLines(warnings: readonly IncludeWarning[], homeDir: string): readonly string[] {

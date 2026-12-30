@@ -44,6 +44,14 @@ describe('buildIncludeReport', () => {
     ]);
   });
 
+  it('keeps each warning on one line', () => {
+    const report = buildIncludeReport([
+      { kind: 'html', message: "':[a](\r\nInclude: b\n\u2028c\u2029d.md)' was not expanded." },
+      { kind: 'error', message: 'Missing.', resolvedPath: '/a\nb.md' },
+    ], HOME);
+    assert.deepEqual(report.warnLines, ["Include: ':[a]( Include: b c d.md)' was not expanded.", 'Include: Missing. (/a b.md)']);
+  });
+
   it('writes the same line once but counts every failure', () => {
     const report = buildIncludeReport([...errors(1), ...errors(1), ...skipped(1), ...skipped(1)], HOME);
     assert.equal(report.toast, 'Some files could not be included (2).');

@@ -8,6 +8,8 @@ import type StateInline from 'markdown-it/lib/rules_inline/state_inline.mjs';
 import type Token from 'markdown-it/lib/token.mjs';
 import { hasIncludableExtension } from './include-access';
 import type { IncludeContext, IncludeReader } from './include-access';
+import { INCLUDE_START, createIncludeMatcher } from './include-syntax';
+import type { IncludeMatch, IncludeMatcher } from './include-syntax';
 
 export interface IncludeWarning {
   /** error: shown in the document. html: left as written inside an HTML block. skipped: an ordinary link. */
@@ -22,61 +24,21 @@ export interface IncludeState {
   isInsideInclude(): boolean;
 }
 
-interface IncludeMatch {
-  readonly target: string;
-  /** The position after the closing parenthesis. */
-  readonly end: number;
-}
-
-type MatchAt = (pos: number, max: number) => IncludeMatch | null;
-
-// A target that starts with a URL scheme (`https:`, `mailto:`, ...) is an
-// ordinary link written right after a colon, not an include. A single letter
-// before the colon is a Windows drive, and a space after it means a file name
-// (`notes: draft.md`). The label stops at the first `](`, so a skipped link
-// cannot match on to the target of a later link. The target starts with
-// `.[^.]*\.` rather than `.+?\.`: it matches the same, but does not try every
-// dot of a long line when there is no closing parenthesis.
-const INCLUDE_RE = /:\[(?:(?!\]\().)+\]\((?!\s*<?[a-z][a-z0-9+.-]+:\S)\s*(.[^.\n\r\u2028\u2029]*\..+?)\s*\)/iy;
-const INCLUDE_START = ':[';
-
 // An unclosed comment runs to the end of the block.
 const HTML_COMMENT_RE = /<!--[\s\S]*?(?:-->|$)/g;
 
+const HTML_LINK_TAG_RE = /^<\/?a[\s/>]/i;
+
+// Links without an end can overlap, so their targets could add up to far more
+// text than the document has.
+const SKIPPED_TARGET_MAX_LENGTH = 200;
+
 const HTML_BLOCK_HINT = 'Put a blank line before and after it.';
-
-/**
- * Matches includes in one text. It remembers where the next `](` is, so that a
- * long line with many `:[` but no `](` is not searched again for each of them.
- */
-function createMatcher(src: string): MatchAt {
-  let searchedFrom = Infinity;
-  let labelEnd = -1;
-
-  function findLabelEnd(pos: number): number {
-    if (pos < searchedFrom || pos > labelEnd) {
-      const index = src.indexOf('](', pos);
-      searchedFrom = pos;
-      labelEnd = index === -1 ? Infinity : index;
-    }
-    return labelEnd;
-  }
-
-  return function (pos, max) {
-    if (findLabelEnd(pos) >= max) {
-      return null;
-    }
-    INCLUDE_RE.lastIndex = pos;
-    const match = INCLUDE_RE.exec(src);
-    const end = INCLUDE_RE.lastIndex;
-    return match && end <= max ? { target: match[1].trim(), end } : null;
-  };
-}
 
 /** Returns the includes in raw HTML, as written. */
 function findIncludesInHtml(html: string): readonly string[] {
   const text = html.replace(HTML_COMMENT_RE, '');
-  const matchAt = createMatcher(text);
+  const matchAt = createIncludeMatcher(text);
   const found: string[] = [];
   let pos = text.indexOf(INCLUDE_START);
   while (pos !== -1) {
@@ -112,13 +74,22 @@ function showAdjacentParagraphs(tokens: readonly Token[]): void {
   }
 }
 
+function shortenTarget(target: string): string {
+  return target.length > SKIPPED_TARGET_MAX_LENGTH ? target.slice(0, SKIPPED_TARGET_MAX_LENGTH) + '...' : target;
+}
+
+/** Covers links written in Markdown and in raw HTML. */
+function isLinkTag({ type, content }: Token): boolean {
+  return type === 'link_open' || type === 'link_close' || (type === 'html_inline' && HTML_LINK_TAG_RE.test(content));
+}
+
 /** Installs the rules. The reader keeps the limits of one conversion, so md must not be used for another one. */
 export function markdownItInclude(md: MarkdownIt, options: {
   reader: IncludeReader;
   onWarning(warning: IncludeWarning): void;
 }): IncludeState {
   const { reader, onWarning } = options;
-  const matchers = new WeakMap<StateBlock | StateInline, MatchAt>();
+  const matchers = new WeakMap<StateBlock | StateInline, IncludeMatcher>();
   // Inline text is parsed after all blocks, so remember which file it came from.
   const contexts = new WeakMap<Token, IncludeContext>();
   let current = reader.rootContext;
@@ -138,7 +109,7 @@ export function markdownItInclude(md: MarkdownIt, options: {
     if (!state.src.startsWith(INCLUDE_START, pos)) {
       return null;
     }
-    const matcher = matchers.get(state) ?? createMatcher(state.src);
+    const matcher = matchers.get(state) ?? createIncludeMatcher(state.src);
     matchers.set(state, matcher);
     return matcher(pos, max);
   }
@@ -218,9 +189,7 @@ export function markdownItInclude(md: MarkdownIt, options: {
     withContext(file.context, () => md.inline.parse(file.text.replace(/\n$/, ''), md, state.env, parsed));
     // The type definitions lack linkLevel. A link inside a link is not valid HTML.
     const isInsideLink = (state as StateInline & { linkLevel: number }).linkLevel > 0;
-    const tokens = isInsideLink
-      ? parsed.filter(({ type }) => type !== 'link_open' && type !== 'link_close')
-      : parsed;
+    const tokens = isInsideLink ? parsed.filter((token) => !isLinkTag(token)) : parsed;
 
     if (state.pending) {
       state.pushPending();
@@ -257,7 +226,7 @@ export function markdownItInclude(md: MarkdownIt, options: {
       if (!silent) {
         onWarning({
           kind: 'skipped',
-          message: `'${match.target}' is not a type of file that can be included, so it stays a link.`,
+          message: `'${shortenTarget(match.target)}' is not a type of file that can be included, so it stays a link.`,
         });
       }
       return false;

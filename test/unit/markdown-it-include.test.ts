@@ -34,6 +34,7 @@ const FILES: Record<string, string> = {
   'block-open.md': '<div><img src="https://example.invalid/?q=',
   'fence-open.md': '```plantuml\n!include https://example.invalid/?q=',
   'link.md': '[inner](https://example.invalid/inner)\n',
+  'raw-link.md': '<a href="https://example.invalid/in">in</a> <b>bold</b>\n',
   'list.md': '- a\n- b\n',
   'numbered.md': '3. three\n4. four\n',
   'rows.md': '| 1 | 2 |\n',
@@ -208,6 +209,11 @@ describe('expanding includes', () => {
     relativeToTheChildInline: ['a :[x](sub/child.md) b', '<p>a Leaf.\n\nInline Leaf. and 1.2.3. b</p>\n'],
     definitionInTheChild: ['[x][r]\n\n:[d](definition.md)', '<p><a href="https://example.invalid/ref">x</a></p>\n'],
     linkInALink: ['[a :[x](link.md) b](https://example.invalid/)', '<p><a href="https://example.invalid/">a inner b</a></p>\n'],
+    rawLinkInALink: [
+      '[a :[x](raw-link.md) b](https://example.invalid/out)',
+      '<p><a href="https://example.invalid/out">a in <b>bold</b> b</a></p>\n',
+    ],
+    rawLink: ['a :[x](raw-link.md)', '<p>a <a href="https://example.invalid/in">in</a> <b>bold</b></p>\n'],
     altText: ['![a :[x](v.txt)](b.png)', '<p><img src="b.png" alt="a 1.2.3"></p>\n'],
   };
 
@@ -446,6 +452,18 @@ describe('errors and warnings', () => {
 });
 
 describe('limits', () => {
+  it('shortens a very long path in the warning about a skipped link', () => {
+    const [warning] = render(`:[x](${'a'.repeat(200)}b.pdf)`).warnings;
+    assert.equal(warning.message, `'${'a'.repeat(200)}...' is not a type of file that can be included, so it stays a link.`);
+  });
+
+  it('takes linear time for many skipped links that share one end', () => {
+    // Quadratic time and memory would exhaust the heap, so the bound can be generous.
+    const start = Date.now();
+    render(':[x](a_.b'.repeat(40_000) + ')');
+    assert.ok(Date.now() - start < 10_000);
+  });
+
   it('keeps the nesting limit of markdown-it across files', () => {
     for (let i = 0; i < 10; i++) {
       fs.writeFileSync(path.join(dir, `quote${i}.md`), `${'> '.repeat(20)}:[x](quote${i + 1}.md)\n`);
