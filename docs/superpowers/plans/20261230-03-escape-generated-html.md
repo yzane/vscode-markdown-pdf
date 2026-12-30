@@ -191,7 +191,7 @@ Expected: すべて成功。
 
 ```markdown
 * Fix: Mermaid diagrams that contain text in angle brackets, such as `<<interface>>` in a class diagram or `Map<String, Object>` in a sequence diagram, failed with a syntax error or were drawn incorrectly [#176](https://github.com/yzane/vscode-markdown-pdf/issues/176) [#195](https://github.com/yzane/vscode-markdown-pdf/issues/195) [#315](https://github.com/yzane/vscode-markdown-pdf/issues/315) [#397](https://github.com/yzane/vscode-markdown-pdf/issues/397) [#414](https://github.com/yzane/vscode-markdown-pdf/issues/414)
-* Security: the text of Mermaid diagrams and the names of `:::` containers are now escaped in the output, in every `markdown-pdf.sanitize` mode. Previously, HTML written there was not covered by `markdown-pdf.sanitize`. As a result, an arrow (`-->`) in a diagram no longer ends an HTML comment that was opened inside an HTML block before it
+* Security: the text of Mermaid diagrams and the names of `:::` containers are now escaped in the output, in every `markdown-pdf.sanitize` mode. As a result, an arrow (`-->`) in a diagram no longer ends an HTML comment that was opened inside an HTML block before it. Previously, HTML written there was not covered by `markdown-pdf.sanitize`
 ```
 
 - [x] **Step 2: ガイド**の「サニタイズの適用範囲」/「Sanitization scope」の、拡張が生成する HTML の行を書き換える(英日同じコミット)。
@@ -205,7 +205,7 @@ Expected: すべて成功。
 - [x] **Step 4: `docs/issue-triage-wave1.md`** を直す。
   - E 節の重複統合マップの「`<<>>` アノテーション」、「(b) 適用後に再検証」の #176・#195・#315、「独立課題」の #397・#414 を、原因が `<` のエスケープの不足だったことと、本設計で対応したことに書き換える。#320 は「別の原因で未対応」として残す。
   - 「対応進捗」の最後に「リリース後の返信(5件)」の節を作り、#176、#195、#315、#397、#414 を未チェックで並べる。「対応不要(E・18件)」の一覧からはこの5件を移したと分かるようにする。
-  - 返信案(英語、コードブロック、和訳つき)を加える。原因、直った版(既存の雛形と同じ `v{VERSION}`)、`&lt;` の回避策は不要になるが残してもよいことを書く。#397 には mermaid 10 以降が必要なことも書く。
+  - 返信案(英語、コードブロック、和訳つき)を加える。原因、直った版(既存の雛形と同じ `v{VERSION}`)、`&lt;` の回避策は不要になるが残してもよいことを書く。#397 には mermaid 10.2 以降が必要なことも書く。
   - 付録の依頼内容の要約は変えない。ただし #195 の `classDiagram` は、issue の内容に合わせて状態遷移図に直す。
 - [x] **Step 5:** `npm run test:unit`(ガイドの検査を含む)が成功することを確認し、コミットする(`docs: describe the escaping of diagrams and container names`)。
 

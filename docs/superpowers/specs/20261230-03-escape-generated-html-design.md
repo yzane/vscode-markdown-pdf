@@ -30,7 +30,7 @@
 | --- | --- | --- | --- |
 | [#176](https://github.com/yzane/vscode-markdown-pdf/issues/176)、[#315](https://github.com/yzane/vscode-markdown-pdf/issues/315) | クラス図の `<<enumeration>>`、`<<interface>>` | すべて構文エラー | すべて描ける |
 | [#414](https://github.com/yzane/vscode-markdown-pdf/issues/414) | シーケンス図の `Map<String, Object>` | すべて構文エラー | すべて描ける |
-| [#397](https://github.com/yzane/vscode-markdown-pdf/issues/397) | `namespace` の中の `<<Abstract>>` | すべて構文エラー | 10 と 11 で描ける。9.4.3 は構文エラーのまま |
+| [#397](https://github.com/yzane/vscode-markdown-pdf/issues/397) | `namespace` の中の `<<Abstract>>` | すべて構文エラー | 10.9.3 と 11.17.2 で描ける。9.4.3 は構文エラーのまま(`namespace` が使えるのは 10.2 から) |
 | [#195](https://github.com/yzane/vscode-markdown-pdf/issues/195) | 状態遷移図の `<<join>>` | 描けるが、余分な空の状態が出る | 余分な状態が出ない |
 
 [棚卸し](../../issue-triage-wave1.md)では、#176・#195・#315 を「旧 mermaid のバグの可能性が高い」、#397 を「原因候補は `namespace`」としていたが、原因はどれもエスケープの不足だった。同じく棚卸しで並べていた [#320](https://github.com/yzane/vscode-markdown-pdf/issues/320)(timeline の `<br>`)は試作でも変わらず、別の原因である。

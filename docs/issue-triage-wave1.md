@@ -17,7 +17,7 @@
 
 ## 対応進捗
 
-**2026-12-27 トリアージ完了:** Wave 1 の58件は38件クローズ・20件 open 維持（C 2件・E 18件）。番外の #411 もクローズ済み。実行フェーズの41チェック項目はすべて完了（open 維持の方針確定を含む）。残課題は各項で管理し、実装・ドキュメント改善は別作業とする。
+**2026-12-27 トリアージ完了:** Wave 1 の58件は38件クローズ・20件 open 維持（C 2件・E 18件）。番外の #411 もクローズ済み。実行フェーズの41チェック項目はすべて完了（open 維持の方針確定を含む）。残課題は各項で管理し、実装・ドキュメント改善は別作業とする。2026-12-30 に、修正済みの5件の「リリース後の返信」を追加した。
 
 > 対応を実行したらチェックを入れ、末尾に完了日を追記する(例: `…(2026-08-08 クローズ確認済み)`)。**実行フェーズ順**(58件+番外 [#411](https://github.com/yzane/vscode-markdown-pdf/issues/411))。次の対象 = 最初の未チェック項目。返信文面は各セクションのドラフトを使用し、投稿は生 Markdown で行う。E 節の18件のうち13件はバックログとして open のまま維持するため対応不要。残る5件は修正済みで、リリース後に返信する(2026-12-30 更新)。
 
@@ -106,7 +106,7 @@ B-3 重複クローズ(1件):
 - [ ] [#176](https://github.com/yzane/vscode-markdown-pdf/issues/176) — 専用返信を投稿してクローズ
 - [ ] [#195](https://github.com/yzane/vscode-markdown-pdf/issues/195) — 専用返信を投稿してクローズ
 - [ ] [#315](https://github.com/yzane/vscode-markdown-pdf/issues/315) — 専用返信を投稿してクローズ
-- [ ] [#397](https://github.com/yzane/vscode-markdown-pdf/issues/397) — 専用返信を投稿してクローズ(Mermaid 10 以降が必要なことも伝える)
+- [ ] [#397](https://github.com/yzane/vscode-markdown-pdf/issues/397) — 専用返信を投稿してクローズ(Mermaid 10.2 以降が必要なことも伝える)
 - [ ] [#414](https://github.com/yzane/vscode-markdown-pdf/issues/414) — 専用返信を投稿してクローズ
 
 ---
@@ -725,7 +725,7 @@ Options: keep this open as a feature request for a real `markdown-pdf.mermaid.en
 
   含意される修正: (a) 描画完了待ちの追加は **#342 の再現確認(2026-07-13)で再現証拠が得られなかったため保留・優先度下げ**(D 節 #342 の項の再検討条件を満たす報告が出たら再開)。(b) `mermaidServer` のバージョン固定または Mermaid のローカル同梱を、再現性・オフライン対応・セキュリティを改善する別の堅牢化として扱う。ESM 読み込みは必要に応じた互換性対応として検討する。**ただし (b) で13件すべてが解決するわけではない:**
   - **原因未確定・(b) 適用後に再検証**: [#290](https://github.com/yzane/vscode-markdown-pdf/issues/290), [#337](https://github.com/yzane/vscode-markdown-pdf/issues/337) — バージョン依存の syntax error だが、無固定 URL との因果は確定できない。#290 は HTML エクスポート(Puppeteer 不使用)では成功し PDF のみ失敗(旧同梱 Chromium との相互作用の疑い)、#337 は同一 10.4.0 でも jsDelivr 指定では成功する報告があり「mermaid 10.4.0 の非互換」では説明できない。
-  - **(b) と関係なく修正済み(リリース待ち)**: [#176](https://github.com/yzane/vscode-markdown-pdf/issues/176)/[#195](https://github.com/yzane/vscode-markdown-pdf/issues/195)/[#315](https://github.com/yzane/vscode-markdown-pdf/issues/315)/[#397](https://github.com/yzane/vscode-markdown-pdf/issues/397)/[#414](https://github.com/yzane/vscode-markdown-pdf/issues/414) — 上記 3 のエスケープの不足が原因で、mermaid のバージョンが原因ではなかった。[#176](https://github.com/yzane/vscode-markdown-pdf/issues/176)/[#315](https://github.com/yzane/vscode-markdown-pdf/issues/315)/[#414](https://github.com/yzane/vscode-markdown-pdf/issues/414) は 9.4.3・10.9.3・11 で構文エラーになっていたが、修正後はどれでも描ける。[#195](https://github.com/yzane/vscode-markdown-pdf/issues/195) は余分な空の状態が出なくなった。[#397](https://github.com/yzane/vscode-markdown-pdf/issues/397) は 10.9.3 と 11 で描けるようになったが、9.4.3 では構文エラーのままなので、Mermaid 10 以降が必要(既定の URL は最新版を読み込む)。
+  - **(b) と関係なく修正済み(リリース待ち)**: [#176](https://github.com/yzane/vscode-markdown-pdf/issues/176)/[#195](https://github.com/yzane/vscode-markdown-pdf/issues/195)/[#315](https://github.com/yzane/vscode-markdown-pdf/issues/315)/[#397](https://github.com/yzane/vscode-markdown-pdf/issues/397)/[#414](https://github.com/yzane/vscode-markdown-pdf/issues/414) — 上記 3 のエスケープの不足が原因で、mermaid のバージョンが原因ではなかった。[#176](https://github.com/yzane/vscode-markdown-pdf/issues/176)/[#315](https://github.com/yzane/vscode-markdown-pdf/issues/315)/[#414](https://github.com/yzane/vscode-markdown-pdf/issues/414) は 9.4.3・10.9.3・11 で構文エラーになっていたが、修正後はどれでも描ける。[#195](https://github.com/yzane/vscode-markdown-pdf/issues/195) は余分な空の状態が出なくなった。[#397](https://github.com/yzane/vscode-markdown-pdf/issues/397) は 10.9.3 と 11 で描けるようになったが、9.4.3 では構文エラーのまま。`namespace` を使うので Mermaid 10.2 以降が必要(既定の URL は最新版を読み込む)。
   - **別の原因で未対応**: [#320](https://github.com/yzane/vscode-markdown-pdf/issues/320)(timeline の `<br>`)— Mermaid が `<br>` を文字として表示しており、拡張の出力は正しい。上記の修正でも変わらない。
   - **独立課題(個別対応が必要)**: [#244](https://github.com/yzane/vscode-markdown-pdf/issues/244)(設定注入)、[#268](https://github.com/yzane/vscode-markdown-pdf/issues/268)/[#306](https://github.com/yzane/vscode-markdown-pdf/issues/306)(幅・レイアウト)、[#433](https://github.com/yzane/vscode-markdown-pdf/issues/433)(ELK 対応)。
 
@@ -738,7 +738,7 @@ Options: keep this open as a feature request for a real `markdown-pdf.mermaid.en
 ````markdown
 Thank you for the report and the example, and sorry for the late reply. This is fixed in **v{VERSION}**.
 
-The extension wrote the text of the diagram to the output without escaping `<`, so the browser read `<<enumeration>>` as an HTML tag and Mermaid received broken text. The text is now escaped, and your diagram is drawn with its annotation.
+The extension wrote the text of the diagram to the output without escaping `<`, so the browser read `<<enumeration>>` as an HTML tag and Mermaid received broken text. The text is now escaped, and class diagrams with annotations are drawn correctly.
 
 The workarounds in the comments, such as writing `&lt;`, are no longer needed. Diagrams that already use `&lt;` still work, so you don't have to change them.
 
@@ -747,7 +747,7 @@ Closing as resolved. If it still occurs on the latest version, please leave a co
 
 和訳(確認用): 「ご報告と例をありがとうございます。返信が遅くなり申し訳ありません。**v{VERSION}** で修正しました。
 
-拡張機能が図の文字を出力するときに `<` をエスケープしていなかったため、ブラウザが `<<enumeration>>` を HTML のタグとして読み、Mermaid に壊れた文字が渡っていました。現在はエスケープするようになり、ご提示の図はアノテーションも含めて描画されます。
+拡張機能が図の文字を出力するときに `<` をエスケープしていなかったため、ブラウザが `<<enumeration>>` を HTML のタグとして読み、Mermaid に壊れた文字が渡っていました。現在はエスケープするようになり、アノテーションのあるクラス図が正しく描画されます。
 
 `&lt;` と書くなど、コメントにある回避策は不要になりました。すでに `&lt;` を使っている図もそのまま動くので、書き直す必要はありません。
 
@@ -793,14 +793,14 @@ Closing as resolved. If it still occurs on the latest version, please leave a co
 
 解決済みとしてクローズします。最新版でも発生する場合はコメントでお知らせください — こちらで再オープンします。」
 
-#### [#397](https://github.com/yzane/vscode-markdown-pdf/issues/397) — `namespace` の中のアノテーションで構文エラー(Mermaid 10 以降が必要)
+#### [#397](https://github.com/yzane/vscode-markdown-pdf/issues/397) — `namespace` の中のアノテーションで構文エラー(Mermaid 10.2 以降が必要)
 
 ````markdown
 Thank you for the full example and for narrowing it down. Sorry for the late reply. This is fixed in **v{VERSION}**.
 
-The extension did not escape `<` inside Mermaid diagrams, so the browser read `<<Abstract>>` and `<<Interface>>` as HTML tags, and Mermaid reported a syntax error. The text is now escaped, and your diagram is drawn with Mermaid 10.9.3 and 11.
+The extension did not escape `<` inside Mermaid diagrams, so the browser read `<<Abstract>>` and `<<Interface>>` as HTML tags, and Mermaid reported a syntax error. The text is now escaped, and your diagram is drawn.
 
-This diagram needs Mermaid 10 or later; with 9.4.3 it is still a syntax error. The default setting loads the latest version, so you only need to change `markdown-pdf.mermaidServer` if you set it to a 9.x URL.
+This diagram uses `namespace`, which needs Mermaid 10.2 or later. The default setting loads the latest version, so you only need to change `markdown-pdf.mermaidServer` if you set it to an older version.
 
 If you wrote `&lt;` in your diagrams to avoid the error, it is no longer needed, but it still works.
 
@@ -809,9 +809,9 @@ Closing as resolved. If it still occurs on the latest version, please leave a co
 
 和訳(確認用): 「完全な例と原因の切り分けをありがとうございます。返信が遅くなり申し訳ありません。**v{VERSION}** で修正しました。
 
-拡張機能が Mermaid の図の中の `<` をエスケープしていなかったため、ブラウザが `<<Abstract>>` と `<<Interface>>` を HTML のタグとして読み、Mermaid が構文エラーを出していました。現在はエスケープするようになり、ご提示の図は Mermaid 10.9.3 と 11 で描画されます。
+拡張機能が Mermaid の図の中の `<` をエスケープしていなかったため、ブラウザが `<<Abstract>>` と `<<Interface>>` を HTML のタグとして読み、Mermaid が構文エラーを出していました。現在はエスケープするようになり、ご提示の図が描画されます。
 
-この図には Mermaid 10 以降が必要で、9.4.3 では構文エラーのままです。既定の設定では最新版を読み込むため、`markdown-pdf.mermaidServer` に 9.x の URL を設定している場合だけ変更してください。
+この図が使っている `namespace` には Mermaid 10.2 以降が必要です。既定の設定では最新版を読み込むため、`markdown-pdf.mermaidServer` にそれより古い版を設定している場合だけ変更してください。
 
 エラーを避けるために図の中で `&lt;` と書いていた場合、その必要はなくなりましたが、そのままでも動きます。
 
