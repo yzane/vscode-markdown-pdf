@@ -79,7 +79,7 @@ Markdown PDF supports footnotes[^1] with any label[^details].
     Indent them by four spaces.
 ```
 
-- The numbers follow the order of the references. The label itself is not printed, and it cannot contain spaces, `[`, `]` or `^`.
+- The numbers follow the order of the references. The label itself is not printed, and it cannot contain spaces, `[`, `]` or `^`. Upper and lower case letters are the same: `[^Note]` refers to `[^note]:`.
 - A `[^label]` without a note stays as it is. A note that is never referenced is not printed.
 - To print a line such as `[^abc]: any other letter` as text, or `[^1]` when a note with that label exists, put a backslash before it: `\[^abc]: any other letter`.
 - Put a reference after a link, not inside the link text. Leave a blank line between a quote and a note.
