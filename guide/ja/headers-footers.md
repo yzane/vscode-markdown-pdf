@@ -6,14 +6,14 @@
 
 ## ヘッダーだけ、またはフッターだけを消す
 
-[markdown-pdf.displayHeaderFooter](options.md#markdown-pdfdisplayheaderfooter) は、ヘッダーとフッターをまとめて表示したり消したりする設定です。片方だけを消したいときは、消したい側のテンプレートに空の要素 `"<div></div>"` を指定します。
+[markdown-pdf.displayHeaderFooter](options.md#markdown-pdfdisplayheaderfooter) は、ヘッダーとフッターをまとめて表示したり消したりする設定です。片方だけを消したいときは、消したい側のテンプレートに空文字 `""` を指定します。
 
 ヘッダーを消して、フッターは残す場合:
 
 ```json
 {
   "markdown-pdf.displayHeaderFooter": true,
-  "markdown-pdf.headerTemplate": "<div></div>"
+  "markdown-pdf.headerTemplate": ""
 }
 ```
 
@@ -22,11 +22,11 @@
 ```json
 {
   "markdown-pdf.displayHeaderFooter": true,
-  "markdown-pdf.footerTemplate": "<div></div>"
+  "markdown-pdf.footerTemplate": ""
 }
 ```
 
-空文字 `""` は使わないでください。Markdown PDF はテンプレートをそのまま Chromium の PDF 印刷に渡しますが、Chromium は空のテンプレートを「指定なし」とみなし、代わりに既定のヘッダー（日付とタイトル）やフッター（ファイルの URL とページ番号）を出力します。
+バージョン 2.2.0 以前では、空文字を指定しても消えず、代わりに Chromium の既定のヘッダー（日付とタイトル）やフッター（ファイルの URL とページ番号）が出力されます。その場合は、空の要素 `"<div></div>"` を指定してください。この書き方は、それより後のバージョンでも使えます。
 
 ヘッダーとフッターを両方とも消すには、`"markdown-pdf.displayHeaderFooter": false` を指定します。
 
