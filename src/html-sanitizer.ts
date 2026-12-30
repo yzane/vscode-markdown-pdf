@@ -3,6 +3,7 @@
  * browsers split it (see html-scanner.ts), and nothing that is malformed or removed
  * may change how the rest of the document is read.
  */
+import { describeDanger } from './dangerous-attributes';
 import { findClosingTag, findCommentEnd, scanMarkup } from './html-scanner';
 import type { Markup } from './html-scanner';
 
@@ -96,7 +97,7 @@ export function getDisallowedTags(mode: SanitizeMode): Set<string> {
  *   are removed together with their content; other disallowed tags are escaped.
  * - Without it (inline context, default): all disallowed tags have every '<'
  *   escaped to '&lt;' (content preserved as text).
- * - on* event handlers and href/src="javascript:..." attributes are stripped from
+ * - Dangerous attributes (see dangerous-attributes.ts) are stripped from
  *   non-disallowed tags.
  * - Unclosed tags become text. An unclosed comment stays open: pass the returned
  *   `commentOpen` as `options.startsInComment` for the next token.
@@ -345,7 +346,7 @@ function stripDangerousAttributes(html: string, start: number, tag: TagMarkup): 
   let kept = '';
   let copied = start;
   for (const attribute of tag.attributes) {
-    const danger = describeDanger(attribute.name, attribute.value);
+    const danger = describeDanger(tag.name, attribute.name, attribute.value);
     // A name that starts with "=" would become the value of the attribute before a removed one.
     if (danger === null && !attribute.name.startsWith('=')) {
       continue;
@@ -360,13 +361,4 @@ function stripDangerousAttributes(html: string, start: number, tag: TagMarkup): 
     copied = attribute.end;
   }
   return { kept: kept + html.slice(copied, tag.end), stripped };
-}
-
-/** Returns how the report names an attribute that has to go; null when it may stay. */
-function describeDanger(name: string, value: string | null): string | null {
-  if (/^on[a-z]{3}/.test(name)) {
-    return name;
-  }
-  const isUrl = name === 'href' || name === 'src';
-  return isUrl && value !== null && /^\s*javascript:/i.test(value) ? name + '(javascript:)' : null;
 }
