@@ -512,7 +512,7 @@ I decided not to add an export to Markdown with embedded images, so I am closing
 | [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) | 言語設定の追加 | 同上(言語の設定は追加しない) |
 | [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286) | Chromium 追加引数の設定 | 不採用(2026-12-30 変更)。起動引数を自由に渡す設定は追加しない(B-4) |
 | [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250) | Footnote 対応 | プラグイン未登録。markdown-it-footnote 追加(B-5) |
-| [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) | front-matter からヘッダ/フッタ | インフラ既存・最安。matterParts を渡す(B-6) |
+| [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) | front-matter からヘッダ/フッタ | **保留**(2026-12-30)。front matter の対応設定を増やすときにまとめて対応する(B-6) |
 | [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) | Markdown を画像 base64 埋め込みでエクスポート(新コマンド) | **スコープ変更採用**: md エクスポート自体は不採用。目的(自己完結1ファイル共有)を HTML 画像埋め込み(`embedImages`)として opt-in 実装(B-7) |
 | [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) | フォーマット別ハイライト | 機能欠落。type を通す改修(B-8) |
 
