@@ -192,12 +192,8 @@ suite('Error Handling Tests', () => {
 
       const generatedHtml = fs.readFileSync(generatedHtmlPath, 'utf-8');
       assert.ok(
-        generatedHtml.includes('INCLUDE ERROR'),
-        'HTML should contain INCLUDE ERROR for missing file'
-      );
-      assert.ok(
-        generatedHtml.includes('nonexistent.md'),
-        'HTML should reference the missing filename'
+        generatedHtml.includes("INCLUDE ERROR: File 'nonexistent.md' not found."),
+        'HTML should contain the error with the path as written'
       );
       assert.ok(
         generatedHtml.includes('<p>After include</p>'),

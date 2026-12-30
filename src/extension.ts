@@ -17,12 +17,15 @@ import { markdownItCheckbox } from './markdown-it-checkbox';
 import { full as markdownItEmojiFull } from 'markdown-it-emoji';
 import { markdownItNamedHeaders } from './markdown-it-named-headers';
 import markdownItContainer from 'markdown-it-container';
-import markdownItPlantuml from 'markdown-it-plantuml';
 import markdownItKatex from '@vscode/markdown-it-katex';
 import { mathFencePlugin } from './markdown-it-math-fence';
 import { mathBracketsPlugin } from './markdown-it-math-brackets';
 import { renderMath } from './math-renderer';
+import { createIncludeReader } from './include-access';
 import { markdownItInclude } from './markdown-it-include';
+import type { IncludeWarning } from './markdown-it-include';
+import { installPlantuml } from './markdown-it-plantuml-markers';
+import { buildIncludeReport } from './notification-text';
 import puppeteer from 'puppeteer-core';
 
 const EXTENSION_ROOT = path.join(__dirname, '..');
@@ -169,6 +172,7 @@ async function markdownPdf(option_type: string, isOnSave = false): Promise<void>
       const sanitizeMode = (vscode.workspace.getConfiguration('markdown-pdf')['sanitize'] || 'gfm') as utils.SanitizeMode;
       let sanitizeReport: utils.SanitizeReport = { removedElements: [], strippedAttributes: [] };
       let embedWarnings: readonly string[] = [];
+      let includeWarnings: readonly IncludeWarning[] = [];
       const env = collectEnvironment();
       const homeDir = os.homedir();
       for (let i = 0; i < types.length; i++) {
@@ -193,8 +197,9 @@ async function markdownPdf(option_type: string, isOnSave = false): Promise<void>
             // "undefined"), which is not undefined and would slip past exportPdf()'s guard.
             continue;
           }
-          // Report is identical across export types (same source + mode); keep the latest.
+          // These are identical across export types (same source + mode); keep the latest.
           sanitizeReport = converted.report;
+          includeWarnings = converted.includeWarnings;
           // Only the html export produces these, so collect them across export types.
           embedWarnings = [...embedWarnings, ...converted.embedWarnings];
           const html = makeHtml(converted.html, uri, ctx, homeDir);
@@ -211,6 +216,7 @@ async function markdownPdf(option_type: string, isOnSave = false): Promise<void>
       // One notification per invocation, after all export types are processed.
       notifySanitize(sanitizeReport, sanitizeMode, isOnSave);
       notifyEmbedWarnings(embedWarnings, isOnSave);
+      notifyIncludeWarnings(includeWarnings, isOnSave);
     } else {
       reportError({ operation: 'Unsupported output format. Supported: html, pdf, png, jpeg.', where: 'markdownPdf()', context: 'type guard #3 (empty types)' });
       return;
@@ -274,7 +280,12 @@ function convertMarkdownToHtml(
   text: string,
   ctx: diagnostics.ConvertContext,
   homeDir: string
-): { html: string; report: utils.SanitizeReport; embedWarnings: readonly string[] } | undefined {
+): {
+  html: string;
+  report: utils.SanitizeReport;
+  embedWarnings: readonly string[];
+  includeWarnings: readonly IncludeWarning[];
+} | undefined {
   const matterParts = utils.parseFrontMatter(text);
   let statusbarmessage: vscode.Disposable | undefined;
 
@@ -348,16 +359,37 @@ function convertMarkdownToHtml(
       // https://github.com/markdown-it/markdown-it-container
       md.use(markdownItContainer, '', utils.buildContainerRenderer());
 
+      // Include markdown fragment files with :[alt-text](relative-path-to-file.md) syntax
+      // https://talk.commonmark.org/t/transclusion-or-including-sub-documents-for-reuse/270/13
+      const includeWarnings: IncludeWarning[] = [];
+      const includeState = vscode.workspace.getConfiguration('markdown-pdf')['markdown-it-include']['enable']
+        ? markdownItInclude(md, {
+          reader: createIncludeReader({ documentPath: filename, roots: [path.dirname(filename)] }),
+          onWarning: function (warning) { includeWarnings.push(warning); },
+        })
+        : undefined;
+
       // PlantUML
       // https://github.com/gmunguia/markdown-it-plantuml
-      const plantumlOptions = utils.buildPlantumlOptions({
-        frontmatterOpenMarker: getFrontMatterString(matterParts.data, 'plantumlOpenMarker'),
-        frontmatterCloseMarker: getFrontMatterString(matterParts.data, 'plantumlCloseMarker'),
+      const plantumlSettings = {
         settingsOpenMarker: vscode.workspace.getConfiguration('markdown-pdf')['plantumlOpenMarker'] || '',
         settingsCloseMarker: vscode.workspace.getConfiguration('markdown-pdf')['plantumlCloseMarker'] || '',
         server: vscode.workspace.getConfiguration('markdown-pdf')['plantumlServer'] || ''
+      };
+      const plantumlOptions = utils.buildPlantumlOptions({
+        ...plantumlSettings,
+        frontmatterOpenMarker: getFrontMatterString(matterParts.data, 'plantumlOpenMarker'),
+        frontmatterCloseMarker: getFrontMatterString(matterParts.data, 'plantumlCloseMarker'),
       });
-      md.use(markdownItPlantuml, plantumlOptions);
+      installPlantuml(md, {
+        document: plantumlOptions,
+        included: utils.buildPlantumlOptions({
+          ...plantumlSettings,
+          frontmatterOpenMarker: undefined,
+          frontmatterCloseMarker: undefined,
+        }),
+        isInsideInclude: function () { return includeState?.isInsideInclude() ?? false; },
+      });
 
       // Math rendering via KaTeX
       // https://github.com/microsoft/vscode-markdown-it-katex (same plugin as VS Code's built-in Markdown Math)
@@ -410,26 +442,10 @@ function convertMarkdownToHtml(
         return self.renderToken(tokens, idx, options);
       };
 
-      // Include markdown fragment files with :[alt-text](relative-path-to-file.md) syntax
-      // https://talk.commonmark.org/t/transclusion-or-including-sub-documents-for-reuse/270/13
-      if (vscode.workspace.getConfiguration('markdown-pdf')['markdown-it-include']['enable']) {
-        md.use(markdownItInclude, {
-          root: path.dirname(filename),
-          throwError: false
-        });
-      }
-
       statusbarmessage.dispose();
       const html = md.render(matterParts.content);
 
-      // Show warning for missing include files
-      const includeErrorRe = /INCLUDE ERROR: (.+?)(?=<\/h1>|<\/p>|\n)/g;
-      let match;
-      while ((match = includeErrorRe.exec(html)) !== null) {
-        vscode.window.showWarningMessage(match[1]);
-      }
-
-      return { html: html, report: sanitizeReport, embedWarnings: imageEmbedder?.getWarnings() ?? [] };
+      return { html: html, report: sanitizeReport, embedWarnings: imageEmbedder?.getWarnings() ?? [], includeWarnings };
 
     } catch (error) {
       if (statusbarmessage) {
@@ -971,6 +987,21 @@ function notifyEmbedWarnings(warnings: readonly string[], isOnSave: boolean): vo
   if (!isOnSave) {
     const message = 'Some images could not be embedded in the HTML file and stay links (' + warnings.length + ').';
     vscode.window.showWarningMessage(message, SHOW_DETAILS_ACTION).then(function (selection) {
+      if (selection === SHOW_DETAILS_ACTION) {
+        logger.showLog();
+      }
+    });
+  }
+}
+
+/** Reports includes that were not expanded, so that the file is not shared without their content unnoticed. */
+function notifyIncludeWarnings(warnings: readonly IncludeWarning[], isOnSave: boolean): void {
+  const report = buildIncludeReport(warnings, os.homedir());
+  report.warnLines.forEach(function (line) { logger.logWarn(line); });
+  report.infoLines.forEach(function (line) { logger.logInfo(line); });
+  // Toast only on explicit/manual export to avoid spamming on convertOnSave.
+  if (report.toast !== null && !isOnSave) {
+    vscode.window.showWarningMessage(report.toast, SHOW_DETAILS_ACTION).then(function (selection) {
       if (selection === SHOW_DETAILS_ACTION) {
         logger.showLog();
       }

@@ -1,276 +1,297 @@
-// markdown-it plugin: expands :[alt](path/to/file.md) include directives
-// before rendering, while preserving content inside fenced and inline code
-// regions.
+// markdown-it plugin: expands :[label](path) includes. Every file is parsed on
+// its own and only its tokens are inserted, so a link, tag or code block always
+// starts and ends in the same file. Kept free of any 'vscode' import and of file
+// access, so it stays unit-testable.
 import type MarkdownIt from 'markdown-it';
-import fs from 'fs';
-import path from 'path';
+import type StateBlock from 'markdown-it/lib/rules_block/state_block.mjs';
+import type StateInline from 'markdown-it/lib/rules_inline/state_inline.mjs';
+import type Token from 'markdown-it/lib/token.mjs';
+import { hasIncludableExtension } from './include-access';
+import type { IncludeContext, IncludeReader } from './include-access';
 
-interface MarkdownItIncludeOptions {
-  root: string;
-  throwError?: boolean;
+export interface IncludeWarning {
+  /** error: shown in the document. html: left as written inside an HTML block. skipped: an ordinary link. */
+  readonly kind: 'error' | 'html' | 'skipped';
+  readonly message: string;
+  readonly resolvedPath?: string;
+  readonly hint?: string;
 }
+
+export interface IncludeState {
+  /** True while the block rules read an included file. */
+  isInsideInclude(): boolean;
+}
+
+interface IncludeMatch {
+  readonly target: string;
+  /** The position after the closing parenthesis. */
+  readonly end: number;
+}
+
+type MatchAt = (pos: number, max: number) => IncludeMatch | null;
 
 // A target that starts with a URL scheme (`https:`, `mailto:`, ...) is an
 // ordinary link written right after a colon, not an include. A single letter
 // before the colon is a Windows drive, and a space after it means a file name
 // (`notes: draft.md`). The label stops at the first `](`, so a skipped link
-// cannot match on to the target of a later link.
-const INCLUDE_RE = /:\[(?:(?!\]\().)+\]\((?!\s*<?[a-z][a-z0-9+.-]+:\S)\s*(.+?\..+?)\s*\)/i;
+// cannot match on to the target of a later link. The target starts with
+// `.[^.]*\.` rather than `.+?\.`: it matches the same, but does not try every
+// dot of a long line when there is no closing parenthesis.
+const INCLUDE_RE = /:\[(?:(?!\]\().)+\]\((?!\s*<?[a-z][a-z0-9+.-]+:\S)\s*(.[^.\n\r\u2028\u2029]*\..+?)\s*\)/iy;
+const INCLUDE_START = ':[';
 
-interface CodeRegion {
-  start: number;
-  end: number;
+// An unclosed comment runs to the end of the block.
+const HTML_COMMENT_RE = /<!--[\s\S]*?(?:-->|$)/g;
+
+const HTML_BLOCK_HINT = 'Put a blank line before and after it.';
+
+/**
+ * Matches includes in one text. It remembers where the next `](` is, so that a
+ * long line with many `:[` but no `](` is not searched again for each of them.
+ */
+function createMatcher(src: string): MatchAt {
+  let searchedFrom = Infinity;
+  let labelEnd = -1;
+
+  function findLabelEnd(pos: number): number {
+    if (pos < searchedFrom || pos > labelEnd) {
+      const index = src.indexOf('](', pos);
+      searchedFrom = pos;
+      labelEnd = index === -1 ? Infinity : index;
+    }
+    return labelEnd;
+  }
+
+  return function (pos, max) {
+    if (findLabelEnd(pos) >= max) {
+      return null;
+    }
+    INCLUDE_RE.lastIndex = pos;
+    const match = INCLUDE_RE.exec(src);
+    const end = INCLUDE_RE.lastIndex;
+    return match && end <= max ? { target: match[1].trim(), end } : null;
+  };
+}
+
+/** Returns the includes in raw HTML, as written. */
+function findIncludesInHtml(html: string): readonly string[] {
+  const text = html.replace(HTML_COMMENT_RE, '');
+  const matchAt = createMatcher(text);
+  const found: string[] = [];
+  let pos = text.indexOf(INCLUDE_START);
+  while (pos !== -1) {
+    const match = matchAt(pos, text.length);
+    const isInclude = match !== null && hasIncludableExtension(match.target);
+    if (isInclude) {
+      found.push(text.slice(pos, match.end));
+    }
+    pos = text.indexOf(INCLUDE_START, isInclude ? match.end : pos + 1);
+  }
+  return found;
 }
 
 /**
- * Find all protected code regions (fenced code blocks and inline code) in the
- * source string.  Returns sorted, non-overlapping regions.
+ * markdown-it leaves out the <p> tags in a tight list. Its own rules never put
+ * two such paragraphs next to each other, but an include does, and their texts
+ * would run together.
  */
-function findCodeRegions(src: string): CodeRegion[] {
-  const regions: CodeRegion[] = [];
+function showAdjacentParagraphs(tokens: readonly Token[]): void {
+  const isHiddenParagraph = (index: number): boolean =>
+    index < tokens.length && tokens[index].type === 'paragraph_open' && tokens[index].hidden;
 
-  // Pass 1: find fenced code blocks (``` or ~~~ at line start)
-  const fenceOpenRe = /^(`{3,}|~{3,})/gm;
-  let openMatch: RegExpExecArray | null;
-  while ((openMatch = fenceOpenRe.exec(src)) !== null) {
-    const fenceChar = openMatch[1][0];
-    const fenceLen = openMatch[1].length;
-    const openEnd = openMatch.index + openMatch[0].length;
-
-    // Find closing fence: same char, at least same length, at line start
-    const closingRe = new RegExp(
-      `^${fenceChar === '`' ? '`' : '~'}{${fenceLen},}\\s*$`,
-      'gm',
-    );
-    // Start searching after the opening fence line
-    const nextLine = src.indexOf('\n', openEnd);
-    if (nextLine === -1) {
-      // No newline after opening fence — rest of source is protected
-      regions.push({ start: openMatch.index, end: src.length });
-      break;
+  let start = 0;
+  while (start < tokens.length) {
+    let end = start;
+    while (isHiddenParagraph(end)) {
+      end += 3; // paragraph_open, inline, paragraph_close
     }
-    closingRe.lastIndex = nextLine + 1;
-    const closeMatch = closingRe.exec(src);
-    if (closeMatch) {
-      const regionEnd = closeMatch.index + closeMatch[0].length;
-      regions.push({ start: openMatch.index, end: regionEnd });
-      // Advance the outer regex past this fenced block
-      fenceOpenRe.lastIndex = regionEnd;
-    } else {
-      // No closing fence — rest of source is protected
-      regions.push({ start: openMatch.index, end: src.length });
-      break;
+    if (end - start > 3) {
+      tokens.slice(start, end).forEach((token) => { token.hidden = false; });
     }
+    start = Math.max(end, start + 1);
   }
-
-  // Fence regions are discovered above in a single left-to-right pass, so they
-  // are already sorted by start position at this point.
-  const fenceRegions = regions.slice();
-
-  // fenceRegions is sorted by start and non-overlapping because Pass 1 scans
-  // left to right. A monotonic cursor cannot be used here because outer `pos`
-  // can resume behind positions already visited by inner `searchPos`.
-  function fenceRegionAt(index: number): CodeRegion | undefined {
-    let low = 0;
-    let high = fenceRegions.length - 1;
-    while (low <= high) {
-      const mid = Math.floor((low + high) / 2);
-      const region = fenceRegions[mid];
-      if (index < region.start) {
-        high = mid - 1;
-      } else if (index >= region.end) {
-        low = mid + 1;
-      } else {
-        return region;
-      }
-    }
-    return undefined;
-  }
-
-  function nextFenceStartFrom(from: number): number {
-    let low = 0;
-    let high = fenceRegions.length;
-    while (low < high) {
-      const mid = Math.floor((low + high) / 2);
-      if (fenceRegions[mid].start < from) {
-        low = mid + 1;
-      } else {
-        high = mid;
-      }
-    }
-    return low < fenceRegions.length ? fenceRegions[low].start : src.length;
-  }
-
-  // A blank line (a `\n`, only whitespace, then another `\n`) always ends a
-  // paragraph in Markdown, and an inline code span cannot cross that boundary
-  // — same as it cannot cross into a fenced code block. `nextParagraphBreak`
-  // finds the earliest such boundary at or after `from`.
-  const blankLineRe = /\r?\n[ \t]*\r?\n/g;
-  function nextParagraphBreak(from: number): number {
-    blankLineRe.lastIndex = from;
-    const m = blankLineRe.exec(src);
-    return m ? m.index : src.length;
-  }
-
-  // Pass 2: find inline code spans outside fenced blocks, following the same
-  // "backtick string" rule CommonMark/markdown-it use: a run of N backticks
-  // opens a code span, which is closed by the *next* run of exactly N
-  // backticks *within the same paragraph*. Runs of a different length
-  // encountered while searching for the closer are just content — they are
-  // never reinterpreted as a fresh opener mid-search. Crucially, hitting a
-  // fenced block or a blank line while searching ends the search as "no
-  // closer found" rather than skipping past it: a fence or a blank line is a
-  // block-level boundary a code span can never cross, so treating them as
-  // something to leapfrog over is what previously let an opener latch onto
-  // an unrelated, much later backtick and swallow everything — fenced blocks
-  // included — into one bogus region.
-  let pos = 0;
-  while (pos < src.length) {
-    const fenceHere = fenceRegionAt(pos);
-    if (fenceHere) {
-      pos = fenceHere.end;
-      continue;
-    }
-
-    const tickIdx = src.indexOf('`', pos);
-    if (tickIdx === -1) break;
-
-    const fenceAtTick = fenceRegionAt(tickIdx);
-    if (fenceAtTick) {
-      pos = fenceAtTick.end;
-      continue;
-    }
-
-    pos = tickIdx;
-    let openEnd = tickIdx;
-    while (openEnd < src.length && src[openEnd] === '`') openEnd++;
-    const openLen = openEnd - pos;
-    // Inline code spans cross neither a paragraph break nor a fenced block.
-    const searchLimit = Math.min(nextParagraphBreak(openEnd), nextFenceStartFrom(openEnd));
-
-    let searchPos = openEnd;
-    let closeStart = -1;
-    while (searchPos < searchLimit) {
-      const candidate = src.indexOf('`', searchPos);
-      if (candidate === -1 || candidate >= searchLimit) break;
-
-      let candEnd = candidate;
-      while (candEnd < src.length && src[candEnd] === '`') candEnd++;
-      if (candEnd - candidate === openLen) {
-        closeStart = candidate;
-        break;
-      }
-      // Different-length run: not our closer. Per CommonMark this run is
-      // ordinary content for the span we're still looking to close, so skip
-      // past it and keep searching — do not treat it as a new opener here.
-      searchPos = candEnd;
-    }
-
-    if (closeStart === -1) {
-      // No closer within this paragraph: this backtick run is literal text,
-      // not a delimiter. Resume scanning right after it so any later,
-      // genuinely-paired span is still found on its own.
-      pos = openEnd;
-    } else {
-      const end = closeStart + openLen;
-      regions.push({ start: pos, end });
-      pos = end;
-    }
-  }
-
-  // Sort by start position
-  regions.sort((a, b) => a.start - b.start);
-  return regions;
 }
 
-function replaceIncludes(
-  src: string,
-  rootDir: string,
-  throwError: boolean,
-  parentFilePath: string | null,
-  filesProcessed: string[],
-): string {
-  const regions = findCodeRegions(src);
+/** Installs the rules. The reader keeps the limits of one conversion, so md must not be used for another one. */
+export function markdownItInclude(md: MarkdownIt, options: {
+  reader: IncludeReader;
+  onWarning(warning: IncludeWarning): void;
+}): IncludeState {
+  const { reader, onWarning } = options;
+  const matchers = new WeakMap<StateBlock | StateInline, MatchAt>();
+  // Inline text is parsed after all blocks, so remember which file it came from.
+  const contexts = new WeakMap<Token, IncludeContext>();
+  let current = reader.rootContext;
 
-  // Process include directives only in text outside code regions
-  let result = '';
-  let pos = 0;
-
-  for (const region of regions) {
-    // Process the gap before this code region
-    if (region.start > pos) {
-      result += processIncludes(src.slice(pos, region.start), rootDir, throwError, parentFilePath, filesProcessed);
+  function withContext(context: IncludeContext, parse: () => void): void {
+    const previous = current;
+    current = context;
+    try {
+      parse();
+    } finally {
+      current = previous;
     }
-    // Copy code region verbatim
-    result += src.slice(region.start, region.end);
-    pos = region.end;
   }
 
-  // Process remaining text after the last code region
-  if (pos < src.length) {
-    result += processIncludes(src.slice(pos), rootDir, throwError, parentFilePath, filesProcessed);
+  function matchAt(state: StateBlock | StateInline, pos: number, max: number): IncludeMatch | null {
+    // Most calls end here, before a matcher is needed.
+    if (!state.src.startsWith(INCLUDE_START, pos)) {
+      return null;
+    }
+    const matcher = matchers.get(state) ?? createMatcher(state.src);
+    matchers.set(state, matcher);
+    return matcher(pos, max);
   }
 
-  return result;
-}
-
-function processIncludes(
-  text: string,
-  rootDir: string,
-  throwError: boolean,
-  parentFilePath: string | null,
-  filesProcessed: string[],
-): string {
-  let cap: RegExpExecArray | null;
-
-  while ((cap = INCLUDE_RE.exec(text))) {
-    const includePath = cap[1].trim();
-    const filePath = path.resolve(rootDir, includePath);
-    let replacement: string;
-    let errorMessage: string | undefined;
-
-    if (!fs.existsSync(filePath)) {
-      errorMessage = `File '${filePath}' not found.`;
-    } else if (filesProcessed.includes(filePath)) {
-      errorMessage = `Circular reference between '${filePath}' and '${parentFilePath}'.`;
+  /** Returns the targets when the line holds nothing but includes. */
+  function matchLine(state: StateBlock, line: number): readonly string[] | null {
+    const max = state.eMarks[line];
+    const targets: string[] = [];
+    let pos = state.bMarks[line] + state.tShift[line];
+    while (pos < max) {
+      const match = matchAt(state, pos, max);
+      if (!match || !hasIncludableExtension(match.target)) {
+        return null;
+      }
+      targets.push(match.target);
+      pos = state.skipSpaces(match.end);
     }
-
-    if (errorMessage) {
-      if (throwError) {
-        throw new Error(errorMessage);
-      }
-      replacement = `\n\n# INCLUDE ERROR: ${errorMessage}\n\n`;
-    } else {
-      let content = fs.readFileSync(filePath, 'utf8');
-      // Recursively process includes in the included file
-      const newProcessed = [...filesProcessed];
-      if (parentFilePath) {
-        newProcessed.push(parentFilePath);
-      }
-      newProcessed.push(filePath);
-      content = replaceIncludes(content, path.dirname(filePath), throwError, filePath, newProcessed);
-
-      // Remove one trailing newline to avoid unintended paragraph breaks
-      if (content.endsWith('\n')) {
-        content = content.slice(0, -1);
-      }
-      replacement = content;
-    }
-
-    text = text.slice(0, cap.index) + replacement + text.slice(cap.index + cap[0].length);
+    return targets.length > 0 ? targets : null;
   }
 
-  return text;
-}
+  /** Reads a file and reports a failure. The returned error is the text to show in the document. */
+  function readFile(target: string): { text: string; context: IncludeContext } | { error: string } {
+    const result = reader.read(target, current);
+    if (result.ok) {
+      return result;
+    }
+    const { message, resolvedPath, hint } = result;
+    onWarning({ kind: 'error', message, resolvedPath, ...(hint === undefined ? {} : { hint }) });
+    return { error: 'INCLUDE ERROR: ' + message };
+  }
 
-/** Installs the include plugin that expands :[alt](path) directives at parse time. */
-export function markdownItInclude(md: MarkdownIt, options: string | MarkdownItIncludeOptions): void {
-  const opts: MarkdownItIncludeOptions =
-    typeof options === 'string' ? { root: options } : options;
-  const root = opts.root || '.';
-  const throwError = opts.throwError ?? true;
+  function createText(state: StateBlock | StateInline, content: string): Token {
+    const token = new state.Token('text', '', 0);
+    token.content = content;
+    return token;
+  }
 
-  md.core.ruler.before('normalize', 'include', (state) => {
-    state.src = replaceIncludes(state.src, root, throwError, null, []);
+  function pushErrorHeading(state: StateBlock, line: number, error: string): void {
+    const open = state.push('heading_open', 'h1', 1);
+    open.markup = '#';
+    open.map = [line, line + 1];
+    const inline = state.push('inline', '', 0);
+    inline.content = error;
+    inline.map = [line, line + 1];
+    // The message quotes the document. With its children set, it is not parsed as Markdown.
+    inline.children = [createText(state, error)];
+    state.push('heading_close', 'h1', -1).markup = '#';
+  }
+
+  function includeBlocks(state: StateBlock, line: number, target: string): void {
+    const file = readFile(target);
+    if ('error' in file) {
+      pushErrorHeading(state, line, file.error);
+      return;
+    }
+    const firstToken = state.tokens.length;
+    const child = new md.block.State(file.text, md, state.env, state.tokens);
+    // Keeps the nesting limit of markdown-it, and the check for tight lists, working across files.
+    child.level = state.level;
+    withContext(file.context, () => md.block.tokenize(child, child.line, child.lineMax));
+    for (const token of state.tokens.slice(firstToken)) {
+      if (token.type === 'inline' && !contexts.has(token)) {
+        contexts.set(token, file.context);
+      }
+    }
+  }
+
+  function includeInline(state: StateInline, target: string): void {
+    const file = readFile(target);
+    if ('error' in file) {
+      state.push('strong_open', 'strong', 1);
+      state.push('text', '', 0).content = file.error;
+      state.push('strong_close', 'strong', -1);
+      return;
+    }
+    const parsed: Token[] = [];
+    withContext(file.context, () => md.inline.parse(file.text.replace(/\n$/, ''), md, state.env, parsed));
+    // The type definitions lack linkLevel. A link inside a link is not valid HTML.
+    const isInsideLink = (state as StateInline & { linkLevel: number }).linkLevel > 0;
+    const tokens = isInsideLink
+      ? parsed.filter(({ type }) => type !== 'link_open' && type !== 'link_close')
+      : parsed;
+
+    if (state.pending) {
+      state.pushPending();
+    }
+    for (const token of tokens) {
+      token.level += state.level;
+      state.tokens.push(token);
+      state.tokens_meta.push(null);
+    }
+  }
+
+  md.block.ruler.before('reference', 'include', (state, startLine, _endLine, silent) => {
+    // Indented this far, the line is a code block.
+    if (state.sCount[startLine] - state.blkIndent >= 4) {
+      return false;
+    }
+    const targets = matchLine(state, startLine);
+    if (!targets) {
+      return false;
+    }
+    if (!silent) {
+      targets.forEach((target) => includeBlocks(state, startLine, target));
+      state.line = startLine + 1;
+    }
+    return true;
+  }, { alt: ['paragraph', 'reference', 'blockquote', 'list'] });
+
+  md.inline.ruler.before('link', 'include', (state, silent) => {
+    const match = matchAt(state, state.pos, state.posMax);
+    if (!match) {
+      return false;
+    }
+    if (!hasIncludableExtension(match.target)) {
+      if (!silent) {
+        onWarning({
+          kind: 'skipped',
+          message: `'${match.target}' is not a type of file that can be included, so it stays a link.`,
+        });
+      }
+      return false;
+    }
+    if (!silent) {
+      includeInline(state, match.target);
+    }
+    state.pos = match.end;
+    return true;
   });
+
+  // Same as the built-in rule, but with the file that each text came from.
+  md.core.ruler.at('inline', (state) => {
+    for (const token of state.tokens) {
+      const { type, content, children } = token;
+      // Only an error heading has children at this point.
+      if (type === 'inline' && children && children.length === 0) {
+        withContext(contexts.get(token) ?? reader.rootContext, () => md.inline.parse(content, md, state.env, children));
+      }
+    }
+  });
+
+  md.core.ruler.after('block', 'include_blocks', (state) => {
+    showAdjacentParagraphs(state.tokens);
+    for (const token of state.tokens) {
+      if (token.type === 'html_block') {
+        findIncludesInHtml(token.content).forEach((written) => onWarning({
+          kind: 'html',
+          message: `'${written}' inside an HTML block was not expanded.`,
+          hint: HTML_BLOCK_HINT,
+        }));
+      }
+    }
+  });
+
+  return { isInsideInclude: () => current !== reader.rootContext };
 }
