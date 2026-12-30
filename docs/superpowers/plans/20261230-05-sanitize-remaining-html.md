@@ -47,7 +47,7 @@
 
 **Interfaces — Produces:** `describeDanger(tagName: string, attributeName: string, rawValue: string | null): string | null` — 名前は小文字。`rawValue` は書かれたままの値で、`=` がなければ `null`。取り除くときは記録する名前、残すときは `null` を返す。
 
-- [ ] **Step 1: 失敗するテストを書く**
+- [x] **Step 1: 失敗するテストを書く**
 
 入力と期待値の表にして、`describeDanger()` を直接呼ぶ。
 
@@ -77,13 +77,13 @@
 - `<set attributeName="href" to="x"/>` → `<set to="x"/>`、`strippedAttributes` は `['attributeName(href)']`
 - 同じ入力を `none` で渡すと変わらない
 
-- [ ] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/dangerous-attributes.test.ts` → モジュールが見つからず FAIL
-- [ ] **Step 3: 実装する**
+- [x] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/dangerous-attributes.test.ts` → モジュールが見つからず FAIL
+- [x] **Step 3: 実装する**
 
 `html-sanitizer.ts` の `describeDanger()` を新しいファイルに移して広げ、呼び出しに `tag.name` を渡す。URL の値は、まず `decodeHTMLAttribute()` で戻す。`javascript:` は、そこから `[\t\n\r]` をすべて除き、先頭の `[\0-\x20\s]+` を除いた文字列で判定する。`use` の `#` は、戻しただけの文字列の先頭で判定する。`javascript:` を先に調べる。`null` は空文字と同じに扱う。`on*` の条件 `/^on[a-z]{3}/` は変えない。
 
-- [ ] **Step 4: 確認する** — `npm run test:unit`、`npm run check` → すべて成功。`npx tsx --test --experimental-test-coverage test/unit/dangerous-attributes.test.ts` → `src/dangerous-attributes.ts` の行・分岐が 80% 以上
-- [ ] **Step 5: コミットする** — `fix: judge attribute values in raw HTML the way browsers read them`
+- [x] **Step 4: 確認する** — `npm run test:unit`、`npm run check` → すべて成功。`npx tsx --test --experimental-test-coverage test/unit/dangerous-attributes.test.ts` → `src/dangerous-attributes.ts` の行・分岐が 80% 以上
+- [x] **Step 5: コミットする** — `fix: judge attribute values in raw HTML the way browsers read them`
 
 ### Task 2: タグだけを取り除く要素
 
