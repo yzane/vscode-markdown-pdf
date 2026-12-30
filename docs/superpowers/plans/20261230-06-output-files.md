@@ -147,7 +147,7 @@ describe('buildExportFilename', function () {
 
 **Files:** Modify `CHANGELOG.md`、`docs/issue-triage-wave2.md`、spec と plan の進捗
 
-- [ ] **Step 1: `CHANGELOG.md` の未リリースの節の `### Fixes` に追加する**
+- [x] **Step 1: `CHANGELOG.md` の未リリースの節の `### Fixes` に追加する**
 
 ```markdown
 * Fix: PDF, PNG and JPEG export deleted a file or folder named `<document>_tmp.html` next to the Markdown file. The temporary file now gets another name when that one is taken, and only the file created by the export is deleted
@@ -155,7 +155,7 @@ describe('buildExportFilename', function () {
 * Fix: a document that has the same name as its output file (e.g. an `.html` file opened in the Markdown language mode and exported to HTML) was overwritten. The export now stops with an error
 ```
 
-- [ ] **Step 2: `docs/issue-triage-wave2.md` を更新する**
+- [x] **Step 2: `docs/issue-triage-wave2.md` を更新する**
 
   不具合の一覧の #226 の行と、#226 の節に「2026-12-30: `bugfix/output-files` で修正」と書く。フェーズ5の #226 の行と、#226 の節の「返信なし・open 維持」は、「修正の前の判断。リリース後に返信してクローズする」と書き足す。節の見出しを「返信案(リリース後)」に変え、次の返信案と和訳を加える。投稿者に確認や再テストは頼まない。
 
@@ -170,7 +170,7 @@ In both cases the extension built a wrong path for the output and temporary file
 
   和訳(確認用): 「長くお待たせしてすみません。このエラーのうち、次の2つの場合を vX.Y.Z で修正しました。(1) Markdown ファイルに拡張子がない場合、(2) `notes.md/test.md` のように、親フォルダの名前に `.md` が含まれる場合。どちらも、出力ファイルと一時ファイルのパスを誤って作っていました。また、一時 HTML の書き込みが終わるのを待ってから、ブラウザで開くようにしました。相対リンクと画像はそこから解決されるため、一時ファイルは引き続き Markdown の隣に作ります。」
 
-- [ ] **Step 3: コミットする** — `docs: describe the output file fixes`
+- [x] **Step 3: コミットする** — `docs: describe the output file fixes`
 
 ## 最後の確認
 
