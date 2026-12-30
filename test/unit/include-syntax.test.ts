@@ -32,7 +32,16 @@ describe('createIncludeMatcher', () => {
     'a share path': [':[a](\\\\host\\share\\b.md)', '\\\\host\\share\\b.md'],
     'an absolute path': [':[a](/b.md)', '/b.md'],
     'code in the label': [':[`a` and `b`](b.md)', 'b.md'],
+    'an escaped backtick in the label': [':[a \\` b](b.md)', 'b.md'],
+    'an escaped backtick before code in the label': [':[\\` `b`](b.md)', 'b.md'],
+    'an escaped backtick at the start of a run': [':[\\``b`](b.md)', 'b.md'],
+    'a backslash at the end of code in the label': [':[`a\\`](b.md)', 'b.md'],
+    'a backtick inside code in the label': [':[`` a`b `` c](b.md)', 'b.md'],
     'a label that ends inside code': [':[a] `:[b](b.md)', null],
+    'a label that ends inside code with two backticks': [':[a] ``:[b](b.md)', null],
+    'a label that ends inside code after other code': [':[`a`] ``b` :[c](b.md)', null],
+    'an escaped backslash before a backtick': [':[a \\\\` b](b.md)', null],
+    'a stray backtick in the label': [':[a ` b](b.md)', null],
     'a Windows drive': [':[a](C:\\b.md)', 'C:\\b.md'],
     'a colon followed by a space': [':[a](notes: b.md)', 'notes: b.md'],
   };
@@ -48,8 +57,15 @@ describe('createIncludeMatcher', () => {
     assert.equal(createIncludeMatcher(src)(0, src.length - 1), null);
   });
 
+  it('reads the code in a label from the start of that label', () => {
+    // The backtick belongs to the first label only, and the code to both.
+    assert.deepEqual(matchAll(':[a ` :[b `` c`d ``](b.md)').map((match) => match?.target), [undefined, 'b.md']);
+    // The code before a link does not reach into the next label.
+    assert.deepEqual(matchAll('`:[a](b.md) :[`c`](d.md)').map((match) => match?.target), ['b.md', 'd.md']);
+  });
+
   it('gives the same answer for positions in any order', () => {
-    const src = ':[a](b.md) :[c](https://example.invalid/) :[:[d](e.md\n) :[f](g';
+    const src = ':[a](b.md) :[c](https://example.invalid/) :[:[d](e.md\n) :[a ` :[`b`](c.md) :[f](g';
     const starts = [...src.matchAll(/:\[/g)].map(({ index }) => index);
     const matchAt = createIncludeMatcher(src);
     for (const pos of [...starts, ...starts.reverse(), ...starts]) {
@@ -87,6 +103,10 @@ describe('createIncludeMatcher', () => {
     'spaces around an unfinished path': ':[a](' + ' '.repeat(N) + 'x.' + ' '.repeat(N) + 'b',
     'labels that share one end': ':['.repeat(N) + '](',
     'labels with code that share one end': ':[`'.repeat(N) + '](b.md)',
+    'labels with code that each have an end': ':[`a`](b.md) '.repeat(N),
+    'labels before runs of growing length':
+      ':['.repeat(N) + Array.from({ length: 1000 }, (_, i) => '`'.repeat(i + 1)).join(' ') + '](b.md)',
+    'backslashes before a backtick': ':[' + '\\'.repeat(N) + '`](b.md)',
     'labels that share one URL': ':['.repeat(N) + '](https://example.invalid/)',
     'paths without a dot': ':[a](x'.repeat(N) + '.y',
     'paths without an end': ':[a](x.y'.repeat(N),

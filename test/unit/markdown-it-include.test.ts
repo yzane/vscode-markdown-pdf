@@ -217,6 +217,8 @@ describe('expanding includes', () => {
     ],
     rawLink: ['a :[x](raw-link.md)', '<p>a <a href="https://example.invalid/in">in</a> <b>bold</b></p>\n'],
     codeInTheLabel: [':[`a`](v.txt) and :[`a`](v.txt)', '<p>1.2.3 and 1.2.3</p>\n'],
+    escapedBacktickInTheLabel: [':[Backtick \\` key](v.txt) and :[Backtick \\` key](v.txt)', '<p>1.2.3 and 1.2.3</p>\n'],
+    backtickInCodeInTheLabel: [':[Use `` a`b `` here](v.txt)', '<p>1.2.3</p>\n'],
     altText: ['![a :[x](v.txt)](b.png)', '<p><img src="b.png" alt="a 1.2.3"></p>\n'],
   };
 
@@ -349,8 +351,10 @@ describe('text that is not an include', () => {
     'a URL without a scheme in angle brackets': 'See:[docs](<//example.invalid/a.md>)',
     'a URL without a scheme on its own line': ':[docs](//example.invalid/a.md)',
     'inline code after a label without a target': 'Options:[optional] use `:[label](part.md)` to include',
+    'inline code with two backticks after such a label': 'Options:[optional] use ``:[label](part.md)`` to include',
     'inline code before and after such a label': 'Syntax `:[a](part.md)` then :[c] and `:[d](part.md)`',
     'inline code over two lines after such a label': ':[c] and `:[d](part.md)\nmore` end',
+    'inline code with two backticks over two lines after such a label': ':[c] and ``:[d](part.md)\nmore`` end',
     'a URL link before a later link': 'See:[docs](https://example.com/a.md) and [part](part.md).',
     'a file of another type': ':[data](data.csv)',
     'a target with a fragment': ':[x](part.md#title)',

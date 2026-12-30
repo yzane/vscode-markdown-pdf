@@ -51,13 +51,54 @@ function startsWithUrl(src: string, pos: number): boolean {
   return URL_RE.test(src);
 }
 
-/** Returns, for every position, whether the number of backticks before it is odd. */
-function readBacktickParity(src: string): Uint8Array {
-  const parity = new Uint8Array(src.length + 1);
-  for (let i = 0; i < src.length; i++) {
-    parity[i + 1] = src[i] === '`' ? 1 - parity[i] : parity[i];
+/** The runs of backticks before the end of a label. */
+interface LabelCode {
+  readonly starts: readonly number[];
+  /** Whether the label ends outside inline code when it is read from this run on. The last entry is for no run. */
+  readonly endsOutside: readonly boolean[];
+}
+
+/** Returns how many backticks of a run can open inline code. A backslash makes the first one a literal. */
+function countOpeningBackticks(text: string, start: number, length: number): number {
+  let first = start;
+  while (first > 0 && text[first - 1] === '\\') {
+    first -= 1;
   }
-  return parity;
+  return length - (start - first) % 2;
+}
+
+/** Pairs the backticks as Markdown does. Labels with different ends never overlap, so all of them take linear time. */
+function readLabelCode(src: string, labelEnd: number): LabelCode {
+  const previousEnd = src.lastIndexOf(LABEL_END, labelEnd - 1);
+  const offset = previousEnd === -1 ? 0 : previousEnd + LABEL_END.length;
+  const text = src.slice(offset, labelEnd);
+  const runs = [...text.matchAll(/`+/g)].map(({ index, 0: { length } }) => ({ start: index, length }));
+  const endsOutside = runs.map(() => false).concat(true);
+  // The nearest later run of each length. Escapes do not work inside code, so a run closes with all its backticks.
+  const closers = new Map<number, number>();
+  for (let i = runs.length - 1; i >= 0; i--) {
+    const { start, length } = runs[i];
+    const opening = countOpeningBackticks(text, start, length);
+    const closer = opening === 0 ? i : closers.get(opening);
+    endsOutside[i] = closer !== undefined && endsOutside[closer + 1];
+    closers.set(length, i);
+  }
+  return { starts: runs.map(({ start }) => offset + start), endsOutside };
+}
+
+/** Returns the index of the first value at or after pos in a sorted list. */
+function findFirstIndex(values: readonly number[], pos: number): number {
+  let low = 0;
+  let high = values.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (values[middle] < pos) {
+      low = middle + 1;
+    } else {
+      high = middle;
+    }
+  }
+  return low;
 }
 
 export function createIncludeMatcher(src: string): IncludeMatcher {
@@ -68,8 +109,8 @@ export function createIncludeMatcher(src: string): IncludeMatcher {
     LINE_BREAK_RE.lastIndex = pos;
     return LINE_BREAK_RE.exec(src)?.index ?? -1;
   });
-  let backtickParity: Uint8Array | undefined;
   let spacesBeforeClose = { close: -1, start: -1 };
+  let lastCode: { labelEnd: number; code: LabelCode } | undefined;
   let lastTarget: { labelEnd: number; match: IncludeMatch | null } = { labelEnd: -1, match: null };
 
   /** Returns where the spaces before a closing parenthesis start. */
@@ -116,6 +157,14 @@ export function createIncludeMatcher(src: string): IncludeMatcher {
     return hasSpaceBefore && src[textStart] === '.' ? matchFromDot(textStart, textStart) : null;
   }
 
+  function endsInsideCode(labelStart: number, labelEnd: number): boolean {
+    if (lastCode?.labelEnd !== labelEnd) {
+      lastCode = { labelEnd, code: readLabelCode(src, labelEnd) };
+    }
+    const { starts, endsOutside } = lastCode.code;
+    return !endsOutside[findFirstIndex(starts, labelStart)];
+  }
+
   return function (pos, max) {
     const labelStart = pos + INCLUDE_START.length;
     // The label stops at the first `](`, so a skipped link cannot match on to
@@ -124,9 +173,8 @@ export function createIncludeMatcher(src: string): IncludeMatcher {
     if (labelEnd >= max || labelEnd === labelStart || findLineBreak(labelStart) < labelEnd) {
       return null;
     }
-    // With an odd number of backticks, the label ends inside inline code.
-    backtickParity ??= readBacktickParity(src);
-    if (backtickParity[labelStart] !== backtickParity[labelEnd]) {
+    // This `](` is code, so it does not end the label. A stray backtick counts as code too.
+    if (endsInsideCode(labelStart, labelEnd)) {
       return null;
     }
     if (lastTarget.labelEnd !== labelEnd) {
