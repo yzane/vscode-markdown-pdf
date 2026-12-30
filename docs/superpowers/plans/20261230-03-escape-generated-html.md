@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - **ブランチ:** `bugfix/escape-generated-html`。作業場所は `.worktrees/bugfix-escape-generated-html`。サブエージェントにはこのブランチ名を渡し、切り替えないよう指示する。`npm install` は実行しない(`node_modules` はリポジトリ直下へのジャンクション)。プッシュしない。GitHub に投稿しない。
-- Mermaid の中身は、`</br>` を `<br>` に置き換えてから、`<` を `&lt;`、`>` を `&gt;` にする。`&` と引用符は変えない。
+- Mermaid の中身は、`</br>`(`br` と `>` の間に空白や `/` があるものを含む)を `<br>` に置き換えてから、`<` を `&lt;`、`>` を `&gt;` にする。`&` と引用符は変えない。
 - コンテナの名前は既存の `escapeHtmlAttribute()` を通す。
 - どちらもサニタイズのモードに関係なく行う。`buildHighlightCallback()` と `buildContainerRenderer()` の引数は変えない。
 - 既存のテストは、このプランに挙げたもの以外は変更しない。
@@ -62,8 +62,8 @@ it('should escape only angle brackets in a mermaid diagram', function () {
 it('should keep </br> in a mermaid diagram as a line break', function () {
   const highlight = utils.buildHighlightCallback(hljs, escapeHtml);
   assert.strictEqual(
-    highlight('A->>B: a</br>b</BR >c<br/>d', 'mermaid'),
-    '<div class="mermaid">A-&gt;&gt;B: a&lt;br&gt;b&lt;br&gt;c&lt;br/&gt;d</div>'
+    highlight('A->>B: a</br>b</BR >c</br/>d<br/>e</brx>f', 'mermaid'),
+    '<div class="mermaid">A-&gt;&gt;B: a&lt;br&gt;b&lt;br&gt;c&lt;br&gt;d&lt;br/&gt;e&lt;/brx&gt;f</div>'
   );
 });
 ```
@@ -76,6 +76,7 @@ it('keeps a commented-out mermaid fence hidden up to the closing "-->"', functio
   const html = renderHighlighted(source);
   assert.ok(html.includes('A --&gt; B'), html);
   assert.ok(!html.includes('<p>Hidden</p>'), html);
+  assert.ok(html.includes('</code></pre>\n-->\n<p>After</p>'), html);
   assertLaterHtmlKept(html);
 });
 
@@ -94,9 +95,9 @@ Expected: 上で加えた5件(表の1件を含む)だけが失敗する。
 
 - [ ] **Step 3: 実装する**
 
-`escapeMermaidSource()` を作り、mermaid の分岐で使う。`&` を変えない理由(Mermaid が文字参照を1段戻すため、文字参照を書いた図が変わってしまう)と、`</br>` を置き換える理由(ブラウザは `<br>` として読むが、Mermaid は読まない)を、英語のコメントで書く。`buildHighlightCallback()` の JSDoc も合わせる。
+`escapeMermaidSource()` を作り、mermaid の分岐で使う。`</br>` の置き換えは `/<\/br[\t\n\f\r \/]*>/gi` とする(`\s` はブラウザの空白と違うため使わない)。`&` を変えない理由(Mermaid が文字参照を1段戻すため、文字参照を書いた図が変わってしまう)と、`</br>` を置き換える理由(ブラウザは `<br>` として読むが、Mermaid は読まない)を、英語のコメントで書く。`buildHighlightCallback()` の JSDoc も合わせる。
 
-`markdown-it-sanitize.ts` から `endsOpenComment()`、`renderFence` と `fence` の規則の上書き(その上のコメントも)、使わなくなった `findCommentEnd` と `scanMarkup` の import を削除する。
+`markdown-it-sanitize.ts` から `endsOpenComment()`、`renderFence` と `fence` の規則の上書き(その上のコメントも)、使わなくなった `findCommentEnd` と `scanMarkup` の import を削除する。不要になったコードの削除なので、テストの結果は変わらない。Step 5 の `git grep` で確かめる。
 
 - [ ] **Step 4: 結合テストを更新する**
 
@@ -113,7 +114,19 @@ classDiagram
 ```
 ````
 
-`test/integration/expected/mermaid.html` は、既存の図の `-->` を `--&gt;` にし、加えた図を `&lt;&lt;interface&gt;&gt;` の形で書く。
+`test/integration/expected/mermaid.html` の `<h1>` の後ろを次のようにする(改行は LF)。
+
+```html
+<pre><code class="language-mermaid"><div class="mermaid">graph TD
+    A[Start] --&gt; B[End]
+</div></code></pre>
+<pre><code class="language-mermaid"><div class="mermaid">classDiagram
+    class Shape {
+        &lt;&lt;interface&gt;&gt;
+        draw()
+    }
+</div></code></pre>
+```
 
 - [ ] **Step 5: 成功を確認する**
 
@@ -153,7 +166,13 @@ Expected: `should escape the class name` だけが失敗する。
 
 - [ ] **Step 4: 結合テストを更新する**
 
-`container.md` の末尾に `::: note "quoted" <name>` / `Escaped name.` / `:::` を加え、`expected/container.html` に `<div class="note &quot;quoted&quot; &lt;name&gt;">` のブロックを加える。
+`container.md` の末尾に `::: note "quoted" <name>` / `Escaped name.` / `:::` を加え、`expected/container.html` の `note` のブロックの後ろに次を加える(改行は LF)。
+
+```html
+<div class="note &quot;quoted&quot; &lt;name&gt;">
+<p>Escaped name.</p>
+</div>
+```
 
 - [ ] **Step 5: 成功を確認する**
 
@@ -172,28 +191,41 @@ Expected: すべて成功。
 
 ```markdown
 * Fix: Mermaid diagrams that contain text in angle brackets, such as `<<interface>>` in a class diagram or `Map<String, Object>` in a sequence diagram, failed with a syntax error or were drawn incorrectly [#176](https://github.com/yzane/vscode-markdown-pdf/issues/176) [#195](https://github.com/yzane/vscode-markdown-pdf/issues/195) [#315](https://github.com/yzane/vscode-markdown-pdf/issues/315) [#397](https://github.com/yzane/vscode-markdown-pdf/issues/397) [#414](https://github.com/yzane/vscode-markdown-pdf/issues/414)
-* Security: the text of Mermaid diagrams and the names of `:::` containers are now escaped in the output. Previously, HTML written there was not covered by `markdown-pdf.sanitize`. As a result, an arrow (`-->`) in a diagram no longer ends an HTML comment that was opened inside an HTML block before it
+* Security: the text of Mermaid diagrams and the names of `:::` containers are now escaped in the output, in every `markdown-pdf.sanitize` mode. Previously, HTML written there was not covered by `markdown-pdf.sanitize`. As a result, an arrow (`-->`) in a diagram no longer ends an HTML comment that was opened inside an HTML block before it
 ```
 
 - [ ] **Step 2: ガイド**の「サニタイズの適用範囲」/「Sanitization scope」の、拡張が生成する HTML の行を書き換える(英日同じコミット)。
 
 ```markdown
-- HTML emitted by the extension itself (mermaid, highlight.js, emoji, PlantUML). Text taken from the document, such as the source of a Mermaid diagram or the name after `:::`, is escaped
-- 拡張自身が生成する HTML（mermaid、highlight.js、emoji、PlantUML の出力）。Mermaid の図のソースや `:::` の後ろの名前など、本文から取り込む文字はエスケープされます
+- HTML emitted by the extension itself (mermaid, highlight.js, emoji, PlantUML). Text taken from the document, such as the source of a Mermaid diagram or the name after `:::`, is escaped so that the browser does not read it as HTML. Mermaid handles HTML in diagram labels by its own rules
+- 拡張自身が生成する HTML（mermaid、highlight.js、emoji、PlantUML の出力）。Mermaid の図のソースや `:::` の後ろの名前など、本文から取り込む文字はエスケープされ、ブラウザが HTML として読むことはありません。図のラベルの中の HTML は、Mermaid が独自の規則で処理します
 ```
 
 - [ ] **Step 3: 前の設計書**の判断 2 の mermaid の記述と「別に扱う課題」の最初の2項目に、本設計で対応したことと、リンクを書き足す。
-- [ ] **Step 4: `docs/issue-triage-wave1.md`** の E 節の `<<>>` アノテーションと #397、#414 の記述に、原因(`<` のエスケープの不足)と対応済みであることを書き足す。「対応進捗」に「リリース後の返信」の節を作り、#176、#195、#315、#397、#414 の5件を未チェックで並べ、返信案(英語、コードブロック、和訳つき)を加える。返信案は、原因、直った版(`vX.Y.Z`)、`&lt;` の回避策が不要になり、残してもよいことを書く。#397 には mermaid 10 以降が必要なことも書く。
+- [ ] **Step 4: `docs/issue-triage-wave1.md`** を直す。
+  - E 節の重複統合マップの「`<<>>` アノテーション」、「(b) 適用後に再検証」の #176・#195・#315、「独立課題」の #397・#414 を、原因が `<` のエスケープの不足だったことと、本設計で対応したことに書き換える。#320 は「別の原因で未対応」として残す。
+  - 「対応進捗」の最後に「リリース後の返信(5件)」の節を作り、#176、#195、#315、#397、#414 を未チェックで並べる。「対応不要(E・18件)」の一覧からはこの5件を移したと分かるようにする。
+  - 返信案(英語、コードブロック、和訳つき)を加える。原因、直った版(既存の雛形と同じ `v{VERSION}`)、`&lt;` の回避策は不要になるが残してもよいことを書く。#397 には mermaid 10 以降が必要なことも書く。
+  - 付録の依頼内容の要約は変えない。ただし #195 の `classDiagram` は、issue の内容に合わせて状態遷移図に直す。
 - [ ] **Step 5:** `npm run test:unit`(ガイドの検査を含む)が成功することを確認し、コミットする(`docs: describe the escaping of diagrams and container names`)。
 
 ---
 
 ### Task 4: 全体の確認
 
-- [ ] **Step 1:** 実装したコードを spec の「原因の確認」の各入力で変換し、Chrome で何も実行されないことを確認する(3モード、HTML 用と PDF 用)。
-- [ ] **Step 2:** 31 種類の図を mermaid 8.14.0、9.4.3、10.9.3、11.17.2 で描き、現在正しく描ける図が変わらないことを確認する。
-- [ ] **Step 3:** ランダムな Markdown の突き合わせを、`gfm` と `gfm-allow-style` のそれぞれで 50,000 件以上行い、すり抜けが0件であることを確認する。同じ方法で `develop` のコードのすり抜けを検出できることも確かめる。
-- [ ] **Step 4:** #176、#195、#315、#397、#414 の図と、`include` で読み込んだ図とコンテナを含む文書を、拡張の変換処理で HTML、PDF、PNG に書き出し、目で確認する。
+確認用のスクリプトと入力は、git の管理外の `.superpowers/sdd/20261230-03-escape-generated-html/verify/` に置いた。`build.cjs` が `src/extension.ts` の変換処理を VS Code なしで動く形にまとめ、ほかのスクリプトがそれを使って Chrome(`puppeteer-core`)で調べる。比較元は `develop` の `7f8a553`(`git archive` で別のフォルダに取り出してまとめる)。どの確認でも、変換とページの読み込みが成功していることと、比較元のコードでは問題を検出できることを、合格の前提にする。結果は spec の「試作による確認」の後ろに記録する。
+
+- [ ] **Step 1:** `repro.cjs` で、spec の「原因の確認」の各入力(3モード、HTML 用と PDF 用)が実行されないことを確認する。
+- [ ] **Step 2:** `diagrams.cjs` を実装したコードの出力を使うように直し、31 種類の図を mermaid 8.14.0、9.4.3、10.9.3、11.17.2 で描いて、比較元で正しく描ける図が変わらないことを確認する。
+- [ ] **Step 3:** `fuzz.cjs` で、`gfm` と `gfm-allow-style` のそれぞれ 50,000 件(試作の件数とは別)のすり抜けが0件であることを確認する。
+- [ ] **Step 4:** `issues.cjs` で issue の図を描き、次のとおりになることを確認する。11.17.2 では、拡張と同じ方法で PDF と PNG にも書き出し、目で見る。
+
+  | 図 | 9.4.3 | 10.9.3 | 11.17.2 |
+  | --- | --- | --- | --- |
+  | #176、#315、#414 | 描ける | 描ける | 描ける |
+  | #195 | 描けて、余分な空の状態がない | 同左 | 同左 |
+  | #397 | 構文エラーのまま | 描ける | 描ける |
+
 - [ ] **Step 5:** superpowers:verification-before-completion に従って全テストを実行し、結果を spec に記録する。
 - [ ] **Step 6:** `develop` との差分全体を Fable 5.2 と Codex(GPT-6.2 Sol)でレビューする。修正は `AGENTS.md` の Review のとおりに再レビューする。
 - [ ] **Step 7:** `develop` へのマージの承認を求める。
