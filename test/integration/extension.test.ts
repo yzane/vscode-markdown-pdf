@@ -735,21 +735,33 @@ suite('Temporary HTML Tests', () => {
   test('should remove the temporary HTML when the export fails', async function () {
     this.timeout(60000);
     const keptPath = path.join(pdfPath, 'keep.txt');
+    const originalOpen = fs.promises.open;
+    let created = 0;
     removeGenerated();
     try {
       fs.writeFileSync(mdPath, '# Temporary HTML\n', 'utf-8');
       // The PDF cannot be written over a folder, which fails after the temporary HTML is made.
       fs.mkdirSync(pdfPath);
       fs.writeFileSync(keptPath, 'mine', 'utf-8');
+      // Records that the temporary HTML really was made before the export failed.
+      fs.promises.open = async (...args: Parameters<typeof originalOpen>) => {
+        const handle = await originalOpen(...args);
+        if (path.basename(String(args[0])) === path.basename(blockerPath) && args[1] === 'wx') {
+          created += 1;
+        }
+        return handle;
+      };
 
       const errors = await exportPdfCapturingErrors();
 
+      assert.strictEqual(created, 1, 'the temporary HTML should have been created');
       assert.strictEqual(errors.length, 1, errors.join('\n'));
       assert.ok(errors[0].startsWith('ERROR: Failed to export pdf.'), errors[0]);
       assert.ok(!fs.existsSync(blockerPath), 'the temporary HTML of the export should be removed');
       assert.deepStrictEqual(fs.readdirSync(pdfPath), ['keep.txt']);
       assert.strictEqual(fs.readFileSync(keptPath, 'utf-8'), 'mine');
     } finally {
+      fs.promises.open = originalOpen;
       removeGenerated();
     }
   });
