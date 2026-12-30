@@ -6,6 +6,15 @@ import type { IncludeWarning } from './markdown-it-include';
 const MAX_LOG_LINES = 100;
 const LINE_BREAKS_RE = /[\r\n\u2028\u2029]+/g;
 
+/**
+ * For values that go into a notification. A settings file that comes with a
+ * folder can set them, and VS Code would turn [text](command:...) into a link
+ * that runs the command.
+ */
+export function escapeNotificationText(text: string): string {
+  return text.replace(/\]\(/g, '] (');
+}
+
 function toLogLine(warning: IncludeWarning, homeDir: string): string {
   const parts = [
     'Include: ' + warning.message,

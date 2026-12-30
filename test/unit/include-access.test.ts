@@ -340,3 +340,14 @@ describe('resolveIncludeRoots', function () {
     }
   });
 });
+
+describe('the additionalFolders setting', () => {
+  // machine scope keeps a settings file that comes with a folder from widening the include range.
+  it('cannot be changed by workspace settings', () => {
+    const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'package.json'), 'utf-8'));
+    const setting = manifest.contributes.configuration.properties['markdown-pdf.markdown-it-include.additionalFolders'];
+    assert.equal(setting?.scope, 'machine');
+    assert.equal(setting.type, 'array');
+    assert.deepEqual(setting.default, []);
+  });
+});

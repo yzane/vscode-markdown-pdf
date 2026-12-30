@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import type { IncludeWarning } from '../../src/markdown-it-include';
-import { buildIncludeReport } from '../../src/notification-text';
+import { buildIncludeReport, escapeNotificationText } from '../../src/notification-text';
 
 const HOME = path.resolve('/home/someone');
 
@@ -13,6 +13,19 @@ function errors(count: number): IncludeWarning[] {
 function skipped(count: number): IncludeWarning[] {
   return Array.from({ length: count }, (_, i) => ({ kind: 'skipped', message: `'${i}.pdf' stays a link.` }));
 }
+
+describe('escapeNotificationText', () => {
+  it('separates the two halves of every Markdown link', () => {
+    assert.equal(
+      escapeNotificationText('a [x](command:y) [z](https://example.invalid/)'),
+      'a [x] (command:y) [z] (https://example.invalid/)',
+    );
+  });
+
+  it('leaves other brackets as they are', () => {
+    assert.equal(escapeNotificationText('C:\\out (1)'), 'C:\\out (1)');
+  });
+});
 
 describe('buildIncludeReport', () => {
   it('reports nothing when there are no warnings', () => {

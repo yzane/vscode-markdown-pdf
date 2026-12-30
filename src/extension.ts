@@ -21,12 +21,13 @@ import markdownItKatex from '@vscode/markdown-it-katex';
 import { mathFencePlugin } from './markdown-it-math-fence';
 import { mathBracketsPlugin } from './markdown-it-math-brackets';
 import { renderMath } from './math-renderer';
-import { createIncludeReader } from './include-access';
+import { createIncludeReader, resolveIncludeRoots } from './include-access';
+import type { IncludeReader } from './include-access';
 import { markdownItInclude } from './markdown-it-include';
 import { installIncludeGuard } from './markdown-it-include-guard';
 import type { IncludeWarning } from './markdown-it-include';
 import { installPlantuml } from './markdown-it-plantuml-markers';
-import { buildIncludeReport } from './notification-text';
+import { buildIncludeReport, escapeNotificationText } from './notification-text';
 import puppeteer from 'puppeteer-core';
 
 const EXTENSION_ROOT = path.join(__dirname, '..');
@@ -190,7 +191,7 @@ async function markdownPdf(option_type: string, isOnSave = false): Promise<void>
             sanitize: sanitizeMode,
           };
           logger.logInfo(diagnostics.buildStartDiagnostics(env, ctx, homeDir));
-          const converted = convertMarkdownToHtml(mdfilename, type, text, ctx, homeDir);
+          const converted = convertMarkdownToHtml(mdfilename, type, text, uri, ctx, homeDir);
           if (!converted) {
             // convertMarkdownToHtml already logged the failure and showed an error toast.
             // Skip this type instead of exporting a file with garbage content: makeHtml()
@@ -271,6 +272,23 @@ function getFrontMatterRecord(data: Record<string, unknown>, key: string): Recor
   return undefined;
 }
 
+/** Lets a document include files from its workspace folder and from the folders in the user's setting. */
+function createDocumentIncludeReader(filename: string, uri: vscode.Uri, homeDir: string): IncludeReader {
+  const folder = vscode.workspace.getWorkspaceFolder(uri);
+  // The path of a folder on another file system means something else here.
+  const isSameFileSystem = folder?.uri.scheme === uri.scheme && folder.uri.authority === uri.authority;
+  const { roots, ignored } = resolveIncludeRoots({
+    documentPath: filename,
+    workspaceFolder: isSameFileSystem ? folder.uri.fsPath : undefined,
+    additionalFolders: vscode.workspace.getConfiguration('markdown-pdf')['markdown-it-include']['additionalFolders'],
+    homeDir,
+  });
+  ignored.forEach(function (entry) {
+    logger.logWarn('Ignored an entry of markdown-pdf.markdown-it-include.additionalFolders that is not an existing folder given as an absolute or ~/ path: ' + diagnostics.maskHomePath(entry, homeDir));
+  });
+  return createIncludeReader({ documentPath: filename, roots });
+}
+
 /*
  * convert markdown to html (markdown-it)
  */
@@ -279,6 +297,7 @@ function convertMarkdownToHtml(
   filename: string,
   type: string,
   text: string,
+  uri: vscode.Uri,
   ctx: diagnostics.ConvertContext,
   homeDir: string
 ): {
@@ -366,7 +385,7 @@ function convertMarkdownToHtml(
       const onIncludeWarning = function (warning: IncludeWarning) { includeWarnings.push(warning); };
       const includeState = vscode.workspace.getConfiguration('markdown-pdf')['markdown-it-include']['enable']
         ? markdownItInclude(md, {
-          reader: createIncludeReader({ documentPath: filename, roots: [path.dirname(filename)] }),
+          reader: createDocumentIncludeReader(filename, uri, homeDir),
           onWarning: onIncludeWarning,
         })
         : undefined;
@@ -713,7 +732,7 @@ function getOutputDir(filename: string, resource: vscode.Uri | undefined): strin
 
     if (result === null) {
       reportError({
-        operation: 'The output directory does not exist: ' + outputDirectory,
+        operation: 'The output directory does not exist: ' + escapeNotificationText(outputDirectory),
         where: 'getOutputDir()',
         action: { kind: 'settings', query: '@id:markdown-pdf.outputDirectory', label: 'Open Settings' },
       });
@@ -755,8 +774,8 @@ function readStyles(uri: vscode.Uri, htmlBody: string | undefined): string | und
       baseDir: EXTENSION_ROOT,
       onMissingHighlightStyle: function (requestedStyle: string, resolvedStyle: string) {
         vscode.window.showWarningMessage(
-          'The configured markdown-pdf.highlightStyle "' + requestedStyle +
-          '" is no longer supported. Falling back to "' + resolvedStyle +
+          'The configured markdown-pdf.highlightStyle "' + escapeNotificationText(requestedStyle) +
+          '" is no longer supported. Falling back to "' + escapeNotificationText(resolvedStyle) +
           '". See https://github.com/yzane/vscode-markdown-pdf#markdown-pdfhighlightstyle for available styles.'
         );
       },

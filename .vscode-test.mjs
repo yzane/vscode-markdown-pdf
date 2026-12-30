@@ -29,10 +29,12 @@ const vscodePath = detectVSCodePath();
 const installationOption = vscodePath ? { useInstallation: { fromPath: vscodePath } } : {};
 const userDataDir = path.join(os.tmpdir(), 'vscode-test-userdata-linux');
 const settingsDir = path.join(userDataDir, 'User');
+// vscode-test appends the workspace folder to these. A flag that VS Code does not
+// know takes the following argument as its value, so the last one carries its own.
 const launchArgs = [
-  '--user-data-dir=' + userDataDir,
   '--no-sandbox',
   '--disable-setuid-sandbox',
+  '--user-data-dir=' + userDataDir,
 ];
 
 fs.mkdirSync(settingsDir, { recursive: true });
@@ -45,6 +47,15 @@ export default defineConfig([
   {
     label: 'integration',
     files: 'test/integration/**/*.test.ts',
+    mocha: { ui: 'tdd', timeout: 60000, require: ['tsx'] },
+    skipExtensionDependencies: true,
+    launchArgs,
+    ...installationOption,
+  },
+  {
+    label: 'integration-workspace',
+    files: 'test/integration-workspace/**/*.test.ts',
+    workspaceFolder: 'test/integration-workspace/workspace',
     mocha: { ui: 'tdd', timeout: 60000, require: ['tsx'] },
     skipExtensionDependencies: true,
     launchArgs,

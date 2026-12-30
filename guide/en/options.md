@@ -47,6 +47,7 @@
 ||[markdown-pdf.plantumlCloseMarker](#markdown-pdfplantumlclosemarker)| |✓|
 ||[markdown-pdf.plantumlServer](#markdown-pdfplantumlserver)| | |
 |[markdown-it-include options](#markdown-it-include-options)|[markdown-pdf.markdown-it-include.enable](#markdown-pdfmarkdown-it-includeenable)| | |
+||[markdown-pdf.markdown-it-include.additionalFolders](#markdown-pdfmarkdown-it-includeadditionalfolders)| | |
 |[mermaid options](#mermaid-options)|[markdown-pdf.mermaidServer](#markdown-pdfmermaidserver)| | |
 |[math options](#math-options)|[markdown-pdf.math.enabled](#markdown-pdfmathenabled)| |✓|
 ||[markdown-pdf.math.katex.macros](#markdown-pdfmathkatexmacros)| |✓|
@@ -393,6 +394,18 @@
 #### `markdown-pdf.markdown-it-include.enable`
   - Enable markdown-it-include.
   - boolean. Default: true
+
+#### `markdown-pdf.markdown-it-include.additionalFolders`
+  - Folders outside the workspace folder that files can be included from.
+  - Use absolute paths or paths that start with `~/`.
+  - This setting works only in user or remote settings, not in workspace settings.
+  - array of strings. Default: []
+
+```javascript
+"markdown-pdf.markdown-it-include.additionalFolders": [
+  "~/shared-notes"
+],
+```
 
 ### mermaid options
 

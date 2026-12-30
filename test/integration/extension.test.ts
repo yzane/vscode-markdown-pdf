@@ -569,3 +569,41 @@ suite('Header and Footer Tests', () => {
     assert.ok(withEmptyHeader > withoutHeaderFooter, 'the footer should still be printed');
   });
 });
+
+suite('Include Range Tests', () => {
+  test('should include from another folder only after it is added to additionalFolders', async function () {
+    this.timeout(60000);
+
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'markdown-pdf-include-'));
+    const mdPath = path.join(tempDir, 'docs', 'main.md');
+    const htmlPath = path.join(tempDir, 'docs', 'main.html');
+    const sharedDir = path.join(tempDir, 'shared');
+    const config = vscode.workspace.getConfiguration('markdown-pdf');
+    const key = 'markdown-it-include.additionalFolders';
+    const originalValue = config.inspect(key)?.globalValue;
+
+    async function exportHtml(): Promise<string> {
+      fs.rmSync(htmlPath, { force: true });
+      await executeMarkdownPdfCommand(mdPath, 'extension.markdown-pdf.html');
+      await waitForFile(htmlPath);
+      return readFileUntilContains(htmlPath, '</html>');
+    }
+
+    try {
+      fs.mkdirSync(path.dirname(mdPath));
+      fs.mkdirSync(sharedDir);
+      fs.writeFileSync(mdPath, ':[a](../shared/a.md)\n', 'utf-8');
+      fs.writeFileSync(path.join(sharedDir, 'a.md'), 'Text from the shared folder.\n', 'utf-8');
+
+      const before = await exportHtml();
+      assert.ok(before.includes("INCLUDE ERROR: '../shared/a.md' is outside the folders that files can be included from."));
+      assert.ok(!before.includes('Text from the shared folder.'));
+
+      await config.update(key, [sharedDir], vscode.ConfigurationTarget.Global);
+      assert.ok((await exportHtml()).includes('<p>Text from the shared folder.</p>'));
+    } finally {
+      await config.update(key, originalValue, vscode.ConfigurationTarget.Global);
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+});

@@ -52,7 +52,7 @@ describe('createIncludeMatcher', () => {
   });
 
   it('matches the same as the pattern it replaced', () => {
-    // Up to 2.2.0 this pattern defined the syntax. It is exact, but backtracks too much.
+    // This pattern defined the syntax before includes were parsed on their own. It is exact, but backtracks too much.
     const pattern = /:\[(?:(?!\]\().)+\]\((?!\s*<?[a-z][a-z0-9+.-]+:\S)\s*(.+?\..+?)\s*\)/iy;
     const parts = [':[', ':[a](', '](', ')', ')', '.', '.', ' ', ' ', '\t', '\n', '\r', '\u2028', '\uFEFF', 'a', 'ab:', '<', '\uD83D'];
     let seed = 1;
