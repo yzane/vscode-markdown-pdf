@@ -11,7 +11,7 @@
 - [x] spec と実装 plan の作成([20261231-01-footnotes.md](../plans/20261231-01-footnotes.md)、2026-12-31)
 - [x] spec と plan のレビューと反映(Fable 5.2 / Codex、2026-12-31)
 - [x] ユーザーの承認(2026-12-31。末尾にまとめて出すこと、プラグインを使うこと、設定を追加しないことを確認)
-- [ ] 実装・テスト・CHANGELOG・ガイド(英日)
+- [x] 実装・テスト・CHANGELOG・ガイド(英日)(2026-12-31)
 - [ ] マージ前レビュー(Fable 5.2 / Codex)と [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250) の返信案
 - [ ] `develop` へマージ
 

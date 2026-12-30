@@ -1328,6 +1328,8 @@ Partial support exists: YAML front matter is parsed and hidden from the output (
 #### [#131](https://github.com/yzane/vscode-markdown-pdf/issues/131) — メタデータ+脚注(メタデータのみ対応)
 
 > ※2026-12-12 訂正: 上と同じく「since v2.0.0」を v1.4.2 に修正(CHANGELOG 1.4.2 "Avoid to display front matter #157")。
+>
+> ※2026-12-31 追記: 脚注は `feature/footnotes` で実装した。リリース後に返信し、脚注の文は [pr-triage-wave1.md](pr-triage-wave1.md) の B-5 にある文に差し替える。
 
 ````markdown
 Front matter (metadata) is parsed and stripped from the output (since v1.4.2; stricter built-in parser since v2.0.0), with a few per-document options supported (`breaks`, `emoji`, PlantUML markers, `math`). Footnote support (`markdown-it-footnote`) is still on the backlog — consolidating that half with #229.
