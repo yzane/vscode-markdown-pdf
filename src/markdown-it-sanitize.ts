@@ -63,7 +63,8 @@ export function installSanitizeRules(
   };
 
   md.renderer.rules.html_inline = function (tokens, idx) {
-    // Inline context: open/content/close are separate tokens, so only escape.
+    // Inline context: open/content/close are separate tokens, so
+    // style/script/iframe are only escaped.
     const html = collect(tokens[idx].content, false);
     return transformText ? transformText(tokens, html) : html;
   };

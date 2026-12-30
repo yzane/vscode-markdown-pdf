@@ -71,7 +71,9 @@ describe('installSanitizeRules', function () {
     });
 
     it('removes the tags of an inline <object>', function () {
-      assert.equal(render('a <object data="x">b</object> c').html, '<p>a b c</p>\n');
+      const { html, report } = render('a <object data="x">b</object> c');
+      assert.equal(html, '<p>a b c</p>\n');
+      assert.deepEqual(report.removedElements, ['object']);
     });
 
     it('removes an inline <embed>', function () {

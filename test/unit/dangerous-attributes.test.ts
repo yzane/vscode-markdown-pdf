@@ -87,6 +87,7 @@ describe('sanitizeRawHtml dangerous attributes', function () {
     const input = '<meta http-equiv="content-type" http-equiv="refresh" content="1">';
     const result = sanitizeRawHtml(input, 'gfm');
     assert.equal(result.html, '<meta http-equiv="content-type" content="1">');
+    assert.deepEqual(result.report.strippedAttributes, ['http-equiv']);
   });
 
   it('keeps meta charset and reports nothing', function () {
@@ -99,6 +100,12 @@ describe('sanitizeRawHtml dangerous attributes', function () {
     const result = sanitizeRawHtml('<set attributeName="href" to="x"/>', 'gfm');
     assert.equal(result.html, '<set to="x"/>');
     assert.deepEqual(result.report.strippedAttributes, ['attributeName(href)']);
+  });
+
+  it('removes an external use reference written in uppercase', function () {
+    const result = sanitizeRawHtml('<USE HREF="a.svg#b"></USE>', 'gfm');
+    assert.equal(result.html, '<USE></USE>');
+    assert.deepEqual(result.report.strippedAttributes, ['href(external)']);
   });
 
   it('leaves the same input unchanged with mode none', function () {

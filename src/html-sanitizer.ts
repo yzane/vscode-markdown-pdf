@@ -8,8 +8,8 @@ import { findClosingTag, findCommentEnd, scanMarkup } from './html-scanner';
 import type { Markup } from './html-scanner';
 
 // Sanitize mode for raw HTML in Markdown. 'gfm' removes dangerous tags per
-// GitHub Flavored Markdown and the tags of embedding elements; 'gfm-allow-style'
-// keeps <style> and <link>; 'none' disables.
+// GitHub Flavored Markdown and the tags of <object>, <embed> and <link>;
+// 'gfm-allow-style' keeps <style> and <link>; 'none' disables.
 export type SanitizeMode = 'gfm' | 'gfm-allow-style' | 'none';
 
 export interface SanitizeReport {
