@@ -6,7 +6,7 @@
 
 - [x] 原因の特定(2026-12-30)
 - [x] 実装 plan の作成([20261230-06-output-files.md](../plans/20261230-06-output-files.md)、2026-12-30)
-- [ ] spec と plan のレビューと反映(Fable 5.2 / Codex)
+- [x] spec と plan のレビューと反映(Fable 5.2 / Codex、2026-12-30)
 - [ ] ユーザーの承認
 - [ ] 実装・テスト・CHANGELOG・棚卸し文書
 - [ ] マージ前レビュー(Fable 5.2 / Codex)
