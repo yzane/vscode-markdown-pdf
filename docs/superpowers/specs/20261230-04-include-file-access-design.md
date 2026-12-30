@@ -13,7 +13,7 @@
 - [x] spec 単独のレビューと反映(Fable 5.2 / Codex、2026-12-30)
 - [x] 実装 plan の作成([20261230-04-include-file-access.md](../plans/20261230-04-include-file-access.md)、2026-12-30)
 - [x] spec と plan のレビューと反映(Fable 5.2 / Codex、2026-12-30)
-- [ ] ユーザーの承認
+- [x] ユーザーの承認(2026-12-30。include した中身が前後の文字とつながらなくなることも、仕様として承認)
 - [ ] 実装・テスト・CHANGELOG・ガイド(英日)
 - [ ] マージ前レビュー(Fable 5.2 / Codex)
 - [ ] `develop` へマージ
