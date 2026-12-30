@@ -225,13 +225,15 @@ export function installIncludeGuard(md: MarkdownIt, options: { hasExpanded(): bo
 規則の決めごと:
 
 - `html_block`、`html_inline`、`container__open` の描画の規則を包む。サニタイズと画像の埋め込みが終わった**後**の文字に対して働く。`hasExpanded()` が偽なら、何もしない。`sanitize` が `none` のときと、include が無効のときは入れない。
-- 文字を `scanMarkup()` で先頭から順に読み、開始タグの `class` 属性(同じタグに複数あれば、どれか)の値が `/mermaid/i` に一致するか、`&` を含むとき(文字参照で書かれているおそれ)に、図の候補とする。
+- 文字を `scanMarkup()` で先頭から順に読み、開始タグの `class` 属性(同じタグに複数あれば、どれか)の値を HTML の空白で区切った語のどれかが、大文字小文字を区別せずに `mermaid` と等しいか、値が `&` を含むとき(文字参照で書かれているおそれ)に、図の候補とする。
 - `html_block` の候補は、開始タグの後ろに続くマークアップが、文字、`<br>`、`<br/>` だけで、その次が同じ名前の終了タグなら、そのまま残す。属性の付いた `br` は認めない。それ以外は、開始タグから `class` 属性をすべて取り除く。隣の属性どうしがつながらないようにする。
 - 残せるのは `div`、`p`、`pre`、`span` だけ。ほかの要素は常に取り除く。
-- `attributeName` 属性の値が `/class/i` に一致するか `&` を含むときは、その属性を取り除く(警告は出さない)。
+- `attributeName` 属性の値が `/class/i` に一致するか `&` を含むときは、その属性を取り除く。
 - `html_inline` の候補は、常に取り除く。
-- `container__open` は、`info` が `/mermaid/i` に一致すれば、`class` のない `<div>` にする。
-- 取り除くたびに、`kind: 'guarded'`、`message` は `A Mermaid diagram written as raw HTML was not drawn, because this document includes other files.`、`hint` は `Write it as a mermaid code block.` の警告を出す。`&` だけで候補になったもの(`/mermaid/i` に一致しない)は、警告を出さずに取り除く。
+- `container__open` は、`info` を同じ規則で調べて `mermaid` の語があれば、`class` のない `<div>` にする。
+- 取り除くたびに、`kind: 'guarded'`、`message` は `A Mermaid diagram written as raw HTML was not drawn, because this document includes other files.`、`hint` は `Write it as a mermaid code block.` の警告を出す。`&` だけで候補になったものと `attributeName` は、件数には入れず、ログにだけ残す(`infoLines`)。
+- **図の CSS:** include を展開し、`sanitize` が `none` でない文書では、テンプレートの `mermaid.initialize()` に `secure` の一覧を渡す。Mermaid の既定の一覧(`secure`、`securityLevel`、`startOnLoad`、`maxTextSize`、`suppressErrorRendering`、`maxEdges`)に、CSS の文字として使われる設定(少なくとも `themeCSS`、`fontFamily`、`altFontFamily`)を足す。どの設定が CSS に入るかは、Mermaid の公開されている最新版のソースで確かめる。それ以外の文書では、出力を1文字も変えない。
+- 結合テストで、`extension.ts` のつなぎ込みを固定する: include と、`::: mermaid`、`<base href>`、` ```mermaid ` のある文書を HTML に書き出し、制限されること。`sanitize: none` と、include を無効にしたときは変わらないこと。
 - `<base>` の開始タグからは、`href` 属性をすべて取り除く(`html_block` と `html_inline` のどちらでも)。`message` は `The href of a <base> element was removed, because this document includes other files.`、`hint` は `Write full URLs instead.`
 - `toast` は、include の件数の文と、`guarded` の件数の文 `Some raw HTML was changed because this document includes other files (<件数>).` を、それぞれ 1 件以上のときだけ、半角の空白でつなぐ。
 
@@ -302,7 +304,7 @@ assert.equal(escapeNotificationText('C:\\out (1)'), 'C:\\out (1)');
 `### Breaking Changes`(`### Changes` の前に新しく作る):
 
 - include で読めるのは、文書が入っているワークスペースのフォルダ(なければ文書のフォルダ)の中の、Markdown・テキスト・HTML・SVG・PlantUML のファイルだけになった。ほかのフォルダは `markdown-pdf.markdown-it-include.additionalFolders` で許可できる。
-- include したファイルは1つずつ独立して解釈される。1つの表・段落・番号付きリストを複数のファイルに分けた文書、HTML の塊の中の include は、出力が変わる。include を使う文書で、生の HTML で書いた Mermaid の図は、描かれないことがある(`mermaid` のコードブロックを使う)。`<base>` の `href` は使われない。ガイドの `troubleshooting.md` にも書く。
+- include したファイルは1つずつ独立して解釈される。1つの表・段落・番号付きリストを複数のファイルに分けた文書、HTML の塊の中の include は、出力が変わる。include を使う文書で、生の HTML で書いた Mermaid の図は、描かれないことがある(`mermaid` のコードブロックを使う)。`<base>` の `href` と、図の中の `themeCSS`・`fontFamily` は使われない。ガイドの `troubleshooting.md` にも書く。
 
 `### Fixes`: include したファイルの中のコードの展開と終わらない変換、読めないファイルで変換全体が失敗したこと、`Security:` として、範囲の制限・URL に入らないこと・通知に文書の文を出さないこと・フルパスを出さないこと・上限。抜け道の具体的な書き方は書かない。
 
@@ -320,7 +322,7 @@ assert.equal(escapeNotificationText('C:\\out (1)'), 'C:\\out (1)');
 ### Task 5: 実機での確認
 
 - [ ] **Step 1:** 手元だけの HTTP サーバー(`127.0.0.1`)と偽の秘密のファイルを用意し、Task 2 の `LEAK_CASES` の URL をそのサーバーに置き換えた文書を、実際の変換処理で HTML と PDF に書き出して Chrome で開く。サーバーに届いた要求に `fake-secret` が含まれないこと。リンクは開いただけでは要求が出ないので、書き出した HTML の `href` を調べる。PlantUML のサーバーの設定も、手元のサーバーに向ける。変更前のコード(`develop`)では届くことも確かめ、確認の方法が正しいことを示す。
-- [ ] **Step 1b:** 同じ方法で、Task 6 の Mermaid と `<base>` の書き方を、Mermaid の本体を読み込んだ状態で Chrome に開き、手元のサーバーに `fake-secret` が届かないこと。変更前では届くことも確かめる。
+- [ ] **Step 1b:** 同じ方法で、Task 6 の Mermaid(図の中の `themeCSS` と `fontFamily` を含む)と `<base>` の書き方を、Mermaid の本体を読み込んだ状態で Chrome に開き、手元のサーバーに `fake-secret` が届かないこと。変更前では届くことも確かめる。
 - [ ] **Step 2:** 拡張をデバッグ起動し、本文に `INCLUDE ERROR:` と `command:` のリンクを書いた文書で通知が出ないこと、存在しないファイルの include で固定の文の通知が出ることを画面で確かめる。
 - [ ] **Step 3:** リポジトリの `sample/`、`guide/`、`docs/` の Markdown をすべて、変更前と変更後のコードで変換し、差がないこと(差があれば1件ずつ説明できること)。
 - [ ] **Step 4:** 結果を spec の対応進捗に書き、コミットする。
