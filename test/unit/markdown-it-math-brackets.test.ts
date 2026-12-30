@@ -77,6 +77,15 @@ describe('mathBracketsPlugin', () => {
     assert.deepStrictEqual(inlineMath('Text \\[^1] and \\[x\\]'), ['x']);
   });
 
+  it('keeps math that starts with a superscript', () => {
+    const contents = (src: string) => tokenize(src).flatMap((t) => [t, ...(t.children ?? [])])
+      .filter((t) => t.type.startsWith('math_')).map((t) => t.content);
+    const isotope = '^{14}\\mathrm{C}';
+    assert.deepStrictEqual(contents(`Written \\[${isotope}\\].`), [isotope]);
+    assert.deepStrictEqual(contents(`\\[${isotope}\\]`), [isotope]);
+    assert.deepStrictEqual(contents(`\\[${isotope}\n\\]`), [isotope]);
+  });
+
   it('keeps display math with lines that are not indented in a list item', () => {
     assert.deepStrictEqual(mathContents('- \\[\nx\n\\]'), ['x']);
   });

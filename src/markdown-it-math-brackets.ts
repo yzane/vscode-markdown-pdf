@@ -3,8 +3,8 @@ import type StateInline from 'markdown-it/lib/rules_inline/state_inline.mjs';
 import type StateBlock from 'markdown-it/lib/rules_block/state_block.mjs';
 
 // "\[^label]" is how a footnote is written as text, and math cannot sensibly
-// start with "^x]".
-const ESCAPED_FOOTNOTE_RE = /\\\[\^[^[\]^ \t\r\n]+\]/y;
+// start with "^x]". A label with a backslash is not covered: "\[^2\]" is math.
+const ESCAPED_FOOTNOTE_RE = /\\\[\^[^[\]^\\ \t\r\n]+\]/y;
 
 function isEscapedFootnote(src: string, pos: number): boolean {
   ESCAPED_FOOTNOTE_RE.lastIndex = pos;
