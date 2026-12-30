@@ -257,4 +257,4 @@ export function sanitizeRawHtml(html: string, mode: SanitizeMode, options?: Sani
 - [x] **Step 3:** `1 < 2` の後ろに画像がある文書を PDF、PNG、JPEG に書き出し、画像が表示されることを目で確認する。
 - [x] **Step 4:** superpowers:verification-before-completion に従って全テストを実行し、結果を記録する。
 - [x] **Step 5:** `develop` との差分全体を Fable 5.2 と Codex(GPT-6.2 Sol)でレビューする。修正は `AGENTS.md` の Review のとおりに再レビューする。
-- [ ] **Step 6:** `develop` へのマージの承認を求める。プッシュは別に確認し、未修正の 2.2.0 の抜け道を公開することになる点を伝える。
+- [x] **Step 6:** `develop` へのマージの承認を求める。プッシュは別に確認し、未修正の 2.2.0 の抜け道を公開することになる点を伝える。
