@@ -8,11 +8,13 @@ import { findClosingTag, findCommentEnd, scanMarkup } from './html-scanner';
 import type { Markup } from './html-scanner';
 
 // Sanitize mode for raw HTML in Markdown. 'gfm' removes dangerous tags per
-// GitHub Flavored Markdown; 'gfm-allow-style' keeps <style>; 'none' disables.
+// GitHub Flavored Markdown and the tags of embedding elements; 'gfm-allow-style'
+// keeps <style> and <link>; 'none' disables.
 export type SanitizeMode = 'gfm' | 'gfm-allow-style' | 'none';
 
 export interface SanitizeReport {
-  // Tag names of block-level elements removed with their content (one entry per occurrence).
+  // Tag names of removed elements, one entry per occurrence. Block-level style, script and
+  // iframe go with their content; of object, embed and link only the tags are removed.
   removedElements: string[];
   // Identifiers of attributes stripped (e.g. 'onclick', 'href(javascript:)'), one per occurrence.
   strippedAttributes: string[];
@@ -38,6 +40,8 @@ type TagMarkup = Extract<Markup, { kind: 'tag' }>;
 
 interface Rules {
   disallowed: ReadonlySet<string>;
+  // Elements whose tags are removed while the content between them stays.
+  tagOnlyRemoved: ReadonlySet<string>;
   removeWithContent: boolean;
   // Allowed elements whose content browsers read as text up to the closing tag.
   rawTextElements: readonly string[];
@@ -97,6 +101,8 @@ export function getDisallowedTags(mode: SanitizeMode): Set<string> {
  *   are removed together with their content; other disallowed tags are escaped.
  * - Without it (inline context, default): all disallowed tags have every '<'
  *   escaped to '&lt;' (content preserved as text).
+ * - In both contexts, the tags of <object>, <embed> and <link> are removed and
+ *   the content between them is sanitized as usual ('gfm-allow-style' keeps <link>).
  * - Dangerous attributes (see dangerous-attributes.ts) are stripped from
  *   non-disallowed tags.
  * - Unclosed tags become text. An unclosed comment stays open: pass the returned
@@ -125,9 +131,11 @@ function emptyReport(): SanitizeReport {
 
 function buildRules(mode: SanitizeMode, removeWithContent: boolean): Rules {
   const disallowed = getDisallowedTags(mode);
+  // <link> can load a stylesheet, so the mode that allows styles keeps it.
+  const tagOnlyRemoved = new Set(mode === 'gfm-allow-style' ? ['object', 'embed'] : ['object', 'embed', 'link']);
   const rawTextElements = ['noscript', 'style'].filter((name) => !disallowed.has(name));
   const rawTextEnd = new RegExp('</(?:' + rawTextElements.join('|') + ')', 'i');
-  return { disallowed, removeWithContent, rawTextElements, rawTextEnd };
+  return { disallowed, tagOnlyRemoved, removeWithContent, rawTextElements, rawTextEnd };
 }
 
 function sanitizeFragment(html: string, rules: Rules, nested: boolean): SanitizeResult {
@@ -266,6 +274,9 @@ function sanitizeCdata(scan: Scan, start: number, comment: CommentMarkup): Step 
 
 function sanitizeTag(scan: Scan, start: number, tag: TagMarkup): Step | null {
   const { html, rules } = scan;
+  if (rules.tagOnlyRemoved.has(tag.name)) {
+    return removeTag(tag);
+  }
   if (rules.disallowed.has(tag.name)) {
     return rules.removeWithContent && REMOVE_WITH_CONTENT.has(tag.name)
       ? removeElement(scan, tag)
@@ -312,6 +323,11 @@ function hideRawTextEnds(tagText: string, rules: Rules): string | null {
   }
   escaped += tagText.slice(copied);
   return rules.rawTextEnd.test(escaped.slice(1)) ? null : escaped;
+}
+
+function removeTag(tag: TagMarkup): Step {
+  const removedElements = tag.closing ? [] : [tag.name];
+  return { output: '', next: tag.end, dropped: true, report: { removedElements, strippedAttributes: [] } };
 }
 
 // Without a closing tag in this token, drops just the opening tag (graceful degrade).

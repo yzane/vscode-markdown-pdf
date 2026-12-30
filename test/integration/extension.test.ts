@@ -492,6 +492,53 @@ suite('Raw HTML Scan Tests', () => {
   });
 });
 
+suite('Removed Tags Tests', () => {
+  // Generated and removed by the test. The base name must not match a fixture.
+  const MD_NAME = '_removed-tags.md';
+  const mdPath = path.resolve(FIXTURES_DIR, MD_NAME);
+  const htmlPath = path.resolve(FIXTURES_DIR, '_removed-tags.html');
+  const generatedPaths = [mdPath, htmlPath];
+  const IMG_TAG = '<img src="fallback.png">';
+
+  const SOURCE = [
+    '<object data="x.svg">',
+    IMG_TAG,
+    '</object>',
+    '',
+    '<link rel="stylesheet" href="x.css">',
+    '',
+    '<meta http-equiv="refresh" content="0;url=x.html">',
+    '',
+  ].join('\n');
+
+  test('should remove embedding tags and keep their fallback content', async function () {
+    this.timeout(60000);
+    const config = vscode.workspace.getConfiguration('markdown-pdf');
+    const settings = { sanitize: 'gfm', embedImages: false };
+    const originalValues = Object.keys(settings).map((key) => [key, config.inspect(key)?.globalValue] as const);
+    generatedPaths.forEach((file) => fs.rmSync(file, { force: true }));
+    try {
+      fs.writeFileSync(mdPath, SOURCE, 'utf-8');
+      for (const [key, value] of Object.entries(settings)) {
+        await config.update(key, value, vscode.ConfigurationTarget.Global);
+      }
+      await executeMarkdownPdfCommand(MD_NAME, 'extension.markdown-pdf.html');
+      await waitForFile(htmlPath);
+      const html = await readFileUntilContains(htmlPath, '</html>');
+      const body = /<body[\s\S]*<\/body>/.exec(html)?.[0] ?? '';
+      assert.ok(body.includes(IMG_TAG), 'fallback content should be kept');
+      for (const removed of ['<object', '<link', 'refresh']) {
+        assert.ok(!body.includes(removed), removed + ' should not remain');
+      }
+    } finally {
+      generatedPaths.forEach(safeDelete);
+      for (const [key, value] of originalValues) {
+        await config.update(key, value, vscode.ConfigurationTarget.Global);
+      }
+    }
+  });
+});
+
 suite('Browser Launch Tests', () => {
   // Windows can start VS Code with a compatibility layer, and Edge then relaunches
   // itself and exits, so the export failed with "Code: 0" (#473). If this test fails for
