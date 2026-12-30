@@ -107,6 +107,8 @@ describe('createIncludeReader', function () {
     if (isWindows) {
       const otherDrive = tmp[0].toUpperCase() === 'Z' ? 'Y' : 'Z';
       targets.push(otherDrive + ':\\a.md', '\\\\host\\share\\a.md');
+      // path.relative() takes this share path for a file inside the root.
+      targets.push('\\\\' + path.join(ws, 'b', 'b.md'));
     }
     const countCalls = spyOnFileSystem();
     for (const target of targets) {
@@ -153,6 +155,16 @@ describe('createIncludeReader', function () {
     const reader = createReader([link]);
     assert.ok(read(reader, '../b/b.md').ok);
     assert.ok(read(reader, path.join(ws, 'b', 'b.md')).ok);
+  });
+
+  it('uses the written path alone for a root whose real path cannot be read', function () {
+    mock.method(fs.realpathSync, 'native', () => {
+      throw Object.assign(new Error('denied'), { code: 'EPERM' });
+    });
+    const reader = createReader();
+    mock.restoreAll();
+    assert.ok(read(reader, '../b/b.md').ok);
+    assert.strictEqual(messageOf(read(reader, '../../outside/a.md')), outsideMessage('../../outside/a.md'));
   });
 
   it('rejects an alternate data stream', { skip: !isWindows }, function () {
@@ -298,6 +310,27 @@ describe('resolveIncludeRoots', function () {
     assert.deepStrictEqual(resolveRoots(ws, ['../outside', '~user/x', '~', missing, file, 1, null]), {
       roots: [ws],
       ignored: ['../outside', '~user/x', '~', missing, file, '1', 'null'],
+    });
+  });
+
+  it('lists ignored objects as JSON', function () {
+    assert.deepStrictEqual(resolveRoots(ws, [{ toString: null }, { a: 1 }, ['x']]), {
+      roots: [ws],
+      ignored: ['{"toString":null}', '{"a":1}', '["x"]'],
+    });
+  });
+
+  it('ignores a folder without a drive or a share on Windows', { skip: !isWindows }, function () {
+    const entries = ['/', '\\Windows', '/Users'];
+    assert.deepStrictEqual(resolveRoots(ws, entries), { roots: [ws], ignored: entries });
+  });
+
+  it('accepts a folder on a share on Windows', { skip: !isWindows }, function () {
+    // Faked so that no server is contacted.
+    mock.method(fs, 'statSync', () => ({ isDirectory: () => true }));
+    assert.deepStrictEqual(resolveRoots(ws, ['\\\\server\\share\\x']), {
+      roots: [ws, '\\\\server\\share\\x'],
+      ignored: [],
     });
   });
 

@@ -75,8 +75,12 @@ function isInside(folders: readonly string[], filePath: string): boolean {
   });
 }
 
-/** A colon after the drive letter names an alternate data stream on Windows. */
-function namesStream(filePath: string): boolean {
+/**
+ * On Windows, a colon after the drive letter names an alternate data stream. It
+ * also appears in a share path such as \\C:\dir, which isInside() accepts
+ * because path.win32.relative() takes it for the local C:\dir.
+ */
+function hasStrayColon(filePath: string): boolean {
   return process.platform === 'win32' && filePath.replace(/^[a-z]:/i, '').includes(':');
 }
 
@@ -140,7 +144,7 @@ export function createIncludeReader(options: {
     }
     // Has to stay before the first file system call: on Windows, merely touching
     // a path on a network share connects to the server it names.
-    if (!isInside(textRoots, filePath) || namesStream(filePath)) {
+    if (!isInside(textRoots, filePath) || hasStrayColon(filePath)) {
       return fail('outside', target, filePath);
     }
     let realPath: string;
@@ -186,17 +190,31 @@ function isFolder(folderPath: string): boolean {
   }
 }
 
-/** Accepts only absolute paths and ~/ paths, so the meaning never depends on the document. */
+/** On Windows, \dir is absolute but takes its drive from the process's current directory. */
+function isFullPath(folderPath: string): boolean {
+  if (!path.isAbsolute(folderPath)) {
+    return false;
+  }
+  // A drive or share root is longer than the lone separator.
+  return process.platform !== 'win32' || path.parse(folderPath).root.length > 1;
+}
+
+/** Accepts only full paths and ~/ paths, so the meaning never depends on the document or the process. */
 function resolveAdditionalFolder(entry: unknown, homeDir: string): string | undefined {
   if (typeof entry !== 'string') {
     return undefined;
   }
   const expanded = entry.startsWith('~/') ? path.join(homeDir, entry.slice(2)) : entry;
-  if (!path.isAbsolute(expanded)) {
+  if (!isFullPath(expanded)) {
     return undefined;
   }
   const folder = path.resolve(expanded);
   return isFolder(folder) ? folder : undefined;
+}
+
+/** String() throws for some objects a settings file can hold, so objects are written as JSON. */
+function describeEntry(entry: unknown): string {
+  return typeof entry === 'string' ? entry : JSON.stringify(entry) ?? 'undefined';
 }
 
 /** Returns the folders files can be included from, and the setting entries that were ignored. */
@@ -213,6 +231,6 @@ export function resolveIncludeRoots(options: {
       options.workspaceFolder ?? path.dirname(options.documentPath),
       ...resolved.flatMap(({ folder }) => (folder === undefined ? [] : [folder])),
     ],
-    ignored: resolved.filter(({ folder }) => folder === undefined).map(({ entry }) => String(entry)),
+    ignored: resolved.filter(({ folder }) => folder === undefined).map(({ entry }) => describeEntry(entry)),
   };
 }
