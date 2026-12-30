@@ -91,7 +91,7 @@
 
 **Interfaces — Consumes:** Task 1 の `describeDanger()`(中身のサニタイズを通して使う)
 
-- [ ] **Step 1: 失敗するテストを書く**
+- [x] **Step 1: 失敗するテストを書く**
 
 `sanitize-removed-tags.test.ts`(`sanitizeRawHtml()`。断りがなければ `gfm` で、`removeWithContent` が `true` と `false` の両方):
 
@@ -116,13 +116,13 @@
 
 `extension.test.ts`: `object`(中に `<img src="fallback.png">`)、`link`、`meta http-equiv="refresh"` を含む一時的な文書を、`sanitize` を `gfm`、`embedImages` を `false` にして HTML に書き出す(設定は既存のテストと同じく、終わったら元の値に戻す)。`body` に `<object`、`<link`、`refresh` がなく、`<img src="fallback.png">` があることを確かめる。
 
-- [ ] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/sanitize-removed-tags.test.ts test/unit/markdown-it-sanitize.test.ts` → 追加した分が FAIL
-- [ ] **Step 3: 実装する**
+- [x] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/sanitize-removed-tags.test.ts test/unit/markdown-it-sanitize.test.ts` → 追加した分が FAIL
+- [x] **Step 3: 実装する**
 
 `Rules` に、タグだけを取り除く要素名の集合を足し(`getDisallowedTags()` に加えると、9 件であることを確かめる既存のテストが失敗する)、`buildRules()` でモードから作る。`sanitizeTag()` の先頭で調べ、`{ output: '', next: tag.end, dropped: true }` を返す。開始タグなら `report.removedElements` に名前を入れる。`SanitizeReport.removedElements` のコメント(`removed with their content`)を、`object` の中身は残ることに合わせて直す。`SanitizeMode` と `sanitizeRawHtml()` のコメントも、増えた対象に合わせる。
 
-- [ ] **Step 4: 確認する** — `npm run test:unit`、`npm run check`、`npm run build`、`npm run test:integration` → すべて成功
-- [ ] **Step 5: コミットする** — `fix: remove object, embed and link tags from raw HTML`
+- [x] **Step 4: 確認する** — `npm run test:unit`、`npm run check`、`npm run build`、`npm run test:integration` → すべて成功
+- [x] **Step 5: コミットする** — `fix: remove object, embed and link tags from raw HTML`
 
 ### Task 3: 文書
 
