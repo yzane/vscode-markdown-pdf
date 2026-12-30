@@ -70,6 +70,13 @@ describe('mathBracketsPlugin', () => {
     assert.deepStrictEqual(mathContents('\\[^1] is not a note\n\nText \\]'), []);
   });
 
+  it('does not start inline math at an escaped footnote reference', () => {
+    const inlineMath = (src: string) => tokenize(src).flatMap((t) => t.children ?? [])
+      .filter((t) => t.type === 'math_inline').map((t) => t.content);
+    assert.deepStrictEqual(inlineMath('\\[^abc]: literal and \\[x\\]'), ['x']);
+    assert.deepStrictEqual(inlineMath('Text \\[^1] and \\[x\\]'), ['x']);
+  });
+
   it('keeps display math with lines that are not indented in a list item', () => {
     assert.deepStrictEqual(mathContents('- \\[\nx\n\\]'), ['x']);
   });

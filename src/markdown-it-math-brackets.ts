@@ -2,6 +2,15 @@ import type MarkdownIt from 'markdown-it';
 import type StateInline from 'markdown-it/lib/rules_inline/state_inline.mjs';
 import type StateBlock from 'markdown-it/lib/rules_block/state_block.mjs';
 
+// "\[^label]" is how a footnote is written as text, and math cannot sensibly
+// start with "^x]".
+const ESCAPED_FOOTNOTE_RE = /\\\[\^[^[\]^ \t\r\n]+\]/y;
+
+function isEscapedFootnote(src: string, pos: number): boolean {
+  ESCAPED_FOOTNOTE_RE.lastIndex = pos;
+  return ESCAPED_FOOTNOTE_RE.test(src);
+}
+
 /**
  * Inline rule: matches \(...\) and \[...\] on a single line.
  * - \(...\)  -> math_inline with markup '\\(' (displayMode: false)
@@ -23,7 +32,7 @@ function inlineBracketMath(state: StateInline, silent: boolean): boolean {
   const next = src.charCodeAt(pos + 1);
   const isParen = next === 0x28; /* ( */
   const isBracket = next === 0x5b; /* [ */
-  if (!isParen && !isBracket) {
+  if ((!isParen && !isBracket) || isEscapedFootnote(src, pos)) {
     return false;
   }
   const closeSeq = isParen ? '\\)' : '\\]';
@@ -43,10 +52,6 @@ function inlineBracketMath(state: StateInline, silent: boolean): boolean {
   state.pos = end + 2;
   return true;
 }
-
-// "\[^label]" is how a footnote definition is written as text, and math cannot
-// sensibly start with "^x]".
-const ESCAPED_FOOTNOTE_RE = /^\\\[\^[^[\]^ \t]+\]/;
 
 function lineText(state: StateBlock, line: number): string {
   return state.src.slice(state.bMarks[line] + state.tShift[line], state.eMarks[line]);
@@ -85,7 +90,7 @@ function pushMathBlock(state: StateBlock, startLine: number, nextLine: number, c
  */
 function blockBracketMath(state: StateBlock, startLine: number, endLine: number, silent: boolean): boolean {
   const openLine = lineText(state, startLine);
-  if (!openLine.startsWith('\\[') || ESCAPED_FOOTNOTE_RE.test(openLine)) {
+  if (!openLine.startsWith('\\[') || isEscapedFootnote(openLine, 0)) {
     return false;
   }
   // Same-line close: \[...\] on the opening line. Scan for \] past the \[.
