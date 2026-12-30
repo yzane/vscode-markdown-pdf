@@ -16,6 +16,7 @@
 ## テスト構成
 
 - `test/unit/chromium-resolver.test.ts` は Chromium/Chrome 実行ファイルの解決ロジックを検証し、設定値、システム検索、ビルド ID のフォーマット、キャッシュのクリーンアップをカバーします。
+- `test/unit/browser-env.test.ts` は起動するブラウザに渡す環境変数を検証します（Windows の互換レイヤーの変数を取り除くこと）。
 - `test/unit/utils.test.ts` は `src/utils.ts` にある共通ヘルパー群を対象にし、真偽値の標準化、ファイル/ディレクトリ検出、スラッグ化、テンプレート置換、ファイル読み込み、CSS 組み立て、画像 URI 変換、除外判定、href/出力先解決、ハイライトコールバック、MIME 固有オプションなどを網羅します。スペース、`#`、`file://`、`~/`、`../`、data URI、Windows 固有パスなどの境界条件も引き続き押さえています。
 - `test/unit/vscodeignore.test.ts` は `.vscodeignore` ファイルを読み込み、node_modules が除外され、バンドル対象が含まれず、実行時アセットが再包含され、puppeteer まわりが不要に再導入されないことを検証します。
 - `test/unit/markdown-it-checkbox.test.ts` は GitHub 形式のチェックボックス (`- [ ]` / `- [x]`) を扱う内製 markdown-it プラグインを検証します。

@@ -296,6 +296,13 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 
 アクションなし(E 節参照。E-1 現存バグ6件・E-2 実装候補10件などは実装フェーズで扱い、方針が決まったら本書を更新)。
 
+<a id="phase-after"></a>
+
+### [棚卸しの後に対応した issue](#sec-f)(F・208件には含めない)
+
+- [ ] [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473) — 2026-12-30 `bugfix/edge-compat-layer` で修正し、`develop` にマージ済み。返信、リリース後にクローズ
+- [ ] [#451](https://github.com/yzane/vscode-markdown-pdf/issues/451) — #473 と同じ原因の可能性が高い。返信、リリース後に報告者の確認を待つ
+
 ---
 
 ## 選定方法 — Wave 2 の対象 208 件
@@ -1971,6 +1978,66 @@ This is the same issue as #226, so I'll close this as a duplicate and keep the d
 2. ヘッダ/フッタ内の画像は base64 data URI のみ可、外部 URL/ファイル不可の FAQ 追記([#59](https://github.com/yzane/vscode-markdown-pdf/issues/59)/[#140](https://github.com/yzane/vscode-markdown-pdf/issues/140)/[#191](https://github.com/yzane/vscode-markdown-pdf/issues/191))
 3. `<div class="page"/>` 表記を `<div class="page"></div>` に統一([#248](https://github.com/yzane/vscode-markdown-pdf/issues/248))
 4. `template/template.html` の `<html>` に `lang` 属性が無い(CJK フォントフォールバック再発予防。[#299](https://github.com/yzane/vscode-markdown-pdf/issues/299)/[#394](https://github.com/yzane/vscode-markdown-pdf/issues/394) 関連)
+
+---
+<a id="sec-f"></a>
+
+## F. 棚卸しの後に対応した issue(2件)
+
+### F-1. [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473) / [#451](https://github.com/yzane/vscode-markdown-pdf/issues/451) — Windows で Edge が `Code: 0` で起動に失敗する
+
+- **症状:** `Failed to launch the browser process: Code: 0` で変換に失敗し、stderr は空。失敗のたびに `msedge.exe` が数個残る。
+- **原因:** VS Code が互換レイヤー付きで動いていると、環境変数 `__COMPAT_LAYER`(報告では `DetectorsAppHealth`)が、起動するブラウザにも引き継がれる。Edge はこの変数があると自分を起動し直し、最初のプロセスは終了コード 0 で終わる。Puppeteer は最初のプロセスを見ているため、起動に失敗したと判断する。起動し直した Edge には `--edge-skip-compat-layer-relaunch` が付き、そのまま残る。
+- **変数の出どころ:** `DetectorsAppHealth` は Windows の互換性データベース(`sysmain.sdb`)に名前があり、ユーザーの環境変数にもシステムの環境変数にもない。VS Code の更新の後に付くという報告がある([microsoft/vscode#296237](https://github.com/microsoft/vscode/issues/296237))。Microsoft の公式な説明は見つからず、付く条件は特定できていない。
+- **手元での確認(2026-12-30、Windows 11 26300、puppeteer-core 24.40.0):**
+
+  | `__COMPAT_LAYER` | Edge 159 | Chrome 159 |
+  |---|---|---|
+  | なし | 成功 | 成功 |
+  | `DetectorsAppHealth` | 失敗(3回とも) | 成功 |
+  | `Installer` / `RunAsInvoker` / `HighDpiAware` / `WIN7RTM` / `DetectorsAppHealth RunAsInvoker` | 失敗 | 成功 |
+
+- **修正:** Windows では、`__COMPAT_LAYER` を除いた環境変数をブラウザに渡す([browser-env.ts](../src/browser-env.ts))。VS Code 自身の環境変数と、Windows 以外の動作は変えない。
+- **#473 の提案との違い:** 報告者の案は `Detectors*` だけを除き、`RunAsInvoker` などユーザーが選んだレイヤーは残す。しかし Edge 159 は試したどのレイヤーでも起動に失敗したため、変数ごと除く。
+- **起動引数を使わない理由:** `--edge-skip-compat-layer-relaunch` を渡しても起動するが、公式の説明がない引数で、将来なくなる可能性がある。
+- **#451 について:** 症状(`Code: 0`、stderr が空、Edge が残る、Chrome for Testing なら成功する)は #473 と一致する。報告者は「起動済みの Edge に処理が引き渡される」と説明しているが、Puppeteer は毎回新しい一時プロファイルで起動するため、普段使いの Edge には引き渡されないはずである。#473 の報告者も、ほかの Edge が動いていても変数がなければ成功することを確認している。ただし #451 には環境変数の情報がなく、同じ原因とは確定できない。
+- **対象外:** VS Code を管理者として実行した場合、Edge と Chrome は権限を下げるために起動し直すという報告がある([tt-a1i/archify#790](https://github.com/tt-a1i/archify/issues/790))。手元では確認しておらず、この修正では変わらない。
+
+[#473](https://github.com/yzane/vscode-markdown-pdf/issues/473) の返信案(投稿はユーザーが行う。報告者が修正の PR を予定しているため、プッシュを待たずに投稿してよい。投稿の前に、報告者の PR が出ていないかを確認する。クローズはリリース後):
+
+````markdown
+Thank you for the detailed report. The A/B test and the script made this easy to confirm. I reproduced it with Edge 159: the launch fails with `Code: 0` when `__COMPAT_LAYER` is set and works when it is removed. Chrome 159 started normally in the same test.
+
+I have fixed this for the next release, so there is no need to open a PR. Thank you for offering one.
+
+The fix differs from your plan in one point. It removes the whole variable from the browser's environment, not only the `Detectors*` layers. In my tests Edge also exited with `RunAsInvoker` and other layers, so keeping them would leave the same failure. The environment of VS Code itself is not changed.
+
+Until the release, you can set `markdown-pdf.executablePath` to Google Chrome. I will close this issue when the release is out.
+````
+
+和訳(確認用): 「詳しい報告をありがとうございます。A/B テストとスクリプトのおかげで、すぐに確認できました。Edge 159 で再現し、`__COMPAT_LAYER` があると `Code: 0` で起動に失敗し、取り除くと起動することを確認しました。同じテストで、Chrome 159 は正常に起動しました。次のリリースに向けて修正したので、PR を作っていただく必要はありません。お申し出に感謝します。修正は、ご提案と1点だけ異なります。`Detectors*` のレイヤーだけでなく、変数ごとブラウザの環境変数から取り除きます。手元のテストでは `RunAsInvoker` などのレイヤーでも Edge が終了したため、残すと同じ失敗が起きるからです。VS Code 自身の環境変数は変えません。リリースまでは、`markdown-pdf.executablePath` に Google Chrome を設定すると回避できます。リリースしたら、この issue をクローズします。」
+
+[#451](https://github.com/yzane/vscode-markdown-pdf/issues/451) の返信案(投稿はユーザーが行う。#473 の返信の後に投稿する。リリース後に報告者の確認を待ってからクローズする):
+
+````markdown
+Thank you for the report and for sharing the workaround.
+
+This is probably the same problem as #473. When Windows starts VS Code with a compatibility layer, Edge inherits the `__COMPAT_LAYER` environment variable, starts itself again, and the first process exits with code 0. That matches what you saw: `Code: 0`, an empty stderr and leftover `msedge.exe` processes. In my tests Chrome started normally in the same situation, which would explain why Chrome for Testing works.
+
+I don't think a running Edge is the cause, because each export already starts the browser with a new temporary profile.
+
+You can check this by running the following in the VS Code terminal (PowerShell) when the export fails:
+
+```powershell
+$env:__COMPAT_LAYER
+```
+
+If it prints something like `DetectorsAppHealth`, it is very likely the same problem. If it prints nothing, the cause may be a different one, although the terminal does not always have the same variables as the extension.
+
+The fix for #473 will be included in the next release. Could you try exporting with Edge again after that and tell me the result?
+````
+
+和訳(確認用): 「報告と回避方法の共有をありがとうございます。おそらく #473 と同じ問題です。Windows が互換レイヤー付きで VS Code を起動すると、Edge は環境変数 `__COMPAT_LAYER` を引き継いで自分を起動し直し、最初のプロセスは終了コード 0 で終わります。`Code: 0`、空の stderr、残った `msedge.exe` という症状と一致します。手元のテストでは同じ条件でも Chrome は正常に起動したので、Chrome for Testing で成功することも説明できます。起動済みの Edge が原因ではないと考えています。変換のたびに、新しい一時プロファイルでブラウザを起動しているためです。変換に失敗するときに、VS Code のターミナル(PowerShell)で次のコマンドを実行すると確認できます。`DetectorsAppHealth` のような値が表示されれば、同じ問題の可能性が非常に高いです。何も表示されなければ、別の原因かもしれません。ただし、ターミナルの環境変数は拡張機能のものと同じとは限りません。#473 の修正は次のリリースに含まれます。リリース後に、もう一度 Edge での変換を試して、結果を教えていただけますか。」
 
 ---
 ## 付録: 各 issue の依頼内容(日本語要約)

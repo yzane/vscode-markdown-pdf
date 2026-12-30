@@ -8,6 +8,7 @@ import * as utils from './utils';
 import * as chromiumResolver from './chromium-resolver';
 import * as logger from './logger';
 import * as diagnostics from './diagnostics';
+import { buildBrowserEnv } from './browser-env';
 import { createImageEmbedder } from './embed-images';
 import { installSanitizeRules } from './markdown-it-sanitize';
 import hljs from 'highlight.js';
@@ -571,6 +572,7 @@ function exportPdf(
         }
         const launchOptions = {
           executablePath: resolution.path,
+          env: buildBrowserEnv(process.env, process.platform),
           args: ['--lang=' + vscode.env.language, '--no-sandbox', '--disable-setuid-sandbox']
           // Setting Up Chrome Linux Sandbox
           // https://github.com/puppeteer/puppeteer/blob/master/docs/troubleshooting.md#setting-up-chrome-linux-sandbox

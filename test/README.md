@@ -16,6 +16,7 @@ The tests are split into unit tests for helper behavior, integration tests for V
 ## Test Structure
 
 - `test/unit/chromium-resolver.test.ts` verifies the Chromium/Chrome executable resolver helpers, including configuration lookup, system probing, build-id derivation, and cache cleanup.
+- `test/unit/browser-env.test.ts` verifies the environment passed to the launched browser (the Windows compatibility layer variable is removed).
 - `test/unit/utils.test.ts` exercises the shared helpers in `src/utils.ts`, covering boolean logic, path utilities, template replacements, stylesheet assembly, and HTML/asset conveniences.
 - `test/unit/vscodeignore.test.ts` codifies the expectations for `.vscodeignore` so the esbuild bundle keeps node_modules out while re-including runtime asset packages.
 - `test/unit/markdown-it-checkbox.test.ts` verifies the in-repo GitHub-style checkbox plugin (`- [ ]` / `- [x]`).

@@ -1,7 +1,9 @@
 import assert from 'assert';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import * as vscode from 'vscode';
+import { getEdgeAndChromiumCandidates } from '../../src/chromium-resolver';
 
 const FIXTURES_DIR = path.resolve(__dirname, 'fixtures');
 const EXPECTED_DIR = path.resolve(__dirname, 'expected');
@@ -487,5 +489,48 @@ suite('Raw HTML Scan Tests', () => {
     const html = await exportHtmlWith(true);
     assert.ok(html.includes('<img alt="lt" src="data:image/png;base64,' + PNG_BASE64 + '">'), 'image should be embedded');
     assert.ok(html.includes(VIDEO_TAG), 'video tag should be kept as written');
+  });
+});
+
+suite('Browser Launch Tests', () => {
+  // Windows can start VS Code with a compatibility layer, and Edge then relaunches
+  // itself and exits, so the export failed with "Code: 0" (#473). If this test fails for
+  // that reason, the relaunched msedge.exe processes stay and have to be ended by hand.
+  test('exports with Edge when a Windows compatibility layer is inherited', async function () {
+    this.timeout(60000);
+
+    const edgePath = process.platform === 'win32'
+      ? getEdgeAndChromiumCandidates().find((candidate) => /msedge\.exe$/i.test(candidate) && fs.existsSync(candidate))
+      : undefined;
+    if (!edgePath) {
+      this.skip();
+    }
+
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'markdown-pdf-edge-'));
+    const mdPath = path.join(tempDir, 'edge.md');
+    const generatedPdfPath = path.join(tempDir, 'edge.pdf');
+    const config = vscode.workspace.getConfiguration('markdown-pdf');
+    const originalExecutablePath = config.inspect('executablePath')?.globalValue;
+    const originalLayer = process.env.__COMPAT_LAYER;
+
+    try {
+      fs.writeFileSync(mdPath, '# Edge\n', 'utf-8');
+      await config.update('executablePath', edgePath, vscode.ConfigurationTarget.Global);
+      process.env.__COMPAT_LAYER = 'DetectorsAppHealth';
+
+      await executeMarkdownPdfCommand(mdPath, 'extension.markdown-pdf.pdf');
+      await waitForFile(generatedPdfPath, 15000);
+
+      assert.ok(fs.statSync(generatedPdfPath).size > 0, 'PDF file should not be empty');
+      assert.strictEqual(process.env.__COMPAT_LAYER, 'DetectorsAppHealth', 'the environment of VS Code should not change');
+    } finally {
+      if (originalLayer === undefined) {
+        delete process.env.__COMPAT_LAYER;
+      } else {
+        process.env.__COMPAT_LAYER = originalLayer;
+      }
+      await config.update('executablePath', originalExecutablePath, vscode.ConfigurationTarget.Global);
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    }
   });
 });

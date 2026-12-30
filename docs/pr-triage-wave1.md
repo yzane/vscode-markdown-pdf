@@ -396,7 +396,7 @@ It will be included in the next release, so I am closing this PR. If you needed 
   - **必要な場面がほとんど残っていない:** PR に目的の説明と関連 issue はない。issue 全391件(コメントを含む)を検索したところ、日付の形式([#210](https://github.com/yzane/vscode-markdown-pdf/issues/210)、[#95](https://github.com/yzane/vscode-markdown-pdf/issues/95))は `%%LOCAL-DATE%%` で対応済み。`--proxy-server` を足す回避策は [#189](https://github.com/yzane/vscode-markdown-pdf/issues/189) に2件あるが、1.x の頃のもので、v2 以降に変換時のプロキシの要望は見つからなかった。
   - **保護を外す引数も渡せてしまう:** `--allow-file-access-from-files` や `--disable-web-security` を付けると、文書内のスクリプトがローカルファイルを読めるようになる(Windows の Chrome で確認。既定では読めない)。設定は、信頼済みのワークスペースからも渡せる。
   - **必要になったら用途ごとに対応する:** 変換時のプロキシなど具体的な要望が来たら、その用途の設定を検討する。
-- **関連する不具合(別件):** Windows で Edge が `Code: 0` で起動に失敗する [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473) は、環境変数 `__COMPAT_LAYER=DetectorsAppHealth` を渡すと Edge 159 で再現した(2026-12-30)。変数を外すと起動する。起動引数の設定ではなく、拡張機能側の修正で対応する。
+- **関連する不具合(別件):** Windows で Edge が `Code: 0` で起動に失敗する [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473) は、環境変数 `__COMPAT_LAYER=DetectorsAppHealth` を渡すと Edge 159 で再現した(2026-12-30)。変数を外すと起動する。起動引数の設定ではなく、拡張機能側の修正で対応した([issue-triage-wave2.md の F-1](issue-triage-wave2.md#sec-f))。
 - **状況:** ユーザーが起動引数を追加する手段が**現状なし**。`args` 配列([extension.ts](../src/extension.ts))は `--lang`/`--no-sandbox`/`--disable-setuid-sandbox` 固定。
 - **実装面:** `markdown-pdf.chromium.args`(**文字列空白分割より string 配列推奨**)を追加し `args` にマージ。境界でバリデーション/サニタイズ。PR の `.split(' ')` 方式は引用符付き引数で壊れるため踏襲しない。
 
