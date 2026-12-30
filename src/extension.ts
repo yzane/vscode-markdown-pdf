@@ -11,6 +11,7 @@ import * as diagnostics from './diagnostics';
 import { buildBrowserEnv } from './browser-env';
 import { createImageEmbedder } from './embed-images';
 import { installSanitizeRules } from './markdown-it-sanitize';
+import { buildExportFilename, createTmpHtml, isSameFile, removeTmpHtml } from './export-files';
 import hljs from 'highlight.js';
 import markdownIt from 'markdown-it';
 import { markdownItCheckbox } from './markdown-it-checkbox';
@@ -142,7 +143,6 @@ async function markdownPdf(option_type: string, isOnSave = false): Promise<void>
 
     const uri = editor.document.uri;
     const mdfilename = uri.fsPath;
-    const ext = path.extname(mdfilename);
     if (!utils.isExistsPath(mdfilename)) {
       if (editor.document.isUntitled) {
         logger.logWarn('Export aborted: document is untitled (unsaved).');
@@ -174,7 +174,7 @@ async function markdownPdf(option_type: string, isOnSave = false): Promise<void>
       for (let i = 0; i < types.length; i++) {
         const type = types[i];
         if (types_format.indexOf(type) >= 0) {
-          filename = mdfilename.replace(ext, '.' + type);
+          filename = buildExportFilename(mdfilename, type);
           const text = editor.document.getText();
           const ctx: diagnostics.ConvertContext = {
             sourceFile: mdfilename,
@@ -518,6 +518,16 @@ function exportPdf(
     return Promise.resolve();  // getOutputDir already showed an error toast
   }
   ctx.outputPath = exportFilename;
+  // A failed check never counts as "another file". Reporting it here lets the other types run.
+  try {
+    if (isSameFile(uri.fsPath, exportFilename)) {
+      reportError({ operation: 'The output file is the same as the source file. The file was not generated.', where: 'exportPdf()' });
+      return Promise.resolve();
+    }
+  } catch (error) {
+    reportError({ operation: 'Failed to export ' + type + '.', where: 'exportPdf()', error, context: diagnostics.buildContextSummary(ctx, homeDir), classify: true });
+    return Promise.resolve();
+  }
   logger.logInfo('Output: ' + diagnostics.maskHomePath(exportFilename, homeDir));
 
   return vscode.window.withProgress({
@@ -536,8 +546,18 @@ function exportPdf(
         }
 
         // create temporary file
-        tmpfilename = utils.generateTmpHtmlFilename(filename);
-        exportHtml(data, tmpfilename);
+        try {
+          tmpfilename = await createTmpHtml(uri.fsPath, data);
+        } catch (error) {
+          // No classify: its advice about outputDirectory does not move this file.
+          reportError({
+            operation: 'Could not create a temporary HTML file next to the Markdown file. Check that the folder is writable and has free space.',
+            where: 'exportPdf()',
+            error,
+            context: diagnostics.buildContextSummary(ctx, homeDir),
+          });
+          return;
+        }
         const cacheDir = getExtensionCacheDir();
         const userExecPath = vscode.workspace.getConfiguration('markdown-pdf')['executablePath'] || '';
         const resolution = await chromiumResolver.resolveChromiumPath(userExecPath, cacheDir, {
@@ -657,9 +677,11 @@ function exportPdf(
         }
 
         const debug = vscode.workspace.getConfiguration('markdown-pdf')['debug'] || false;
-        if (!debug && tmpfilename && utils.isExistsPath(tmpfilename)) {
+        if (tmpfilename && debug) {
+          logger.logInfo('Temporary HTML kept: ' + diagnostics.maskHomePath(tmpfilename, homeDir));
+        } else if (tmpfilename) {
           try {
-            deleteFile(tmpfilename);
+            await removeTmpHtml(tmpfilename);
           } catch (error) {
             logger.logWarn('Failed to delete temporary HTML after export: ' + logger.formatError(error));
           }
@@ -667,10 +689,6 @@ function exportPdf(
       }
     } // async
   ); // vscode.window.withProgress
-}
-
-function deleteFile(filePath: string): void {
-  fs.rmSync(filePath, { recursive: true, force: true });
 }
 
 function getOutputDir(filename: string, resource: vscode.Uri | undefined): string | undefined {

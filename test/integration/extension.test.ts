@@ -621,3 +621,270 @@ suite('Header and Footer Tests', () => {
     assert.ok(withEmptyHeader > withoutHeaderFooter, 'the footer should still be printed');
   });
 });
+
+suite('Output Name Tests', () => {
+  // A folder named like a Markdown file: only the last extension may be replaced.
+  const DIR = path.resolve(FIXTURES_DIR, '_output-name.md');
+  const SOURCES = ['doc.md', 'README'];
+
+  // Returns the document that was exported.
+  async function exportAsMarkdown(filePath: string, command: string): Promise<vscode.TextDocument> {
+    const opened = await vscode.workspace.openTextDocument(filePath);
+    const doc = await vscode.languages.setTextDocumentLanguage(opened, 'markdown');
+    await vscode.window.showTextDocument(doc);
+    await vscode.commands.executeCommand(command);
+    await new Promise<void>((resolve) => setTimeout(resolve, 2000));
+    return doc;
+  }
+
+  function writeSource(name: string, content: string): string {
+    const filePath = path.join(DIR, name);
+    fs.writeFileSync(filePath, content, 'utf-8');
+    return filePath;
+  }
+
+  async function assertExportsHtml(name: string): Promise<void> {
+    const content = `# Source ${name}\n`;
+    const source = writeSource(name, content);
+    const output = path.join(DIR, path.parse(name).name + '.html');
+
+    await exportAsMarkdown(source, 'extension.markdown-pdf.html');
+    await waitForFile(output, 10000);
+    await readFileUntilContains(output, '</html>', 10000);
+
+    assert.strictEqual(fs.readFileSync(source, 'utf-8'), content, `${name} should not change`);
+  }
+
+  setup(function () {
+    fs.rmSync(DIR, { recursive: true, force: true });
+    fs.mkdirSync(DIR);
+  });
+
+  teardown(function () {
+    fs.rmSync(DIR, { recursive: true, force: true });
+  });
+
+  SOURCES.forEach((name) => {
+    test(`should export ${name} to HTML next to it`, async function () {
+      this.timeout(60000);
+      await assertExportsHtml(name);
+    });
+
+    test(`should export ${name} to HTML in outputDirectory without overwriting it`, async function () {
+      this.timeout(60000);
+      const config = vscode.workspace.getConfiguration('markdown-pdf');
+      const originalValue = config.inspect('outputDirectory')?.globalValue;
+      try {
+        await config.update('outputDirectory', DIR, vscode.ConfigurationTarget.Global);
+        await assertExportsHtml(name);
+      } finally {
+        await config.update('outputDirectory', originalValue, vscode.ConfigurationTarget.Global);
+      }
+    });
+  });
+
+  test('should export doc.md to PDF next to it', async function () {
+    this.timeout(60000);
+    await exportAsMarkdown(writeSource('doc.md', '# Source\n'), 'extension.markdown-pdf.pdf');
+    await waitForFile(path.join(DIR, 'doc.pdf'), 30000);
+  });
+
+  test('should not overwrite an HTML source with its HTML export', async function () {
+    this.timeout(60000);
+    const content = '<p>hand written</p>\n';
+    const source = writeSource('page.html', content);
+
+    const originalShowError = vscode.window.showErrorMessage;
+    const errors: string[] = [];
+    try {
+      (vscode.window as { showErrorMessage: unknown }).showErrorMessage = async (message: string) => {
+        errors.push(message);
+        return undefined;
+      };
+      const doc = await exportAsMarkdown(source, 'extension.markdown-pdf.html');
+
+      // Without these the test would pass when the export never reaches the check.
+      assert.strictEqual(doc.languageId, 'markdown');
+      assert.deepStrictEqual(errors, ['ERROR: The output file is the same as the source file. The file was not generated.']);
+    } finally {
+      (vscode.window as { showErrorMessage: unknown }).showErrorMessage = originalShowError;
+    }
+
+    assert.strictEqual(fs.readFileSync(source, 'utf-8'), content);
+  });
+});
+
+suite('Temporary HTML Tests', () => {
+  // Generated and removed by the test. The base name must not match a fixture.
+  const MD_NAME = '_tmp-html.md';
+  const mdPath = path.resolve(FIXTURES_DIR, MD_NAME);
+  const pdfPath = path.resolve(FIXTURES_DIR, '_tmp-html.pdf');
+  const blockerPath = path.resolve(FIXTURES_DIR, '_tmp-html_tmp.html');
+  const nextTmpPath = path.resolve(FIXTURES_DIR, '_tmp-html-2_tmp.html');
+  const generatedPaths = [mdPath, pdfPath, blockerPath, nextTmpPath];
+
+  function removeGenerated(): void {
+    generatedPaths.forEach((file) => fs.rmSync(file, { recursive: true, force: true }));
+  }
+
+  // Exports to PDF and returns the error notifications, which are not shown.
+  async function exportPdfCapturingErrors(): Promise<string[]> {
+    const originalShowError = vscode.window.showErrorMessage;
+    const errors: string[] = [];
+    try {
+      (vscode.window as { showErrorMessage: unknown }).showErrorMessage = async (message: string) => {
+        errors.push(message);
+        return undefined;
+      };
+      await executeMarkdownPdfCommand(MD_NAME, 'extension.markdown-pdf.pdf');
+    } finally {
+      (vscode.window as { showErrorMessage: unknown }).showErrorMessage = originalShowError;
+    }
+    return errors;
+  }
+
+  async function exportPdfBeside(createBlocker: () => void, readBlocker: () => string): Promise<void> {
+    removeGenerated();
+    try {
+      fs.writeFileSync(mdPath, '# Temporary HTML\n', 'utf-8');
+      createBlocker();
+
+      await executeMarkdownPdfCommand(MD_NAME, 'extension.markdown-pdf.pdf');
+      await waitForFile(pdfPath);
+
+      assert.ok(fs.statSync(pdfPath).size > 0, 'PDF file should not be empty');
+      assert.strictEqual(readBlocker(), 'mine');
+      assert.ok(!fs.existsSync(nextTmpPath), 'the temporary HTML of the export should be removed');
+    } finally {
+      removeGenerated();
+    }
+  }
+
+  test('should keep a file that has the temporary HTML name', async function () {
+    this.timeout(60000);
+    await exportPdfBeside(
+      () => fs.writeFileSync(blockerPath, 'mine', 'utf-8'),
+      () => fs.readFileSync(blockerPath, 'utf-8')
+    );
+  });
+
+  test('should keep a folder that has the temporary HTML name', async function () {
+    this.timeout(60000);
+    const keptPath = path.join(blockerPath, 'keep.txt');
+    await exportPdfBeside(
+      () => {
+        fs.mkdirSync(blockerPath);
+        fs.writeFileSync(keptPath, 'mine', 'utf-8');
+      },
+      () => fs.readFileSync(keptPath, 'utf-8')
+    );
+  });
+
+  test('should remove the temporary HTML when the export fails', async function () {
+    this.timeout(60000);
+    const keptPath = path.join(pdfPath, 'keep.txt');
+    const originalOpen = fs.promises.open;
+    let created = 0;
+    removeGenerated();
+    try {
+      fs.writeFileSync(mdPath, '# Temporary HTML\n', 'utf-8');
+      // The PDF cannot be written over a folder, which fails after the temporary HTML is made.
+      fs.mkdirSync(pdfPath);
+      fs.writeFileSync(keptPath, 'mine', 'utf-8');
+      // Records that the temporary HTML really was made before the export failed.
+      fs.promises.open = async (...args: Parameters<typeof originalOpen>) => {
+        const handle = await originalOpen(...args);
+        if (path.basename(String(args[0])) === path.basename(blockerPath) && args[1] === 'wx') {
+          created += 1;
+        }
+        return handle;
+      };
+
+      const errors = await exportPdfCapturingErrors();
+
+      assert.strictEqual(created, 1, 'the temporary HTML should have been created');
+      assert.strictEqual(errors.length, 1, errors.join('\n'));
+      assert.ok(errors[0].startsWith('ERROR: Failed to export pdf.'), errors[0]);
+      assert.ok(!fs.existsSync(blockerPath), 'the temporary HTML of the export should be removed');
+      assert.deepStrictEqual(fs.readdirSync(pdfPath), ['keep.txt']);
+      assert.strictEqual(fs.readFileSync(keptPath, 'utf-8'), 'mine');
+    } finally {
+      fs.promises.open = originalOpen;
+      removeGenerated();
+    }
+  });
+
+  test('should report one error when the temporary HTML cannot be created', async function () {
+    this.timeout(60000);
+    // The bundled extension shares this fs module, so the stub reaches it on every platform.
+    const originalOpen = fs.promises.open;
+    let refused = 0;
+    removeGenerated();
+    try {
+      fs.writeFileSync(mdPath, '# Temporary HTML\n', 'utf-8');
+      fs.promises.open = async (...args: Parameters<typeof originalOpen>) => {
+        if (path.basename(String(args[0])) === path.basename(blockerPath)) {
+          refused += 1;
+          throw Object.assign(new Error('permission denied'), { code: 'EACCES' });
+        }
+        return originalOpen(...args);
+      };
+
+      const errors = await exportPdfCapturingErrors();
+
+      assert.strictEqual(refused, 1);
+      assert.deepStrictEqual(errors, [
+        'ERROR: Could not create a temporary HTML file next to the Markdown file. '
+          + 'Check that the folder is writable and has free space.',
+      ]);
+      assert.ok(!fs.existsSync(pdfPath), 'no PDF should be made');
+    } finally {
+      fs.promises.open = originalOpen;
+      removeGenerated();
+    }
+  });
+});
+
+suite('Output Check Tests', () => {
+  // Generated and removed by the test. The base name must not match a fixture.
+  const MD_NAME = '_output-check.md';
+  const [mdPath, htmlPath, pdfPath, pngPath, jpegPath] = ['md', 'html', 'pdf', 'png', 'jpeg']
+    .map((extension) => path.resolve(FIXTURES_DIR, '_output-check.' + extension));
+  const generatedPaths = [mdPath, htmlPath, pdfPath, pngPath, jpegPath];
+
+  test('should report one error and export the other types when an output cannot be checked', async function () {
+    this.timeout(90000);
+    // The bundled extension shares this fs module, so the stubs reach it on every platform.
+    const originalStat = fs.statSync;
+    const originalShowError = vscode.window.showErrorMessage;
+    const errors: string[] = [];
+    generatedPaths.forEach((file) => fs.rmSync(file, { force: true }));
+    try {
+      fs.writeFileSync(mdPath, '# Output check\n', 'utf-8');
+      (fs as { statSync: unknown }).statSync = (filePath: fs.PathLike, options?: fs.StatSyncOptions) => {
+        if (path.basename(String(filePath)) === path.basename(pdfPath)) {
+          throw Object.assign(new Error('too many symbolic links'), { code: 'ELOOP' });
+        }
+        return originalStat(filePath, options);
+      };
+      (vscode.window as { showErrorMessage: unknown }).showErrorMessage = async (message: string) => {
+        errors.push(message);
+        return undefined;
+      };
+
+      await executeMarkdownPdfCommand(MD_NAME, 'extension.markdown-pdf.all');
+
+      assert.strictEqual(errors.length, 1, errors.join('\n'));
+      assert.ok(errors[0].startsWith('ERROR: Failed to export pdf.'), errors[0]);
+      for (const output of [htmlPath, pngPath, jpegPath]) {
+        await waitForFile(output, 10000);
+      }
+      (fs as { statSync: unknown }).statSync = originalStat;
+      assert.ok(!fs.existsSync(pdfPath), 'the unchecked output should not be written');
+    } finally {
+      (fs as { statSync: unknown }).statSync = originalStat;
+      (vscode.window as { showErrorMessage: unknown }).showErrorMessage = originalShowError;
+      generatedPaths.forEach(safeDelete);
+    }
+  });
+});

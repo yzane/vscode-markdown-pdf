@@ -56,7 +56,7 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 > | [#368](https://github.com/yzane/vscode-markdown-pdf/issues/368) | C | クローズ前に対応要 | #99 に「1つの PDF に結合」の要望を一言残してからクローズ。残さないなら open 維持(その場合は返信の締めの一文を外す) |
 > | [#423](https://github.com/yzane/vscode-markdown-pdf/issues/423) / [#412](https://github.com/yzane/vscode-markdown-pdf/issues/412) | D | 要確認 | 解消の裏付けが弱い。確認手段が無ければ文面どおりソフトクローズ |
 >
-> ※2026-12-13 の組み替えで、クローズ保留だった [#145](https://github.com/yzane/vscode-markdown-pdf/issues/145)(→ C・open 維持)と [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226)(→ E-7・返信のみ)は、クローズしないフェーズへ移した。[#93](https://github.com/yzane/vscode-markdown-pdf/issues/93) は実機確認で回避策が有効と分かり B-4 でクローズ可。フェーズ3(B)は上表のクローズ前対応を済ませてから該当項目をクローズし、フェーズ4(D)は上表の【要確認】2件以外すべて判断不要でクローズ可。
+> ※2026-12-13 の組み替えで、クローズ保留だった [#145](https://github.com/yzane/vscode-markdown-pdf/issues/145)(→ C・open 維持)と [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226)(→ E-7・返信のみ)は、クローズしないフェーズへ移した。※2026-12-30: #226 は `bugfix/output-files` で修正したため、リリース後に返信してクローズする。[#93](https://github.com/yzane/vscode-markdown-pdf/issues/93) は実機確認で回避策が有効と分かり B-4 でクローズ可。フェーズ3(B)は上表のクローズ前対応を済ませてから該当項目をクローズし、フェーズ4(D)は上表の【要確認】2件以外すべて判断不要でクローズ可。
 
 > **README 追記の見直し(2026-12-13):** [#59](https://github.com/yzane/vscode-markdown-pdf/issues/59)/[#75](https://github.com/yzane/vscode-markdown-pdf/issues/75) と同じ方針(回避策は README に記載 → リンク付き返信 → 公開後にクローズ)を他の項目にも当てはめた候補一覧を [README 追記候補](#sec-readme) にまとめた。採否が決まるまで、候補に挙がっている issue は投稿前に一覧を確認すること。
 >
@@ -260,7 +260,7 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 
 - [ ] [#113](https://github.com/yzane/vscode-markdown-pdf/issues/113) — 返信案あり(クローズしない) **【README待ち: R8】**
 - [x] [#135](https://github.com/yzane/vscode-markdown-pdf/issues/135) — 現行で数 MB 単位の増加は未再現、Noto Color Emoji で検証 (2026-12-27 クローズ確認済み)
-- [x] [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) — 実機でパス誤生成を再現、代表 Issue として返信せず open 維持 (2026-12-27 確認済み)
+- [ ] [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) — 実機でパス誤生成を再現(2026-12-27)。`bugfix/output-files` で修正し、`develop` にマージ済み(2026-12-31)。リリース後に返信+クローズ([返信案](#sec-226))
 - [x] [#408](https://github.com/yzane/vscode-markdown-pdf/issues/408) — #226 への重複統合 (2026-12-27 クローズ確認済み)
 
 <a id="phase-6"></a>
@@ -1761,7 +1761,7 @@ I'm closing this issue as this is a limitation of the supported Markdown syntax 
 
 | # | 内容と根拠 | 修正候補 |
 |---|---|---|
-| [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) | **出力パス破壊バグ([#408](https://github.com/yzane/vscode-markdown-pdf/issues/408) を集約済み、2026-12-27)**: 拡張子なしの md ファイルで `path.extname()==''` となり、`filename = mdfilename.replace(ext, '.' + type)`(master `src/extension.ts:124`)が**先頭に `.pdf` を挿入**して出力/一時パスを破壊。パス途中に拡張子文字列を含むディレクトリ名でも誤置換する。代表 Issue #226 は E-7 でトリアージ対応済みだが、修正は未実施のため本節の残課題として扱う。※調査メモ: issue 本文はファイル名を `fadsfa.md` と記載しているが、提示された破損パスと実装挙動は拡張子なし(`ext === ''`)の症状と一致する(当初の canonical 選定はこの実装挙動に基づくが、2026-12-27 に #226 を代表とする方針へ変更)。※2026-12-12: [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) に「`.md` ファイルでも発生」の新コメント(2026-09-21)。`exportHtml` が一時 HTML を await なしの `fs.writeFile` で書いてから `page.goto` する点(master `src/extension.ts:475-482`)が別原因の可能性あり — 修正時に併せて確認 | `path.parse` ベースで basename のみ拡張子付替え |
+| [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) | **出力パス破壊バグ([#408](https://github.com/yzane/vscode-markdown-pdf/issues/408) を集約済み、2026-12-27)**: 拡張子なしの md ファイルで `path.extname()==''` となり、`filename = mdfilename.replace(ext, '.' + type)`(master `src/extension.ts:124`)が**先頭に `.pdf` を挿入**して出力/一時パスを破壊。パス途中に拡張子文字列を含むディレクトリ名でも誤置換する。代表 Issue #226 は E-7 でトリアージ対応済みだが、修正は未実施のため本節の残課題として扱う。※2026-12-30: `bugfix/output-files` で修正(上の「修正は未実施」は修正前の記述)。[返信案(リリース後)](#sec-226)。※調査メモ: issue 本文はファイル名を `fadsfa.md` と記載しているが、提示された破損パスと実装挙動は拡張子なし(`ext === ''`)の症状と一致する(当初の canonical 選定はこの実装挙動に基づくが、2026-12-27 に #226 を代表とする方針へ変更)。※2026-12-12: [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) に「`.md` ファイルでも発生」の新コメント(2026-09-21)。`exportHtml` が一時 HTML を await なしの `fs.writeFile` で書いてから `page.goto` する点(master `src/extension.ts:475-482`)が別原因の可能性あり — 修正時に併せて確認 | `path.parse` ベースで basename のみ拡張子付替え |
 | [#405](https://github.com/yzane/vscode-markdown-pdf/issues/405) | **空 headerTemplate が Chrome 既定ヘッダにフォールバック(canonical)**: `transformTemplate(config.headerTemplate \|\| '')`(`src/utils.ts:378`)が空文字を素通しし、Chromium printToPDF が既定ヘッダ(日時)を印字することを実機再現。README の「空にすれば隠せる」記述(README.md:584-591 付近)も誤り。[#385](https://github.com/yzane/vscode-markdown-pdf/issues/385) は重複、[#123](https://github.com/yzane/vscode-markdown-pdf/issues/123)/[#331](https://github.com/yzane/vscode-markdown-pdf/issues/331) にも波及 | 明示的な空設定を `'<div></div>'` に置換+README 修正。※2026-12-30: `bugfix/empty-header-footer` で修正。[#405 の修正と返信案](#sec-405) |
 | [#329](https://github.com/yzane/vscode-markdown-pdf/issues/329) | **include パスの URL エンコード未デコード**: `src/markdown-it-include.ts` に `decodeURIComponent` が皆無(grep 0件)で、VS Code が挿入する `%20` 入りパスが解決不能。画像側(`src/utils.ts:163`)はデコード済みで include 側だけ欠落 | `existsSync` 失敗時に `decodeURIComponent` を試すフォールバック |
 | [#287](https://github.com/yzane/vscode-markdown-pdf/issues/287) | **HTML エクスポート経路でリモート URL を decodeURIComponent が破壊**: HTML 出力時の `transformImageHref`(`src/utils.ts:564`)が `%2B`→`+` 等の変換をリモート URL にも適用しリンク切れを生む。デコードはローカルパス解決用でリモートには適用すべきでない。※`convertImgPath`(`:162-189`)は冒頭でデコードするもののリモート URL には元の `src` を返すため、PDF 等の経路では破壊しない — バグは HTML 出力経路に限定 | HTML 経路でもリモート URL(http/https)はデコードをスキップ |
@@ -1935,7 +1935,7 @@ Since this covers what the two options would do, I decided not to add them, and 
 |---|---|---|
 | [#113](https://github.com/yzane/vscode-markdown-pdf/issues/113) | 2026-07-20 のコメントで、macOS 26.5.2 / VS Code 2.129.1 でも「拡張は active になっているのにコマンドが出ない」「既知の回避策も効かない」と再発報告 | 当初は「VS Code 1.31(2019)で解消」としていたが、この報告はそれを否定する。v2.2.0 CHANGELOG に該当修正なし。`package.json` のコマンドパレット表示は現在も export 系 6 コマンドすべてが `"when": "resourceLangId == markdown"` 条件付き(`extension.markdown-pdf.diagnostics` のみ無条件)で、Markdown 以外にフォーカスがあると出ない構造は残っている |
 | [#135](https://github.com/yzane/vscode-markdown-pdf/issues/135) | 2026-07-27 のコメントで、「emoji を除くと生成 PDF が >4MB から <700KB(ある文書では 200KB)まで減った」「`:balloon` も動かなかった」と継続報告 | 当初は D-1(新しい PDF backend のフォントサブセットで解消見込み)としていたが、この報告はそれを否定する。v2.2.0 CHANGELOG に emoji / フォントサブセット関連の修正なし。なお報告中の `:balloon` は短縮記法として不正で、正しくは前後をコロンで挟む `:balloon:`(※2026-12-12 訂正: `balloon` は同梱データに存在するため「データセット未収録」の可能性は無い。記法ミスか `markdown-pdf.emoji` 無効かを返信で確認する) |
-| [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) | 2026-09-21 のコメントで、「`.md` ファイルでも発生し続ける」と継続報告(一時 HTML 書き込みの await と `os.tmpdir()` 利用の提案付き)。※2026-12-13 に B-6 から移動 | 当初は [#408](https://github.com/yzane/vscode-markdown-pdf/issues/408)(拡張子の誤置換バグ)への重複クローズ予定だったが、通常の `.md` ファイルでの失敗は #408 では説明できない。master の `exportHtml` は一時 HTML を await なしの `fs.writeFile` で書いてから `page.goto` しており(`src/extension.ts:475-482`)、これが別原因の可能性がある(未検証)。なお旧文面の「このスレッドで根本原因確認済み(拡張子なし)」は不正確で、拡張子なしを報告したのは報告者本人ではなく第三者(2022-08-12)。報告者のパス(`…/Requirements.pdf/TechRphRequirements_tmp.html`)は別変種か同名フォルダの可能性があり断定できない |
+| [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) | 2026-09-21 のコメントで、「`.md` ファイルでも発生し続ける」と継続報告(一時 HTML 書き込みの await と `os.tmpdir()` 利用の提案付き)。※2026-12-13 に B-6 から移動 | 当初は [#408](https://github.com/yzane/vscode-markdown-pdf/issues/408)(拡張子の誤置換バグ)への重複クローズ予定だったが、通常の `.md` ファイルでの失敗は #408 では説明できない。master の `exportHtml` は一時 HTML を await なしの `fs.writeFile` で書いてから `page.goto` しており(`src/extension.ts:475-482`)、これが別原因の可能性がある(未検証)。なお旧文面の「このスレッドで根本原因確認済み(拡張子なし)」は不正確で、拡張子なしを報告したのは報告者本人ではなく第三者(2022-08-12)。報告者のパス(`…/Requirements.pdf/TechRphRequirements_tmp.html`)は別変種か同名フォルダの可能性があり断定できない。※2026-12-30: `bugfix/output-files` で修正。一時 HTML の書き込みも待つようにした。情報は求めず、リリース後に返信してクローズする([返信案(リリース後)](#sec-226)) |
 
 > **2026-12-12 再検証:** 両 issue とも上記コメント(#113: 2026-07-20、#135: 2026-07-27)以降の新規コメントなし・open のまま。修正点: (1) [#113](https://github.com/yzane/vscode-markdown-pdf/issues/113) — コメント主は VS Code を「v2.129.1」と書いており(2.x は存在せず誤記と思われる)拡張の版数も未記載のため、VS Code の正確な版数も尋ねる。また旧文面は「プレビューの webview にフォーカスがあるとコマンドが隠れる」と断定していたが、現行 VS Code では逆に「一覧には出るが `No active Editor!` で失敗する」という報告([#456](https://github.com/yzane/vscode-markdown-pdf/issues/456)、修正 PR [#458](https://github.com/yzane/vscode-markdown-pdf/pull/458) open)があるため、断定を外して #456 を案内。なお `when` 条件付きは「export 5種+settings」の6コマンドで、返信文面への影響はなし。(2) [#135](https://github.com/yzane/vscode-markdown-pdf/issues/135) — 旧文面は「`:balloon:` が描画されなければ同梱絵文字データセットの不足(#258)」としていたが、`balloon` は同梱データに存在する(master `data/emoji.json:155`、`emoji-images/pngs/balloon.png`)。上の表の「絵文字データセット未収録の可能性」も誤りで、可能性は記法ミス(閉じコロン欠落)か `markdown-pdf.emoji` 無効のいずれか。最終段落を差し替えた。
 
@@ -1973,11 +1973,30 @@ I'm therefore closing this issue.
 
 和訳(確認用): 「Windows 11 上で Markdown PDF v2.2.0、Chrome 159、Noto Color Emoji を使用して検証しました。生成された PDF は、Unicode 絵文字1個の場合で約29 KB、20個（9種類）の場合で約91 KBでした。フォントや Chromium の描画処理によって PDF サイズが増加することはありますが、現行バージョンでは報告されている数MB単位の増加は再現しませんでした。そのため、この Issue はクローズします。」
 
-#### [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) (返信なし・open 維持)
+<a id="sec-226"></a>
+
+#### [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) 返信案(リリース後)
 
 > **2026-12-27 実エクスポート検証・集約先変更:** 公開済み v2.2.0 / Windows 11 / VS Code 1.151.1 / Chrome 159.0.8154.113 で `control.md` は PDF 出力成功、拡張子なしの `no-extension` (Markdown 言語モード) と `notes.md/test.md` は出力失敗。前者は `.pdf` がフルパス先頭に挿入され、後者は `notes.pdf/test.md` に誤変換され、いずれも一時 HTML 書き込み時の `ENOENT` と Chromium の `net::ERR_FILE_NOT_FOUND` をログで確認した。`mdfilename.replace(ext, '.' + type)` が原因。通常の `.md` での一時 HTML 書き込み競合は未再現。#226 は起票が古くコメント4件(うち #408 と同一報告および一時 HTML 処理の提案)、#408 はコメントなしのため、#226 を代表 Issue として open 維持し #408 を重複クローズする方針に変更した。
 
 > ユーザー判断により #226 への返信は不要。代表 Issue として現状を維持し、#408 は個別承認を得て重複クローズ済み。
+
+> 返信なし・open 維持は、修正の前の判断。リリース後に返信してクローズする。
+
+- **2026-12-30 修正:** `bugfix/output-files` で修正。
+
+返信案(投稿とクローズはユーザーが行う。リリース後に投稿し、`vX.Y.Z` はリリース時の番号に置き換える。投稿者に確認や再テストは頼まない):
+
+````markdown
+Sorry for the long wait. Two cases of this error are fixed in vX.Y.Z:
+
+- the Markdown file has no extension
+- the name of a parent folder contains the extension of the file, as in `notes.md/test.md`
+
+In both cases the extension built a wrong path for the output and temporary files. The export now also waits until the temporary HTML file is written before the browser opens it. The temporary file stays next to the Markdown file, because relative links and images are resolved from there.
+````
+
+和訳(確認用): 「長くお待たせしてすみません。このエラーのうち、次の2つの場合を vX.Y.Z で修正しました。(1) Markdown ファイルに拡張子がない場合、(2) `notes.md/test.md` のように、親フォルダの名前にファイルの拡張子が含まれる場合。どちらも、出力ファイルと一時ファイルのパスを誤って作っていました。また、一時 HTML の書き込みが終わるのを待ってから、ブラウザで開くようにしました。相対リンクと画像はそこから解決されるため、一時ファイルは引き続き Markdown の隣に作ります。」
 
 #### [#408](https://github.com/yzane/vscode-markdown-pdf/issues/408) 返信案(#226 へ重複統合)
 
@@ -1989,7 +2008,7 @@ This is the same issue as #226, so I'll close this as a duplicate and keep the d
 
 ### 重複統合マップ(Wave 2 全体)
 
-- 出力パス破壊・一時 HTML 処理: **[#226](https://github.com/yzane/vscode-markdown-pdf/issues/226)**(アンカー) ← [#408](https://github.com/yzane/vscode-markdown-pdf/issues/408)(2026-12-27 方針変更。パス誤生成は実機確認済み、一時 HTML 書き込み競合は未再現)
+- 出力パス破壊・一時 HTML 処理: **[#226](https://github.com/yzane/vscode-markdown-pdf/issues/226)**(アンカー) ← [#408](https://github.com/yzane/vscode-markdown-pdf/issues/408)(2026-12-27 方針変更。パス誤生成は実機確認済み、一時 HTML 書き込み競合は未再現。2026-12-30: `bugfix/output-files` で修正)
 - 空テンプレート: **[#405](https://github.com/yzane/vscode-markdown-pdf/issues/405)**(アンカー)← [#385](https://github.com/yzane/vscode-markdown-pdf/issues/385)(関連: [#123](https://github.com/yzane/vscode-markdown-pdf/issues/123) [#331](https://github.com/yzane/vscode-markdown-pdf/issues/331))
 - front matter 変数: **[#367](https://github.com/yzane/vscode-markdown-pdf/issues/367)**(アンカー)← [#193](https://github.com/yzane/vscode-markdown-pdf/issues/193) [#396](https://github.com/yzane/vscode-markdown-pdf/issues/396)(関連: per-file 設定 [#82](https://github.com/yzane/vscode-markdown-pdf/issues/82)/[#147](https://github.com/yzane/vscode-markdown-pdf/issues/147)/[#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) → [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) を canonical 推奨)。※2026-12-13: [#82](https://github.com/yzane/vscode-markdown-pdf/issues/82)/[#147](https://github.com/yzane/vscode-markdown-pdf/issues/147) は [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) への重複統合として B-6 でクローズ、[#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) は C で open 維持
 - title 改善: **[#209](https://github.com/yzane/vscode-markdown-pdf/issues/209)**(アンカー)← [#158](https://github.com/yzane/vscode-markdown-pdf/issues/158)(関連: [#382](https://github.com/yzane/vscode-markdown-pdf/issues/382) [#261](https://github.com/yzane/vscode-markdown-pdf/issues/261))
@@ -2324,7 +2343,7 @@ The fix for #473 will be included in the next release. Could you try exporting w
 | [#209](https://github.com/yzane/vscode-markdown-pdf/issues/209) | ヘッダ title の `.md` 拡張子を省きたい。 |
 | [#219](https://github.com/yzane/vscode-markdown-pdf/issues/219) | `.md` リンクを出力形式に合わせ `.html`/`.pdf` に書き換えるオプション。 |
 | [#223](https://github.com/yzane/vscode-markdown-pdf/issues/223) | SVG 形式でのエクスポート対応。 |
-| [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) | 一時 HTML が誤ったパスで見つからず ERR_FILE_NOT_FOUND。パス誤生成の共通症状を実機確認し、[#408](https://github.com/yzane/vscode-markdown-pdf/issues/408) の集約先に変更。 |
+| [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) | 一時 HTML が誤ったパスで見つからず ERR_FILE_NOT_FOUND。パス誤生成の共通症状を実機確認し、[#408](https://github.com/yzane/vscode-markdown-pdf/issues/408) の集約先に変更。※2026-12-30: `bugfix/output-files` で修正。リリース後に返信してクローズする。 |
 | [#229](https://github.com/yzane/vscode-markdown-pdf/issues/229) | `[^1]` 形式の脚注が PDF に出力されない。 |
 | [#236](https://github.com/yzane/vscode-markdown-pdf/issues/236) | HTML 出力時に画像を base64 埋め込みするオプション。 |
 | [#258](https://github.com/yzane/vscode-markdown-pdf/issues/258) | `:green_circle:` / `:orange_circle:` 等の新しめ絵文字をサポートしてほしい。 |
