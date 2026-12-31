@@ -39,7 +39,7 @@ Changes since v2 that may affect existing behavior. See the [Migration](guide/en
 
 ### 2.3.0
 
-- **Includes** (only documents that use `:[label](path.md)`)
+- **Includes** (only documents that use <code>:[label]&#40;path.md)</code>)
     - Files that can be included: only Markdown, text, HTML, SVG and PlantUML files, by default only in the workspace folder (or the folder of the document) ([details](guide/en/troubleshooting.md#include-outside-folders))
     - Output: each file is read on its own, so some documents look different. The front matter of included files is no longer printed, and PlantUML markers set in the front matter of the main document no longer apply to them ([details](guide/en/troubleshooting.md#include-output-changes))
     - Raw HTML: some of it, such as Mermaid diagrams written in HTML, is limited in these documents ([details](guide/en/troubleshooting.md#includes-and-raw-html))
@@ -156,9 +156,7 @@ Wrap text in `:::` blocks to make notes and warnings. The name after `:::` becom
 
 Insert the content of another Markdown file. See [Include](guide/en/features.md#include).
 
-```markdown
-:[Changelog](CHANGELOG.md)
-```
+<pre><code>:[Changelog]&#40;CHANGELOG.md)</code></pre>
 
 ### Diagrams & math
 
