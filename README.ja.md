@@ -206,7 +206,9 @@ $$\int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}$$
 
 ## はじめかた
 
+<div>
 <a id="使い方"></a><a id="コマンド-パレット"></a><a id="メニュー"></a><a id="自動変換"></a><a id="拡張機能-設定"></a>
+</div>
 
 1. VS Code の拡張機能ビューで `Markdown PDF` を検索してインストールします。
 1. 保存済みの Markdown ファイルを開きます。
@@ -230,6 +232,7 @@ Markdown PDF は PDF、PNG、JPEG への変換に Chromium ベースのブラウ
 
 ## ドキュメント
 
+<div>
 <a id="目次"></a><a id="list"></a><a id="basic-syntax-extensions"></a><a id="content-composition"></a><a id="diagrams--math"></a><a id="fenced-code-block"></a><a id="block-markers"></a><a id="sample-files"></a><a id="オプション"></a><a id="list-1"></a>
 <a id="save-options"></a><a id="markdown-pdftype"></a><a id="markdown-pdfconvertonsave"></a><a id="markdown-pdfconvertonsaveexclude"></a><a id="markdown-pdfoutputdirectory"></a><a id="markdown-pdfoutputdirectoryrelativepathfile"></a><a id="styles-options"></a><a id="markdown-pdfstyles"></a><a id="markdown-pdfstylesrelativepathfile"></a><a id="markdown-pdfincludedefaultstyles"></a>
 <a id="syntax-highlight-options"></a><a id="markdown-pdfhighlight"></a><a id="markdown-pdfhighlightstyle"></a><a id="markdown-options"></a><a id="markdown-pdfbreaks"></a><a id="emoji-options"></a><a id="markdown-pdfemoji"></a><a id="configuration-options"></a><a id="markdown-pdfexecutablepath"></a><a id="markdown-pdfchromiumautodownload"></a>
@@ -239,6 +242,7 @@ Markdown PDF は PDF、PNG、JPEG への変換に Chromium ベースのブラウ
 <a id="markdown-pdfmermaidserver"></a><a id="math-options"></a><a id="markdown-pdfmathenabled"></a><a id="markdown-pdfmathkatexmacros"></a><a id="sanitize-options"></a><a id="markdown-pdfsanitize"></a><a id="faq"></a><a id="絵文字-サイズの変更方法は"></a><a id="文字コードの自動判定"></a><a id="出力ディレクトリ"></a>
 <a id="見出しのアンカーが変わったのはなぜ"></a><a id="シンタックスハイライトのスタイルが効かなくなったのはなぜ"></a><a id="フロントマターが解析されなくなったのはなぜ"></a><a id="raw-html-がエスケープ除去されるのはなぜ"></a><a id="エクスポート失敗時のトラブルシューティング方法は"></a><a id="chromium-ブラウザはどのように選択されますか"></a><a id="chromium-はどこにダウンロードされますか"></a><a id="既知の問題"></a><a id="markdown-pdfstyles-option"></a>
 <a id="why-did-my-heading-anchors-change"></a><a id="why-did-my-syntax-highlight-style-stop-working"></a><a id="why-is-my-front-matter-no-longer-parsed"></a><a id="why-is-my-raw-html-being-escaped-or-removed"></a><a id="how-do-i-troubleshoot-a-failed-export"></a><a id="how-is-the-chromium-browser-selected"></a><a id="where-is-chromium-downloaded"></a>
+</div>
 
 以前この README にあった詳しい説明は、ユーザーガイドに移しました。
 

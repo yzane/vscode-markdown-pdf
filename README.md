@@ -204,7 +204,9 @@ $$\int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}$$
 
 ## Getting Started
 
+<div>
 <a id="usage"></a><a id="command-palette"></a><a id="menu"></a><a id="auto-convert"></a><a id="extension-settings"></a>
+</div>
 
 1. Install Markdown PDF from the Extensions view in VS Code (search for `Markdown PDF`).
 1. Open a saved Markdown file.
@@ -228,6 +230,7 @@ See [Chromium](guide/en/chromium.md) for the search order, the download location
 
 ## Documentation
 
+<div>
 <a id="table-of-contents"></a><a id="list"></a><a id="basic-syntax-extensions"></a><a id="content-composition"></a><a id="fenced-code-block"></a><a id="block-markers"></a><a id="sample-files"></a><a id="options"></a><a id="list-1"></a><a id="save-options"></a>
 <a id="markdown-pdftype"></a><a id="markdown-pdfconvertonsave"></a><a id="markdown-pdfconvertonsaveexclude"></a><a id="markdown-pdfoutputdirectory"></a><a id="markdown-pdfoutputdirectoryrelativepathfile"></a><a id="styles-options"></a><a id="markdown-pdfstyles"></a><a id="markdown-pdfstylesrelativepathfile"></a><a id="markdown-pdfincludedefaultstyles"></a><a id="syntax-highlight-options"></a>
 <a id="markdown-pdfhighlight"></a><a id="markdown-pdfhighlightstyle"></a><a id="markdown-options"></a><a id="markdown-pdfbreaks"></a><a id="emoji-options"></a><a id="markdown-pdfemoji"></a><a id="configuration-options"></a><a id="markdown-pdfexecutablepath"></a><a id="markdown-pdfchromiumautodownload"></a><a id="common-options"></a>
@@ -236,6 +239,7 @@ See [Chromium](guide/en/chromium.md) for the search order, the download location
 <a id="markdown-pdfclipheight"></a><a id="markdown-pdfomitbackground"></a><a id="plantuml-options"></a><a id="markdown-pdfplantumlopenmarker"></a><a id="markdown-pdfplantumlclosemarker"></a><a id="markdown-pdfplantumlserver"></a><a id="markdown-it-include-options"></a><a id="markdown-pdfmarkdown-it-includeenable"></a><a id="mermaid-options"></a><a id="markdown-pdfmermaidserver"></a>
 <a id="math-options"></a><a id="markdown-pdfmathenabled"></a><a id="markdown-pdfmathkatexmacros"></a><a id="sanitize-options"></a><a id="markdown-pdfsanitize"></a><a id="faq"></a><a id="how-can-i-change-emoji-size-"></a><a id="auto-guess-encoding-of-files"></a><a id="output-directory"></a><a id="why-did-my-heading-anchors-change"></a>
 <a id="why-did-my-syntax-highlight-style-stop-working"></a><a id="why-is-my-front-matter-no-longer-parsed"></a><a id="why-is-my-raw-html-being-escaped-or-removed"></a><a id="how-do-i-troubleshoot-a-failed-export"></a><a id="how-is-the-chromium-browser-selected"></a><a id="where-is-chromium-downloaded"></a><a id="known-issues"></a><a id="markdown-pdfstyles-option"></a>
+</div>
 
 The details that used to be in this README are now in the user guide:
 
