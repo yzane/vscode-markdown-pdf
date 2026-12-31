@@ -30,6 +30,7 @@ open issue 134件は、これで Wave 1〜3 のどれかにすべて載った(�
 
 - [x] [#447](https://github.com/yzane/vscode-markdown-pdf/issues/447) — [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) の重複として返信投稿・クローズ済み(2026-12-31)
 - [ ] [#460](https://github.com/yzane/vscode-markdown-pdf/issues/460) — [#109](https://github.com/yzane/vscode-markdown-pdf/issues/109) の重複としてクローズ
+- [ ] [#378](https://github.com/yzane/vscode-markdown-pdf/issues/378)(Wave 2 の issue。2026-12-31 に追加) — [#109](https://github.com/yzane/vscode-markdown-pdf/issues/109) の重複としてクローズ
 
 ### フェーズ2: 要判断(C・1件)
 
@@ -69,6 +70,18 @@ Thank you for the suggestion and for finding the change that is needed. This is 
 ````
 
 和訳(確認用): 「ご提案と、必要な変更を見つけてくださったことに感謝します。#109 と同じ要望のため、重複としてクローズします。今後の状況は #109 をご覧ください。」
+
+#### [#378](https://github.com/yzane/vscode-markdown-pdf/issues/378) — 見出しから PDF のアウトラインを作りたい → [#109](https://github.com/yzane/vscode-markdown-pdf/issues/109)(Wave 2 の分類を変更)
+
+> 検証: [#109](https://github.com/yzane/vscode-markdown-pdf/issues/109) と同じ要望。Wave 2 では「[#109](https://github.com/yzane/vscode-markdown-pdf/issues/109) と同件」と記録しながらバックログに残していたが、[#391](https://github.com/yzane/vscode-markdown-pdf/issues/391) と [#460](https://github.com/yzane/vscode-markdown-pdf/issues/460) を重複としてクローズするなら、こちらも同じ扱いにする。[#109](https://github.com/yzane/vscode-markdown-pdf/issues/109) は最も古く、👍も最も多い(13)ため、集約先として open のまま残す。コメントの質問(設定で有効にできるか)には、今はその設定がないと答える。
+
+````markdown
+Thank you for the suggestion. This is the same request as #109, so I am closing this issue as a duplicate. Please follow #109 for updates.
+
+To answer the question above: there is currently no setting that adds an outline to the PDF.
+````
+
+和訳(確認用): 「ご提案ありがとうございます。#109 と同じ要望のため、重複としてクローズします。今後の状況は #109 をご覧ください。上のご質問への回答ですが、PDF にアウトラインを付ける設定は、今のところありません。」
 
 ---
 
@@ -147,7 +160,7 @@ Thank you for the suggestion and for finding the change that is needed. This is 
 
 ## 重複統合マップ(Wave 3 で追加)
 
-- PDF しおり: **[#109](https://github.com/yzane/vscode-markdown-pdf/issues/109)** ← [#460](https://github.com/yzane/vscode-markdown-pdf/issues/460)(関連: [#378](https://github.com/yzane/vscode-markdown-pdf/issues/378)、PR [#453](https://github.com/yzane/vscode-markdown-pdf/pull/453) [#454](https://github.com/yzane/vscode-markdown-pdf/pull/454))
+- PDF しおり: **[#109](https://github.com/yzane/vscode-markdown-pdf/issues/109)** ← [#460](https://github.com/yzane/vscode-markdown-pdf/issues/460) [#378](https://github.com/yzane/vscode-markdown-pdf/issues/378)(関連: PR [#453](https://github.com/yzane/vscode-markdown-pdf/pull/453) [#454](https://github.com/yzane/vscode-markdown-pdf/pull/454))
 - `/` で始まるパス: **[#90](https://github.com/yzane/vscode-markdown-pdf/issues/90)** ← [#447](https://github.com/yzane/vscode-markdown-pdf/issues/447)
 - インラインコードの色: [#471](https://github.com/yzane/vscode-markdown-pdf/issues/471) と [#103](https://github.com/yzane/vscode-markdown-pdf/issues/103)(既定の色)は関連。別の要望なので、どちらも残す
 - Edge の `Code: 0`: [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473) と [#451](https://github.com/yzane/vscode-markdown-pdf/issues/451) は関連(同じ原因の可能性が高いが未確定)
