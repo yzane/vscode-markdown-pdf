@@ -36,7 +36,11 @@ async function waitForExport(name: string, marker: string): Promise<void> {
 // The extension host learns about tab changes with a delay.
 async function waitForActiveTab(description: string, matches: (input: unknown) => boolean): Promise<void> {
   const interval = 50;
-  for (let waited = 0; !matches(vscode.window.tabGroups.activeTabGroup.activeTab?.input); waited += interval) {
+  for (let waited = 0; ; waited += interval) {
+    const tab = vscode.window.tabGroups.activeTabGroup.activeTab;
+    if (tab && matches(tab.input)) {
+      return;
+    }
     assert.ok(waited < 10000, `${description} did not become the active tab`);
     await delay(interval);
   }

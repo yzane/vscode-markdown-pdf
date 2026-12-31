@@ -1219,9 +1219,12 @@ suite('Export Target Tests', () => {
   // The extension host learns about tab changes with a delay.
   async function waitForActiveTab(description: string, matches: (input: unknown) => boolean): Promise<void> {
     const interval = 50;
-    for (let waited = 0; !matches(vscode.window.tabGroups.activeTabGroup.activeTab?.input); waited += interval) {
-      const label = vscode.window.tabGroups.activeTabGroup.activeTab?.label;
-      assert.ok(waited < 10000, `${description} did not become the active tab (active: ${label})`);
+    for (let waited = 0; ; waited += interval) {
+      const tab = vscode.window.tabGroups.activeTabGroup.activeTab;
+      if (tab && matches(tab.input)) {
+        return;
+      }
+      assert.ok(waited < 10000, `${description} did not become the active tab (active: ${tab?.label})`);
       await new Promise<void>((resolve) => setTimeout(resolve, interval));
     }
   }
@@ -1288,6 +1291,7 @@ suite('Export Target Tests', () => {
     await exportHtml();
 
     await readExported('a.html', 'Document A');
+    await waitForUnwantedOutput();
     assert.ok(!isExported('b.html'), 'the visible document next to the preview should not be exported');
   });
 
@@ -1351,7 +1355,6 @@ suite('Export Target Tests', () => {
     this.timeout(30000);
     await vscode.commands.executeCommand('workbench.action.openSettings');
     await waitForActiveTab('the settings', (input) => input === undefined);
-    assert.strictEqual(vscode.window.tabGroups.activeTabGroup.tabs.length, 1, 'the settings should be open');
     await exportHtml();
     assert.deepStrictEqual(warnings, [NO_DOCUMENT_MESSAGE]);
 
