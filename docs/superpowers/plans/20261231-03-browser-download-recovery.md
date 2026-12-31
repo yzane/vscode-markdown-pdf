@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 自動ダウンロードしたブラウザが不完全でも、次の書き出しか VS Code の起動で自動的に復旧させる(#445)。
+**Goal:** 自動ダウンロードしたブラウザが不完全でも、次の書き出しで自動的に復旧させる(#445)。使えるブラウザが1つもなければ、VS Code の起動時に始める。
 
 **Architecture:** 保存先の中身の確認とダウンロードを、`vscode` に依存しない `src/chromium-download.ts` に置く。一時フォルダにダウンロードし、完成したものだけを新しい保存先 `chromium/` へ移す。今の保存先 `chrome/` は、ほかに使えるものがないときだけ読む。`src/chromium-resolver.ts` はそれを呼ぶ。
 
@@ -111,7 +111,7 @@ function removeStaleDownloads(cacheDir: string, now?: number): Promise<void>; //
 | `findLatestCachedChromium` | `listUsableBuilds` の先頭のパス。なければ `null` |
 | `ensureChromiumDownloaded` | 新しい保存先に同じ版があれば `install` を呼ばない。今の保存先にだけあるときは呼び、終わると今の保存先のものが消える。対応していない platform では、`Chromium cannot be downloaded for this platform` で失敗する |
 | `resolveChromiumPath`(`autoDownload: false`) | 不完全なものだけなら `{ ok: false, reason: 'autodownload-disabled' }`。今の保存先に使えるものがあれば `{ ok: true, source: 'cached' }` |
-| `resolveChromiumPath`(131 のダウンロードが失敗) | 130 が使えれば `{ ok: true, source: 'cached' }`。なければ今と同じ `reason` |
+| `resolveChromiumPath`(131 のダウンロードが失敗) | 130 が使えれば `{ ok: true, source: 'cached' }` で、もう一度呼んでも `install` は1回のまま。なければ今と同じ `reason` で、もう一度呼ぶと `install` は2回 |
 
 存在しないパスを返す偽物を使っている既存のテストは、一時フォルダに実際のファイルを作る共通の補助関数に置き換える。確かめている内容(選ぶ順番、`source`、`reason`、`install` に渡す `buildId`)は減らさない。`cleanupOldChromium` のテストは Task 1 の `removeOldBuilds` に移す。
 
@@ -120,7 +120,7 @@ function removeStaleDownloads(cacheDir: string, now?: number): Promise<void>; //
 
   - `ensureChromiumDownloaded()`: `removeStaleDownloads()` → `findManagedBuild()` があればそのパス → `downloadChromium()` → `removeOldBuilds()`。
   - `findLatestCachedChromium()` と `hasAnyCachedChromiumSync()`: `listUsableBuilds()` を使う。
-  - `resolveChromiumPath()`: 最新版のダウンロードに失敗したら、エラーをログに書いた後で `findLatestCachedChromium()` を試す。
+  - `resolveChromiumPath()`: 最新版のダウンロードに失敗したら、エラーをログに書いた後で `findLatestCachedChromium()` を試す。見つかったら、その版をモジュールの変数に覚え、次からはダウンロードを試さない。`resetLatestBuildIdCache()` はこの変数も消す。
 
 - [ ] **Step 4: 成功を確認する** — `npm run test:unit` と `npm run check`
 - [ ] **Step 5: コミット** — `fix: recover from an incomplete browser download`
