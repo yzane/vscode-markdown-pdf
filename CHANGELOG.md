@@ -1,6 +1,6 @@
 # Change Log
 
-## X.Y.Z (YYYY/MM/DD)
+## 2.3.0 (2027/01/01)
 
 ### Breaking Changes
 
@@ -31,8 +31,8 @@
 * Fix: the whole export failed when an included file could not be read, for example because of its permissions. The error is now shown where the include is, and the export continues
 * Fix: a byte order mark at the start of an included file stayed in the text, so a heading on the first line was not a heading
 * Security: includes are limited to the folders and file types described above, and are limited in number, total size and depth
-* Security: each included file is read on its own, so its text does not become part of a link URL or image address written in another file, and cannot complete an HTML tag left open there (except when `markdown-pdf.sanitize` is `"none"`)
-* Security: include warnings in notifications no longer contain text from the document, setting values shown in notifications can no longer become links, and include error messages in the exported file no longer add the full path of the file
+* Security: each included file is read on its own and can no longer change how the text around it is read (except when `markdown-pdf.sanitize` is `"none"`)
+* Security: notifications about includes no longer contain text from the document, and include error messages in the exported file no longer add the full path of the file
 * Fix: when the automatic browser download was interrupted, or an export was started while it was running, PDF, PNG and JPEG export kept failing until the folder was deleted by hand. The browser is now downloaded again automatically [#445](https://github.com/yzane/vscode-markdown-pdf/issues/445)
 * Fix: export failed when a newer browser could not be downloaded, even if the one downloaded earlier was still usable
 * Fix: a browser download that started during an export did not use the `http.proxy` setting and showed no progress in the status bar
@@ -48,10 +48,10 @@
 * Fix: images and other tags disappeared from the output when they followed a `<` used as text in raw HTML (e.g. `1 < 2`)
 * Fix: on Windows, export with Microsoft Edge failed with `Failed to launch the browser process: Code: 0` when Windows had started VS Code with a compatibility layer (the `__COMPAT_LAYER` environment variable) [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473)
 * Fix: raw HTML tags that have an attribute without a value were broken (e.g. `<video controls src="a.mp4">`)
-* Security: raw HTML sanitization now finds tags, attributes and comments by the same rules as browsers. Malformed HTML could previously keep disallowed elements and attributes in the output. A tag that is cut off before its `>`, for example by a missing closing quotation mark, can now appear as text
+* Security: raw HTML sanitization now finds tags, attributes and comments by the same rules as browsers. A tag that is cut off before its `>`, for example by a missing closing quotation mark, can now appear as text
 * Fix: Mermaid diagrams that contain text in angle brackets, such as `<<interface>>` in a class diagram or `Map<String, Object>` in a sequence diagram, failed with a syntax error or were drawn incorrectly [#176](https://github.com/yzane/vscode-markdown-pdf/issues/176) [#195](https://github.com/yzane/vscode-markdown-pdf/issues/195) [#315](https://github.com/yzane/vscode-markdown-pdf/issues/315) [#397](https://github.com/yzane/vscode-markdown-pdf/issues/397) [#414](https://github.com/yzane/vscode-markdown-pdf/issues/414)
-* Security: the text of Mermaid diagrams and the names of `:::` containers are now escaped in the output, in every `markdown-pdf.sanitize` mode. HTML written in these places was previously not covered by `markdown-pdf.sanitize`. An arrow (`-->`) in a diagram also no longer ends an HTML comment that was opened inside an HTML block before it
-* Security: raw HTML sanitization now reads attribute values the way browsers do, and covers more attributes that can hold a script URL. It also removes `http-equiv` from `<meta>` (except `content-type`, `content-language` and `x-ua-compatible`), SVG `<use>` references other than `#id`, and SVG animations of `href`
+* Security: text from the document that the extension puts into its own HTML is now escaped, in every `markdown-pdf.sanitize` mode
+* Security: raw HTML sanitization now removes more attributes. See [Why is my raw HTML being escaped or removed?](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/troubleshooting.md#why-is-my-raw-html-being-escaped-or-removed)
 * Fix: PDF, PNG and JPEG export deleted a file or folder named `<document>_tmp.html` next to the Markdown file. The temporary file now gets another name when that one is taken, and only the file created by the export is deleted
 * Fix: export failed when the name of a parent folder contained the extension of the document (e.g. `notes.md/test.md`) or when the document had no extension. In these cases, HTML export to the folder of the document set in `markdown-pdf.outputDirectory` overwrote the document itself [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226)
 * Fix: PNG and JPEG export ignored the clip area when `markdown-pdf.clip.x` or `markdown-pdf.clip.y` was `0`, and JPEG export used quality 100 when `markdown-pdf.quality` was `0`
