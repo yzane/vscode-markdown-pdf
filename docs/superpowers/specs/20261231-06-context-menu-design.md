@@ -11,7 +11,7 @@
 - [x] `bugfix/export-from-preview` のマージ後に、`develop` を取り込む(2027-01-01)
 - [x] 実装・テスト・CHANGELOG・ガイド(2027-01-01)
 - [x] マージ前レビューと反映、Codex の再レビュー(Fable 5.2 / Codex、2027-01-01)
-- [ ] `develop` へマージ
+- [x] `develop` へマージ(2027-01-01)
 
 ## 背景・目的
 
