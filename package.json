@@ -992,7 +992,7 @@
     "highlight.js": "^11.11.1",
     "js-yaml": "^4.3.3",
     "katex": "^0.16.45",
-    "markdown-it": "^14.3.4",
+    "markdown-it": "^14.5.0",
     "markdown-it-container": "^4.0.0",
     "markdown-it-emoji": "^3.0.0",
     "markdown-it-footnote": "4.2.0",

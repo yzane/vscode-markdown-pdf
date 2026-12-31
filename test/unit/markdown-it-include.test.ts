@@ -507,6 +507,25 @@ describe('limits', () => {
     assert.match(html, /<p>After<\/p>\n$/);
   });
 
+  // markdown-it limits how much text reference links can add. The include plugin replaces the rule that sets the limit.
+  it('keeps the limit of markdown-it for repeated reference links', () => {
+    const { html } = render('[r]\n\n'.repeat(2000) + `[r]: https://example.com/${'a'.repeat(5000)}\n`);
+    const links = html.match(/<a href=/g) ?? [];
+    assert.ok(links.length > 0 && links.length < 100, String(links.length));
+  });
+
+  it('counts the included text in the limit for reference links', () => {
+    const url = `https://example.com/${'a'.repeat(80)}`;
+    const count = 1500;
+    const book = `${`[r]${' word'.repeat(30)}\n\n`.repeat(count)}[r]: ${url}\n`;
+    fs.writeFileSync(path.join(dir, 'book.md'), book);
+    try {
+      assert.equal(render(':[x](book.md)').html.match(/<a href=/g)?.length, count);
+    } finally {
+      fs.rmSync(path.join(dir, 'book.md'));
+    }
+  });
+
   it('stops expanding at the limit when files include each other twice', () => {
     for (let i = 0; i < 20; i++) {
       fs.writeFileSync(path.join(dir, `twice${i}.md`), `:[x](twice${i + 1}.md)\n\n:[y](twice${i + 1}.md)\n`);

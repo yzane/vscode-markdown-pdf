@@ -174,6 +174,13 @@ describe('installSanitizeRules: comments that span tokens', function () {
     assert.match(html, /<div>after<\/div>/);
   });
 
+  // markdown-it 14.3.3 and 14.3.4 showed such a comment as text.
+  it('keeps a comment hidden after an unclosed processing instruction', function () {
+    const { html } = render('Use <? here. <!-- note --> End.');
+    assert.match(html, /<!-- note -->/);
+    assert.doesNotMatch(html, /&lt;!--/);
+  });
+
   it('starts every parse outside a comment', function () {
     const toHtml = createRenderer('gfm');
     toHtml('<div>\n<!-- never closed\n');
