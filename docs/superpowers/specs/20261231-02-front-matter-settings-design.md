@@ -16,7 +16,7 @@
 - [x] ユーザーの承認(2026-12-31。include したファイルのフロントマターを表示する設定は付けない)
 - [x] 実装・テスト・CHANGELOG・ガイド(英日)(2026-12-31)
 - [x] マージ前レビューと [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) の返信案(2026-12-31。Fable 5.2 / Codex、修正後の Codex の再レビュー1回)
-- [ ] `develop` へマージ
+- [x] `develop` へマージ(2026-12-31)
 
 ## 背景・目的
 
