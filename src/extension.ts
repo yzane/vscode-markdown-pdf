@@ -297,7 +297,12 @@ function readDocumentSettings(text: string, uri: vscode.Uri): DocumentSettings |
   try {
     parsed = parseFrontMatter(text);
   } catch (error) {
-    reportError({ operation: 'The front matter could not be read as YAML. The file was not generated.', where: 'readDocumentSettings()', error });
+    reportError({
+      operation: 'The front matter could not be read as YAML. The file was not generated.',
+      where: 'readDocumentSettings()',
+      error,
+      context: 'source=' + diagnostics.maskHomePath(uri.fsPath, os.homedir()),
+    });
     return undefined;
   }
   const config = vscode.workspace.getConfiguration('markdown-pdf');
@@ -830,7 +835,7 @@ function readStyles(uri: vscode.Uri, htmlBody: string | undefined, { read, front
       markdownPdfStyles: markdownPdfStyles,
       stylesInline: stylesInline,
       // The document may come with a link named .css that leads to another file.
-      requireCssFile: ['styles', 'stylesRelativePathFile'].some((key) => frontMatter.values.has(key)),
+      requireCssFile: ['styles', 'stylesRelativePathFile', 'stylesInline'].some((key) => frontMatter.values.has(key)),
       baseDir: EXTENSION_ROOT,
       onMissingHighlightStyle: function (requestedStyle: string, resolvedStyle: string) {
         vscode.window.showWarningMessage(
@@ -1046,20 +1051,25 @@ function reportError(r: ErrorReport): void {
   });
 }
 
+/** Shows a warning with a "Show Details" button, but only on explicit/manual export to avoid spamming on convertOnSave. */
+function showWarningToast(message: string, isOnSave: boolean): void {
+  if (isOnSave) {
+    return;
+  }
+  vscode.window.showWarningMessage(message, SHOW_DETAILS_ACTION).then(function (selection) {
+    if (selection === SHOW_DETAILS_ACTION) {
+      logger.showLog();
+    }
+  });
+}
+
 function notifySanitize(report: utils.SanitizeReport, mode: utils.SanitizeMode, isOnSave: boolean): void {
   if (report.removedElements.length === 0 && report.strippedAttributes.length === 0) {
     return;
   }
   // Always record details to the output channel (manual and on-save).
   logger.logWarn(utils.buildSanitizeLogDetail(report, mode));
-  // Toast only on explicit/manual export to avoid spamming on convertOnSave.
-  if (!isOnSave) {
-    vscode.window.showWarningMessage(utils.buildSanitizeSummary(report), SHOW_DETAILS_ACTION).then(function (selection) {
-      if (selection === SHOW_DETAILS_ACTION) {
-        logger.showLog();
-      }
-    });
-  }
+  showWarningToast(utils.buildSanitizeSummary(report), isOnSave);
 }
 
 /** Reports local images that stay links in the HTML output, so that the file is not shared without them unnoticed. */
@@ -1068,15 +1078,7 @@ function notifyEmbedWarnings(warnings: readonly string[], isOnSave: boolean): vo
     return;
   }
   warnings.forEach(function (warning) { logger.logWarn(warning); });
-  // Toast only on explicit/manual export to avoid spamming on convertOnSave.
-  if (!isOnSave) {
-    const message = 'Some images could not be embedded in the HTML file and stay links (' + warnings.length + ').';
-    vscode.window.showWarningMessage(message, SHOW_DETAILS_ACTION).then(function (selection) {
-      if (selection === SHOW_DETAILS_ACTION) {
-        logger.showLog();
-      }
-    });
-  }
+  showWarningToast('Some images could not be embedded in the HTML file and stay links (' + warnings.length + ').', isOnSave);
 }
 
 /** Reports includes that were not expanded, so that the file is not shared without their content unnoticed. */
@@ -1084,13 +1086,8 @@ function notifyIncludeWarnings(warnings: readonly IncludeWarning[], isOnSave: bo
   const report = buildIncludeReport(warnings, os.homedir());
   report.warnLines.forEach(function (line) { logger.logWarn(line); });
   report.infoLines.forEach(function (line) { logger.logInfo(line); });
-  // Toast only on explicit/manual export to avoid spamming on convertOnSave.
-  if (report.toast !== null && !isOnSave) {
-    vscode.window.showWarningMessage(report.toast, SHOW_DETAILS_ACTION).then(function (selection) {
-      if (selection === SHOW_DETAILS_ACTION) {
-        logger.showLog();
-      }
-    });
+  if (report.toast !== null) {
+    showWarningToast(report.toast, isOnSave);
   }
 }
 
@@ -1098,13 +1095,8 @@ function notifyIncludeWarnings(warnings: readonly IncludeWarning[], isOnSave: bo
 function notifyFrontMatter(problems: readonly FrontMatterProblem[], isOnSave: boolean): void {
   const report = buildFrontMatterReport(problems);
   report.warnLines.forEach(function (line) { logger.logWarn(line); });
-  // Toast only on explicit/manual export to avoid spamming on convertOnSave.
-  if (report.toast !== null && !isOnSave) {
-    vscode.window.showWarningMessage(report.toast, SHOW_DETAILS_ACTION).then(function (selection) {
-      if (selection === SHOW_DETAILS_ACTION) {
-        logger.showLog();
-      }
-    });
+  if (report.toast !== null) {
+    showWarningToast(report.toast, isOnSave);
   }
 }
 

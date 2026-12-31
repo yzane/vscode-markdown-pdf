@@ -730,6 +730,21 @@ suite('Front Matter Settings Tests', () => {
     return readFileUntilContains(htmlPath, '</html>');
   }
 
+  async function withSettings(settings: Record<string, unknown>, run: () => Promise<void>): Promise<void> {
+    const config = vscode.workspace.getConfiguration('markdown-pdf');
+    const originalValues = Object.keys(settings).map((key) => [key, config.inspect(key)?.globalValue] as const);
+    try {
+      for (const [key, value] of Object.entries(settings)) {
+        await config.update(key, value, vscode.ConfigurationTarget.Global);
+      }
+      await run();
+    } finally {
+      for (const [key, value] of originalValues) {
+        await config.update(key, value, vscode.ConfigurationTarget.Global);
+      }
+    }
+  }
+
   test('should leave out the highlight style sheet when highlight is false', async function () {
     this.timeout(60000);
     const body = '```js\nconst a = 1;\n```\n';
@@ -768,17 +783,51 @@ suite('Front Matter Settings Tests', () => {
       this.skip(); // Windows can refuse to create symbolic links.
     }
 
-    const config = vscode.workspace.getConfiguration('markdown-pdf');
-    const originalValue = config.inspect('sanitize')?.globalValue;
-    try {
-      await config.update('sanitize', 'none', vscode.ConfigurationTarget.Global);
-      const html = await exportHtml('main', '---\nmarkdown-pdf:\n  styles: [real.css, link.css]\n  stylesInline: true\n---\nbody\n');
+    const styles = ['real.css', 'link.css'];
+    const assertOnlyRealIsEmbedded = (html: string): void => {
       assert.ok(html.includes('<style>\nh1 { color: rgb(1, 2, 3); }\n</style>'), 'a real style sheet should be embedded');
       assert.ok(!html.includes('SECRET TEXT'));
       assert.strictEqual(extractStylesheetHrefs(html).length, 1, 'the link should stay a link');
+    };
+    await withSettings({ sanitize: 'none' }, async () => {
+      assertOnlyRealIsEmbedded(await exportHtml('own', `---\nmarkdown-pdf:\n  styles: [${styles}]\n  stylesInline: true\n---\nbody\n`));
+    });
+    // The document can also bring a link with the name of a style sheet in the user's settings.
+    await withSettings({ styles }, async () => {
+      assertOnlyRealIsEmbedded(await exportHtml('settings', '---\nmarkdown-pdf:\n  stylesInline: true\n---\nbody\n'));
+    });
+  });
+
+  test('should embed only .css files when the front matter turns stylesInline on', async function () {
+    this.timeout(60000);
+    fs.writeFileSync(path.join(tempDir, 'style.txt'), 'h1 { color: rgb(1, 2, 3); }', 'utf-8');
+    const embedded = '<style>\nh1 { color: rgb(1, 2, 3); }\n</style>';
+    await withSettings({ styles: ['style.txt'] }, async () => {
+      const html = await exportHtml('front-matter', '---\nmarkdown-pdf:\n  stylesInline: true\n---\nbody\n');
+      assert.ok(!html.includes('rgb(1, 2, 3)'), 'the content should not be embedded');
+      assert.strictEqual(extractStylesheetHrefs(html).length, 1, 'the link should stay a link');
+    });
+    await withSettings({ styles: ['style.txt'], stylesInline: true }, async () => {
+      const html = await exportHtml('settings', 'body\n');
+      assert.ok(html.includes(embedded), 'the settings alone should embed any file');
+      assert.deepStrictEqual(extractStylesheetHrefs(html), []);
+    });
+  });
+
+  test('should show one warning without text from the document when settings are ignored', async function () {
+    this.timeout(60000);
+    const originalShowWarning = vscode.window.showWarningMessage;
+    const warnings: string[] = [];
+    try {
+      (vscode.window as { showWarningMessage: unknown }).showWarningMessage = async (message: string) => {
+        warnings.push(message);
+        return undefined;
+      };
+      await exportHtml('main', '---\nmarkdown-pdf: {scale: 3, "[x](command:y)": 1}\n---\nbody\n');
     } finally {
-      await config.update('sanitize', originalValue, vscode.ConfigurationTarget.Global);
+      (vscode.window as { showWarningMessage: unknown }).showWarningMessage = originalShowWarning;
     }
+    assert.deepStrictEqual(warnings, ['Some settings in the front matter were ignored (2).']);
   });
 });
 
