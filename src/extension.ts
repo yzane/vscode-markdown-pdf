@@ -13,7 +13,7 @@ import { createImageEmbedder } from './embed-images';
 import { createWorkspaceImageResolver } from './workspace-images';
 import { mergeReports } from './html-sanitizer';
 import { installSanitizeRules } from './markdown-it-sanitize';
-import { findDocumentToExport } from './export-target';
+import { findDocumentToExport, openMarkdownDocument } from './export-target';
 import { buildExportFilename, createTmpHtml, isSameFile, removeTmpHtml } from './export-files';
 import hljs from 'highlight.js';
 import markdownIt from 'markdown-it';
@@ -38,7 +38,13 @@ import { readFrontMatterSettings } from './front-matter-settings';
 import type { FrontMatterProblem, FrontMatterSettings } from './front-matter-settings';
 import { createTemplateSanitizer, readImageConfig, readPdfConfig } from './output-config';
 import type { SettingReader } from './output-config';
-import { buildFrontMatterReport, buildIncludeReport, escapeNotificationText } from './notification-text';
+import {
+  buildFrontMatterReport,
+  buildIncludeReport,
+  buildSkippedItemsMessage,
+  buildStoppedExportMessage,
+  escapeNotificationText,
+} from './notification-text';
 import puppeteer from 'puppeteer-core';
 
 const EXTENSION_ROOT = path.join(__dirname, '..');
@@ -53,6 +59,12 @@ interface DocumentSettings {
   readonly read: SettingReader;
   /** Like read, but takes the VS Code setting of the folder that holds the document. */
   readonly readForResource: SettingReader;
+}
+
+interface ExportResult {
+  /** False when the file was not written. The reason was already reported. */
+  readonly exported: boolean;
+  readonly templateReport?: utils.SanitizeReport;
 }
 
 function getExtensionCacheDir(): string {
@@ -121,12 +133,12 @@ export function activate(context: vscode.ExtensionContext): void {
   init();
 
   const commands = [
-    vscode.commands.registerCommand('extension.markdown-pdf.settings', async function () { await exportActiveTab('settings'); }),
-    vscode.commands.registerCommand('extension.markdown-pdf.pdf', async function () { await exportActiveTab('pdf'); }),
-    vscode.commands.registerCommand('extension.markdown-pdf.html', async function () { await exportActiveTab('html'); }),
-    vscode.commands.registerCommand('extension.markdown-pdf.png', async function () { await exportActiveTab('png'); }),
-    vscode.commands.registerCommand('extension.markdown-pdf.jpeg', async function () { await exportActiveTab('jpeg'); }),
-    vscode.commands.registerCommand('extension.markdown-pdf.all', async function () { await exportActiveTab('all'); }),
+    vscode.commands.registerCommand('extension.markdown-pdf.settings', runExportCommand.bind(undefined, 'settings')),
+    vscode.commands.registerCommand('extension.markdown-pdf.pdf', runExportCommand.bind(undefined, 'pdf')),
+    vscode.commands.registerCommand('extension.markdown-pdf.html', runExportCommand.bind(undefined, 'html')),
+    vscode.commands.registerCommand('extension.markdown-pdf.png', runExportCommand.bind(undefined, 'png')),
+    vscode.commands.registerCommand('extension.markdown-pdf.jpeg', runExportCommand.bind(undefined, 'jpeg')),
+    vscode.commands.registerCommand('extension.markdown-pdf.all', runExportCommand.bind(undefined, 'all')),
     vscode.commands.registerCommand('extension.markdown-pdf.diagnostics', outputDiagnostics),
   ];
   commands.forEach(function (command) {
@@ -145,6 +157,65 @@ export function activate(context: vscode.ExtensionContext): void {
 export function deactivate(): void {
 }
 
+/** The Explorer passes the clicked item and the whole selection. Other callers pass no selection. */
+async function runExportCommand(option_type: string, clicked?: unknown, selection?: unknown): Promise<void> {
+  if (!(clicked instanceof vscode.Uri) || !Array.isArray(selection)) {
+    await exportActiveTab(option_type);
+    return;
+  }
+  const uris = selection.filter((item): item is vscode.Uri => item instanceof vscode.Uri);
+  if (uris.length === 0) {
+    // Exporting the active tab instead would export a document that was not selected.
+    logger.logWarn('Export aborted: the selection contains no files.');
+    return;
+  }
+  await exportSelectedFiles(option_type, uris);
+}
+
+function getItemName(uri: vscode.Uri): string {
+  return path.posix.basename(uri.path);
+}
+
+/** Names the files that were not exported because the export stopped before them. */
+async function reportStoppedExport(failed: vscode.Uri, uris: readonly vscode.Uri[]): Promise<void> {
+  const remaining: vscode.Uri[] = [];
+  for (const uri of uris) {
+    if (await openMarkdownDocument(uri)) {
+      remaining.push(uri);
+    }
+  }
+  if (remaining.length > 0) {
+    // Files in different folders can have the same name, so the log has the paths.
+    const paths = remaining.map((uri) => diagnostics.maskHomePath(uri.fsPath, os.homedir()));
+    logger.logWarn('Export stopped. Not exported yet: ' + paths.join(', '));
+    showWarningToast(buildStoppedExportMessage(getItemName(failed), remaining.map(getItemName)), false);
+  }
+}
+
+/** Exports the files one after another and stops at the first one that fails. */
+async function exportSelectedFiles(option_type: string, uris: readonly vscode.Uri[]): Promise<void> {
+  try {
+    const skipped: string[] = [];
+    for (const [index, uri] of uris.entries()) {
+      const document = await openMarkdownDocument(uri);
+      if (!document) {
+        skipped.push(getItemName(uri));
+        continue;
+      }
+      if (!await markdownPdf(document, option_type)) {
+        // The cause often applies to every file, so going on would repeat the same error.
+        await reportStoppedExport(uri, uris.slice(index + 1));
+        return;
+      }
+    }
+    if (skipped.length > 0) {
+      showWarningToast(buildSkippedItemsMessage(skipped), false);
+    }
+  } catch (error) {
+    reportError({ operation: EXPORT_FAILED_MSG, where: 'exportSelectedFiles()', error });
+  }
+}
+
 /** Exports the document of the active tab. */
 async function exportActiveTab(option_type: string): Promise<void> {
   try {
@@ -160,7 +231,8 @@ async function exportActiveTab(option_type: string): Promise<void> {
   }
 }
 
-async function markdownPdf(document: vscode.TextDocument, option_type: string, isOnSave = false): Promise<void> {
+/** Resolves to false when a problem that prevented any of the exports was reported. */
+async function markdownPdf(document: vscode.TextDocument, option_type: string, isOnSave = false): Promise<boolean> {
 
   try {
 
@@ -169,7 +241,7 @@ async function markdownPdf(document: vscode.TextDocument, option_type: string, i
     if (mode != 'markdown') {
       logger.logWarn('Export aborted: the document is not markdown (languageId=' + mode + ').');
       vscode.window.showWarningMessage('It is not a markdown mode!');
-      return;
+      return false;
     }
 
     const uri = document.uri;
@@ -178,13 +250,13 @@ async function markdownPdf(document: vscode.TextDocument, option_type: string, i
       if (document.isUntitled) {
         logger.logWarn('Export aborted: document is untitled (unsaved).');
         vscode.window.showWarningMessage('Please save the file!');
-        return;
+        return false;
       }
       logger.logWarn('Export aborted: cannot resolve a local file path for ' + uri.toString());
       vscode.window.showWarningMessage(
         'Cannot determine the file path. Virtual or remote workspaces (e.g. Azure DevOps) are not supported. Save the file to a local folder.'
       );
-      return;
+      return false;
     }
 
     const types_format = ['html', 'pdf', 'png', 'jpeg'];
@@ -192,12 +264,13 @@ async function markdownPdf(document: vscode.TextDocument, option_type: string, i
     const types = utils.resolveExportTypes(option_type, vscode.workspace.getConfiguration('markdown-pdf')['type']);
     if (types === null) {
       reportError({ operation: 'Unsupported output format. Supported: html, pdf, png, jpeg.', where: 'markdownPdf()', context: 'type guard #1 (resolveExportTypes returned null)' });
-      return;
+      return false;
     }
 
     // convert and export markdown to pdf, html, png, jpeg
     if (types && Array.isArray(types) && types.length > 0) {
       const sanitizeMode = (vscode.workspace.getConfiguration('markdown-pdf')['sanitize'] || 'gfm') as utils.SanitizeMode;
+      let isExported = true;
       let sanitizeReport: utils.SanitizeReport = { removedElements: [], strippedAttributes: [] };
       let templateReport: utils.SanitizeReport = { removedElements: [], strippedAttributes: [] };
       let embedWarnings: readonly string[] = [];
@@ -212,6 +285,7 @@ async function markdownPdf(document: vscode.TextDocument, option_type: string, i
           const settings = readDocumentSettings(document.getText(), uri);
           if (!settings) {
             // Already reported. The other types would fail in the same way.
+            isExported = false;
             break;
           }
           frontMatterProblems = settings.frontMatter.problems;
@@ -233,6 +307,7 @@ async function markdownPdf(document: vscode.TextDocument, option_type: string, i
             // Skip this type instead of exporting a file with garbage content: makeHtml()
             // would wrap an undefined body into the template (rendering the literal string
             // "undefined"), which is not undefined and would slip past exportPdf()'s guard.
+            isExported = false;
             continue;
           }
           // These are identical across export types (same source + mode); keep the latest.
@@ -243,13 +318,16 @@ async function markdownPdf(document: vscode.TextDocument, option_type: string, i
           const html = makeHtml(converted.html, converted.lockDiagramStyles, settings, uri, ctx, homeDir);
           if (html === undefined) {
             // makeHtml already logged the failure and showed an error toast. Skip this type.
+            isExported = false;
             continue;
           }
+          const result = await exportPdf(html, filename, type, settings, sanitizeMode, uri, ctx, homeDir);
+          isExported = isExported && result.exported;
           // Only the pdf export uses the templates, so the types after it must not clear the report.
-          templateReport = await exportPdf(html, filename, type, settings, sanitizeMode, uri, ctx, homeDir) ?? templateReport;
+          templateReport = result.templateReport ?? templateReport;
         } else {
           reportError({ operation: 'Unsupported output format. Supported: html, pdf, png, jpeg.', where: 'markdownPdf()', context: 'type guard #2 (unexpected type "' + type + '")' });
-          return;
+          return false;
         }
       }
       // One notification per invocation, after all export types are processed.
@@ -257,12 +335,14 @@ async function markdownPdf(document: vscode.TextDocument, option_type: string, i
       notifyEmbedWarnings(embedWarnings, isOnSave);
       notifyIncludeWarnings(includeWarnings, isOnSave);
       notifyFrontMatter(frontMatterProblems, isOnSave);
+      return isExported;
     } else {
       reportError({ operation: 'Unsupported output format. Supported: html, pdf, png, jpeg.', where: 'markdownPdf()', context: 'type guard #3 (empty types)' });
-      return;
+      return false;
     }
   } catch (error) {
     reportError({ operation: EXPORT_FAILED_MSG, where: 'markdownPdf()', error });
+    return false;
   }
 }
 
@@ -603,20 +683,24 @@ function makeHtml(
 
 /*
  * export a html to a html file
+ *
+ * Resolves after the file is written, to false when the error was reported.
  */
-function exportHtml(data: string, filename: string): void {
-  fs.writeFile(filename, data, 'utf-8', function (error) {
-    if (error) {
-      reportError({ operation: 'Failed to write the HTML file.', where: 'exportHtml()', error, classify: true });
-      return;
-    }
-  });
+async function exportHtml(data: string, filename: string): Promise<boolean> {
+  try {
+    await fs.promises.writeFile(filename, data, 'utf-8');
+    return true;
+  } catch (error) {
+    reportError({ operation: 'Failed to write the HTML file.', where: 'exportHtml()', error, classify: true });
+    return false;
+  }
 }
 
 /*
  * export a html to a pdf file (html-pdf)
  *
- * Returns what was removed from the header and footer templates of a pdf.
+ * Returns whether the file was written, and what was removed from the header and
+ * footer templates of a pdf.
  */
 function exportPdf(
   data: string | undefined,
@@ -627,30 +711,30 @@ function exportPdf(
   uri: vscode.Uri,
   ctx: diagnostics.ConvertContext,
   homeDir: string
-): Thenable<utils.SanitizeReport | undefined> {
+): Thenable<ExportResult> {
   if (data === undefined) {
     // The HTML pipeline failed upstream (already logged + toasted). Callers skip on
     // undefined too; this is a defensive backstop so exportPdf can never write a file
     // with undefined/garbage content.
-    return Promise.resolve(undefined);
+    return Promise.resolve({ exported: false });
   }
   const StatusbarMessageTimeout = vscode.workspace.getConfiguration('markdown-pdf')['StatusbarMessageTimeout'];
   vscode.window.setStatusBarMessage('');
   const exportFilename = getOutputDir(filename, uri);
 
   if (!exportFilename) {
-    return Promise.resolve(undefined);  // getOutputDir already showed an error toast
+    return Promise.resolve({ exported: false });  // getOutputDir already showed an error toast
   }
   ctx.outputPath = exportFilename;
   // A failed check never counts as "another file". Reporting it here lets the other types run.
   try {
     if (isSameFile(uri.fsPath, exportFilename)) {
       reportError({ operation: 'The output file is the same as the source file. The file was not generated.', where: 'exportPdf()' });
-      return Promise.resolve(undefined);
+      return Promise.resolve({ exported: false });
     }
   } catch (error) {
     reportError({ operation: 'Failed to export ' + type + '.', where: 'exportPdf()', error, context: diagnostics.buildContextSummary(ctx, homeDir), classify: true });
-    return Promise.resolve(undefined);
+    return Promise.resolve({ exported: false });
   }
   logger.logInfo('Output: ' + diagnostics.maskHomePath(exportFilename, homeDir));
 
@@ -661,13 +745,16 @@ function exportPdf(
       let tmpfilename: string | undefined;
       let browser: Awaited<ReturnType<typeof puppeteer.launch>> | undefined;
       let templateReport: utils.SanitizeReport | undefined;
+      let exported = false;
 
       try {
         // export html
         if (type == 'html') {
-          exportHtml(data, exportFilename as string);
-          vscode.window.setStatusBarMessage('$(markdown) ' + exportFilename, StatusbarMessageTimeout);
-          return;
+          exported = await exportHtml(data, exportFilename);
+          if (exported) {
+            vscode.window.setStatusBarMessage('$(markdown) ' + exportFilename, StatusbarMessageTimeout);
+          }
+          return { exported };
         }
 
         // create temporary file
@@ -681,7 +768,7 @@ function exportPdf(
             error,
             context: diagnostics.buildContextSummary(ctx, homeDir),
           });
-          return;
+          return { exported };
         }
         const cacheDir = getExtensionCacheDir();
         const userExecPath = vscode.workspace.getConfiguration('markdown-pdf')['executablePath'] || '';
@@ -713,7 +800,7 @@ function exportPdf(
               });
               break;
           }
-          return;
+          return { exported };
         }
         const launchOptions = {
           executablePath: resolution.path,
@@ -761,6 +848,7 @@ function exportPdf(
           await page.screenshot(imageOptions);
         }
 
+        exported = true;
         vscode.window.setStatusBarMessage('$(markdown) ' + exportFilename, StatusbarMessageTimeout);
       } catch (error) {
         reportError({ operation: 'Failed to export ' + type + '.', where: 'exportPdf()', error, context: diagnostics.buildContextSummary(ctx, homeDir), classify: true });
@@ -787,7 +875,7 @@ function exportPdf(
           }
         }
       }
-      return templateReport;
+      return { exported, templateReport };
     } // async
   ); // vscode.window.withProgress
 }

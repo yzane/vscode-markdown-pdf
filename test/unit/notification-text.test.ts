@@ -2,7 +2,13 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import type { IncludeWarning } from '../../src/markdown-it-include';
-import { buildFrontMatterReport, buildIncludeReport, escapeNotificationText } from '../../src/notification-text';
+import {
+  buildFrontMatterReport,
+  buildIncludeReport,
+  buildSkippedItemsMessage,
+  buildStoppedExportMessage,
+  escapeNotificationText,
+} from '../../src/notification-text';
 
 const HOME = path.resolve('/home/someone');
 
@@ -155,5 +161,55 @@ describe('buildFrontMatterReport', () => {
     assert.equal(report.warnLines[99], `Front matter: 'markdown-pdf.x99' was ignored: ${REASON}`);
     assert.equal(report.warnLines[100], 'Front matter: 1 more not shown.');
     assert.equal(buildFrontMatterReport(problems.slice(1)).warnLines.length, 100);
+  });
+});
+
+const LETTERS = ['a.md', 'b.md', 'c.md', 'd.md', 'e.md', 'f.md'];
+
+describe('buildSkippedItemsMessage', () => {
+  it('names a single item', () => {
+    assert.equal(
+      buildSkippedItemsMessage(['note.txt']),
+      'Skipped 1 selected item that is not a Markdown file or could not be opened: note.txt',
+    );
+  });
+
+  it('names several items', () => {
+    assert.equal(
+      buildSkippedItemsMessage(['note.txt', 'images']),
+      'Skipped 2 selected items that are not Markdown files or could not be opened: note.txt, images',
+    );
+  });
+
+  it('names at most five items', () => {
+    assert.equal(
+      buildSkippedItemsMessage(LETTERS),
+      'Skipped 6 selected items that are not Markdown files or could not be opened: a.md, b.md, c.md, d.md, e.md, …',
+    );
+    assert.ok(buildSkippedItemsMessage(LETTERS.slice(0, 5)).endsWith('d.md, e.md'));
+  });
+
+  it('does not let a name become a link', () => {
+    assert.ok(!buildSkippedItemsMessage(['[x](command:foo)']).includes(']('));
+  });
+});
+
+describe('buildStoppedExportMessage', () => {
+  it('names the failed file and the remaining one', () => {
+    assert.equal(
+      buildStoppedExportMessage('bad.md', ['c.md']),
+      'Export stopped because bad.md could not be exported. Not exported yet: c.md',
+    );
+  });
+
+  it('names at most five remaining files', () => {
+    assert.equal(
+      buildStoppedExportMessage('bad.md', LETTERS),
+      'Export stopped because bad.md could not be exported. Not exported yet: a.md, b.md, c.md, d.md, e.md, …',
+    );
+  });
+
+  it('does not let a name become a link', () => {
+    assert.ok(!buildStoppedExportMessage('[x](command:foo)', ['[y](command:bar)']).includes(']('));
   });
 });

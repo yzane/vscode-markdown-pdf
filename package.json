@@ -42,38 +42,51 @@
     "commands": [
       {
         "command": "extension.markdown-pdf.settings",
-        "title": "Markdown PDF: Export (settings.json)",
+        "category": "Markdown PDF",
+        "title": "Export (settings.json)",
         "group": "markdown-pdf"
       },
       {
         "command": "extension.markdown-pdf.pdf",
-        "title": "Markdown PDF: Export (pdf)",
+        "category": "Markdown PDF",
+        "title": "Export (pdf)",
         "group": "markdown-pdf"
       },
       {
         "command": "extension.markdown-pdf.html",
-        "title": "Markdown PDF: Export (html)",
+        "category": "Markdown PDF",
+        "title": "Export (html)",
         "group": "markdown-pdf"
       },
       {
         "command": "extension.markdown-pdf.png",
-        "title": "Markdown PDF: Export (png)",
+        "category": "Markdown PDF",
+        "title": "Export (png)",
         "group": "markdown-pdf"
       },
       {
         "command": "extension.markdown-pdf.jpeg",
-        "title": "Markdown PDF: Export (jpeg)",
+        "category": "Markdown PDF",
+        "title": "Export (jpeg)",
         "group": "markdown-pdf"
       },
       {
         "command": "extension.markdown-pdf.all",
-        "title": "Markdown PDF: Export (all: pdf, html, png, jpeg)",
+        "category": "Markdown PDF",
+        "title": "Export (all: pdf, html, png, jpeg)",
         "group": "markdown-pdf"
       },
       {
         "command": "extension.markdown-pdf.diagnostics",
-        "title": "Markdown PDF: Output Diagnostics",
+        "category": "Markdown PDF",
+        "title": "Output Diagnostics",
         "group": "markdown-pdf"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "markdown-pdf.export",
+        "label": "Markdown PDF"
       }
     ],
     "menus": {
@@ -109,33 +122,48 @@
       "editor/context": [
         {
           "when": "resourceLangId == markdown",
+          "submenu": "markdown-pdf.export",
+          "group": "markdown-pdf"
+        }
+      ],
+      "explorer/context": [
+        {
+          "when": "resourceLangId == markdown && !explorerResourceIsFolder",
+          "submenu": "markdown-pdf.export",
+          "group": "markdown-pdf"
+        }
+      ],
+      "webview/context": [
+        {
+          "when": "webviewId == 'vscode.markdown.preview.editor' && resourceLangId == markdown",
+          "submenu": "markdown-pdf.export",
+          "group": "markdown-pdf"
+        }
+      ],
+      "markdown-pdf.export": [
+        {
           "command": "extension.markdown-pdf.settings",
-          "group": "markdown-pdf@1"
+          "group": "1_export@1"
         },
         {
-          "when": "resourceLangId == markdown",
           "command": "extension.markdown-pdf.pdf",
-          "group": "markdown-pdf@2"
+          "group": "1_export@2"
         },
         {
-          "when": "resourceLangId == markdown",
           "command": "extension.markdown-pdf.html",
-          "group": "markdown-pdf@3"
+          "group": "1_export@3"
         },
         {
-          "when": "resourceLangId == markdown",
           "command": "extension.markdown-pdf.png",
-          "group": "markdown-pdf@4"
+          "group": "1_export@4"
         },
         {
-          "when": "resourceLangId == markdown",
           "command": "extension.markdown-pdf.jpeg",
-          "group": "markdown-pdf@5"
+          "group": "1_export@5"
         },
         {
-          "when": "resourceLangId == markdown",
           "command": "extension.markdown-pdf.all",
-          "group": "markdown-pdf@6"
+          "group": "1_export@6"
         }
       ]
     },

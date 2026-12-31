@@ -5,6 +5,7 @@ import type { FrontMatterProblem } from './front-matter-settings';
 import type { IncludeWarning } from './markdown-it-include';
 
 const MAX_LOG_LINES = 100;
+const MAX_TOAST_NAMES = 5;
 const LINE_BREAKS_RE = /[\r\n\u2028\u2029]+/g;
 
 /**
@@ -14,6 +15,25 @@ const LINE_BREAKS_RE = /[\r\n\u2028\u2029]+/g;
  */
 export function escapeNotificationText(text: string): string {
   return text.replace(/\]\(/g, '] (');
+}
+
+/** Lists the first names of files for a notification. */
+function listNames(names: readonly string[]): string {
+  const shown = names.slice(0, MAX_TOAST_NAMES).join(', ');
+  return names.length > MAX_TOAST_NAMES ? shown + ', …' : shown;
+}
+
+export function buildSkippedItemsMessage(names: readonly string[]): string {
+  const subject = names.length === 1
+    ? '1 selected item that is not a Markdown file'
+    : names.length + ' selected items that are not Markdown files';
+  return escapeNotificationText('Skipped ' + subject + ' or could not be opened: ' + listNames(names));
+}
+
+export function buildStoppedExportMessage(failed: string, remaining: readonly string[]): string {
+  return escapeNotificationText(
+    'Export stopped because ' + failed + ' could not be exported. Not exported yet: ' + listNames(remaining),
+  );
 }
 
 /** Cuts a long list and says how many lines are missing. */
