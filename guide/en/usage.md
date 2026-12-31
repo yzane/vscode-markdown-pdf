@@ -8,6 +8,8 @@
 
 Open a Markdown file, then run one of the following commands from the [Command Palette](#usage-command-palette) or from the editor's [right-click menu](#usage-menu). The same export commands are available in both places.
 
+You can also run them from the Command Palette while the tab shows the Markdown preview opened with `Ctrl+Shift+V` (macOS: `Cmd+Shift+V`) in VS Code 1.119 or later. The document in the preview is exported.
+
 | Command | Output |
 |---|---|
 | `Markdown PDF: Export (settings.json)` | The formats set in [markdown-pdf.type](options.md#markdown-pdftype) (default: pdf) |
@@ -223,7 +225,7 @@ The export commands work on any file whose language mode is Markdown. Change the
 
 ### The commands do not appear in the Command Palette
 
-The export commands appear only while the active editor is a Markdown file. Click in the Markdown editor, then open the Command Palette again.
+The export commands appear only while the active tab is a Markdown file. They do not appear while a preview opened to the side is active. Click in the Markdown editor, then open the Command Palette again.
 
 ### Combine several Markdown files into one PDF
 

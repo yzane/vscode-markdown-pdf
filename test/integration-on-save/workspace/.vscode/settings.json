@@ -1,0 +1,5 @@
+{
+  "markdown-pdf.convertOnSave": true,
+  "markdown-pdf.convertOnSaveExclude": ["excluded.md"],
+  "markdown-pdf.type": ["html"]
+}
