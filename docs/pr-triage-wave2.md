@@ -40,16 +40,16 @@ open の PR 23件は、これで Wave 1 と Wave 2 のどちらかにすべて�
 | [#470](https://github.com/yzane/vscode-markdown-pdf/pull/470) | ip-address → 10.7.5 | 10.1.0 | puppeteer-core の間接依存 | そのまま上げてよい |
 | [#452](https://github.com/yzane/vscode-markdown-pdf/pull/452) | brace-expansion → 2.1.4 / 5.0.9 | 2.0.3 / 5.0.5 | 開発用のみ | この版も `npm audit` の対象に残る。配布物には入らない |
 
-- どれも `master` 宛てで、`develop` との衝突はない。ただし、このリポジトリは `master` へ直接マージしないため、PR は使わず `develop` で更新する。`master` に入れば dependabot が自動で閉じる見込み。
-- 本体の依存だけを調べると、`npm audit` は 14件(high 11、moderate 1、low 2)を挙げる。このうち js-yaml、markdown-it、linkify-it、ip-address、ws、basic-ftp、semver は、互換性のある範囲の更新で直る。
+- どれも `master` 宛てで、`develop` との衝突はない。ただし、このリポジトリは `master` へ直接マージしないため、PR は使わず `develop` で更新する。`master` に入れば dependabot が自動で閉じる見込みだが、リリース後に閉じたかを確かめる。
+- 本体の依存だけを調べると、`npm audit` は 14件(high 11、moderate 1、low 2)を挙げる。このうち js-yaml、markdown-it、linkify-it、ip-address、ws、basic-ftp、semver は、互換性のある範囲の更新で直る。ロックファイルの写しで `npm audit fix` を試し、`package.json` を変えずに14件が7件に減ることを確認した(basic-ftp は get-uri 6.0.6 への更新で 6.2.8 になる)。このとき puppeteer-core も 24.43.1 に上がるため、書き出しの確認が要る。更新後の `npm audit` を完了の条件にする。
 - 残り7件のうち5件は、puppeteer-core の更新(24 → 26)が必要。大きな版の更新なので分けて検討する。katex と @vscode/markdown-it-katex の2件(low)は、更新だけで直る版が示されていない。
 - 内容の多くは、細工した文書で処理が遅くなるもの。自分の文書を変換する使い方では、影響は小さい。
 
 ### A-2. [#453](https://github.com/yzane/vscode-markdown-pdf/pull/453) — PDF のしおり(見出しの範囲を指定できる版)
 
 - **内容:** [#454](https://github.com/yzane/vscode-markdown-pdf/pull/454) と同じしおりに、見出しの範囲(`outlineDepthFrom` / `outlineDepthTo`)と、開始位置の目印の設定を加えたもの。
-- **採用しない理由:** 対象外の見出しを `<h1>` から `<div class="h1">` に書き換えて除く方式のため、利用者が `h1` などに付けたスタイルが効かなくなる。書き換え用の CSS は、しおりを使わない出力にも入る。既定で有効なのも、既存の利用者の出力を変える。
-- **クローズの時期:** [#454](https://github.com/yzane/vscode-markdown-pdf/pull/454) の取り込み後。見出しの範囲は、要望があれば別に検討する。
+- **採用しない理由:** 対象外の見出しを `<h1>` から `<div class="h1">` に書き換えて除く方式のため、利用者が `h1` などに付けたスタイルが効かなくなる。書き換えは、しおりを無効(`outline: false`)にしても、範囲か目印を指定していれば行われる。書き換え用の CSS は、しおりを使わない出力にも入る。既定で有効なのも、既存の利用者の出力を変える。
+- **クローズの時期:** [#454](https://github.com/yzane/vscode-markdown-pdf/pull/454) の取り込み後。[#454](https://github.com/yzane/vscode-markdown-pdf/pull/454) が置き換えるのは基本のしおりだけで、見出しの範囲と開始位置の指定は含まれない。要望があれば別に検討する。
 
 ---
 
@@ -62,23 +62,23 @@ open の PR 23件は、これで Wave 1 と Wave 2 のどちらかにすべて�
 - **内容:** 最後に開いていた Markdown 文書を覚えておき、エディタがないときはそれを書き出す。単体テストと結合テスト付き。
 - **衝突:** `src/extension.ts` のみ。
 - **直す点:**
-  1. **別の文書を書き出すことがある。** A のプレビューを開いたまま B を編集し、A のプレビューに戻って書き出すと、B が書き出される。プレビューのタブ名と照合するなどの対策が必要。
-  2. エクスプローラーから直接プレビューを開いた場合は、覚えている文書がなく、今と同じエラーになる。案内の文を「Markdown の本文を開いてから実行してください」に変えるとよい。
+  1. **別の文書を書き出すことがある。** A のプレビューを開いたまま B を編集し、A のプレビューに戻って書き出すと、B が書き出される。設定画面など、プレビューと関係のないタブからも最後の文書が書き出される(PR の結合テストは設定画面からの書き出しだけを確かめている)。プレビューの文書を特定できるときだけ書き出すようにする。タブから分かるのは名前だけなので、同じ名前のファイルが2つある場合も考える。
+  2. エクスプローラーから直接プレビューを開いた場合は、覚えている文書がなければ今と同じエラーになり、あれば**その別の文書**が書き出される。特定できないときは書き出さず、案内の文を「Markdown の本文を開いてから実行してください」に変えるとよい。
 - どちらもコードを読んで分かったことで、動かしての確認はしていない。
 
 ### B-2. [#454](https://github.com/yzane/vscode-markdown-pdf/pull/454) — PDF のしおり([#109](https://github.com/yzane/vscode-markdown-pdf/issues/109) [#378](https://github.com/yzane/vscode-markdown-pdf/issues/378) [#460](https://github.com/yzane/vscode-markdown-pdf/issues/460))
 
 - **内容:** `markdown-pdf.outline`(既定は `false`)を追加し、Puppeteer に渡す。
-- **確認:** `develop` のコードに `outline: true` を足して、しおりができることを Chrome 159 で実測した。
+- **確認:** `develop` の `buildPdfOptions` が作る設定に `outline: true` を足し、見出しを含む短い HTML を Chrome 159 で PDF にすると、しおりができた。書き出しコマンドを通した確認はしていない。
 - **衝突:** README の2つのみ(ガイドへ移したため)。
 - **直す点:** 設定の説明の誤字(`pupeteer`)。しおりが実際にできることを確かめるテストがない。
 - **判断が要る点:** 既定を `false` のままにするか。Puppeteer では実験的な機能なので、`false` を勧める。
 
 ### B-3. [#459](https://github.com/yzane/vscode-markdown-pdf/pull/459) — GitHub のアラート記法([#406](https://github.com/yzane/vscode-markdown-pdf/issues/406))
 
-- **内容:** `> [!NOTE]` など5種類に対応する。[markdown-it-github-alerts](https://github.com/antfu/markdown-it-github-alerts)(MIT、1.0.1)と専用の CSS を追加し、アラートがある文書だけに CSS を入れる。設定 `markdown-pdf.alerts.enabled`(既定 `true`)と front matter に対応。単体テスト11件付き。
+- **内容:** `> [!NOTE]` など5種類に対応する。[markdown-it-github-alerts](https://github.com/antfu/markdown-it-github-alerts)(MIT、1.0.1)と専用の CSS を追加し、アラートがある文書だけに CSS を入れる(出力に `class="markdown-alert` があるかで判断するため、同じクラスを HTML で直接書いた文書にも入る)。設定 `markdown-pdf.alerts.enabled`(既定 `true`)と front matter に対応。単体テスト11件付き。
 - **衝突:** `package.json`、`package-lock.json`、`src/extension.ts`、README、結合テスト。
-- **確認が要る点:** include したファイルの中のアラート(取り込み方が変わったため)、脚注との併用、サニタイズの各モード。front matter の書き方は `feature/front-matter-settings` の決定に合わせる。
+- **確認が要る点:** include したファイルの中のアラート(取り込み方が変わったため)、脚注との併用、サニタイズの各モード、設定や front matter で無効にしたとき。front matter の書き方は `feature/front-matter-settings` の決定に合わせる。
 - **判断が要る点:** 既定で有効にすると、今は引用として出ている `[!NOTE]` の見た目が変わる。GitHub と VS Code のプレビューに合わせる変更なので、有効のままを勧める。
 
 ---
@@ -87,11 +87,11 @@ open の PR 23件は、これで Wave 1 と Wave 2 のどちらかにすべて�
 
 | PR | 内容 | 保留の理由と、採用する場合の注意 |
 |---|---|---|
-| [#450](https://github.com/yzane/vscode-markdown-pdf/pull/450) | 出力ファイル名のテンプレート([#448](https://github.com/yzane/vscode-markdown-pdf/issues/448)) | 要望は1件。`%%ISO-DATETIME%%` と `%%ISO-TIME%%` は `:` を含むため、Windows ではファイル名に使えない。元のファイル名に `%%BASENAME%%` という文字列があると、処理が終わらない。`develop` の日付の実装(`%%LOCAL-DATE%%`)とも重なる。採用するなら、[#110](https://github.com/yzane/vscode-markdown-pdf/pull/110) と合わせて設計し直す |
-| [#463](https://github.com/yzane/vscode-markdown-pdf/pull/463) | PDF 内のローカルリンクを相対パスにする | [#142](https://github.com/yzane/vscode-markdown-pdf/issues/142)(👍4)の対策になる。Wave 2 では「拡張側での直接修正は不能」としたが、**できた PDF を後から書き換えれば可能**と分かった。ただし対象は `.pdf` へのリンクだけで、`.md` へのリンクは変わらない。追加するライブラリ pdf-lib は、PDF のプロパティ([#261](https://github.com/yzane/vscode-markdown-pdf/issues/261))にも使えるため、合わせて判断する |
-| [#464](https://github.com/yzane/vscode-markdown-pdf/pull/464) | PlantUML を手元の JAR で描く | 外部のサーバーに図を送らずに済む利点がある。同じことは、`markdown-pdf.plantumlServer` に手元のサーバーを指定すれば今もできる(ガイドに Docker の例あり)。図ごとに Java を起動し、終わるまで拡張機能が止まる。設定で指定したプログラムを動かすため、安全面の検討も必要 |
-| [#465](https://github.com/yzane/vscode-markdown-pdf/pull/465) | draw.io の図を描く | 新しい記法の追加で、issue の要望はない。draw.io Desktop のインストールが必要で、図ごとに起動する。**不採用寄り** |
-| [#469](https://github.com/yzane/vscode-markdown-pdf/pull/469) | 用紙や余白を調整するプレビュー画面([#468](https://github.com/yzane/vscode-markdown-pdf/issues/468)) | 約1,750行で、PDF 表示ライブラリ(pdfjs-dist)を同梱する。採用すると画面の保守が続く。結合テストは実行していないと書かれている。[#468](https://github.com/yzane/vscode-markdown-pdf/issues/468) の判断とセット |
+| [#450](https://github.com/yzane/vscode-markdown-pdf/pull/450) | 出力ファイル名のテンプレート([#448](https://github.com/yzane/vscode-markdown-pdf/issues/448)) | 要望は1件。`%%ISO-DATETIME%%` と `%%ISO-TIME%%` は `:` を含むため、Windows ではファイル名に使えない。元のファイル名に `%%BASENAME%%` という文字列があると、処理が終わらない。`develop` の日付の実装(`%%LOCAL-DATE%%`)とも重なり、ヘッダーとフッターの日付の処理も書き換えるため、`src/utils.ts` が衝突する。採用するなら、`develop` の出力名と日付の処理を使い、[#110](https://github.com/yzane/vscode-markdown-pdf/pull/110) と合わせて設計し直す |
+| [#463](https://github.com/yzane/vscode-markdown-pdf/pull/463) | PDF 内のローカルリンクを相対パスにする | PDF 内のリンクが絶対パスになる [#142](https://github.com/yzane/vscode-markdown-pdf/issues/142)(👍4)の一部に効く。Wave 2 では「拡張側での直接修正は不能」としたが、**できた PDF を後から書き換えられる**と分かった。ただし対象は `.pdf` へのリンクだけで、[#142](https://github.com/yzane/vscode-markdown-pdf/issues/142) の例(`./another.md`)は解決せず、拡張子を変える [#219](https://github.com/yzane/vscode-markdown-pdf/issues/219) も残る。書き換えたリンクが開けるかは、PDF を見るソフトによる。追加するライブラリ pdf-lib は、PDF のプロパティ([#261](https://github.com/yzane/vscode-markdown-pdf/issues/261))にも使えるため、合わせて判断する |
+| [#464](https://github.com/yzane/vscode-markdown-pdf/pull/464) | PlantUML を手元の JAR で描く | 外部のサーバーに図を送らずに済む利点がある。これだけなら、`markdown-pdf.plantumlServer` に手元のサーバーを指定すれば今もできる(ガイドに Docker の例あり)。一方、相対パスの `!include` は手元のサーバーでも使えず([#241](https://github.com/yzane/vscode-markdown-pdf/issues/241))、この PR なら使えるため、**[#241](https://github.com/yzane/vscode-markdown-pdf/issues/241) の対応候補**になる。図ごとに Java を起動し、終わるまで拡張機能が止まる。待ち時間の上限もない。設定で指定したプログラムを動かすため、安全面の検討も必要 |
+| [#465](https://github.com/yzane/vscode-markdown-pdf/pull/465) | draw.io の図を描く | 新しい記法の追加で、issue の要望はない。draw.io Desktop のインストールが必要で、図ごとに起動する(同じ図は使い回す)。設定が空のままだと、今はコードとして表示される `drawio` のブロックがエラーになり、文書全体を書き出せなくなる。採用するなら、設定したときだけ描く形にする。**不採用寄り** |
+| [#469](https://github.com/yzane/vscode-markdown-pdf/pull/469) | 用紙や余白を調整するプレビュー画面([#468](https://github.com/yzane/vscode-markdown-pdf/issues/468)) | 約1,750行で、PDF 表示ライブラリ(pdfjs-dist)を同梱する。採用すると画面の保守が続く。結合テストは実行していないと書かれている。`develop` では `convertMarkdownToHtml` の引数が増えたため、そのままではビルドできない。また、一時 HTML を決まった名前で書き、閉じるときに消すため、**同じ名前のファイルがあると上書きして消す**。採用するなら、`develop` の書き出しと同じ処理(`createTmpHtml` と `removeTmpHtml`)を使う。[#468](https://github.com/yzane/vscode-markdown-pdf/issues/468) の判断とセット |
 
 ---
 
