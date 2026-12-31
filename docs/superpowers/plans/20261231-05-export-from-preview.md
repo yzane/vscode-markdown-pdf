@@ -56,7 +56,7 @@ async function exportActiveTab(option_type: string): Promise<void>; // the six e
 async function markdownPdf(document: vscode.TextDocument, option_type: string, isOnSave = false): Promise<void>;
 ```
 
-- [ ] **Step 1: 失敗するテストを書く** — suite `Export Target Tests`。一時フォルダに `a.md`(`# Document A`)と `b.md`(`# Document B`)を作る。`showWarningMessage` と `showErrorMessage` を置き換えて文を集める(既存の `showErrorMessage` の置き換えと同じ方法)。終わったら、変更を戻し、すべてのタブを閉じて、置き換えを戻す。コマンドは `extension.markdown-pdf.html`。
+- [x] **Step 1: 失敗するテストを書く** — suite `Export Target Tests`。一時フォルダに `a.md`(`# Document A`)と `b.md`(`# Document B`)を作る。`showWarningMessage` と `showErrorMessage` を置き換えて文を集める(既存の `showErrorMessage` の置き換えと同じ方法)。終わったら、変更を戻し、すべてのタブを閉じて、置き換えを戻す。コマンドは `extension.markdown-pdf.html`。
 
 | テスト | 確かめること |
 | --- | --- |
@@ -67,11 +67,11 @@ async function markdownPdf(document: vscode.TextDocument, option_type: string, i
 | `should not export a visible document when an image is active` | `images/icon.png` の写しがグループ1、`b.md` がグループ2。`b.html` はできず、エラーが1件 |
 | `should explain what to do when the active tab has no document` | 設定画面(`workbench.action.openSettings`)と、`markdown.showPreview` に `a.md` の URI を渡して開いたプレビュー(`TabInputWebview`)のそれぞれで(テキストエディタは開かない)、警告が上の文1件だけで、`a.html` はできない |
 
-- [ ] **Step 2: 失敗を確認する** — `npm run build && npx vscode-test --config .vscode-test.mjs --label integration --grep "Export Target"`。`should ask to save…` を含む6件とも FAIL する(今はどれも `No active Editor!` か、隣の文書の書き出しになる)
-- [ ] **Step 3: 実装する** — `findDocumentToExport` は、`vscode.window.tabGroups.activeTabGroup.activeTab?.input` が `TabInputCustom` なら `openTextDocument(input.uri.with({ fragment: '' }))`、それ以外は `activeTextEditor?.document`。`exportActiveTab` は、対象がなければログ(`Export aborted: the active tab does not show a document.`)と警告を出し、あれば `markdownPdf` を呼ぶ。`openTextDocument` の失敗は、`markdownPdf` の `catch` と同じ `reportError({ operation: EXPORT_FAILED_MSG, where: 'exportActiveTab()', error })` で伝える。この Task では、`markdownPdfOnSave` は `activeTextEditor!.document` を渡し、動作を変えない
-- [ ] **Step 4: 成功を確認する** — Step 2 のコマンドで PASS、`npm run check` でエラーなし
-- [ ] **Step 5: コミット** — `fix: export the document of the active preview tab`
-- [ ] **Step 6: PR #458 のテストを取り込む** — `should not export a remembered Markdown document when a non-Markdown editor is active`。`a.md` を開いた後に `note.txt` を開いて実行し、`a.html` も `note.html` もできないことを確かめる。変更前のコードでも通る、退行を防ぐテストである。別のコミットにし、末尾に `Co-authored-by: François Lecomte <…>` を付ける(名前とメールアドレスは PR のコミット `d596e1e` のもの)。`test: cover export from a non-Markdown editor`
+- [x] **Step 2: 失敗を確認する** — `npm run build && npx vscode-test --config .vscode-test.mjs --label integration --grep "Export Target"`。`should ask to save…` を含む6件とも FAIL する(今はどれも `No active Editor!` か、隣の文書の書き出しになる)
+- [x] **Step 3: 実装する** — `findDocumentToExport` は、`vscode.window.tabGroups.activeTabGroup.activeTab?.input` が `TabInputCustom` なら `openTextDocument(input.uri.with({ fragment: '' }))`、それ以外は `activeTextEditor?.document`。`exportActiveTab` は、対象がなければログ(`Export aborted: the active tab does not show a document.`)と警告を出し、あれば `markdownPdf` を呼ぶ。`openTextDocument` の失敗は、`markdownPdf` の `catch` と同じ `reportError({ operation: EXPORT_FAILED_MSG, where: 'exportActiveTab()', error })` で伝える。この Task では、`markdownPdfOnSave` は `activeTextEditor!.document` を渡し、動作を変えない
+- [x] **Step 4: 成功を確認する** — Step 2 のコマンドで PASS、`npm run check` でエラーなし
+- [x] **Step 5: コミット** — `fix: export the document of the active preview tab`
+- [x] **Step 6: PR #458 のテストを取り込む** — `should not export a remembered Markdown document when a non-Markdown editor is active`。`a.md` を開いた後に `note.txt` を開いて実行し、`a.html` も `note.html` もできないことを確かめる。変更前のコードでも通る、退行を防ぐテストである。別のコミットにし、末尾に `Co-authored-by: François Lecomte <…>` を付ける(名前とメールアドレスは PR のコミット `d596e1e` のもの)。`test: cover export from a non-Markdown editor`
 
 ---
 

@@ -7,7 +7,7 @@
 - [x] 原因の特定と再現(2026-12-31)
 - [x] 実装 plan の作成([20261231-05-export-from-preview.md](../plans/20261231-05-export-from-preview.md)、2026-12-31)
 - [x] spec と plan のレビューと反映(Fable 5.2 / Codex、2026-12-31)
-- [ ] ユーザーの承認
+- [x] ユーザーの承認(2026-12-31。右クリックメニューの整理は、別のブランチで設計する)
 - [ ] 実装・テスト・CHANGELOG・ガイド
 - [ ] マージ前レビュー(Fable 5.2 / Codex)
 - [ ] 棚卸し文書に返信案を追加([#456](https://github.com/yzane/vscode-markdown-pdf/issues/456)、[#458](https://github.com/yzane/vscode-markdown-pdf/pull/458))
