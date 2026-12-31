@@ -64,6 +64,8 @@ If you use VS Code Insiders or VSCodium, the base path changes accordingly (for 
 
 During the download, `Installing Chromium` is shown in the status bar.
 
+If the download is interrupted, export again. Markdown PDF downloads the browser again, and you do not need to delete anything. If the connection was lost and the export does not finish, restart VS Code and export again.
+
 **Which Chromium build is downloaded?**
 
 Markdown PDF tries to fetch the latest Chrome Stable build id from the [Chrome for Testing API](https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions.json). The latest build id is checked once per VS Code session: when a newer Chrome Stable has been released, Markdown PDF downloads the new build at the next export and removes the previously cached build. Within the same VS Code session the build id is memoized — restart VS Code to pick up a freshly released build.
@@ -72,6 +74,8 @@ If the API is unreachable, it falls back in this order:
 
 1. The most recently cached build under the global storage directory shown above
 2. The build id pinned by the bundled `puppeteer-core` (last-resort fallback)
+
+If the latest build cannot be downloaded but a cached build is available, the cached build is used, and the download is not tried again until you restart VS Code.
 
 **Disabling the auto-download**
 

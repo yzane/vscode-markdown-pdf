@@ -1,17 +1,23 @@
-import { describe, it, before, after, afterEach } from 'node:test';
+import { describe, it, before, after, beforeEach, afterEach } from 'node:test';
 import assert from 'assert';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-// Use require() to get a mutable CJS object for monkey-patching in tests
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const PB: typeof import('@puppeteer/browsers') = require('@puppeteer/browsers');
+import { PB, executableIn, replaceInPB, writeFile } from './helpers/browser-cache';
+import type { InstallOptions } from './helpers/browser-cache';
 import * as chromiumResolver from '../../src/chromium-resolver';
+
+const LATEST = '131.0.6778.85';
+const OLDER = '130.0.6723.91';
 
 describe('chromium-resolver', function () {
   let tmpDir: string;
   let existingExecutablePath: string;
   let missingExecutablePath: string;
+  let cacheDir: string;
+  let managedRoot: string;
+  let installCalls: InstallOptions[];
+  let restores: (() => void)[];
 
   before(function () {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'markdown-pdf-chromium-resolver-'));
@@ -23,6 +29,36 @@ describe('chromium-resolver', function () {
   after(function () {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
+
+  beforeEach(function () {
+    cacheDir = fs.mkdtempSync(path.join(tmpDir, 'cache-'));
+    managedRoot = path.join(cacheDir, 'chromium');
+    installCalls = [];
+    restores = [];
+    stub('detectBrowserPlatform', function () { return PB.BrowserPlatform.LINUX; });
+    stubInstall(async function (options) {
+      writeFile(executableIn(options.cacheDir, options.buildId), 'new');
+    });
+  });
+
+  afterEach(function () {
+    restores.reverse().forEach(function (restore) { restore(); });
+  });
+
+  function stub(name: keyof typeof PB, value: unknown): void {
+    restores.push(replaceInPB(name, value));
+  }
+
+  function stubInstall(install: (options: InstallOptions) => Promise<void>): void {
+    stub('install', async function (options: InstallOptions) {
+      installCalls.push(options);
+      await install(options);
+    });
+  }
+
+  function installedBuildIds(): string[] {
+    return installCalls.map(function (options) { return options.buildId; });
+  }
 
   describe('findChromiumFromUserSetting', function () {
     it('should return the path when it exists', function () {
@@ -53,155 +89,57 @@ describe('chromium-resolver', function () {
     });
   });
 
-  describe('cleanupOldChromium', function () {
-    it('should not reject when the cache directory does not exist', async function () {
-      await chromiumResolver.cleanupOldChromium('/nonexistent/cache/dir', 'keep-this-id');
-    });
-
-    it('should uninstall only old Chromium entries', async function () {
-      const originalGetInstalledBrowsers = Object.getOwnPropertyDescriptor(PB, 'getInstalledBrowsers');
-      const originalUninstall = Object.getOwnPropertyDescriptor(PB, 'uninstall');
-      const uninstallCalls: unknown[] = [];
-
-      Object.defineProperty(PB, 'getInstalledBrowsers', {
-        configurable: true,
-        enumerable: true,
-        value: async function () {
-          return [
-            { browser: PB.Browser.CHROME, buildId: 'keep-this-id', platform: 'linux' },
-            { browser: PB.Browser.CHROME, buildId: 'old-chrome-id', platform: 'linux' },
-            { browser: PB.Browser.FIREFOX, buildId: 'old-firefox-id', platform: 'linux' }
-          ];
-        }
-      });
-
-      Object.defineProperty(PB, 'uninstall', {
-        configurable: true,
-        enumerable: true,
-        value: async function (options: unknown) {
-          uninstallCalls.push(options);
-        }
-      });
-
-      try {
-        await chromiumResolver.cleanupOldChromium('/tmp/chromium-cache', 'keep-this-id');
-      } finally {
-        Object.defineProperty(PB, 'getInstalledBrowsers', originalGetInstalledBrowsers!);
-        Object.defineProperty(PB, 'uninstall', originalUninstall!);
-      }
-
-      assert.deepStrictEqual(uninstallCalls, [
-        {
-          browser: PB.Browser.CHROME,
-          buildId: 'old-chrome-id',
-          cacheDir: '/tmp/chromium-cache',
-          platform: 'linux'
-        }
-      ]);
-    });
-  });
-
   describe('findLatestCachedChromium', function () {
-    it('should return the executable path of the highest-version Chrome build', async function () {
-      const originalGetInstalledBrowsers = Object.getOwnPropertyDescriptor(PB, 'getInstalledBrowsers');
-      const originalComputeExecutablePath = Object.getOwnPropertyDescriptor(PB, 'computeExecutablePath');
-
-      Object.defineProperty(PB, 'getInstalledBrowsers', {
-        configurable: true,
-        enumerable: true,
-        value: async function () {
-          return [
-            { browser: PB.Browser.CHROME, buildId: '130.0.6723.91', platform: 'linux', executablePath: '/cache/chrome/130' },
-            { browser: PB.Browser.CHROME, buildId: '131.0.6778.85', platform: 'linux', executablePath: '/cache/chrome/131' },
-            { browser: PB.Browser.FIREFOX, buildId: '999.0.0.0', platform: 'linux', executablePath: '/cache/firefox/999' }
-          ];
-        }
-      });
-
-      try {
-        const result = await chromiumResolver.findLatestCachedChromium('/cache');
-        assert.strictEqual(result, '/cache/chrome/131');
-      } finally {
-        Object.defineProperty(PB, 'getInstalledBrowsers', originalGetInstalledBrowsers!);
-        if (originalComputeExecutablePath) {
-          Object.defineProperty(PB, 'computeExecutablePath', originalComputeExecutablePath);
-        }
-      }
+    it('should return the first usable build, the new location before the old one', async function () {
+      writeFile(executableIn(cacheDir, LATEST), 'x');
+      writeFile(executableIn(managedRoot, '129.0.6668.100'), 'x');
+      const newest = writeFile(executableIn(managedRoot, OLDER), 'x');
+      assert.strictEqual(await chromiumResolver.findLatestCachedChromium(cacheDir), newest);
     });
 
-    it('should return null when no Chrome builds exist', async function () {
-      const originalGetInstalledBrowsers = Object.getOwnPropertyDescriptor(PB, 'getInstalledBrowsers');
-
-      Object.defineProperty(PB, 'getInstalledBrowsers', {
-        configurable: true,
-        enumerable: true,
-        value: async function () {
-          return [
-            { browser: PB.Browser.FIREFOX, buildId: '1.0.0.0', platform: 'linux', executablePath: '/cache/firefox' }
-          ];
-        }
-      });
-
-      try {
-        const result = await chromiumResolver.findLatestCachedChromium('/cache');
-        assert.strictEqual(result, null);
-      } finally {
-        Object.defineProperty(PB, 'getInstalledBrowsers', originalGetInstalledBrowsers!);
-      }
+    it('should return null when only an incomplete build exists', async function () {
+      fs.mkdirSync(path.join(cacheDir, 'chrome', 'linux-' + OLDER), { recursive: true });
+      assert.strictEqual(await chromiumResolver.findLatestCachedChromium(cacheDir), null);
     });
 
-    it('should return null when getInstalledBrowsers throws (missing cache dir)', async function () {
-      const originalGetInstalledBrowsers = Object.getOwnPropertyDescriptor(PB, 'getInstalledBrowsers');
+    it('should return null when the cache directory does not exist', async function () {
+      assert.strictEqual(await chromiumResolver.findLatestCachedChromium(path.join(cacheDir, 'missing')), null);
+    });
 
-      Object.defineProperty(PB, 'getInstalledBrowsers', {
-        configurable: true,
-        enumerable: true,
-        value: async function () {
-          throw new Error('ENOENT');
-        }
-      });
-
-      try {
-        const result = await chromiumResolver.findLatestCachedChromium('/nonexistent');
-        assert.strictEqual(result, null);
-      } finally {
-        Object.defineProperty(PB, 'getInstalledBrowsers', originalGetInstalledBrowsers!);
-      }
+    it('should return null on a platform that has no Chrome build', async function () {
+      writeFile(executableIn(managedRoot, OLDER), 'x');
+      stub('detectBrowserPlatform', function () { return undefined; });
+      assert.strictEqual(await chromiumResolver.findLatestCachedChromium(cacheDir), null);
     });
   });
 
   describe('hasAnyCachedChromiumSync', function () {
-    let cacheTmp: string;
-
-    before(function () {
-      cacheTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'markdown-pdf-has-cached-'));
-    });
-
-    after(function () {
-      fs.rmSync(cacheTmp, { recursive: true, force: true });
-    });
-
     it('should return false when cache dir does not exist', function () {
-      const missingCache = path.join(cacheTmp, 'does-not-exist');
-      assert.strictEqual(chromiumResolver.hasAnyCachedChromiumSync(missingCache), false);
+      assert.strictEqual(chromiumResolver.hasAnyCachedChromiumSync(path.join(cacheDir, 'does-not-exist')), false);
     });
 
     it('should return false when <cacheDir>/chrome exists but is empty', function () {
-      const cacheDir = path.join(cacheTmp, 'empty-chrome');
       fs.mkdirSync(path.join(cacheDir, 'chrome'), { recursive: true });
       assert.strictEqual(chromiumResolver.hasAnyCachedChromiumSync(cacheDir), false);
     });
 
     it('should return false when <cacheDir>/chrome contains only a dotfile', function () {
-      const cacheDir = path.join(cacheTmp, 'dotfile-chrome');
-      fs.mkdirSync(path.join(cacheDir, 'chrome'), { recursive: true });
-      fs.writeFileSync(path.join(cacheDir, 'chrome', '.DS_Store'), '');
+      writeFile(path.join(cacheDir, 'chrome', '.DS_Store'), '');
       assert.strictEqual(chromiumResolver.hasAnyCachedChromiumSync(cacheDir), false);
     });
 
-    it('should return true when <cacheDir>/chrome contains a real subdirectory', function () {
-      const cacheDir = path.join(cacheTmp, 'real-chrome');
+    it('should return false when the folder of a build is empty', function () {
       fs.mkdirSync(path.join(cacheDir, 'chrome', 'linux-130.0.6723.116'), { recursive: true });
+      assert.strictEqual(chromiumResolver.hasAnyCachedChromiumSync(cacheDir), false);
+    });
+
+    it('should return true when the old location has an executable', function () {
+      writeFile(executableIn(cacheDir, OLDER), 'x');
+      assert.strictEqual(chromiumResolver.hasAnyCachedChromiumSync(cacheDir), true);
+    });
+
+    it('should return true when the new location has an executable', function () {
+      writeFile(executableIn(managedRoot, OLDER), 'x');
       assert.strictEqual(chromiumResolver.hasAnyCachedChromiumSync(cacheDir), true);
     });
   });
@@ -286,43 +224,63 @@ describe('chromium-resolver', function () {
 
   describe('ensureChromiumDownloaded', function () {
     it('should call PB.install with the given buildId', async function () {
-      const originalComputeExecutablePath = Object.getOwnPropertyDescriptor(PB, 'computeExecutablePath');
-      const originalInstall = Object.getOwnPropertyDescriptor(PB, 'install');
-      const originalGetInstalledBrowsers = Object.getOwnPropertyDescriptor(PB, 'getInstalledBrowsers');
-      const installCalls: unknown[] = [];
+      const result = await chromiumResolver.ensureChromiumDownloaded(cacheDir, LATEST);
+      assert.strictEqual(result, executableIn(managedRoot, LATEST));
+      assert.strictEqual(fs.readFileSync(result, 'utf-8'), 'new');
+      assert.deepStrictEqual(installedBuildIds(), [LATEST]);
+    });
 
-      Object.defineProperty(PB, 'computeExecutablePath', {
-        configurable: true,
-        enumerable: true,
-        value: function () {
-          // Return a path that does not exist so accessSync throws and we fall through to install
-          return path.join(tmpDir, 'chrome-missing');
-        }
-      });
-      Object.defineProperty(PB, 'install', {
-        configurable: true,
-        enumerable: true,
-        value: async function (opts: unknown) {
-          installCalls.push(opts);
-          return { executablePath: path.join(tmpDir, 'chrome-installed') };
-        }
-      });
-      Object.defineProperty(PB, 'getInstalledBrowsers', {
-        configurable: true,
-        enumerable: true,
-        value: async function () { return []; }
-      });
+    it('should not download a build that the new location already has', async function () {
+      const existing = writeFile(executableIn(managedRoot, LATEST), 'x');
+      assert.strictEqual(await chromiumResolver.ensureChromiumDownloaded(cacheDir, LATEST), existing);
+      assert.deepStrictEqual(installedBuildIds(), []);
+    });
 
+    it('should download again and remove the build of the old location', async function () {
+      writeFile(executableIn(cacheDir, LATEST), 'old');
+      const result = await chromiumResolver.ensureChromiumDownloaded(cacheDir, LATEST);
+      assert.strictEqual(fs.readFileSync(result, 'utf-8'), 'new');
+      assert.deepStrictEqual(installedBuildIds(), [LATEST]);
+      assert.ok(!fs.existsSync(path.join(cacheDir, 'chrome', 'linux-' + LATEST)));
+    });
+
+    it('should remove the leftover of an interrupted download', async function () {
+      const stale = path.join(managedRoot, '.download-abc123');
+      writeFile(path.join(stale, 'chrome', 'partial.zip'), 'x');
+      const longAgo = new Date(Date.now() - 25 * 60 * 60 * 1000);
+      fs.utimesSync(stale, longAgo, longAgo);
+      writeFile(executableIn(managedRoot, LATEST), 'x');
+
+      await chromiumResolver.ensureChromiumDownloaded(cacheDir, LATEST);
+
+      assert.ok(!fs.existsSync(stale));
+    });
+
+    it('should fail without touching the working folder when cacheDir is empty', async function () {
+      const stale = path.join(cacheDir, 'chromium', '.download-abc123');
+      fs.mkdirSync(stale, { recursive: true });
+      const longAgo = new Date(Date.now() - 25 * 60 * 60 * 1000);
+      fs.utimesSync(stale, longAgo, longAgo);
+      writeFile(executableIn(managedRoot, LATEST), 'x');
+      const workingFolder = process.cwd();
+      process.chdir(cacheDir);
       try {
-        const result = await chromiumResolver.ensureChromiumDownloaded(tmpDir, '131.0.6778.85');
-        assert.strictEqual(result, path.join(tmpDir, 'chrome-installed'));
-        assert.strictEqual(installCalls.length, 1);
-        assert.strictEqual((installCalls[0] as { buildId: string }).buildId, '131.0.6778.85');
+        await assert.rejects(chromiumResolver.ensureChromiumDownloaded('', LATEST), /storage folder is not available/);
+        assert.strictEqual(await chromiumResolver.findLatestCachedChromium(''), null);
       } finally {
-        Object.defineProperty(PB, 'computeExecutablePath', originalComputeExecutablePath!);
-        Object.defineProperty(PB, 'install', originalInstall!);
-        Object.defineProperty(PB, 'getInstalledBrowsers', originalGetInstalledBrowsers!);
+        process.chdir(workingFolder);
       }
+      assert.ok(fs.existsSync(stale));
+      assert.deepStrictEqual(installedBuildIds(), []);
+    });
+
+    it('should fail on a platform that has no Chrome build', async function () {
+      stub('detectBrowserPlatform', function () { return undefined; });
+      await assert.rejects(
+        chromiumResolver.ensureChromiumDownloaded(cacheDir, LATEST),
+        /Chromium cannot be downloaded for this platform/
+      );
+      assert.deepStrictEqual(installedBuildIds(), []);
     });
   });
 
@@ -342,387 +300,134 @@ describe('chromium-resolver', function () {
       }
     });
 
+    beforeEach(function () {
+      stub('computeSystemExecutablePath', function () { throw new Error('not found'); });
+      latestIs(LATEST);
+    });
+
     afterEach(function () {
       chromiumResolver.resetLatestBuildIdCache();
     });
 
-    it('should return user setting path immediately when valid', async function () {
-      let installCalled = false;
-      const originalInstall = Object.getOwnPropertyDescriptor(PB, 'install');
-      Object.defineProperty(PB, 'install', {
-        configurable: true,
-        enumerable: true,
-        value: async function () { installCalled = true; return { executablePath: 'x' }; }
+    function latestIs(version: string): void {
+      chromiumResolver.setJsonFetcherForTesting(async function () {
+        return { channels: { Stable: { version: version } } };
       });
+    }
 
-      try {
-        const result = await chromiumResolver.resolveChromiumPath(existingExecutablePath, '/cache', { autoDownload: true });
-        assert.ok(result.ok);
-        if (result.ok) {
-          assert.strictEqual(result.path, existingExecutablePath);
-          assert.strictEqual(result.source, 'user-setting');
-        }
-        assert.strictEqual(installCalled, false);
-      } finally {
-        Object.defineProperty(PB, 'install', originalInstall!);
-      }
+    function latestIsUnknown(): void {
+      chromiumResolver.setJsonFetcherForTesting(async function () {
+        throw new Error('ECONNREFUSED');
+      });
+    }
+
+    function installFailsWith(message: string): void {
+      stubInstall(async function () { throw new Error(message); });
+    }
+
+    function resolve(autoDownload: boolean) {
+      return chromiumResolver.resolveChromiumPath('', cacheDir, { autoDownload: autoDownload });
+    }
+
+    it('should return user setting path immediately when valid', async function () {
+      const result = await chromiumResolver.resolveChromiumPath(existingExecutablePath, cacheDir, { autoDownload: true });
+      assert.deepStrictEqual(result, { ok: true, path: existingExecutablePath, source: 'user-setting' });
+      assert.deepStrictEqual(installedBuildIds(), []);
     });
 
     it('should download latest build id when autoDownload=true and cache misses', async function () {
-      const installCalls: unknown[] = [];
-      const originalInstall = Object.getOwnPropertyDescriptor(PB, 'install');
-      const originalComputeExecutablePath = Object.getOwnPropertyDescriptor(PB, 'computeExecutablePath');
-      const originalGetInstalledBrowsers = Object.getOwnPropertyDescriptor(PB, 'getInstalledBrowsers');
-      const originalComputeSystemExecutablePath = Object.getOwnPropertyDescriptor(PB, 'computeSystemExecutablePath');
+      assert.deepStrictEqual(await resolve(true), {
+        ok: true, path: executableIn(managedRoot, LATEST), source: 'latest'
+      });
+      assert.deepStrictEqual(installedBuildIds(), [LATEST]);
+    });
 
-      Object.defineProperty(PB, 'computeSystemExecutablePath', {
-        configurable: true,
-        enumerable: true,
-        value: function () { throw new Error('not found'); }
+    it('should download again when the last download was interrupted', async function () {
+      fs.mkdirSync(path.join(cacheDir, 'chrome', 'linux-' + LATEST), { recursive: true });
+      assert.deepStrictEqual(await resolve(true), {
+        ok: true, path: executableIn(managedRoot, LATEST), source: 'latest'
       });
-      Object.defineProperty(PB, 'computeExecutablePath', {
-        configurable: true,
-        enumerable: true,
-        value: function () { return '/cache/chrome/missing'; }
-      });
-      Object.defineProperty(PB, 'getInstalledBrowsers', {
-        configurable: true,
-        enumerable: true,
-        value: async function () { return []; }
-      });
-      Object.defineProperty(PB, 'install', {
-        configurable: true,
-        enumerable: true,
-        value: async function (opts: unknown) {
-          installCalls.push(opts);
-          return { executablePath: '/cache/chrome/installed-latest' };
-        }
-      });
-      chromiumResolver.setJsonFetcherForTesting(async function () {
-        return { channels: { Stable: { version: '131.0.6778.85' } } };
-      });
-
-      try {
-        const result = await chromiumResolver.resolveChromiumPath('', tmpDir, { autoDownload: true });
-        assert.ok(result.ok);
-        if (result.ok) {
-          assert.strictEqual(result.path, '/cache/chrome/installed-latest');
-          assert.strictEqual(result.source, 'latest');
-        }
-        assert.strictEqual(installCalls.length, 1);
-        assert.strictEqual((installCalls[0] as { buildId: string }).buildId, '131.0.6778.85');
-      } finally {
-        Object.defineProperty(PB, 'install', originalInstall!);
-        Object.defineProperty(PB, 'computeExecutablePath', originalComputeExecutablePath!);
-        Object.defineProperty(PB, 'getInstalledBrowsers', originalGetInstalledBrowsers!);
-        if (originalComputeSystemExecutablePath) {
-          Object.defineProperty(PB, 'computeSystemExecutablePath', originalComputeSystemExecutablePath);
-        }
-      }
     });
 
     it('should return cached path when autoDownload=true and JSON fetch fails but cache has builds', async function () {
-      const originalGetInstalledBrowsers = Object.getOwnPropertyDescriptor(PB, 'getInstalledBrowsers');
-      const originalInstall = Object.getOwnPropertyDescriptor(PB, 'install');
-      const originalComputeSystemExecutablePath = Object.getOwnPropertyDescriptor(PB, 'computeSystemExecutablePath');
-      let installCalled = false;
-
-      Object.defineProperty(PB, 'computeSystemExecutablePath', {
-        configurable: true,
-        enumerable: true,
-        value: function () { throw new Error('not found'); }
-      });
-      Object.defineProperty(PB, 'getInstalledBrowsers', {
-        configurable: true,
-        enumerable: true,
-        value: async function () {
-          return [
-            { browser: PB.Browser.CHROME, buildId: '130.0.6723.91', platform: 'linux', executablePath: '/cache/chrome/130' }
-          ];
-        }
-      });
-      Object.defineProperty(PB, 'install', {
-        configurable: true,
-        enumerable: true,
-        value: async function () { installCalled = true; return { executablePath: 'x' }; }
-      });
-      chromiumResolver.setJsonFetcherForTesting(async function () {
-        throw new Error('ECONNREFUSED');
-      });
-
-      try {
-        const result = await chromiumResolver.resolveChromiumPath('', '/cache', { autoDownload: true });
-        assert.ok(result.ok);
-        if (result.ok) {
-          assert.strictEqual(result.path, '/cache/chrome/130');
-          assert.strictEqual(result.source, 'cached');
-        }
-        assert.strictEqual(installCalled, false);
-      } finally {
-        Object.defineProperty(PB, 'getInstalledBrowsers', originalGetInstalledBrowsers!);
-        Object.defineProperty(PB, 'install', originalInstall!);
-        if (originalComputeSystemExecutablePath) {
-          Object.defineProperty(PB, 'computeSystemExecutablePath', originalComputeSystemExecutablePath);
-        }
-      }
+      const cached = writeFile(executableIn(managedRoot, OLDER), 'x');
+      latestIsUnknown();
+      assert.deepStrictEqual(await resolve(true), { ok: true, path: cached, source: 'cached' });
+      assert.deepStrictEqual(installedBuildIds(), []);
     });
 
     it('should fall back to bundled puppeteer-core build when JSON fetch fails and cache is empty', async function () {
-      const originalGetInstalledBrowsers = Object.getOwnPropertyDescriptor(PB, 'getInstalledBrowsers');
-      const originalInstall = Object.getOwnPropertyDescriptor(PB, 'install');
-      const originalComputeExecutablePath = Object.getOwnPropertyDescriptor(PB, 'computeExecutablePath');
-      const originalComputeSystemExecutablePath = Object.getOwnPropertyDescriptor(PB, 'computeSystemExecutablePath');
-      const installCalls: unknown[] = [];
-
-      Object.defineProperty(PB, 'computeSystemExecutablePath', {
-        configurable: true,
-        enumerable: true,
-        value: function () { throw new Error('not found'); }
+      const bundled = chromiumResolver.getExpectedBuildId();
+      latestIsUnknown();
+      assert.deepStrictEqual(await resolve(true), {
+        ok: true, path: executableIn(managedRoot, bundled), source: 'bundled-fallback'
       });
-      Object.defineProperty(PB, 'getInstalledBrowsers', {
-        configurable: true,
-        enumerable: true,
-        value: async function () { return []; }
-      });
-      Object.defineProperty(PB, 'computeExecutablePath', {
-        configurable: true,
-        enumerable: true,
-        value: function () { return '/cache/chrome/missing'; }
-      });
-      Object.defineProperty(PB, 'install', {
-        configurable: true,
-        enumerable: true,
-        value: async function (opts: unknown) {
-          installCalls.push(opts);
-          return { executablePath: '/cache/chrome/bundled' };
-        }
-      });
-      chromiumResolver.setJsonFetcherForTesting(async function () {
-        throw new Error('ECONNREFUSED');
-      });
-
-      try {
-        const result = await chromiumResolver.resolveChromiumPath('', tmpDir, { autoDownload: true });
-        assert.ok(result.ok);
-        if (result.ok) {
-          assert.strictEqual(result.path, '/cache/chrome/bundled');
-          assert.strictEqual(result.source, 'bundled-fallback');
-        }
-        assert.strictEqual(installCalls.length, 1);
-        assert.strictEqual((installCalls[0] as { buildId: string }).buildId, chromiumResolver.getExpectedBuildId());
-      } finally {
-        Object.defineProperty(PB, 'getInstalledBrowsers', originalGetInstalledBrowsers!);
-        Object.defineProperty(PB, 'install', originalInstall!);
-        Object.defineProperty(PB, 'computeExecutablePath', originalComputeExecutablePath!);
-        if (originalComputeSystemExecutablePath) {
-          Object.defineProperty(PB, 'computeSystemExecutablePath', originalComputeSystemExecutablePath);
-        }
-      }
+      assert.deepStrictEqual(installedBuildIds(), [bundled]);
     });
 
     it('should return cached path when autoDownload=false and cache has builds', async function () {
-      const originalGetInstalledBrowsers = Object.getOwnPropertyDescriptor(PB, 'getInstalledBrowsers');
-      const originalInstall = Object.getOwnPropertyDescriptor(PB, 'install');
-      const originalComputeSystemExecutablePath = Object.getOwnPropertyDescriptor(PB, 'computeSystemExecutablePath');
-      let installCalled = false;
+      const cached = writeFile(executableIn(cacheDir, OLDER), 'x');
       let fetchCalled = false;
-
-      Object.defineProperty(PB, 'computeSystemExecutablePath', {
-        configurable: true,
-        enumerable: true,
-        value: function () { throw new Error('not found'); }
-      });
-      Object.defineProperty(PB, 'getInstalledBrowsers', {
-        configurable: true,
-        enumerable: true,
-        value: async function () {
-          return [
-            { browser: PB.Browser.CHROME, buildId: '130.0.6723.91', platform: 'linux', executablePath: '/cache/chrome/130' }
-          ];
-        }
-      });
-      Object.defineProperty(PB, 'install', {
-        configurable: true,
-        enumerable: true,
-        value: async function () { installCalled = true; return { executablePath: 'x' }; }
-      });
       chromiumResolver.setJsonFetcherForTesting(async function () {
         fetchCalled = true;
-        return { channels: { Stable: { version: '131.0.6778.85' } } };
+        return { channels: { Stable: { version: LATEST } } };
       });
-
-      try {
-        const result = await chromiumResolver.resolveChromiumPath('', '/cache', { autoDownload: false });
-        assert.ok(result.ok);
-        if (result.ok) {
-          assert.strictEqual(result.path, '/cache/chrome/130');
-          assert.strictEqual(result.source, 'cached');
-        }
-        assert.strictEqual(installCalled, false);
-        assert.strictEqual(fetchCalled, false);
-      } finally {
-        Object.defineProperty(PB, 'getInstalledBrowsers', originalGetInstalledBrowsers!);
-        Object.defineProperty(PB, 'install', originalInstall!);
-        if (originalComputeSystemExecutablePath) {
-          Object.defineProperty(PB, 'computeSystemExecutablePath', originalComputeSystemExecutablePath);
-        }
-      }
+      assert.deepStrictEqual(await resolve(false), { ok: true, path: cached, source: 'cached' });
+      assert.deepStrictEqual(installedBuildIds(), []);
+      assert.strictEqual(fetchCalled, false);
     });
 
-    it('should return null when autoDownload=false and nothing is available', async function () {
-      const originalGetInstalledBrowsers = Object.getOwnPropertyDescriptor(PB, 'getInstalledBrowsers');
-      const originalInstall = Object.getOwnPropertyDescriptor(PB, 'install');
-      const originalComputeSystemExecutablePath = Object.getOwnPropertyDescriptor(PB, 'computeSystemExecutablePath');
-      let installCalled = false;
+    it('should fail when autoDownload=false and nothing is available', async function () {
+      assert.deepStrictEqual(await resolve(false), { ok: false, reason: 'autodownload-disabled' });
+      assert.deepStrictEqual(installedBuildIds(), []);
+    });
 
-      Object.defineProperty(PB, 'computeSystemExecutablePath', {
-        configurable: true,
-        enumerable: true,
-        value: function () { throw new Error('not found'); }
-      });
-      Object.defineProperty(PB, 'getInstalledBrowsers', {
-        configurable: true,
-        enumerable: true,
-        value: async function () { return []; }
-      });
-      Object.defineProperty(PB, 'install', {
-        configurable: true,
-        enumerable: true,
-        value: async function () { installCalled = true; return { executablePath: 'x' }; }
-      });
+    it('should not use an incomplete build when autoDownload=false', async function () {
+      fs.mkdirSync(path.join(cacheDir, 'chrome', 'linux-' + OLDER), { recursive: true });
+      assert.deepStrictEqual(await resolve(false), { ok: false, reason: 'autodownload-disabled' });
+      assert.deepStrictEqual(installedBuildIds(), []);
+    });
 
-      try {
-        const result = await chromiumResolver.resolveChromiumPath('', '/cache', { autoDownload: false });
-        assert.ok(!result.ok);
-        if (!result.ok) {
-          assert.strictEqual(result.reason, 'autodownload-disabled');
-        }
-        assert.strictEqual(installCalled, false);
-      } finally {
-        Object.defineProperty(PB, 'getInstalledBrowsers', originalGetInstalledBrowsers!);
-        Object.defineProperty(PB, 'install', originalInstall!);
-        if (originalComputeSystemExecutablePath) {
-          Object.defineProperty(PB, 'computeSystemExecutablePath', originalComputeSystemExecutablePath);
-        }
-      }
+    it('should use an older build when the download fails, without trying again', async function () {
+      const cached = writeFile(executableIn(managedRoot, OLDER), 'x');
+      installFailsWith('unexpected install failure');
+      const expected = { ok: true, path: cached, source: 'cached' };
+      assert.deepStrictEqual(await resolve(true), expected);
+      assert.deepStrictEqual(await resolve(true), expected);
+      assert.deepStrictEqual(installedBuildIds(), [LATEST]);
+    });
+
+    it('should use a build of the old location when the download fails', async function () {
+      const cached = writeFile(executableIn(cacheDir, OLDER), 'x');
+      installFailsWith('unexpected install failure');
+      assert.deepStrictEqual(await resolve(true), { ok: true, path: cached, source: 'cached' });
+    });
+
+    it('should try the download again when the older build is gone', async function () {
+      const cached = writeFile(executableIn(managedRoot, OLDER), 'x');
+      installFailsWith('unexpected install failure');
+      await resolve(true);
+      fs.rmSync(cached);
+      assert.deepStrictEqual(await resolve(true), { ok: false, reason: 'download-failed' });
+      assert.deepStrictEqual(installedBuildIds(), [LATEST, LATEST]);
     });
 
     it('should return reason "network" when the latest download fails with a network error', async function () {
-      const originalInstall = Object.getOwnPropertyDescriptor(PB, 'install');
-      const originalComputeExecutablePath = Object.getOwnPropertyDescriptor(PB, 'computeExecutablePath');
-      const originalGetInstalledBrowsers = Object.getOwnPropertyDescriptor(PB, 'getInstalledBrowsers');
-      const originalComputeSystemExecutablePath = Object.getOwnPropertyDescriptor(PB, 'computeSystemExecutablePath');
-
-      Object.defineProperty(PB, 'computeSystemExecutablePath', {
-        configurable: true, enumerable: true, value: function () { throw new Error('not found'); }
-      });
-      Object.defineProperty(PB, 'computeExecutablePath', {
-        configurable: true, enumerable: true, value: function () { return '/cache/chrome/missing'; }
-      });
-      Object.defineProperty(PB, 'getInstalledBrowsers', {
-        configurable: true, enumerable: true, value: async function () { return []; }
-      });
-      Object.defineProperty(PB, 'install', {
-        configurable: true, enumerable: true,
-        value: async function () { throw new Error('connect ETIMEDOUT 1.2.3.4:443'); }
-      });
-      chromiumResolver.setJsonFetcherForTesting(async function () {
-        return { channels: { Stable: { version: '131.0.6778.85' } } };
-      });
-
-      try {
-        const result = await chromiumResolver.resolveChromiumPath('', tmpDir, { autoDownload: true });
-        assert.ok(!result.ok);
-        if (!result.ok) {
-          assert.strictEqual(result.reason, 'network');
-        }
-      } finally {
-        Object.defineProperty(PB, 'install', originalInstall!);
-        Object.defineProperty(PB, 'computeExecutablePath', originalComputeExecutablePath!);
-        Object.defineProperty(PB, 'getInstalledBrowsers', originalGetInstalledBrowsers!);
-        if (originalComputeSystemExecutablePath) {
-          Object.defineProperty(PB, 'computeSystemExecutablePath', originalComputeSystemExecutablePath);
-        }
-      }
+      installFailsWith('connect ETIMEDOUT 1.2.3.4:443');
+      assert.deepStrictEqual(await resolve(true), { ok: false, reason: 'network' });
     });
 
-    it('should return reason "download-failed" for a non-network download error', async function () {
-      const originalInstall = Object.getOwnPropertyDescriptor(PB, 'install');
-      const originalComputeExecutablePath = Object.getOwnPropertyDescriptor(PB, 'computeExecutablePath');
-      const originalGetInstalledBrowsers = Object.getOwnPropertyDescriptor(PB, 'getInstalledBrowsers');
-      const originalComputeSystemExecutablePath = Object.getOwnPropertyDescriptor(PB, 'computeSystemExecutablePath');
-
-      Object.defineProperty(PB, 'computeSystemExecutablePath', {
-        configurable: true, enumerable: true, value: function () { throw new Error('not found'); }
-      });
-      Object.defineProperty(PB, 'computeExecutablePath', {
-        configurable: true, enumerable: true, value: function () { return '/cache/chrome/missing'; }
-      });
-      Object.defineProperty(PB, 'getInstalledBrowsers', {
-        configurable: true, enumerable: true, value: async function () { return []; }
-      });
-      Object.defineProperty(PB, 'install', {
-        configurable: true, enumerable: true,
-        value: async function () { throw new Error('unexpected install failure'); }
-      });
-      chromiumResolver.setJsonFetcherForTesting(async function () {
-        return { channels: { Stable: { version: '131.0.6778.85' } } };
-      });
-
-      try {
-        const result = await chromiumResolver.resolveChromiumPath('', tmpDir, { autoDownload: true });
-        assert.ok(!result.ok);
-        if (!result.ok) {
-          assert.strictEqual(result.reason, 'download-failed');
-        }
-      } finally {
-        Object.defineProperty(PB, 'install', originalInstall!);
-        Object.defineProperty(PB, 'computeExecutablePath', originalComputeExecutablePath!);
-        Object.defineProperty(PB, 'getInstalledBrowsers', originalGetInstalledBrowsers!);
-        if (originalComputeSystemExecutablePath) {
-          Object.defineProperty(PB, 'computeSystemExecutablePath', originalComputeSystemExecutablePath);
-        }
-      }
+    it('should return reason "download-failed" for a non-network download error, and try again next time', async function () {
+      installFailsWith('unexpected install failure');
+      assert.deepStrictEqual(await resolve(true), { ok: false, reason: 'download-failed' });
+      assert.deepStrictEqual(await resolve(true), { ok: false, reason: 'download-failed' });
+      assert.deepStrictEqual(installedBuildIds(), [LATEST, LATEST]);
     });
 
     it('should propagate a JSON-fetch network failure to reason "network" even if the bundled download fails non-network', async function () {
-      const originalInstall = Object.getOwnPropertyDescriptor(PB, 'install');
-      const originalComputeExecutablePath = Object.getOwnPropertyDescriptor(PB, 'computeExecutablePath');
-      const originalGetInstalledBrowsers = Object.getOwnPropertyDescriptor(PB, 'getInstalledBrowsers');
-      const originalComputeSystemExecutablePath = Object.getOwnPropertyDescriptor(PB, 'computeSystemExecutablePath');
-
-      Object.defineProperty(PB, 'computeSystemExecutablePath', {
-        configurable: true, enumerable: true, value: function () { throw new Error('not found'); }
-      });
-      Object.defineProperty(PB, 'computeExecutablePath', {
-        configurable: true, enumerable: true, value: function () { return '/cache/chrome/missing'; }
-      });
-      Object.defineProperty(PB, 'getInstalledBrowsers', {
-        configurable: true, enumerable: true, value: async function () { return []; }
-      });
-      Object.defineProperty(PB, 'install', {
-        configurable: true, enumerable: true,
-        value: async function () { throw new Error('unexpected install failure'); }
-      });
-      // JSON fetch fails with a network error -> latestBuildId null -> bundled fallback path.
-      chromiumResolver.setJsonFetcherForTesting(async function () {
-        throw new Error('ECONNREFUSED');
-      });
-
-      try {
-        const result = await chromiumResolver.resolveChromiumPath('', tmpDir, { autoDownload: true });
-        assert.ok(!result.ok);
-        if (!result.ok) {
-          assert.strictEqual(result.reason, 'network');
-        }
-      } finally {
-        Object.defineProperty(PB, 'install', originalInstall!);
-        Object.defineProperty(PB, 'computeExecutablePath', originalComputeExecutablePath!);
-        Object.defineProperty(PB, 'getInstalledBrowsers', originalGetInstalledBrowsers!);
-        if (originalComputeSystemExecutablePath) {
-          Object.defineProperty(PB, 'computeSystemExecutablePath', originalComputeSystemExecutablePath);
-        }
-      }
+      installFailsWith('unexpected install failure');
+      latestIsUnknown();
+      assert.deepStrictEqual(await resolve(true), { ok: false, reason: 'network' });
     });
   });
 

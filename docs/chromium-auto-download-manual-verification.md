@@ -7,13 +7,14 @@ Markdown PDF 拡張の「Chromium 自動ダウンロード」機能（`markdown-
 - 仕様書: `docs/superpowers/specs/20260418-01-chromium-auto-download-design.md` §7.3
 - 導入時の実施記録: `docs/superpowers/plans/20260418-01-chromium-auto-download-task7-record.md`
 
-検証は 5 シナリオ:
+検証は 6 シナリオ:
 
 1. クリーン環境で初回起動 → 最新 Chromium を DL
 2. キャッシュあり → JSON のみ取得、DL なし
 3. オフライン → 既存キャッシュで動作
 4. `autoDownload=false` + キャッシュなし + システムブラウザなし → エラー通知
 5. `autoDownload=false` + システムブラウザあり → システムブラウザを使用
+6. ダウンロードの中断 → 次の書き出しで復旧
 
 ## 環境前提と注意点
 
@@ -39,7 +40,10 @@ npm run build
 
 # ストレージ / キャッシュのパスを環境変数で固定（以下は Remote-WSL の例）
 export MDPDF_STORAGE="$HOME/.vscode-server/data/User/globalStorage/yzane.markdown-pdf"
-export MDPDF_CACHE="$MDPDF_STORAGE/chrome"
+# ダウンロードが完了したものの保存先
+export MDPDF_CACHE="$MDPDF_STORAGE/chromium/chrome"
+# 2.2.0 までの保存先（ほかに使えるものがないときだけ読む）
+export MDPDF_OLD_CACHE="$MDPDF_STORAGE/chrome"
 ```
 
 ### Extension Development Host 起動
@@ -55,9 +59,9 @@ code --extensionDevelopmentPath="$(pwd)" --disable-extensions README.md
 - `[Markdown PDF] Configured executablePath not found: ...` — `markdown-pdf.executablePath` 設定のパスが無効なとき
 - `[Markdown PDF] Latest Chromium version response had unexpected shape` — API レスポンスが期待形式でないとき
 - `[Markdown PDF] Failed to fetch latest Chromium version: ...` — API 通信失敗
-- `[Markdown PDF] Removed old Chromium: <buildId>` — 古いキャッシュ削除時
+- `[Markdown PDF] Removed old Chromium: <platform>-<buildId>` — 古いキャッシュ削除時
 - `[Markdown PDF] Failed to download latest Chromium: ...` — DL 失敗
-- `[Markdown PDF] Falling back to cached Chromium build` — fetch 失敗時にキャッシュへフォールバック
+- `[Markdown PDF] Falling back to cached Chromium build` — fetch または DL の失敗時にキャッシュへフォールバック
 - `[Markdown PDF] Falling back to bundled Chromium build: <buildId>` — キャッシュもない時に puppeteer-core バンドル版へ
 - `[Markdown PDF] All Chromium acquisition attempts failed: ...` — すべて失敗
 
@@ -67,7 +71,7 @@ code --extensionDevelopmentPath="$(pwd)" --disable-extensions README.md
 
 ```bash
 # 拡張が書き込んだ全ファイル
-find "$MDPDF_STORAGE" -maxdepth 4 -print 2>/dev/null
+find "$MDPDF_STORAGE" -maxdepth 5 -print 2>/dev/null
 
 # Chromium 実行ファイルが存在するか
 ls "$MDPDF_CACHE"/linux-*/chrome-linux64/chrome 2>/dev/null
@@ -204,6 +208,33 @@ which chromium || which chromium-browser || which microsoft-edge
 **後片付け:**
 - `settings.json` の `markdown-pdf.chromium.autoDownload: false` 行を削除
 
+### シナリオ 6: ダウンロードの中断 → 次の書き出しで復旧
+
+**前提:** `autoDownload` は `true`（既定）。システムブラウザなし。それぞれ、始める前に `rm -rf "$MDPDF_STORAGE"` でリセットし、EDH を終了しておく。
+
+**6-a: 2.2.0 までの保存先に、実行ファイルのないフォルダが残っている（[#445](https://github.com/yzane/vscode-markdown-pdf/issues/445) の状態）**
+```bash
+mkdir -p "$MDPDF_OLD_CACHE/linux-<最新の buildId>"
+```
+EDH を起動して `Markdown PDF: Export (pdf)`。
+
+**6-b: 2.2.0 までの保存先に、途中までの zip が残っている**
+```bash
+mkdir -p "$MDPDF_OLD_CACHE"
+head -c 1000000 /dev/urandom > "$MDPDF_OLD_CACHE/<最新の buildId>-chrome-linux64.zip"
+```
+EDH を起動して `Markdown PDF: Export (pdf)`。
+
+**6-c: ダウンロード中に VS Code を閉じる**
+
+EDH を起動し、「Installing Chromium」が表示されている間にウィンドウを閉じる。`ls -a "$MDPDF_STORAGE/chromium"` に `.download-XXXXXX` が残ることを確かめてから、もう一度 EDH を起動して `Markdown PDF: Export (pdf)`。
+
+**期待:**
+- どれも、何も手で消さずに変換が **成功** する
+- `ls "$MDPDF_CACHE"/linux-*/chrome-linux64/chrome` に実行ファイルがある
+- 6-a では、`$MDPDF_OLD_CACHE` のフォルダが消えている
+- 6-b の zip と 6-c の `.download-XXXXXX` は、24 時間たつまで残る（ほかのウィンドウがダウンロード中のものを消さないため）
+
 ---
 
 ## 検証記録テンプレート
@@ -217,6 +248,7 @@ which chromium || which chromium-browser || which microsoft-edge
 | 3 | | |
 | 4 | | |
 | 5 | | |
+| 6 | | |
 
 NG の場合は Console ログ（特に分岐トレースログ）と期待との差分を記録してください。
 
@@ -235,5 +267,6 @@ rm -rf "$MDPDF_STORAGE"
 ## 参考ファイル
 
 - `src/extension.ts` — `getExtensionCacheDir()`, `getAutoDownload()`, `autoDownload=false` 時のエラーメッセージ
+- `src/chromium-download.ts` — 保存先の中身の確認、ダウンロードと移動、古いものの削除
 - `src/chromium-resolver.ts` — `findChromiumFromSystem`, Linux のシステムブラウザ候補パス, `resolveChromiumPath` のフォールバックチェーン
 - `docs/superpowers/specs/20260418-01-chromium-auto-download-design.md` §6.1, §7.3 — エラーシナリオ表と手動検証項目

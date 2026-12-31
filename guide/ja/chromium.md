@@ -64,6 +64,8 @@ VS Code Insiders や VSCodium を使用している場合は、ベースパス�
 
 ダウンロード中はステータスバーに `Installing Chromium` が表示されます。
 
+ダウンロードが中断したときは、もう一度書き出してください。Markdown PDF がブラウザをダウンロードし直すので、何も削除する必要はありません。通信が切れて書き出しが終わらないときは、VS Code を再起動してから書き出してください。
+
 **ダウンロードされる Chromium のビルド**
 
 Markdown PDF はまず [Chrome for Testing API](https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions.json) から最新の Chrome Stable の build id を取得しようとします。最新 build id の確認は VS Code セッションごとに 1 回実行され、Chrome Stable の新しいバージョンがリリースされていれば次回エクスポート時に新しいビルドをダウンロードし、以前のキャッシュ済みビルドは削除されます。同一セッション内では取得した build id がメモ化されるため、リリース直後の新しいバージョンを取り込むには VS Code を再起動してください。
@@ -72,6 +74,8 @@ API に到達できない場合は、以下の順にフォールバックしま�
 
 1. 上表のグローバルストレージディレクトリに残る最新のキャッシュ済みビルド
 2. バンドルされた `puppeteer-core` に固定された build id（最終フォールバック）
+
+最新のビルドをダウンロードできなくても、キャッシュ済みのビルドがあれば、それを使います。その場合、VS Code を再起動するまでダウンロードは再試行しません。
 
 **自動ダウンロードの無効化**
 
