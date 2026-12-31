@@ -238,6 +238,10 @@ export async function ensureChromiumDownloaded(
   buildId: string,
   onProgress?: (downloadedBytes: number, totalBytes: number) => void
 ): Promise<string> {
+  // Why: an empty path would make the cleanup below work in the current folder.
+  if (!cacheDir) {
+    throw new Error('The extension storage folder is not available');
+  }
   const platform = PB.detectBrowserPlatform();
   if (!platform) {
     throw new Error('Chromium cannot be downloaded for this platform');
@@ -270,7 +274,7 @@ export async function findLatestCachedChromium(cacheDir: string): Promise<string
 
 function findBestCachedChromium(cacheDir: string): string | null {
   const platform = PB.detectBrowserPlatform();
-  const builds = platform ? listUsableBuilds(cacheDir, platform) : [];
+  const builds = cacheDir && platform ? listUsableBuilds(cacheDir, platform) : [];
   return builds.length > 0 ? builds[0].executablePath : null;
 }
 

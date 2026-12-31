@@ -256,6 +256,24 @@ describe('chromium-resolver', function () {
       assert.ok(!fs.existsSync(stale));
     });
 
+    it('should fail without touching the working folder when cacheDir is empty', async function () {
+      const stale = path.join(cacheDir, 'chromium', '.download-abc123');
+      fs.mkdirSync(stale, { recursive: true });
+      const longAgo = new Date(Date.now() - 25 * 60 * 60 * 1000);
+      fs.utimesSync(stale, longAgo, longAgo);
+      writeFile(executableIn(managedRoot, LATEST), 'x');
+      const workingFolder = process.cwd();
+      process.chdir(cacheDir);
+      try {
+        await assert.rejects(chromiumResolver.ensureChromiumDownloaded('', LATEST), /storage folder is not available/);
+        assert.strictEqual(await chromiumResolver.findLatestCachedChromium(''), null);
+      } finally {
+        process.chdir(workingFolder);
+      }
+      assert.ok(fs.existsSync(stale));
+      assert.deepStrictEqual(installedBuildIds(), []);
+    });
+
     it('should fail on a platform that has no Chrome build', async function () {
       stub('detectBrowserPlatform', function () { return undefined; });
       await assert.rejects(
@@ -377,6 +395,12 @@ describe('chromium-resolver', function () {
       assert.deepStrictEqual(await resolve(true), expected);
       assert.deepStrictEqual(await resolve(true), expected);
       assert.deepStrictEqual(installedBuildIds(), [LATEST]);
+    });
+
+    it('should use a build of the old location when the download fails', async function () {
+      const cached = writeFile(executableIn(cacheDir, OLDER), 'x');
+      installFailsWith('unexpected install failure');
+      assert.deepStrictEqual(await resolve(true), { ok: true, path: cached, source: 'cached' });
     });
 
     it('should try the download again when the older build is gone', async function () {

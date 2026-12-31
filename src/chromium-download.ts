@@ -127,7 +127,10 @@ export async function removeOldBuilds(
   }
 
   for (const archive of listArchives(cacheDir)) {
-    await removeIfOlderThanADay(archive.file, now);
+    // Why: the archive marks its build as incomplete, so it must not go first.
+    if (!fs.existsSync(buildFolder(cacheDir, platform, archive.buildId))) {
+      await removeIfOlderThanADay(archive.file, now);
+    }
   }
 }
 
@@ -182,14 +185,17 @@ async function moveIntoPlace(
   const target = buildFolder(managedRoot, platform, buildId);
 
   for (let attempt = 1; ; attempt++) {
-    // Why: another window may have finished the same build in the meantime.
+    // Why: look at the folder before the executable. Builds are moved in whole, so
+    // a folder that was already there without an executable is broken, while one that
+    // appears in between is another window's finished build and must not be moved.
+    const occupied = fs.existsSync(target);
     const finished = findManagedBuild(cacheDir, platform, buildId);
     if (finished) {
       return finished;
     }
 
     try {
-      if (fs.existsSync(target)) {
+      if (occupied) {
         await fs.promises.rename(target, path.join(temporaryFolder, 'replaced-' + attempt));
       }
       await fs.promises.rename(source, target);
@@ -204,7 +210,7 @@ async function moveIntoPlace(
 }
 
 function isRetryableMoveError(error: unknown): boolean {
-  const code = (error as { code?: unknown } | null | undefined)?.code;
+  const code = errorCodeOf(error);
   return typeof code === 'string' && RETRYABLE_MOVE_ERRORS.indexOf(code) !== -1;
 }
 
@@ -219,7 +225,10 @@ async function removeFolderIfUnused(managedRoot: string, folder: string): Promis
     await fs.promises.rename(folder, path.join(temporaryFolder, path.basename(folder)));
     logInfo('Removed old Chromium: ' + path.basename(folder));
   } catch (error) {
-    logWarn('Failed to remove old Chromium: ' + messageOf(error));
+    // Why: exports that shared a download clean up at the same time.
+    if (errorCodeOf(error) !== 'ENOENT') {
+      logWarn('Failed to remove old Chromium: ' + messageOf(error));
+    }
   }
   if (temporaryFolder) {
     await removePath(temporaryFolder);
@@ -306,11 +315,15 @@ function readFolder(folder: string): fs.Dirent[] {
     return fs.readdirSync(folder, { withFileTypes: true });
   } catch (error) {
     // Why: the folder does not exist until the first download.
-    if ((error as { code?: unknown } | null | undefined)?.code !== 'ENOENT') {
+    if (errorCodeOf(error) !== 'ENOENT') {
       logWarn('Failed to read ' + folder + ': ' + messageOf(error));
     }
     return [];
   }
+}
+
+function errorCodeOf(error: unknown): unknown {
+  return (error as { code?: unknown } | null | undefined)?.code;
 }
 
 function messageOf(error: unknown): string {

@@ -10,6 +10,7 @@ import {
   removeOldBuilds,
   removeStaleDownloads
 } from '../../src/chromium-download';
+import { setLogSink } from '../../src/logger';
 import { PB, executableIn, replaceInPB, writeFile } from './helpers/browser-cache';
 import type { InstallOptions } from './helpers/browser-cache';
 
@@ -196,6 +197,27 @@ describe('chromium-download', function () {
       assert.deepStrictEqual(temporaryFolders(), []);
     });
 
+    it('does not replace a build that another window finishes just before the move', async function () {
+      const originalExists = fs.existsSync;
+      const target = executableIn(managedRoot, BUILD);
+      let published = false;
+      // The other window's build appears right after this window looked for it.
+      fs.existsSync = function (file) {
+        const found = originalExists(file);
+        if (file === target && !published) {
+          published = true;
+          writeFile(target, 'other');
+        }
+        return found;
+      };
+      try {
+        const executablePath = await downloadChromium(cacheDir, LINUX, BUILD);
+        assert.strictEqual(read(executablePath), 'other');
+      } finally {
+        fs.existsSync = originalExists;
+      }
+    });
+
     it('rejects with the original error and removes its temporary folder', async function () {
       const failure = new Error('install failed');
       stubInstall(async function (options) {
@@ -309,6 +331,10 @@ describe('chromium-download', function () {
       assert.strictEqual(await installsAfterWaiting(null, 601_000), 2);
     });
 
+    it('waits up to 10 minutes when the total size is unknown', async function () {
+      assert.strictEqual(await installsAfterWaiting([100, NaN], 61_000), 1);
+    });
+
     it('waits up to 10 minutes after the transfer has finished', async function () {
       assert.strictEqual(await installsAfterWaiting([200, 200], 61_000), 1);
     });
@@ -384,6 +410,41 @@ describe('chromium-download', function () {
 
       assert.deepStrictEqual(files.filter(fs.existsSync), files);
       assert.deepStrictEqual(temporaryFolders(), []);
+    });
+
+    it('keeps the zip that marks an incomplete build while the build cannot be removed', async function () {
+      writeFile(executableIn(cacheDir, '130.0.6723.91'), 'partial');
+      const zip = writeFile(path.join(cacheDir, 'chrome', '130.0.6723.91-chrome-linux64.zip'), 'partial');
+      setAge(zip, 25);
+      fs.promises.rename = async function () {
+        throw Object.assign(new Error('in use'), { code: 'EPERM' });
+      };
+
+      await removeOldBuilds(cacheDir, LINUX, BUILD);
+
+      assert.ok(fs.existsSync(zip));
+      assert.deepStrictEqual(listUsableBuilds(cacheDir, LINUX), []);
+    });
+
+    it('does not warn about a build that is already gone', async function () {
+      writeFile(executableIn(managedRoot, '130.0.6723.91'), 'x');
+      const warnings: string[] = [];
+      setLogSink({
+        info: function () { /* not checked */ },
+        warn: function (message) { warnings.push(message); },
+        error: function () { /* not checked */ },
+        show: function () { /* not checked */ }
+      });
+      fs.promises.rename = async function () {
+        throw Object.assign(new Error('gone'), { code: 'ENOENT' });
+      };
+      try {
+        await removeOldBuilds(cacheDir, LINUX, BUILD);
+      } finally {
+        setLogSink(undefined);
+      }
+
+      assert.deepStrictEqual(warnings, []);
     });
   });
 

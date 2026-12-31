@@ -75,7 +75,7 @@ If the API is unreachable, it falls back in this order:
 1. The most recently cached build under the global storage directory shown above
 2. The build id pinned by the bundled `puppeteer-core` (last-resort fallback)
 
-If the latest build cannot be downloaded, the cached build is used, and the download is not tried again until you restart VS Code.
+If the latest build cannot be downloaded but a cached build is available, the cached build is used, and the download is not tried again until you restart VS Code.
 
 **Disabling the auto-download**
 
