@@ -71,8 +71,6 @@ Markdown PDF の設定は `markdown-pdf.` で始まります。すべての設�
 - **設定エディタ**: メニューから **ファイル > 基本設定 > 設定** を選択し (`Ctrl+,`、macOS: `Cmd+,`)、検索欄に `markdown-pdf` と入力します。
 - **settings.json**: コマンド パレットから `Preferences: Open User Settings (JSON)` (または `Preferences: Open Workspace Settings (JSON)`) を実行し、`markdown-pdf.*` の設定を追加します。
 
-![demo](../images/settings.gif)
-
 <a id="front-matter-keys"></a>
 
 ## フロントマターで文書ごとに設定する

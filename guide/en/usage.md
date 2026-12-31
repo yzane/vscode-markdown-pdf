@@ -71,8 +71,6 @@ Markdown PDF settings start with `markdown-pdf.`. See [Options](options.md) for 
 - **Settings editor**: Select **File > Preferences > Settings** (`Ctrl+,`, macOS: `Cmd+,`) and type `markdown-pdf` in the search box.
 - **settings.json**: Run `Preferences: Open User Settings (JSON)` (or `Preferences: Open Workspace Settings (JSON)`) from the Command Palette, and add `markdown-pdf.*` settings.
 
-![demo](../images/settings.gif)
-
 <a id="front-matter-keys"></a>
 
 ## Set options per document with front matter
