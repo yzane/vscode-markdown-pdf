@@ -1218,6 +1218,20 @@ Since v2.0.0 a missing include no longer aborts the conversion: you get a warnin
 
 和訳(確認用): 「v2.0.0 以降、include 先のファイルが無くても変換は中断されず、ENOENT エラーの代わりに警告+インラインの "INCLUDE ERROR" マーカーになります(元のクラッシュは修正済み)。ただし根本の誤検出 — `text:[link](url)` 形の見出しが include ディレクティブとして解釈される — は依然発生し得ます。include のマッチング厳格化は互換性に関わる設計判断です。回避策: `markdown-pdf.markdown-it-include.enable` を無効化するか、コロンの後に空白を入れてください。」
 
+> **2026-12-30 修正:** `bugfix/include-url-links` で URL の誤検出を修正した(2.3.0 に含まれる)。上の返信案は使わず、2.3.0 のリリース後に次の返信案を投稿してクローズする(投稿とクローズはユーザーが行う)。
+
+````markdown
+Sorry for the long wait. This is fixed in version 2.3.0.
+
+A link to a URL written right after a colon, such as `USB-IF:[Compliance](https://www.usb.org/compliance)`, is no longer taken as an include. Also, since version 2.0.0, an include whose file is not found no longer stops the export.
+
+A link to a local Markdown, text, HTML, SVG or PlantUML file written right after a colon is still an include. To write an ordinary link there, put a space after the colon.
+
+I am closing this issue.
+````
+
+和訳(確認用): 「長くお待たせしてすみません。バージョン 2.3.0 で修正しました。`USB-IF:[Compliance](https://www.usb.org/compliance)` のように、コロンの直後に書いた URL へのリンクは、include として扱われなくなりました。また、バージョン 2.0.0 以降は、include 先のファイルが見つからなくても書き出しは止まりません。コロンの直後に書いた、ローカルの Markdown・テキスト・HTML・SVG・PlantUML ファイルへのリンクは、これまでどおり include になります。普通のリンクにするには、コロンの後に空白を入れてください。この issue はクローズします。」
+
 #### [#372](https://github.com/yzane/vscode-markdown-pdf/issues/372) / [#213](https://github.com/yzane/vscode-markdown-pdf/issues/213) — 生成 HTML の CSS リンクが絶対 file:// URL 化される(PR #427 `stylesInline` 待ち)
 
 > 検証: 現行も `resolveHref` が常に絶対 `file://` へ書き換え(`src/utils.ts:234`)。[pr-triage-wave1.md](pr-triage-wave1.md) で PR [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427)(`stylesInline`: CSS を HTML に埋め込み自己完結化)のマージ採用が決定済みで、PR [#371](https://github.com/yzane/vscode-markdown-pdf/pull/371)/[#319](https://github.com/yzane/vscode-markdown-pdf/pull/319) と同様、**クローズは #427 の develop マージ後**とする。
