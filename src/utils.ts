@@ -6,11 +6,13 @@ import os from 'os';
 import path from 'path';
 import type { HLJSApi } from 'highlight.js';
 import plantumlEncoder from 'plantuml-encoder';
+import { decodeHTMLAttribute } from 'entities';
 import type { ImageEmbedder } from './embed-images';
 import { replaceLocalDateTimes } from './local-datetime';
 import type { SanitizeMode, SanitizeReport } from './html-sanitizer';
 import { findClosingTag, scanMarkup } from './html-scanner';
 import type { Markup } from './html-scanner';
+import type { ImageSrcResolver } from './workspace-images';
 import { githubSlugify } from './markdown-it-named-headers';
 import { logWarn, formatError } from './logger';
 
@@ -693,6 +695,19 @@ function decodeHref(href: string): string {
  * unclosed tag, comment or one of those elements on, the input is kept as is.
  */
 export function transformHtmlBlock(html: string, filename: string, embedder?: ImageEmbedder): string {
+  return mapTags(html, (source, start, markup) => transformTag(source, start, markup, filename, embedder));
+}
+
+/**
+ * Replaces the src of raw <img> tags with what resolve returns for its decoded value.
+ * Everything else stays as written, with the same parts skipped as in transformHtmlBlock().
+ */
+export function rewriteImageSources(html: string, resolve: ImageSrcResolver): string {
+  return mapTags(html, (source, start, markup) => rewriteImageSource(source, start, markup, resolve));
+}
+
+// Returns html with each opening and closing tag replaced by what mapTag returns for it.
+function mapTags(html: string, mapTag: (html: string, start: number, tag: TagMarkup) => string): string {
   if (!html) {
     return '';
   }
@@ -726,7 +741,7 @@ export function transformHtmlBlock(html: string, filename: string, embedder?: Im
       index = closingTag.end;
     } else {
       comments.enterTag(open, markup);
-      result += transformTag(html, open, markup, filename, embedder);
+      result += mapTag(html, open, markup);
       index = markup.end;
     }
   }
@@ -798,6 +813,22 @@ function transformTag(html: string, start: number, markup: TagMarkup, filename: 
   return rewriteAttributes(html, start, markup, function (name, value) {
     return name === 'src' ? convertImgPath(value, filename) : null;
   });
+}
+
+function rewriteImageSource(html: string, start: number, markup: TagMarkup, resolve: ImageSrcResolver): string {
+  const asWritten = html.slice(start, markup.end);
+  // Picked before rewriting: browsers read only the first src, even one without a value,
+  // which rewriteAttributes() would skip over.
+  const src = markup.attributes.find((attribute) => attribute.name === 'src');
+  if (markup.closing || markup.name !== 'img' || !src || src.value === null) {
+    return asWritten;
+  }
+  const resolved = resolve(decodeHTMLAttribute(src.value).replace(/^[\t\n\f\r ]+|[\t\n\f\r ]+$/g, ''));
+  if (resolved === null) {
+    return asWritten;
+  }
+  // "&" first: the value is decoded, and rewriteAttributes() leaves "&" alone.
+  return rewriteAttributes(html, start, { ...markup, attributes: [src] }, () => resolved.replace(/&/g, '&amp;'));
 }
 
 function normalizeSelfClosingTag(tag: string, tagName: string): string {

@@ -2009,6 +2009,44 @@ describe('utils', function () {
     });
   });
 
+  describe('rewriteImageSources', function () {
+    const resolve = (src: string): string | null => (src.startsWith('/img/') ? '..' + src : null);
+    const cases: Array<[html: string, expected: string]> = [
+      ['<img src="/img/a.png">', '<img src="../img/a.png">'],
+      ["<p>\n<IMG alt=\"1 > 2\" SRC='/img/a.png' width=10/></p>", '<p>\n<IMG alt="1 > 2" SRC="../img/a.png" width=10/></p>'],
+      ['<img src=/img/a.png>', '<img src="../img/a.png">'],
+      ['<img src=" &#47;img/a.png&amp;b ">', '<img src="../img/a.png&amp;b">'],
+      // Only the first of two attributes counts
+      ['<img src="b.png" src="/img/a.png">', '<img src="b.png" src="/img/a.png">'],
+      ['<img src src="/img/a.png">', '<img src src="/img/a.png">'],
+      // Everything else stays as written
+      ['<div class="page" />', '<div class="page" />'],
+      ['<img src="b.png" />', '<img src="b.png" />'],
+      ['<a href="/img/a.png">x</a>', '<a href="/img/a.png">x</a>'],
+      ['<img srcset="/img/a.png 2x">', '<img srcset="/img/a.png 2x">'],
+      ['<source src="/img/a.png">', '<source src="/img/a.png">'],
+      ['<!-- <img src="/img/a.png"> -->', '<!-- <img src="/img/a.png"> -->'],
+      ['<script>"<img src=/img/a.png>"</script>', '<script>"<img src=/img/a.png>"</script>'],
+      ['<style><img src="/img/a.png"></style>', '<style><img src="/img/a.png"></style>'],
+      ['<textarea><img src="/img/a.png"></textarea>', '<textarea><img src="/img/a.png"></textarea>'],
+      ['<img src="/img/a.png"', '<img src="/img/a.png"'],
+      ['', ''],
+    ];
+
+    for (const [html, expected] of cases) {
+      it('rewrites ' + JSON.stringify(html), function () {
+        assert.strictEqual(utils.rewriteImageSources(html, resolve), expected);
+      });
+    }
+
+    it('escapes what the resolver returns', function () {
+      assert.strictEqual(
+        utils.rewriteImageSources('<img src="a">', () => '&amp;"<'),
+        '<img src="&amp;amp;&quot;&lt;">',
+      );
+    });
+  });
+
   describe('buildEmojiTag', function () {
     it('should return img tag with base64 data when emojiData is provided', function () {
       assert.strictEqual(utils.buildEmojiTag('smile', 'aGVsbG8='), '<img class="emoji" alt="smile" src="data:image/png;base64,aGVsbG8=" />');
