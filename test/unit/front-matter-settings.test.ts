@@ -162,6 +162,8 @@ describe('rejected values', () => {
     ['margin.top: 1em', 'margin.top', MARGIN],
     ['margin.top: [1cm]', 'margin.top', MARGIN],
     ['margin.top: .inf', 'margin.top', MARGIN],
+    [`margin.top: ${'9'.repeat(400)}mm`, 'margin.top', MARGIN],
+    [`width: ${'9'.repeat(400)}mm`, 'width', DIMENSION],
     ['margin: 2cm', 'margin', NOT_NESTED],
     ['math: true', 'math', NOT_NESTED],
     ['math: {katex: [a]}', 'math.katex', NOT_NESTED],
@@ -345,6 +347,8 @@ describe('settings with a condition', () => {
     ['data:text/css,a.css'], ['http://'], ['C:a.css'],
     // utils.readFile() removes "file:///" and then "file://", which would leave //h/s/a.css.
     ['/file:////h/s/a.css'],
+    // new URL() skips these characters, so the checks and the browser would see different text.
+    [' data:text/css,a.css'], ['da\nta:text/css,a.css'], ['/\t/h/a.css'], [' https://x/y'], ['https://x/y '], ['https://x/\ty'], [' a.css'],
   ];
   for (const styles of REJECTED) {
     it(`rejects the styles ${JSON.stringify(styles)}`, () => {

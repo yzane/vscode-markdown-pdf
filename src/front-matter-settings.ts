@@ -34,6 +34,8 @@ const ORIENTATIONS = ['portrait', 'landscape'];
 
 const LENGTH_RE = /^(?:\d+(?:\.\d+)?|\.\d+)\s*(?:mm|cm|in|px)?$/i;
 const PAGE_RANGE_RE = /^(\d{1,9})?(?:-(\d{1,9})?)?$/;
+// Browsers and new URL() ignore these around or inside a URL, so the checks below would miss a scheme or a share.
+const IGNORED_CHARS_RE = /^\s|\s$|\p{Cc}/u;
 const NETWORK_SHARE_RE = /^[\\/]{2}/;
 // Any scheme except a drive letter. The optional slash is for "/file:////host/a.css":
 // utils.readFile() would turn it into the network share "//host/a.css".
@@ -78,7 +80,12 @@ function checkLength(isAllowed: (value: number) => boolean, reason: string): Che
   return (value) => {
     // Puppeteer does not accept a length with spaces around it.
     const text = toText(value)?.trim();
-    return text !== undefined && LENGTH_RE.test(text) && isAllowed(parseFloat(text)) ? { value: text } : { reason };
+    if (text === undefined || !LENGTH_RE.test(text)) {
+      return { reason };
+    }
+    // Too many digits give Infinity.
+    const length = parseFloat(text);
+    return Number.isFinite(length) && isAllowed(length) ? { value: text } : { reason };
   };
 }
 
@@ -109,7 +116,7 @@ function isWebUrl(text: string): boolean {
 }
 
 function isStylesheet(entry: unknown): boolean {
-  if (typeof entry !== 'string') {
+  if (typeof entry !== 'string' || IGNORED_CHARS_RE.test(entry)) {
     return false;
   }
   return isWebUrl(entry) || (/\.css$/i.test(entry) && !NETWORK_SHARE_RE.test(entry) && !SCHEME_RE.test(entry));
