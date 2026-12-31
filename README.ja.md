@@ -30,13 +30,12 @@
 
 ### X.Y.Z
 
-- Include で読めるのは Markdown・テキスト・HTML・SVG・PlantUML のファイルだけになり、既定ではワークスペースのフォルダ(なければ文書のフォルダ)の中に限られます（[詳細](guide/ja/troubleshooting.md#include-outside-folders)）
-- Include したファイルは1つずつ独立して解釈されるため、Include を使う一部の文書は出力が変わります（[詳細](guide/ja/troubleshooting.md#include-output-changes)）
-- Include を使う文書では、HTML で書いた Mermaid の図など、一部の生 HTML が制限されます（[詳細](guide/ja/troubleshooting.md#includes-and-raw-html)）
-- Include した Markdown ファイルのフロントマターは出力されなくなりました（[詳細](guide/ja/troubleshooting.md#include-output-changes)）
-- `<object>` / `<embed>` タグは、`markdown-pdf.sanitize` が `"gfm"`（既定）または `"gfm-allow-style"` の場合に除去されます。`<link>` タグは `"gfm"` の場合に除去されます（[詳細](guide/ja/troubleshooting.md#why-is-my-raw-html-being-escaped-or-removed)）
-- `[^label]:` で始まる行は脚注になり、どこからも参照されていなければ出力されません（[詳細](guide/ja/features.md#footnotes)）
-- フロントマターで変えた PlantUML のマーカーは、Include したファイルには適用されなくなりました（[詳細](guide/ja/troubleshooting.md#include-output-changes)）
+- **Include**（`:[label](path.md)` を使う文書だけが対象です）
+    - 読めるファイル: Markdown・テキスト・HTML・SVG・PlantUML のファイルだけになり、既定ではワークスペースのフォルダ（なければ文書のフォルダ）の中に限られます（[詳細](guide/ja/troubleshooting.md#include-outside-folders)）
+    - 出力: ファイルが1つずつ独立して解釈されるため、一部の文書は出力が変わります。Include したファイルのフロントマターは出力されなくなり、元の文書のフロントマターで変えた PlantUML のマーカーも適用されなくなりました（[詳細](guide/ja/troubleshooting.md#include-output-changes)）
+    - 生 HTML: Include を使う文書では、HTML で書いた Mermaid の図など、一部が制限されます（[詳細](guide/ja/troubleshooting.md#includes-and-raw-html)）
+- **生 HTML**: `<object>` / `<embed>` タグは、`markdown-pdf.sanitize` が `"gfm"`（既定）または `"gfm-allow-style"` の場合に除去されます。`<link>` タグは `"gfm"` の場合に除去されます（[詳細](guide/ja/troubleshooting.md#why-is-my-raw-html-being-escaped-or-removed)）
+- **脚注**: `[^label]:` で始まる行は脚注になり、どこからも参照されていなければ出力されません（[詳細](guide/ja/features.md#footnotes)）
 
 ### 2.2.0
 
