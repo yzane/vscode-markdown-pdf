@@ -1280,7 +1280,11 @@ suite('Export Target Tests', () => {
     await readExported('a.html', 'Document A');
     assert.deepStrictEqual(warnings, []);
     await waitForCustomEditor(uriOf('a.md'));
-    assert.strictEqual(vscode.window.tabGroups.activeTabGroup.tabs.length, 1, 'the source should not be opened in a tab');
+    // Tabs of earlier suites can still be open, so only the tabs of this document count.
+    const inputs = vscode.window.tabGroups.all.flatMap((group) => group.tabs).map((tab) => tab.input)
+      .filter((input) => (input as { uri?: vscode.Uri } | undefined)?.uri?.toString() === uriOf('a.md').toString());
+    assert.strictEqual(inputs.length, 1, 'the source should not be opened in another tab');
+    assert.ok(inputs[0] instanceof vscode.TabInputCustom);
   });
 
   test('should export the previewed document when another editor is visible', async function () {
