@@ -25,6 +25,8 @@
 * Security: includes are limited to the folders and file types described above, and are limited in number, total size and depth
 * Security: each included file is read on its own, so its text does not become part of a link URL or image address written in another file, and cannot complete an HTML tag left open there (except when `markdown-pdf.sanitize` is `"none"`)
 * Security: include warnings in notifications no longer contain text from the document, setting values shown in notifications can no longer become links, and include error messages in the exported file no longer add the full path of the file
+* Fix: when the automatic browser download was interrupted, or an export was started while it was running, PDF, PNG and JPEG export kept failing until the folder was deleted by hand. The browser is now downloaded again automatically [#445](https://github.com/yzane/vscode-markdown-pdf/issues/445)
+* Fix: export failed when a newer browser could not be downloaded, even if the one downloaded earlier was still usable
 * Fix: display math opened with `\[` in a list item could take in the text after the list, up to the next `\]`
 * Fix: stylesheets set by URL in `markdown-pdf.styles` were not applied when the URL contained `@` (e.g. a versioned CDN URL such as `water.css@2`)
 * Fix: HTML export failed when an image path contained percent-encoding that is not valid UTF-8 (e.g. `![](img%FF.png)`)

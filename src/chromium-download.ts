@@ -217,7 +217,7 @@ async function removeFolderIfUnused(managedRoot: string, folder: string): Promis
     await fs.promises.mkdir(managedRoot, { recursive: true });
     temporaryFolder = await fs.promises.mkdtemp(path.join(managedRoot, TEMPORARY_PREFIX));
     await fs.promises.rename(folder, path.join(temporaryFolder, path.basename(folder)));
-    logInfo('Removed old Chromium: ' + folder);
+    logInfo('Removed old Chromium: ' + path.basename(folder));
   } catch (error) {
     logWarn('Failed to remove old Chromium: ' + messageOf(error));
   }

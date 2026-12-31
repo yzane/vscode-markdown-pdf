@@ -1,6 +1,6 @@
 # ブラウザのダウンロードの中断からの復旧 Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** 自動ダウンロードしたブラウザが不完全でも、次の書き出しで自動的に復旧させる(#445)。使えるブラウザが1つもなければ、VS Code の起動時に始める。
 
@@ -131,14 +131,14 @@ function removeStaleDownloads(cacheDir: string, now?: number): Promise<void>; //
 
 **Files:** Modify `CHANGELOG.md`、`guide/en/chromium.md`、`guide/ja/chromium.md`、`docs/chromium-auto-download-manual-verification.md`
 
-- [ ] **Step 1: `CHANGELOG.md` の未リリースの `### Fixes` に加える**
+- [x] **Step 1: `CHANGELOG.md` の未リリースの `### Fixes` に加える**
 
 ```markdown
 * Fix: when the automatic browser download was interrupted, or an export was started while it was running, PDF, PNG and JPEG export kept failing until the folder was deleted by hand. The browser is now downloaded again automatically [#445](https://github.com/yzane/vscode-markdown-pdf/issues/445)
 * Fix: export failed when a newer browser could not be downloaded, even if the one downloaded earlier was still usable
 ```
 
-- [ ] **Step 2: ガイドの「Where is Chromium downloaded?」の `Installing Chromium` の文の後に、英日同時に加える**
+- [x] **Step 2: ガイドの「Where is Chromium downloaded?」の `Installing Chromium` の文の後に、英日同時に加える**
 
 ```markdown
 If the download is interrupted, export again. Markdown PDF downloads the browser again, and you do not need to delete anything. If the connection was lost and the export does not finish, restart VS Code and export again.
@@ -148,7 +148,7 @@ If the download is interrupted, export again. Markdown PDF downloads the browser
 ダウンロードが中断したときは、もう一度書き出してください。Markdown PDF がブラウザをダウンロードし直すので、何も削除する必要はありません。通信が切れて書き出しが終わらないときは、VS Code を再起動してから書き出してください。
 ```
 
-- [ ] **Step 3: 手動検証の文書に、中断からの復旧のシナリオを加える**(空のフォルダを作る、途中までの zip を置く、ダウンロード中に VS Code を閉じる)。同じ文書の保存先のパス(`MDPDF_CACHE` と `ls` の例)を新しい保存先に直す
-- [ ] **Step 4: 全テスト** — `npm run test:unit`、`npm run check`、`npm run test:integration` がすべて成功
-- [ ] **Step 5: 実際の Chrome で確かめる** — spec の「実際のダウンロード」の各項目。`PB.install` は置き換えず、公式の配布元から少なくとも1回ダウンロードする。結果を spec に書く
-- [ ] **Step 6: コミット** — `docs: describe recovery from an interrupted browser download`
+- [x] **Step 3: 手動検証の文書に、中断からの復旧のシナリオを加える**(空のフォルダを作る、途中までの zip を置く、ダウンロード中に VS Code を閉じる)。同じ文書の保存先のパス(`MDPDF_CACHE` と `ls` の例)を新しい保存先に直す
+- [x] **Step 4: 全テスト** — `npm run test:unit`、`npm run check`、`npm run test:integration` がすべて成功
+- [x] **Step 5: 実際の Chrome で確かめる** — spec の「実際のダウンロード」の各項目。`PB.install` は置き換えず、公式の配布元から少なくとも1回ダウンロードする。結果を spec に書く
+- [x] **Step 6: コミット** — `docs: describe recovery from an interrupted browser download`
