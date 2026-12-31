@@ -26,12 +26,12 @@ describe('right-click menus', () => {
   it('shows the export commands in one submenu', () => {
     assert.deepEqual(contributes.submenus, [{ id: SUBMENU, label: 'Markdown PDF' }]);
 
-    const items = [...(contributes.menus[SUBMENU] ?? [])].sort((a, b) =>
-      (a.group ?? '').localeCompare(b.group ?? ''),
-    );
     assert.deepEqual(
-      items.map((item) => item.command),
-      ['settings', 'pdf', 'html', 'png', 'jpeg', 'all'].map((type) => `extension.markdown-pdf.${type}`),
+      contributes.menus[SUBMENU],
+      ['settings', 'pdf', 'html', 'png', 'jpeg', 'all'].map((type, i) => ({
+        command: `extension.markdown-pdf.${type}`,
+        group: `1_export@${i + 1}`,
+      })),
     );
   });
 
