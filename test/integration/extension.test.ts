@@ -1332,6 +1332,21 @@ suite('Export Target Tests', () => {
     assert.strictEqual(errors.length, 1, errors.join('\n'));
   });
 
+  test('should not export a remembered Markdown document when a non-Markdown editor is active', async function () {
+    this.timeout(30000);
+    fs.writeFileSync(uriOf('note.txt').fsPath, 'Plain text\n', 'utf-8');
+    await vscode.window.showTextDocument(uriOf('a.md'), { preview: false });
+    await vscode.window.showTextDocument(uriOf('note.txt'), { preview: false });
+    await waitForActiveTab('note.txt', (input) =>
+      input instanceof vscode.TabInputText && input.uri.toString() === uriOf('note.txt').toString());
+
+    await exportHtml();
+
+    await waitForUnwantedOutput();
+    assert.ok(!isExported('a.html'), 'the Markdown document opened before should not be exported');
+    assert.ok(!isExported('note.html'), 'a file that is not Markdown should not be exported');
+  });
+
   test('should explain what to do when the active tab has no document', async function () {
     this.timeout(30000);
     await vscode.commands.executeCommand('workbench.action.openSettings');
