@@ -55,7 +55,7 @@ open の PR 23件は、これで Wave 1 と Wave 2 のどちらかにすべて�
 
 ## B. 採用候補(3件)
 
-どれも `develop` と衝突する。[#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) と同じく、投稿者のコミットを残して手元で取り込み、直す方法を勧める。説明は README ではなくガイド(英日)に書く。
+どれも `develop` と衝突する。[#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) と同じく、投稿者のコミットを残して手元で取り込み、直す方法を勧める。説明は README ではなくガイド(英日)に書く。[#458](https://github.com/yzane/vscode-markdown-pdf/pull/458) だけは取り込まず、別に実装した(2026-12-31、[B-1](#b-1))。
 
 <a id="b-1"></a>
 
