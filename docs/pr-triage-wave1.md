@@ -89,7 +89,7 @@ dependabot(A-2。(a) は依存名を差し替え、(b) は共通):
 - [ ] [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250)(B-5: footnote)— 実装済み、`develop` へマージ済み(2026-12-31、`feature/footnotes`)→ 返信+クローズ(返信案は B-5)
 - [ ] [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376)(B-6: front-matter ヘッダ/フッタ)— **保留**(2026-12-30 決定。front matter で使える設定を増やすときに、まとめて対応する)。それまで open のまま
 - [x] [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358)(B-7: embedImages・スコープ変更採用)— 実装済み(2026-12-29、`feature/embed-images`)→ Markdown の書き出しは採用しないことだけを伝えて返信+クローズ(返信案は B-7。HTML / PDF には触れない) (2026-12-29 投稿・クローズ確認済み)
-- [ ] [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409)(B-8: フォーマット別ハイライト)— **不採用**(2026-12-31 決定。既存の設定での書き方をガイドに追加)→ 返信+クローズ(返信案は B-8。[#398](https://github.com/yzane/vscode-markdown-pdf/issues/398) も同時)
+- [x] [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409)(B-8: フォーマット別ハイライト)— **不採用**(2026-12-31 決定。既存の設定での書き方をガイドに追加)→ 返信+クローズ(返信案は B-8。[#398](https://github.com/yzane/vscode-markdown-pdf/issues/398) は未返信) (2026-12-31 投稿・クローズ確認済み)
 
 ### 対応不要(C. バックログ・保留 2件)
 
@@ -517,7 +517,7 @@ Leave `markdown-pdf.highlightStyle` at its default, and add this line at the top
 @import url("https://cdn.jsdelivr.net/npm/highlight.js@11/styles/monokai.min.css") screen;
 ```
 
-HTML, PNG and JPEG then use the dark style, and PDF keeps the default light one. To use another style, replace `monokai` with a name from the [list of styles](https://github.com/highlightjs/highlight.js/tree/main/src/styles).
+HTML, PNG and JPEG then use the dark style, and PDF keeps the default light one. To use another style, replace `monokai` with a name from the [list of styles](https://github.com/highlightjs/highlight.js/tree/11.11.1/src/styles).
 
 I am adding this to the user guide, and closing this issue.
 ````

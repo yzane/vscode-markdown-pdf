@@ -16,7 +16,7 @@ If your Markdown relies on specific anchor strings (for example, a table of cont
 
 Starting with 2.0.0, Markdown PDF uses `highlight.js` v11 (previously v9). Some style names from v9 have been renamed or removed. Markdown PDF maps legacy style names to current names where possible and shows a warning message when a configured style cannot be found. If no mapping is available, the extension falls back to `tomorrow.css`.
 
-Please check the [available styles](https://github.com/highlightjs/highlight.js/tree/main/src/styles) and update your [markdown-pdf.highlightStyle](options.md#markdown-pdfhighlightstyle) setting to a current style name.
+Please check the [available styles](https://github.com/highlightjs/highlight.js/tree/11.11.1/src/styles) and update your [markdown-pdf.highlightStyle](options.md#markdown-pdfhighlightstyle) setting to a current style name.
 
 <a id="why-is-my-front-matter-no-longer-parsed"></a>
 

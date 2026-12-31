@@ -158,7 +158,7 @@
 
 #### `markdown-pdf.highlightStyle`
   - Set the current `highlight.js` style file name. Examples: `github.css`, `monokai.css`, `base16/solarized-dark.css`
-  - [file name list](https://github.com/highlightjs/highlight.js/tree/main/src/styles)
+  - [file name list](https://github.com/highlightjs/highlight.js/tree/11.11.1/src/styles)
   - [highlight.js demo](https://highlightjs.org/demo)
   - To use different colors in PDF and HTML, see [Different code colors in PDF and HTML](styling.md#code-colors-by-format)
 
