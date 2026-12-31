@@ -30,13 +30,12 @@ Changes since v2 that may affect existing behavior. See the [Migration](guide/en
 
 ### X.Y.Z
 
-- Includes can read only Markdown, text, HTML, SVG and PlantUML files, by default only in the workspace folder (or the folder of the document) ([details](guide/en/troubleshooting.md#include-outside-folders))
-- Each included file is read on its own, so some documents that use includes look different ([details](guide/en/troubleshooting.md#include-output-changes))
-- In documents that include files, some raw HTML, such as Mermaid diagrams written in HTML, is limited ([details](guide/en/troubleshooting.md#includes-and-raw-html))
-- The front matter of included Markdown files is no longer printed ([details](guide/en/troubleshooting.md#include-output-changes))
-- `<object>` and `<embed>` tags are removed with `markdown-pdf.sanitize: "gfm"` (default) or `"gfm-allow-style"`, and `<link>` tags with `"gfm"` ([details](guide/en/troubleshooting.md#why-is-my-raw-html-being-escaped-or-removed))
-- A line that starts with `[^label]:` is now a footnote, and is not printed when nothing refers to it ([details](guide/en/features.md#footnotes))
-- PlantUML markers set in the front matter no longer apply to included files ([details](guide/en/troubleshooting.md#include-output-changes))
+- **Includes** (only documents that use `:[label](path.md)`)
+    - Files that can be included: only Markdown, text, HTML, SVG and PlantUML files, by default only in the workspace folder (or the folder of the document) ([details](guide/en/troubleshooting.md#include-outside-folders))
+    - Output: each file is read on its own, so some documents look different. The front matter of included files is no longer printed, and PlantUML markers set in the front matter of the main document no longer apply to them ([details](guide/en/troubleshooting.md#include-output-changes))
+    - Raw HTML: some of it, such as Mermaid diagrams written in HTML, is limited in these documents ([details](guide/en/troubleshooting.md#includes-and-raw-html))
+- **Raw HTML**: `<object>` and `<embed>` tags are removed with `markdown-pdf.sanitize: "gfm"` (default) or `"gfm-allow-style"`, and `<link>` tags with `"gfm"` ([details](guide/en/troubleshooting.md#why-is-my-raw-html-being-escaped-or-removed))
+- **Footnotes**: a line that starts with `[^label]:` is now a footnote, and is not printed when nothing refers to it ([details](guide/en/features.md#footnotes))
 
 ### 2.2.0
 
