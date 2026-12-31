@@ -94,10 +94,23 @@ describe('createWorkspaceImageResolver', function () {
     assert.strictEqual(resolve('../other/x.md', '/img/a.png'), null);
   });
 
+  it('does not touch the file system for a rejected path', function (t) {
+    const statSync = t.mock.method(fs, 'statSync');
+    for (const src of ['//host/x.png', '/%5Chost/x.png', '/../secret.png']) {
+      assert.strictEqual(resolve('docs/x.md', src), null);
+    }
+    assert.strictEqual(statSync.mock.callCount(), 0);
+    // Shows that the mock sees the calls of the resolver.
+    resolve('docs/x.md', '/img/a.png');
+    assert.strictEqual(statSync.mock.callCount(), 1);
+  });
+
   // ':' starts a drive letter or an alternate data stream on Windows.
   it('leaves a path with a colon as written on Windows', { skip: !isWindows }, function () {
     assert.strictEqual(resolve('docs/x.md', '/img/a.png:stream'), null);
     assert.strictEqual(resolve('docs/x.md', '/C:/img/a.png'), null);
+    // statSync() reports this stream name as a file, so only the colon check rejects it.
+    assert.strictEqual(resolve('docs/x.md', '/img/a.png::$DATA'), null);
   });
 
   it('finds a file name with a colon outside Windows', { skip: isWindows }, function () {
