@@ -4,7 +4,7 @@
 
 **Goal:** 自動ダウンロードしたブラウザが不完全でも、次の書き出しか VS Code の起動で自動的に復旧させる(#445)。
 
-**Architecture:** ダウンロードと「使えるか」の判断を、`vscode` に依存しない `src/chromium-download.ts` に置く。一時フォルダにダウンロードし、名前の変更で正式な場所へ移す。`src/chromium-resolver.ts` はそれを呼ぶ。
+**Architecture:** 保存先の中身の確認とダウンロードを、`vscode` に依存しない `src/chromium-download.ts` に置く。一時フォルダにダウンロードし、完成したものだけを新しい保存先 `chromium/` へ移す。今の保存先 `chrome/` は、ほかに使えるものがないときだけ読む。`src/chromium-resolver.ts` はそれを呼ぶ。
 
 **Tech Stack:** TypeScript strict、Node の `fs`、`@puppeteer/browsers` 2.13.0、`node:test` + `tsx --test`。依存パッケージは追加しない。
 
@@ -13,31 +13,32 @@
 ## Global Constraints
 
 - **ブランチ:** `bugfix/browser-download-recovery`。作業場所は `.worktrees/bugfix-browser-download-recovery`。切り替えない。`npm install` は実行しない(`node_modules` はリポジトリ直下へのジャンクション)。プッシュしない。GitHub に投稿しない。
-- 一時フォルダは `<cacheDir>/.download-XXXXXX`。移動の再試行は 500 ミリ秒おきに 20 回まで。止まったとみなすのは 60 秒。残骸を消すのは最終更新から 24 時間後。
+- `cacheDir` は拡張の `globalStorage`(今と同じ引数)。新しい保存先は `<cacheDir>/chromium/chrome/<platform>-<buildId>`、一時フォルダは `<cacheDir>/chromium/.download-XXXXXX`、今の保存先は `<cacheDir>/chrome/<platform>-<buildId>`。
+- 移動の再試行は `EPERM`・`EACCES`・`EBUSY`・`EEXIST`・`ENOTEMPTY` のときだけ、500 ミリ秒おきに 20 回まで。止まったとみなすのは、受信の途中なら 60 秒、それ以外は 10 分。残骸を消すのは 24 時間後。
 - 消すものは、spec の判断 3 の表にあるものだけ。
 - 設定、通知の文、`extension.ts` は変えない。コードのコメントは英語。
 - 結合テストは `TEMP` と `TMP` に専用のフォルダを指定して実行する。
 
 ## Review Focus
 
-- **実行ファイルはあるが zip が残っているフォルダ**: 使えると判断せず、置き換えた後は zip も残らない。残ると毎回ダウンロードし直すことになる(Task 1)。
-- **ダウンロード中に、ほかのウィンドウが先に完成させた**: 相手のものを使い、消さない(Task 1)。
-- **移動が一時的に失敗する**: 再試行して成功する(Task 1)。
+- **初回で `chromium/chrome/` がない**: 移す前に親フォルダを作る。2回目の呼び出しでダウンロードしない(Task 1)。
+- **使用中の古い版を消そうとする**: 名前を変えられなければ、1つもファイルを消さずに残す(Task 1)。
+- **移動が一時的に失敗する、または途中でほかのウィンドウが完成させる**: 再試行するか、相手のものを使う(Task 1)。
 - **`cacheDir` が空文字**: 作業フォルダに何も作らずに失敗する(Task 1)。
-- **`chrome/` にある利用者のファイルや、名前の似たフォルダ**: 消さない(Task 1)。
+- **保存先にほかの platform や関係のないファイルがある**: 選ばず、消さない(Task 1、2)。
 
 ## 変更するファイル
 
 | ファイル | 内容 |
 | --- | --- |
-| `src/chromium-download.ts`(新規) | 使えるかの判断、ダウンロード、置き換え、残骸の削除 |
+| `src/chromium-download.ts`(新規) | 保存先の一覧、ダウンロードと移動、古い版と残骸の削除 |
 | `src/chromium-resolver.ts` | 上の関数を使う。古い版での書き出し |
 | `test/unit/chromium-download.test.ts`(新規)、`test/unit/chromium-resolver.test.ts` | テスト |
 | `CHANGELOG.md`、`guide/{en,ja}/chromium.md`、`docs/chromium-auto-download-manual-verification.md` | 文書 |
 
 ---
 
-### Task 1: ダウンロードと置き換え
+### Task 1: 保存先とダウンロード
 
 **Files:** Create `src/chromium-download.ts`、`test/unit/chromium-download.test.ts`
 
@@ -45,55 +46,49 @@
 
 ```ts
 type DownloadProgress = (downloadedBytes: number, totalBytes: number) => void;
-function isUsableBuild(cacheDir: string, platform: PB.BrowserPlatform, buildId: string): boolean;
+interface CachedBuild { buildId: string; executablePath: string }
+function compareBuildIds(a: string, b: string): number; // moved from chromium-resolver.ts
+// Usable builds, best first: the new location (newest first), then the old one (newest first).
+function listUsableBuilds(cacheDir: string, platform: PB.BrowserPlatform): CachedBuild[]; // never throws
+// Looks only in the new location.
+function findManagedBuild(cacheDir: string, platform: PB.BrowserPlatform, buildId: string): string | null;
 function downloadChromium(cacheDir: string, platform: PB.BrowserPlatform, buildId: string, onProgress?: DownloadProgress): Promise<string>;
+function removeOldBuilds(cacheDir: string, platform: PB.BrowserPlatform, keepBuildId: string, now?: number): Promise<void>; // never rejects
 function removeStaleDownloads(cacheDir: string, now?: number): Promise<void>; // never rejects
 ```
 
-`downloadChromium` は、正式な場所の実行ファイルのパスを返す。
-
 - [ ] **Step 1: 失敗するテストを書く**
 
-共通の準備: `fs.mkdtempSync()` の保存先、platform は `linux`、buildId は `131.0.6778.85`。`PB.install` を `Object.defineProperty` で置き換え、`PB.computeExecutablePath({ cacheDir: opts.cacheDir, … })` の場所に内容 `new` のファイルを作る。
+共通の準備: `fs.mkdtempSync()` の保存先(中は空)、platform は `linux`、版は `131.0.6778.85`。`PB.install` を `Object.defineProperty` で置き換え、`PB.computeExecutablePath({ cacheDir: opts.cacheDir, … })` の場所に内容 `new` のファイルを作る。
 
 | テスト | 確かめること |
 | --- | --- |
-| `isUsableBuild` | フォルダなし、空のフォルダ、実行ファイルと `131.0.6778.85-chrome-linux64.zip` → `false`。実行ファイルだけ、ほかの版の zip がある → `true` |
-| 新規 | 戻り値が正式な場所で、内容が `new`。保存先に `.download-` で始まるものが残らない。`install` に渡した `cacheDir` が保存先そのものではない |
-| 空のフォルダ、途中までの zip、実行ファイル(内容 `old`)と zip | どれも `new` に置き換わり、zip が消え、`isUsableBuild` が `true` |
-| `install` の実行中に、正式な場所へ内容 `other` の使えるものができる | 戻り値の内容が `other` |
-| `install` が失敗する | 同じエラーで失敗し、一時フォルダが残らず、元からあった不完全なフォルダはそのまま |
-| `fs.promises.rename` が最初の2回 `EPERM` | 成功する |
+| `listUsableBuilds` | 新しい保存先の 130 が、今の保存先の 131 より先。空のフォルダ、実行ファイルがないフォルダ、今の保存先で同じ版の zip が残るもの、`win64-…`、`linux-notes` は含まない。保存先がなければ `[]` |
+| 新規 | 戻り値が新しい保存先で、内容が `new`。`.download-` で始まるものが残らない。続けて `findManagedBuild` が同じパスを返す |
+| 今の保存先に、空のフォルダ、途中までの zip、実行ファイルと zip のどれかがある | 成功し、今の保存先は変わらない |
+| 新しい保存先に、実行ファイルのない同じ版のフォルダがある | 内容 `new` に置き換わる |
+| `install` の実行中に、新しい保存先へ内容 `other` の同じ版ができる | 戻り値の内容が `other` |
+| `install` が失敗する | 同じエラーで失敗し、一時フォルダが残らない |
+| 新しい保存先への `fs.promises.rename` が、最初の2回 `EPERM` | 成功する |
+| 同じ `rename` が `EXDEV` | 再試行せずに失敗し、一時フォルダが残らない |
 | 同じ版を同時に2回呼ぶ | `install` は1回。両方が同じパスを返す |
-| 1回目の `install` が終わらず、`Date.now` を 61 秒進めて2回目を呼ぶ | `install` は2回。2回目は成功する |
+| 1回目が受信の途中(100/200)で止まり、`Date.now` を 61 秒進めて2回目を呼ぶ | `install` は2回。2回目は成功する |
+| 1回目が受信の前、または完了後(200/200)で、61 秒進めて2回目を呼ぶ | 共有する。10 分を過ぎると `install` をもう一度呼ぶ |
 | 1回目が失敗した後に呼ぶ | `install` をもう一度呼ぶ |
-| `cacheDir` が `''` | 失敗し、`install` を呼ばず、作業フォルダに `.download-` ができない |
-| `removeStaleDownloads` | 25 時間前の `.download-abc123` と `chrome/130.0.6723.91-chrome-linux64.zip` を消す。1時間前の同じ形のもの、25 時間前の `chrome/notes.zip`、`chrome/linux-130.0.6723.91`、`downloads` は残す。保存先がなくても失敗しない |
+| `cacheDir` が `''` | 失敗し、`install` を呼ばず、作業フォルダに何もできない |
+| `removeOldBuilds`(残す版は 131) | 新しい保存先の 130 と、今の保存先の 130・131、25 時間前の `130.0.6723.91-chrome-linux64.zip` を消す。新しい保存先の 131 と 132、`win64-130.0.6723.91`、1時間前の zip、25 時間前の `notes.zip` は残す |
+| `removeOldBuilds` で `rename` が `EPERM` | そのフォルダの中身がすべて残り、失敗しない |
+| `removeStaleDownloads` | 25 時間前の `.download-abc123` を消す。1時間前のものと、25 時間前の `downloads` は残す。保存先がなくても失敗しない |
 
 - [ ] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/chromium-download.test.ts` → モジュールが見つからず FAIL
 - [ ] **Step 3: 実装する**
 
-置き換えは次の手順にする。ほかはシグネチャとテストで決まる。
-
-```ts
-for (let attempt = 1; ; attempt++) {
-  // Another window may have finished the same build first: use it, and leave it alone.
-  if (isUsableBuild(cacheDir, platform, buildId)) { return; }
-  try {
-    await moveAside(leftoverArchives and finalDir, into stagingDir);  // ENOENT is fine
-    await fs.promises.rename(stagedDir, finalDir);
-    return;
-  } catch (error) {
-    if (attempt >= PUBLISH_ATTEMPTS) { throw error; }
-    await delay(PUBLISH_RETRY_MS);
-  }
-}
-```
-
-- 移した古いものは、一時フォルダの中で重ならない名前(連番)にする。
-- 先に `fs.mkdirSync(cacheDir, { recursive: true })` を呼ぶ。空文字はここで失敗する。
-- 共有するダウンロードは、`cacheDir` と `buildId` をキーにした `Map` に、Promise と最後に進んだ時刻を入れる。終わったら、自分が入れたものだけを消す。
-- 消すときは `fs.promises.rm()` を使い、拡張のほかの処理を止めない。
+  - フォルダ名は、`<platform>-` で始まり、残りが `^\d+\.\d+\.\d+\.\d+$` に合うものだけを版とみなす。実行ファイルのパスは `PB.computeExecutablePath()` で求める。
+  - `downloadChromium` は、最初に `<cacheDir>` を `fs.mkdirSync(cacheDir, { recursive: true })` で作る(空文字はここで失敗する)。次に `chromium/chrome/` を作る。
+  - 移動の各回は、「`findManagedBuild()` があれば終わる → 実行ファイルのない同じ版のフォルダがあれば、一時フォルダの中へ移す → 新しいものを移す」の順にする。
+  - 共有するダウンロードは、`cacheDir` と `buildId` をキーにした `Map` に、Promise、最後に進んだ時刻、受信済みと全体の大きさを入れる。終わったら、自分が入れたものだけを消す。
+  - 古い版を消すときは、重ならない名前の一時フォルダの中へ `rename` してから消す。`rename` に失敗したら、警告をログに書いて残す。
+  - 消すときは `fs.promises.rm()` を使い、拡張のほかの処理を止めない。
 
 - [ ] **Step 4: 成功を確認する** — 同じコマンドで PASS、`npm run check` でエラーなし
 - [ ] **Step 5: コミット** — `fix: download the browser to a temporary folder and move it into place`
@@ -104,25 +99,27 @@ for (let attempt = 1; ; attempt++) {
 
 **Files:** Modify `src/chromium-resolver.ts`、`test/unit/chromium-resolver.test.ts`
 
-**Interfaces — Consumes:** Task 1 の3つの関数。`chromium-resolver.ts` の公開関数のシグネチャは変えない。
+**Interfaces — Consumes:** Task 1 の関数。`cleanupOldChromium()` は `removeOldBuilds()` に置き換えて消す。ほかの公開関数のシグネチャは変えない。
 
 - [ ] **Step 1: 失敗するテストを書く**
 
+`resolveChromiumPath` のテストは、`process.platform` を `aix` にして、インストール済みのブラウザを見つけないようにしている。`PB.detectBrowserPlatform` も `linux` を返すように置き換える。
+
 | テスト | 確かめること |
 | --- | --- |
-| `hasAnyCachedChromiumSync` | 空の `linux-130.0.6723.116` だけなら `false`(既存のテストの期待値を直す)。実行ファイルがあれば `true` |
-| `findLatestCachedChromium` | 131 が不完全で 130 が使えるとき、130 を返す。不完全なものしかなければ `null` |
-| `ensureChromiumDownloaded` | 使えるものがあれば `install` を呼ばない。不完全なら呼び、正式な場所のパスを返す。支援外の platform では、分かるエラーで失敗する |
-| `resolveChromiumPath`(`autoDownload: false`) | 不完全なものだけなら `{ ok: false, reason: 'autodownload-disabled' }` |
+| `hasAnyCachedChromiumSync` | 空の `chrome/linux-130.0.6723.116` だけなら `false`(既存のテストの期待値を直す)。新旧どちらかの保存先に実行ファイルがあれば `true` |
+| `findLatestCachedChromium` | `listUsableBuilds` の先頭のパス。なければ `null` |
+| `ensureChromiumDownloaded` | 新しい保存先に同じ版があれば `install` を呼ばない。今の保存先にだけあるときは呼び、終わると今の保存先のものが消える。対応していない platform では、`Chromium cannot be downloaded for this platform` で失敗する |
+| `resolveChromiumPath`(`autoDownload: false`) | 不完全なものだけなら `{ ok: false, reason: 'autodownload-disabled' }`。今の保存先に使えるものがあれば `{ ok: true, source: 'cached' }` |
 | `resolveChromiumPath`(131 のダウンロードが失敗) | 130 が使えれば `{ ok: true, source: 'cached' }`。なければ今と同じ `reason` |
 
-存在しないパスを返す偽物を使っている既存のテストは、一時フォルダに実際のファイルを作る共通の補助関数に置き換える。確かめている内容(選ぶ順番、`source`、`reason`、`install` に渡す `buildId`)は減らさない。
+存在しないパスを返す偽物を使っている既存のテストは、一時フォルダに実際のファイルを作る共通の補助関数に置き換える。確かめている内容(選ぶ順番、`source`、`reason`、`install` に渡す `buildId`)は減らさない。`cleanupOldChromium` のテストは Task 1 の `removeOldBuilds` に移す。
 
 - [ ] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/chromium-resolver.test.ts`
 - [ ] **Step 3: 実装する**
 
-  - `ensureChromiumDownloaded()`: `removeStaleDownloads()` → 使えればそのパス → `downloadChromium()` → `cleanupOldChromium()`。
-  - `findLatestCachedChromium()` と `hasAnyCachedChromiumSync()`: `isUsableBuild()` で絞る。後者は、`chrome/` のフォルダ名を最初の `-` で platform と buildId に分ける。
+  - `ensureChromiumDownloaded()`: `removeStaleDownloads()` → `findManagedBuild()` があればそのパス → `downloadChromium()` → `removeOldBuilds()`。
+  - `findLatestCachedChromium()` と `hasAnyCachedChromiumSync()`: `listUsableBuilds()` を使う。
   - `resolveChromiumPath()`: 最新版のダウンロードに失敗したら、エラーをログに書いた後で `findLatestCachedChromium()` を試す。
 
 - [ ] **Step 4: 成功を確認する** — `npm run test:unit` と `npm run check`
@@ -144,10 +141,14 @@ for (let attempt = 1; ; attempt++) {
 - [ ] **Step 2: ガイドの「Where is Chromium downloaded?」の `Installing Chromium` の文の後に、英日同時に加える**
 
 ```markdown
-If the download is interrupted, export again: Markdown PDF downloads the browser again, and you do not need to delete anything. If the export does not finish because the connection was lost, restart VS Code first.
+If the download is interrupted, export again. Markdown PDF downloads the browser again, and you do not need to delete anything. If the connection was lost and the export does not finish, restart VS Code and export again.
 ```
 
-- [ ] **Step 3: 手動検証の文書に、中断からの復旧のシナリオを加える**(空のフォルダを作る、途中までの zip を置く、ダウンロード中に VS Code を閉じる)
+```markdown
+ダウンロードが中断したときは、もう一度書き出してください。Markdown PDF がブラウザをダウンロードし直すので、何も削除する必要はありません。通信が切れて書き出しが終わらないときは、VS Code を再起動してから書き出してください。
+```
+
+- [ ] **Step 3: 手動検証の文書に、中断からの復旧のシナリオを加える**(空のフォルダを作る、途中までの zip を置く、ダウンロード中に VS Code を閉じる)。同じ文書の保存先のパス(`MDPDF_CACHE` と `ls` の例)を新しい保存先に直す
 - [ ] **Step 4: 全テスト** — `npm run test:unit`、`npm run check`、`npm run test:integration` がすべて成功
 - [ ] **Step 5: 実際の Chrome で確かめる** — spec の「実際のダウンロード」の各項目。`PB.install` は置き換えず、公式の配布元から少なくとも1回ダウンロードする。結果を spec に書く
 - [ ] **Step 6: コミット** — `docs: describe recovery from an interrupted browser download`
