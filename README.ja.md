@@ -10,7 +10,7 @@
 
 ## What's New
 
-バージョン 2 以降の主な新機能と改善点です。既存動作に影響する変更は [仕様変更](#仕様変更) を参照してください。
+最新バージョンの主な新機能と改善点です。既存動作に影響する変更は [仕様変更](#仕様変更)、以前のバージョンは [変更履歴](CHANGELOG.md) を参照してください。
 
 ### 2.3.0
 
@@ -23,21 +23,9 @@
 - 画像のパス：`/` で始まる書き方に対応（[詳細](guide/ja/usage.md#image-paths)）
 - Mermaid：`<<interface>>` などを含む図に対応（[詳細](guide/ja/features.md#mermaid)）
 
-### 2.2.0
-
-- エラー通知を改善し、対処ヒントと Show Details ボタンを追加（[詳細](guide/ja/troubleshooting.md#how-do-i-troubleshoot-a-failed-export)）
-- 新しい Markdown PDF 出力チャネルへの詳細ログ出力を追加（[詳細](guide/ja/troubleshooting.md#how-do-i-troubleshoot-a-failed-export)）
-- 不具合報告用の `Markdown PDF: Output Diagnostics` コマンドを追加（[詳細](guide/ja/troubleshooting.md#how-do-i-troubleshoot-a-failed-export)）
-
-### 2.1.0
-
-- `` ```plantuml `` フェンスドコードブロック記法のサポートを追加（[詳細](guide/ja/features.md#plantuml)）
-- KaTeX による数式描画のサポートを追加（[詳細](guide/ja/features.md#math)）
-- Chrome Stable 最新版の自動ダウンロードに対応（[詳細](guide/ja/options.md#markdown-pdfchromiumautodownload)）
-
 ## 仕様変更
 
-バージョン 2 以降で既存動作に影響する変更です。詳細はユーザーガイドの [移行](guide/ja/migration.md) を参照してください。
+最新バージョンで既存動作に影響する変更です。2.1.0 以前から更新する場合は、[移行](guide/ja/migration.md) と [変更履歴](CHANGELOG.md) も参照してください。
 
 ### 2.3.0
 
@@ -47,27 +35,6 @@
     - Raw HTML: Include を使う文書では、HTML で書いた Mermaid の図など、一部が制限されます（[詳細](guide/ja/troubleshooting.md#includes-and-raw-html)）
 - **Raw HTML**: `<object>` / `<embed>` タグは、`markdown-pdf.sanitize` が `"gfm"`（既定）または `"gfm-allow-style"` の場合に除去されます。`<link>` タグは `"gfm"` の場合に除去されます（[詳細](guide/ja/troubleshooting.md#why-is-my-raw-html-being-escaped-or-removed)）
 - **脚注**: `[^label]:` で始まる行は脚注になり、どこからも参照されていなければ出力されません（[詳細](guide/ja/features.md#footnotes)）
-
-### 2.2.0
-
-- `markdown-pdf.sanitize` が `"gfm"`（既定）または `"gfm-allow-style"` の場合、ブロックレベルの `<script>` / `<iframe>` 要素はエスケープして可視テキストとして残す代わりに、中身ごと除去されるようになりました。ブロックレベルの `<style>` 要素も `"gfm"` では同様に除去され、`"gfm-allow-style"` では残ります。エクスポート時に除去が発生した場合は通知で報告されます。
-    - 詳細: [Raw HTML がエスケープ／除去されるのはなぜ？](guide/ja/troubleshooting.md#why-is-my-raw-html-being-escaped-or-removed)
-
-### 2.1.0
-
-- セキュリティ強化: XSS のリスクに対応するため（[#411](https://github.com/yzane/vscode-markdown-pdf/issues/411)）、Markdown 内の Raw HTML が既定で [GFM Disallowed Raw HTML 拡張](https://github.github.com/gfm/#disallowed-raw-html-extension-) に準拠してサニタイズされるようになりました。`<script>` / `<iframe>` / `<style>` 等のタグおよび `on*` / `javascript:` 属性が Markdown 本文から除去されます。挙動は新しい [markdown-pdf.sanitize](guide/ja/options.md#markdown-pdfsanitize) 設定で制御できます。
-    - 詳細: [Why is my raw HTML being escaped or removed?](guide/ja/troubleshooting.md#why-is-my-raw-html-being-escaped-or-removed)
-
-### 2.0.0
-
-- 見出し ID の生成が GitHub 互換の VS Code slug 生成に変わりました。既存ドキュメント内の内部アンカーが変わる可能性があります。
-    - 詳細: [Why did my heading anchors change?](guide/ja/migration.md#why-did-my-heading-anchors-change)
-- highlight.js がバージョン 9 から 11 にアップグレードされました。一部のハイライトスタイル名が変更または削除されています。
-    - 詳細: [Why did my syntax highlight style stop working?](guide/ja/migration.md#why-did-my-syntax-highlight-style-stop-working)
-- フロントマターの解析がより厳格になりました。従来受け入れられていた一部の形式が拒否される場合があります。
-    - 詳細: [Why is my front matter no longer parsed?](guide/ja/migration.md#why-is-my-front-matter-no-longer-parsed)
-- Chromium はインストール済みの Chrome/Edge を優先して解決され、見つからなければ初回使用時に自動ダウンロードされます。
-    - 詳細: [How is the Chromium browser selected?](guide/ja/chromium.md#how-is-the-chromium-browser-selected) / [Where is Chromium downloaded?](guide/ja/chromium.md#where-is-chromium-downloaded)
 
 ## 機能
 
@@ -258,6 +225,10 @@ Markdown PDF は PDF、PNG、JPEG への変換に Chromium ベースのブラウ
 - [移行](guide/ja/migration.md): v2.x へのアップグレードでの変更点
 
 ## [Change Log](CHANGELOG.md)
+
+<div>
+<a id="220"></a><a id="210"></a><a id="220-1"></a><a id="210-1"></a><a id="200"></a>
+</div>
 
 変更履歴の全文は [CHANGELOG.md](CHANGELOG.md) を参照してください。
 

@@ -10,7 +10,7 @@ This VS Code extension converts Markdown files to pdf, html, png or jpeg files.
 
 ## What's New
 
-Highlights of new features and improvements since v2. See [Breaking Changes](#breaking-changes) for changes that may affect existing behavior.
+Highlights of the latest version. See [Breaking Changes](#breaking-changes) for changes that may affect existing behavior, and the [Change Log](CHANGELOG.md) for earlier versions.
 
 ### 2.3.0
 
@@ -23,21 +23,9 @@ Highlights of new features and improvements since v2. See [Breaking Changes](#br
 - Image paths: add support for paths that start with `/` ([details](guide/en/usage.md#image-paths))
 - Mermaid: add support for diagrams with text such as `<<interface>>` ([details](guide/en/features.md#mermaid))
 
-### 2.2.0
-
-- Improve error notifications with actionable hints and a Show Details button ([details](guide/en/troubleshooting.md#how-do-i-troubleshoot-a-failed-export))
-- Add detailed logging to the new Markdown PDF output channel ([details](guide/en/troubleshooting.md#how-do-i-troubleshoot-a-failed-export))
-- Add `Markdown PDF: Output Diagnostics` command for bug reports ([details](guide/en/troubleshooting.md#how-do-i-troubleshoot-a-failed-export))
-
-### 2.1.0
-
-- Add PlantUML fenced code block support ([details](guide/en/features.md#plantuml))
-- Add math rendering via KaTeX ([details](guide/en/features.md#math))
-- Auto-download latest Chrome Stable ([details](guide/en/options.md#markdown-pdfchromiumautodownload))
-
 ## Breaking Changes
 
-Changes since v2 that may affect existing behavior. See the [Migration](guide/en/migration.md) page of the user guide for details.
+Changes in the latest version that may affect existing behavior. When you upgrade from 2.1.0 or earlier, also see [Migration](guide/en/migration.md) and the [Change Log](CHANGELOG.md).
 
 ### 2.3.0
 
@@ -47,27 +35,6 @@ Changes since v2 that may affect existing behavior. See the [Migration](guide/en
     - Raw HTML: some of it, such as Mermaid diagrams written in HTML, is limited in these documents ([details](guide/en/troubleshooting.md#includes-and-raw-html))
 - **Raw HTML**: `<object>` and `<embed>` tags are removed with `markdown-pdf.sanitize: "gfm"` (default) or `"gfm-allow-style"`, and `<link>` tags with `"gfm"` ([details](guide/en/troubleshooting.md#why-is-my-raw-html-being-escaped-or-removed))
 - **Footnotes**: a line that starts with `[^label]:` is now a footnote, and is not printed when nothing refers to it ([details](guide/en/features.md#footnotes))
-
-### 2.2.0
-
-- With `markdown-pdf.sanitize: "gfm"` (default) or `"gfm-allow-style"`, block-level `<script>` and `<iframe>` elements are now removed together with their content, instead of being escaped and left as visible text in the output. Block-level `<style>` elements are also removed with `"gfm"`; `"gfm-allow-style"` keeps them. A notification reports what was removed during an export.
-    - Details: [Why is my raw HTML being escaped or removed?](guide/en/troubleshooting.md#why-is-my-raw-html-being-escaped-or-removed)
-
-### 2.1.0
-
-- Security hardening: To mitigate XSS-like risk ([#411](https://github.com/yzane/vscode-markdown-pdf/issues/411)), raw HTML in Markdown is now sanitized by default following the [GFM Disallowed Raw HTML extension](https://github.github.com/gfm/#disallowed-raw-html-extension-). Tags such as `<script>`, `<iframe>`, `<style>`, and `on*` / `javascript:` attributes are stripped from Markdown body content. The behavior is controlled by the new [markdown-pdf.sanitize](guide/en/options.md#markdown-pdfsanitize) setting.
-    - Details: [Why is my raw HTML being escaped or removed?](guide/en/troubleshooting.md#why-is-my-raw-html-being-escaped-or-removed)
-
-### 2.0.0
-
-- Heading IDs now follow GitHub-compatible VS Code slug generation. Existing internal anchors in your documents may change.
-    - Details: [Why did my heading anchors change?](guide/en/migration.md#why-did-my-heading-anchors-change)
-- Highlight.js upgraded from v9 to v11. Some highlight style names have been renamed or removed.
-    - Details: [Why did my syntax highlight style stop working?](guide/en/migration.md#why-did-my-syntax-highlight-style-stop-working)
-- Front matter parsing is now stricter. Some previously accepted formats may be rejected.
-    - Details: [Why is my front matter no longer parsed?](guide/en/migration.md#why-is-my-front-matter-no-longer-parsed)
-- Chromium is resolved from an installed Chrome/Edge browser first, or auto-downloaded on first use.
-    - Details: [How is the Chromium browser selected?](guide/en/chromium.md#how-is-the-chromium-browser-selected) / [Where is Chromium downloaded?](guide/en/chromium.md#where-is-chromium-downloaded)
 
 ## Features
 
@@ -255,6 +222,10 @@ The details that used to be in this README are now in the user guide:
 - [Migration](guide/en/migration.md): changes when upgrading to v2.x
 
 ## [Change Log](CHANGELOG.md)
+
+<div>
+<a id="220"></a><a id="210"></a><a id="220-1"></a><a id="210-1"></a><a id="200"></a>
+</div>
 
 See [CHANGELOG.md](CHANGELOG.md) for the full change history.
 
