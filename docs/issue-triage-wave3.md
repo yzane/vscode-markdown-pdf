@@ -221,14 +221,14 @@ The commands are still not listed while a preview opened to the side is active. 
 | 4 | [#109](https://github.com/yzane/vscode-markdown-pdf/issues/109) PDF のしおり(PR [#454](https://github.com/yzane/vscode-markdown-pdf/pull/454)) | 👍13。同じ要望が5件、PR が2件ある。ブラウザがしおりを作れることは確認済みで、書き出しコマンドを通した確認はこれから | 小 |
 | 5 | [#406](https://github.com/yzane/vscode-markdown-pdf/issues/406) GitHub のアラート記法(PR [#459](https://github.com/yzane/vscode-markdown-pdf/pull/459)) | 需要が多く、PR にテストもある | 中 |
 | 6 | [#455](https://github.com/yzane/vscode-markdown-pdf/issues/455) スタイルをフォルダごとに設定 | front matter の対応が終わってから | 小 |
-| 7 | [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) `/` で始まる画像パス([#447](https://github.com/yzane/vscode-markdown-pdf/issues/447) も同じ原因) | **`feature/workspace-root-images` で対応済み・未リリース(2027-01-01)。** 👍4。VS Code のプレビューでは表示されるのに、出力では表示されない。詳細と返信案は[下のメモ](#sec-90) | 小 |
+| 7 | [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) `/` で始まる画像パス([#447](https://github.com/yzane/vscode-markdown-pdf/issues/447) も同じ原因) | **対応済み・`develop` にマージ済み・未リリース(2027-01-01)。** 👍4。VS Code のプレビューでは表示されるのに、出力では表示されない。詳細と返信案は[下のメモ](#sec-90) | 小 |
 | 8 | [#442](https://github.com/yzane/vscode-markdown-pdf/issues/442) B5 の追加、[#446](https://github.com/yzane/vscode-markdown-pdf/issues/446) Brave、[#472](https://github.com/yzane/vscode-markdown-pdf/issues/472) マクロ | どれも小さく、空いたときにできる | 小 |
 
 <a id="sec-90"></a>
 
 ### [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) `/` で始まる画像パス
 
-**対応(2027-01-01、`feature/workspace-root-images`、未リリース):** `/` で始まる画像を、文書が入っているワークスペースのフォルダから探し、なければ今までどおり絶対パスとして扱う。HTML には文書からの相対パスで書く。設計は [20261231-04](superpowers/specs/20261231-04-workspace-root-images-design.md)。
+**対応(2027-01-01、`develop` にマージ済み・未リリース):** `/` で始まる画像を、文書が入っているワークスペースのフォルダから探し、なければ今までどおり絶対パスとして扱う。HTML には文書からの相対パスで書く。設計は [20261231-04](superpowers/specs/20261231-04-workspace-root-images-design.md)。
 
 リリース後の返信案([#447](https://github.com/yzane/vscode-markdown-pdf/issues/447) はクローズ済みのため、返信は #90 だけ):
 
