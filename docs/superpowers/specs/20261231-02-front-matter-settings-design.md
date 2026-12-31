@@ -12,7 +12,7 @@
 - [x] 調査と確認(2026-12-31。Chrome 159 でのヘッダーの動作、include したファイルのフロントマターの出方)
 - [x] spec 単独のレビューと反映(Fable 5.2 / Codex、2026-12-31)
 - [x] 実装 plan の作成([20261231-02-front-matter-settings.md](../plans/20261231-02-front-matter-settings.md)、2026-12-31)
-- [ ] spec と plan のレビューと反映(Fable 5.2 / Codex)
+- [x] spec と plan のレビューと反映(Fable 5.2 / Codex、2026-12-31)
 - [ ] ユーザーの承認
 - [ ] 実装・テスト・CHANGELOG・ガイド(英日)
 - [ ] マージ前レビューと [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) の返信案
@@ -88,7 +88,7 @@ markdown-pdf:
 | 設定 | 条件 | 理由 |
 | --- | --- | --- |
 | `styles`、`stylesRelativePathFile` | VS Code の設定で `sanitize` が `gfm-allow-style` か `none` のとき | 既定の `gfm` は、本文の `<style>` と `<link>` を取り除いている。フロントマターから CSS を読み込めると、その抜け道になる。CSS は外部に通信でき、include した文字の一部を調べることもできる(20261230-04 の判断 7)。`gfm-allow-style` なら、同じことを本文に書けるので、できることは増えない。`stylesRelativePathFile` は、利用者が設定した `css/my.css` を、文書の隣にある別のファイルに差し替えられるため、同じ扱いにする |
-| `markdown-it-include.enable`、`embedImages` | `false`(無効にする)だけ | 有効にすると、文書がファイルの読み込みや画像の埋め込みを自分に許可できる。利用者が切っているものを文書が入れられないようにする |
+| `markdown-it-include.enable`、`embedImages` | `false`(無効にする)だけ。`true` は、設定で有効にしていても間違いとして扱う | 有効にすると、文書がファイルの読み込みや画像の埋め込みを自分に許可できる。利用者が切っているものを文書が入れられないようにする |
 
 **対応しない(12 個)**
 
@@ -111,9 +111,10 @@ markdown-pdf:
 
 - `highlightStyle`: 今は設定の値をそのままファイルのパスにつなぐため、`../../…` と書けば同梱の CSS 以外のファイルも読める。フロントマターでは、`package.json` の選択肢にある名前と完全に一致するものだけを受け付ける。ファイルの有無で調べると、Windows では `base16/../github.css` のような書き方も通ってしまうため。名前を変えた古いスタイル(`github-gist.css` など)は受け付けない。`""` は既定の配色に戻す。
 - `styles`: 文字列の配列。`https://` か `http://` の URL と、`.css` で終わるパスだけを受け付ける。`stylesInline` と組み合わせて、CSS ではないファイルの中身を出力に埋め込めないようにするため。`\\host\share` や `//host/share` で始まるパスも受け付けない。`stylesInline` では拡張が自分で開くため、HTML の書き出しだけで相手のサーバーに接続してしまう。パスの基準は、設定に書いたときと同じ(`stylesRelativePathFile` に従う)。設定の `styles` には足さず、置き換える。
-- `format`、`width`、`height`: 用紙の大きさとして、ひとまとめに決める。フロントマターに3つのうちどれかが(正しい値で)あれば、設定の `width` と `height` は使わない。そのままだと、設定では `width` と `height` が優先されるため、`format: A5` が効かない。
+  - `stylesInline` で埋め込むときは、リンクをたどった実際のファイルも `.css` で終わることを確かめる。違えば埋め込まず、`<link>` のままにする。文書と一緒に配られた `a.css` という名前のシンボリックリンクから、別のファイルの中身が HTML に入らないようにするため。フロントマターが `styles` か `stylesRelativePathFile` を変えたときだけ確かめ、設定だけのときは今と同じにする。
+- `format`、`width`、`height`: 用紙の大きさとして、ひとまとめに決める。フロントマターに `format` か、`width` と `height` の両方か、`""` の寸法があれば、設定の `width` と `height` は使わない。そのままだと、設定では `width` と `height` が優先されるため、`format: A5` が効かない。
   - `width` と `height` が両方あれば、それを使う(`format` より優先。設定と同じ)。
-  - 片方だけのときは、間違いとして扱う。今の処理では、片方だけだと Chrome が「高さが 0」のエラーを返し、書き出しが失敗する。
+  - 寸法が片方だけのときは、その寸法を間違いとして扱い、書いていないのと同じにする。ほかに `format` や `""` がなければ、設定の寸法がそのまま使われる。今の処理では、片方だけだと Chrome が「高さが 0」のエラーを返し、書き出しが失敗する。
   - それ以外は `format` を使う。フロントマターになければ、設定の `format` を使う。`width: ""` は、このように設定の寸法を取り消したいときに書く。
 - `math.katex.macros`: 今と同じく、設定のマクロに足し、同じ名前だけを上書きする。直接書いたものと `markdown-pdf:` の下に書いたものも、同じように足し合わせる。
 - `plantumlOpenMarker`、`plantumlCloseMarker`: include したファイルには、今と同じく VS Code の設定の値だけを使う。`markdown-pdf:` の下に書いたときも同じ。ここに文書の値を使うと、include したファイルの普通の文が図とみなされ、PlantUML のサーバーに送られる(20261230-04 の判断 1)。
@@ -139,8 +140,9 @@ Chrome 159 で確かめた結果:
 このため、フロントマターから来たテンプレートは、PDF に書き出すときに、本文と同じ `sanitizeRawHtml()` でサニタイズする。設定から来たテンプレートは変えない。
 
 - `gfm-allow-style` の規則を、ブロックの扱い(`<script>` などを中身ごと取り除く)で使う。`sanitize` が `gfm` のときもこの規則を使う。`<style>` はテンプレートの中にしか効かず、ガイドでも使い方を案内しているため。
-- サニタイズしてから、空かどうかを調べる。空のまま Chrome に渡すと、フルパスを含む既定のフッターが印刷される(#405 と同じ)。
-- 取り除いたものは、本文のサニタイズの報告に足して、同じ通知とログに含める。複数の形式を1度に書き出しても消えないよう、本文の報告とは別に持っておく。
+- 日付などの置き換え(`%%LOCAL-DATE:…%%`)、サニタイズ、空かどうかの確認、の順に行う。先にサニタイズすると、`href="%%LOCAL-DATE:javascript%%:…"` のような書き方が、置き換えた後に `javascript:` になる。
+- サニタイズで空になったものをそのまま Chrome に渡すと、フルパスを含む既定のフッターが印刷される(#405 と同じ)。
+- 取り除いたものは、本文のサニタイズの報告に足して、同じ通知とログに含める。複数の形式を1度に書き出しても消えないよう、本文の報告とは別に、PDF を書き出したときのものを持っておく。
 - `sanitize` が `none` のときは、本文と同じく何もしない。
 - `url` クラスは取り除かない。相対リンクが1つでもある文書の PDF には、今でもリンク先としてフルパスが入る(Chrome で確かめた)ため、取り除いても、文書にできることは減らない。「残る注意点」に書く。
 
@@ -170,11 +172,11 @@ Chrome 159 で確かめた結果:
 | --- | --- |
 | 真偽値の設定 | `true` と `false` だけ。`yes`、`on`、`"true"` は受け付けない |
 | `width`、`height`、`margin.*` | 0 以上の数に `mm`、`cm`、`in`、`px` を付けた文字列。単位のない数は px(今の設定と同じ)。`width` と `height` は 0 より大きい値だけ。`margin.*` の `""` は今の設定と同じく余白 0 |
-| `scale` | 0.1〜2 の数(Chrome が受け付ける範囲) |
+| `scale` | 0.1〜2 の数(Chrome が受け付ける範囲)。`.inf` と `.nan` は、ほかの数の設定でも受け付けない |
 | `quality` | 0〜100 の整数 |
 | `clip.*` | 0 以上の数。`clip.width` と `clip.height` は 1 以上(Puppeteer が整数に丸め、0 になると失敗するため) |
 | `format`、`orientation` | 設定と同じ選択肢。大文字と小文字は区別せず、選択肢の書き方に直して使う |
-| `pageRanges` | `1-5, 8, 11-`、`-3` の形の文字列。ページは 1 以上で、`5-1` のような逆順は受け付けない。`pageRanges: 3` のように YAML で数になる書き方は、文字列に直して受け付ける |
+| `pageRanges` | `1-5, 8, 11-`、`-3` の形の文字列。ページは 1 以上で、`5-1` のような逆順は受け付けない。`pageRanges: 3` のように YAML で数になる書き方は、文字列に直して受け付ける。配列は受け付けない |
 | `styles` | 文字列の配列。1つでも受け付けないものがあれば、`styles` 全体を間違いとして扱う |
 | テンプレート | 文字列 |
 | `plantumlOpenMarker`、`plantumlCloseMarker` | 空でない文字列 |
@@ -185,7 +187,7 @@ Chrome 159 で確かめた結果:
 - 使えないキー、知らないキー、受け付けない値は、そのキーだけを無視し、設定の値で書き出しを続ける。
 - 値だけでは分からない失敗(ページ数を超える `pageRanges`、用紙に収まらない余白、大きすぎる `clip`)は、設定に書いたときと同じく、書き出しのエラーになる。次の「使った設定のキー」のログで原因を探せる。
 - 通知は固定の文と件数だけにする: `Some settings in the front matter were ignored (2).` と **Show Details** ボタン。1回の書き出しで1度だけ出す。自動変換(`convertOnSave`)のときはログだけに残す。画像の埋め込みや include の警告と同じ形で、文書に書かれた文字は入れない(20261230-04 の判断 5)。
-- ログには、キーと理由を1行ずつ残す。値は書かない。知らないキーの名前は、改行を除き、長ければ縮める。100 行までにし、残りは件数だけを書く。
+- ログには、キーと理由を1行ずつ残す。値は書かない(YAML のエラーの詳しい内容だけは、今と同じく、間違いのある行を含む)。知らないキーの名前は、改行を除き、長ければ縮める。100 行までにし、残りは件数だけを書く。
 
   ```text
   Front matter: 'markdown-pdf.scale' was ignored: expected a number from 0.1 to 2.
@@ -243,11 +245,11 @@ Chrome 159 で確かめた結果:
 
 - 単体:
   - `test/unit/front-matter-settings.test.ts`: 分類の表が `package.json` と一致すること。対応する設定ごとに、受け付ける値と受け付けない値。`null` と `""`。入れ子と `margin.top` の書き方。直接書いた6つのキーの動作が変わらないこと。優先順位。`styles` などの条件。`highlightStyle` の `../`。用紙の大きさの組み合わせ。`__proto__` や、同じ値を何重にも参照する YAML、自分自身を参照する YAML で壊れないこと。
-  - テンプレートのサニタイズ: `javascript:`、`<style>` が残ること、`<script>` だけのフッターが空になり、既定のフッターが出ないこと、`none`。
+  - テンプレートのサニタイズ: `javascript:`、`<style>` が残ること、`<script>` だけのフッターが空になり、既定のフッターが出ないこと、`none`。日付の書式を使って `javascript:` を組み立てたもの。
   - `test/unit/front-matter.test.ts`: 既存の `parseFrontMatter` のテストはそのまま通ること。`removeFrontMatter` が取り除く場合と残す場合。
-  - include: フロントマターのある Markdown、`.txt`、区切り線で始まる文章、文の途中の include。`markdown-pdf:` の下で PlantUML の記号を変えても、include したファイルの文が図にならないこと。
+  - include: フロントマターのある Markdown、`.txt`、区切り線で始まる文章、文の途中の include。
   - 通知とログの文: 文書の文字が通知に入らないこと。
-- 結合: フロントマターで `highlight`、`includeDefaultStyles`、`breaks` を変えた HTML。`format` と `orientation` を変えた PDF の用紙の大きさ。既存の期待値は変えない。
+- 結合: `markdown-pdf:` の下で PlantUML の記号を変え、include したファイルの文が図にならないこと。フロントマターで `highlight`、`highlightStyle`、`includeDefaultStyles`、`breaks` を変えた HTML。`format` と `orientation` を変えた PDF の用紙の大きさ。既存の期待値は変えない。
 - 実機(Chrome): ヘッダーとフッター、余白、`pageRanges`、JPEG の `clip` と `quality`。全形式の書き出しで、ヘッダーから取り除いたものが通知とログに出ること。通知と Show Details。
 
 ## 文書
