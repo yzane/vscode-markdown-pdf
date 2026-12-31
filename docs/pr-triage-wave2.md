@@ -67,17 +67,17 @@ open の PR 23件は、これで Wave 1 と Wave 2 のどちらかにすべて�
   1. **別の文書を書き出すことがある。** A のプレビューの隣に B が見えていると、PR でも B が書き出される。設定画面など、プレビューと関係のないタブからも最後の文書が書き出される。
   2. `Ctrl+Shift+V` のプレビューのタブ(VS Code 1.119 以降)からは、元のファイルの場所が正確に分かる。棚卸しのときの「タブから分かるのは名前だけ」は、横に表示したプレビューだけに当てはまる。最後の文書を覚えておく必要はない。
 - **投稿者の貢献:** 「Markdown でないエディタを表示しているときは、前に開いた Markdown を書き出さない」というテストを、`Co-authored-by` を付けて取り込んだ。`CHANGELOG.md` に PR のリンクを載せた。
-- **返信案**(リリース後に投稿してクローズ。`X.Y.Z` はリリースした版の番号に置き換える):
+- **返信案**(2.3.0 のリリース後に投稿してクローズ):
 
 ````markdown
-Thank you for working on this. The problem is fixed in X.Y.Z, with a different approach from this pull request, so I am closing it.
+Thank you for working on this. The problem is fixed in 2.3.0, with a different approach from this pull request, so I am closing it.
 
 The tab of the Markdown preview opened with `Ctrl+Shift+V` tells the extension which file it shows. The export commands now use that file instead of the last active document. With the last active document, another file could still be exported when it was visible next to the preview, and so could a file from an unrelated tab such as the settings.
 
 Your test for a non-Markdown editor is included in the fix with you as a co-author, and the change log links to this pull request.
 ````
 
-和訳(確認用): 「対応いただきありがとうございます。この問題は X.Y.Z で修正しました。この PR とは違う方法にしたため、PR はクローズします。`Ctrl+Shift+V` で開いた Markdown プレビューのタブからは、どのファイルを表示しているかが分かります。書き出しのコマンドは、最後にアクティブだった文書ではなく、そのファイルを使うようにしました。最後の文書を使う方法では、プレビューの隣に別のファイルが見えているときや、設定画面のような関係のないタブから、別のファイルが書き出されることがあります。Markdown でないエディタについてのテストは、共同作者としてお名前を付けて修正に取り込み、変更履歴からこの PR にリンクしました。」
+和訳(確認用): 「対応いただきありがとうございます。この問題は 2.3.0 で修正しました。この PR とは違う方法にしたため、PR はクローズします。`Ctrl+Shift+V` で開いた Markdown プレビューのタブからは、どのファイルを表示しているかが分かります。書き出しのコマンドは、最後にアクティブだった文書ではなく、そのファイルを使うようにしました。最後の文書を使う方法では、プレビューの隣に別のファイルが見えているときや、設定画面のような関係のないタブから、別のファイルが書き出されることがあります。Markdown でないエディタについてのテストは、共同作者としてお名前を付けて修正に取り込み、変更履歴からこの PR にリンクしました。」
 
 ### B-2. [#454](https://github.com/yzane/vscode-markdown-pdf/pull/454) — PDF のしおり([#109](https://github.com/yzane/vscode-markdown-pdf/issues/109) [#378](https://github.com/yzane/vscode-markdown-pdf/issues/378) [#460](https://github.com/yzane/vscode-markdown-pdf/issues/460))
 
