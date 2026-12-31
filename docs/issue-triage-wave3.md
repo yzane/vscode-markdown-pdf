@@ -158,7 +158,7 @@ The log in the comment of September 23 shows a different case: automatic downloa
 
 > 検証: VS Code 1.151.1 を起動して再現した。`Ctrl+Shift+V` のプレビュー(VS Code 1.119 以降)では `No active Editor!` で止まる。隣に別の Markdown が見えていると、その別の文書が書き出される。保存時の自動変換も、プレビューの表示中は失敗し、ほかの文書を表示していると違う文書を書き出していた。
 >
-> 対応: `develop` へのマージ待ち・未リリース。コマンドは表示中のタブの文書を、自動変換は保存された文書を書き出す([設計](superpowers/specs/20261231-05-export-from-preview-design.md))。PR [#458](https://github.com/yzane/vscode-markdown-pdf/pull/458) とは方式が違うため、別に実装した([PR の棚卸し](pr-triage-wave2.md)の B-1)。
+> 対応: `develop` へマージ済み(2027-01-01)・未リリース。コマンドは表示中のタブの文書を、自動変換は保存された文書を書き出す([設計](superpowers/specs/20261231-05-export-from-preview-design.md))。PR [#458](https://github.com/yzane/vscode-markdown-pdf/pull/458) とは方式が違うため、別に実装した([PR の棚卸し](pr-triage-wave2.md)の B-1)。
 >
 > リリース後に投稿し、`X.Y.Z` をリリースした版の番号に置き換える。
 
@@ -216,7 +216,7 @@ The commands are still not listed while a preview opened to the side is active. 
 |---|---|---|---|
 | 1 | [#445](https://github.com/yzane/vscode-markdown-pdf/issues/445) 途中で止まったダウンロードからの復旧 | **`develop` で修正済み・未リリース(2026-12-31、[F](#sec-445))。** 再現済みのバグ。インストール済みのブラウザがない環境では、PDF を作れない状態が続く | 小 |
 | 2 | 本体の依存パッケージの更新([#457](https://github.com/yzane/vscode-markdown-pdf/pull/457) [#466](https://github.com/yzane/vscode-markdown-pdf/pull/466) [#470](https://github.com/yzane/vscode-markdown-pdf/pull/470) の3つと、linkify-it、ws、basic-ftp、semver) | 公開済みの脆弱性情報があり、リリース前に済ませたい。`npm audit` の指摘が14件から7件に減ることを、ロックファイルの写しで確認した。残る7件は別に検討する。開発用の [#452](https://github.com/yzane/vscode-markdown-pdf/pull/452) は配布物に影響しないため、急がない | 小(出力の確認が必要) |
-| 3 | [#456](https://github.com/yzane/vscode-markdown-pdf/issues/456) プレビューからの書き出し(PR [#458](https://github.com/yzane/vscode-markdown-pdf/pull/458)) | **修正済み・`develop` へのマージ待ち(2026-12-31、[F](#sec-456))。** v2.2.0 のバグ。保存時の自動変換が違う文書を書き出す問題も、同じ原因なので一緒に直した | 小 |
+| 3 | [#456](https://github.com/yzane/vscode-markdown-pdf/issues/456) プレビューからの書き出し(PR [#458](https://github.com/yzane/vscode-markdown-pdf/pull/458)) | **修正済み・`develop` へマージ済み(2027-01-01、未リリース、[F](#sec-456))。** v2.2.0 のバグ。保存時の自動変換が違う文書を書き出す問題も、同じ原因なので一緒に直した | 小 |
 | 4 | [#109](https://github.com/yzane/vscode-markdown-pdf/issues/109) PDF のしおり(PR [#454](https://github.com/yzane/vscode-markdown-pdf/pull/454)) | 👍13。同じ要望が5件、PR が2件ある。ブラウザがしおりを作れることは確認済みで、書き出しコマンドを通した確認はこれから | 小 |
 | 5 | [#406](https://github.com/yzane/vscode-markdown-pdf/issues/406) GitHub のアラート記法(PR [#459](https://github.com/yzane/vscode-markdown-pdf/pull/459)) | 需要が多く、PR にテストもある | 中 |
 | 6 | [#455](https://github.com/yzane/vscode-markdown-pdf/issues/455) スタイルをフォルダごとに設定 | front matter の対応が終わってから | 小 |

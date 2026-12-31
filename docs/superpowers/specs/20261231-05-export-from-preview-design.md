@@ -11,7 +11,7 @@
 - [x] 実装・テスト・CHANGELOG・ガイド(2026-12-31)
 - [x] マージ前レビューと反映、Codex の再レビュー(Fable 5.2 / Codex、2026-12-31)
 - [x] 棚卸し文書に返信案を追加([#456](../../issue-triage-wave3.md#sec-456)、[#458](../../pr-triage-wave2.md#b-1)、2026-12-31)
-- [ ] `develop` へマージ
+- [x] `develop` へマージ(2027-01-01)
 - [ ] リリース後に [#456](https://github.com/yzane/vscode-markdown-pdf/issues/456) と [#458](https://github.com/yzane/vscode-markdown-pdf/pull/458) へ返信してクローズ
 
 ## 背景・目的
