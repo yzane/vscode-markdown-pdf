@@ -108,7 +108,7 @@ markdown-pdf:
 
 - `headerTemplate:` のように、コロンの後に何も書かない場合は、書いていないのと同じです。VS Code の設定が使われます。
 - `headerTemplate: ""` と書くと、VS Code の設定に書いた場合と同じように、ヘッダーが消えます。
-- `""` は、VS Code の設定の値を取り消すときにも使えます。`pageRanges: ""` と書くとすべてのページが出力され、`width: ""` と書くと `width` と `height` の両方が使われなくなります。
+- 既定値が `""` の設定では、`""` と書くと、VS Code の設定の値が取り消されます。`pageRanges: ""` と書くとすべてのページが出力され、`width: ""` と書くと `width` と `height` の両方が使われなくなります。`format`、`orientation`、`scale`、`quality` のように必ず値が要る設定では、`""` は受け付けられません。
 
 **用紙の大きさ**
 
@@ -147,7 +147,7 @@ math:
 
 **設定が無視された場合**
 
-使えない設定や、受け付けられない値は無視され、エクスポートは続行されます。通知が表示されるので、**Show Details** を押して、無視された設定と理由を確認してください。詳しくは [フロントマターの設定が効かないのはなぜ？](troubleshooting.md#front-matter-ignored) を参照してください。
+使えない設定や、受け付けられない値は無視され、エクスポートは続行されます。手動エクスポートでは通知が表示されるので、**Show Details** を押して、無視された設定と理由を確認してください。[自動変換](#usage-auto-convert)の場合、理由は **Markdown PDF** 出力チャネルにだけ記録されます。詳しくは [フロントマターの設定が効かないのはなぜ？](troubleshooting.md#front-matter-ignored) を参照してください。
 
 <a id="auto-guess-encoding"></a>
 

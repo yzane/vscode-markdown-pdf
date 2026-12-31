@@ -152,6 +152,8 @@ If `markdown-pdf.displayHeaderFooter` is `false` in your VS Code settings, add `
 - A colon followed by a space, as in `font-size: 9px`, or a `%` at the start of the value is an error, and no file is created.
 - A space followed by `#` starts a comment. The rest of the line disappears without a message.
 
-**HTML that is removed.** Templates in the front matter are sanitized like HTML in the document, unless `markdown-pdf.sanitize` is `"none"`. For example, `<script>`, `onclick` and `javascript:` links are removed. A `<style>` block is kept, because it only affects the header and footer. A notification tells you when something was removed. Templates in your VS Code settings are not changed. See [Why is my raw HTML being escaped or removed?](troubleshooting.md#why-is-my-raw-html-being-escaped-or-removed).
+**HTML that is removed.** Templates in the front matter are sanitized by the rules of `"gfm-allow-style"`, also when `markdown-pdf.sanitize` is `"gfm"`. With `"none"`, they are not sanitized. For example, `<script>`, `onclick` and `javascript:` links are removed. A `<style>` block is kept, because it only affects the header and footer. A notification or the log tells you when something was removed. Templates in your VS Code settings are not changed. See [Why is my raw HTML being escaped or removed?](troubleshooting.md#why-is-my-raw-html-being-escaped-or-removed).
+
+**No external CSS.** Do not load CSS with `<link>` or `@import` in a template. The PDF export fails. Write the CSS in a `<style>` block or in `style` attributes instead.
 
 **The full path of the file.** `<span class='url'></span>` prints the full path of the Markdown file, which can contain your user name. When you export a document from someone else, check its header and footer before you share the PDF.

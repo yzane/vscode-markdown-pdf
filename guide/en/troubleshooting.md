@@ -57,7 +57,7 @@ Caveats for external CSS:
 Sanitized:
 - Raw HTML written inside the Markdown body (rendered via markdown-it's `html_block` / `html_inline`)
 - Content pulled in by the Include feature (`:[label](path.md)`) — it goes through the same renderer
-- [Header and footer templates in the front matter](headers-footers.md#header-footer-per-document). `<style>` is kept there, also with `"gfm"`
+- [Header and footer templates in the front matter](headers-footers.md#header-footer-per-document). With `"gfm"`, they also follow the rules of `"gfm-allow-style"`, so `<style>` works there
 
 Not sanitized:
 - External CSS loaded via `markdown-pdf.styles` (by design — user-configured trust boundary)
@@ -179,10 +179,11 @@ Front matter: 'markdown-pdf.scale' was ignored: expected a number from 0.1 to 2.
 
 - The setting is on an indented line below `markdown-pdf:`. Other tools also use names such as `format`, so a setting written directly in the front matter is not reported. Only [six settings](usage.md#front-matter-keys), such as `breaks`, work there.
 - The front matter starts on the first line of the file, and is between two lines that contain only `---`.
+- For a header or footer, `displayHeaderFooter` is `true`. A value in the front matter takes priority over your VS Code settings.
 
-The log of each export also has a line with the settings that were taken from the front matter, such as `Front matter settings: orientation, margin.top`. When you choose a paper size, `width` and `height` can be in this line although you did not write them.
+When at least one setting was taken from the front matter, the log of the export has a line such as `Front matter settings: orientation, margin.top`. If there is no such line, none were taken. When you choose a paper size, `width` and `height` can be in this line although you did not write them.
 
-**`The front matter could not be read as YAML. The file was not generated.`** The front matter has a mistake in its YAML, so the export stops. Click **Show Details** to see the line with the mistake. Common causes are HTML written [without `>-`](headers-footers.md#header-footer-per-document) and tabs used for indentation. Indent with spaces.
+**`The front matter could not be read as YAML. The file was not generated.`** The front matter has a mistake in its YAML, so the export stops. Click **Show Details** to see the line with the mistake. Common causes are HTML written [without `>-` or quotation marks](headers-footers.md#header-footer-per-document) and tabs used for indentation. Indent with spaces.
 
 <a id="how-do-i-troubleshoot-a-failed-export"></a>
 

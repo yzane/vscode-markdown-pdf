@@ -108,7 +108,7 @@ A setting under `markdown-pdf:` takes priority over the same setting in VS Code.
 
 - `headerTemplate:` with nothing after the colon is the same as not writing it. Your VS Code setting is used.
 - `headerTemplate: ""` hides the header, as in the VS Code settings.
-- `""` also cancels a value from your VS Code settings: `pageRanges: ""` prints all pages, and `width: ""` turns off both `width` and `height`.
+- For settings whose default is `""`, writing `""` cancels the value from your VS Code settings: `pageRanges: ""` prints all pages, and `width: ""` turns off both `width` and `height`. Settings that always need a value, such as `format`, `orientation`, `scale` and `quality`, do not accept `""`.
 
 **Paper size**
 
@@ -147,7 +147,7 @@ If a setting is in both places, the one under `markdown-pdf:` is used. Macros fr
 
 **When a setting is ignored**
 
-A setting that cannot be used, or a value that is not accepted, is ignored, and the export continues. A notification appears; click **Show Details** to see which settings were ignored and why. See [Why are my front matter settings ignored?](troubleshooting.md#front-matter-ignored).
+A setting that cannot be used, or a value that is not accepted, is ignored, and the export continues. After a manual export, a notification appears; click **Show Details** to see which settings were ignored and why. With [Auto convert](#usage-auto-convert), the reasons are only in the **Markdown PDF** output channel. See [Why are my front matter settings ignored?](troubleshooting.md#front-matter-ignored).
 
 <a id="auto-guess-encoding"></a>
 

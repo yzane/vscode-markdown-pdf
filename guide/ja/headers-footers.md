@@ -152,6 +152,8 @@ VS Code の設定で `markdown-pdf.displayHeaderFooter` を `false` にしてい
 - `font-size: 9px` のようにコロンの後に空白があるか、値の先頭に `%` があると、エラーになり、ファイルは作られません。
 - 空白の後に `#` があると、そこから後ろがコメントとみなされます。メッセージは出ず、その行の残りが消えます。
 
-**取り除かれる HTML**: フロントマターに書いたテンプレートは、`markdown-pdf.sanitize` が `"none"` の場合を除き、本文の HTML と同じようにサニタイズされます。たとえば、`<script>`、`onclick`、`javascript:` のリンクは取り除かれます。`<style>` は、ヘッダーとフッターの中にしか効かないため、残ります。取り除いたものがあれば、通知で報告されます。VS Code の設定に書いたテンプレートは変わりません。[Raw HTML がエスケープ／除去されるのはなぜ？](troubleshooting.md#why-is-my-raw-html-being-escaped-or-removed) を参照してください。
+**取り除かれる HTML**: フロントマターに書いたテンプレートは、`markdown-pdf.sanitize` が `"gfm"` の場合も、`"gfm-allow-style"` の規則でサニタイズされます。`"none"` の場合はサニタイズされません。たとえば、`<script>`、`onclick`、`javascript:` のリンクは取り除かれます。`<style>` は、ヘッダーとフッターの中にしか効かないため、残ります。取り除いたものがあれば、通知かログで報告されます。VS Code の設定に書いたテンプレートは変わりません。[Raw HTML がエスケープ／除去されるのはなぜ？](troubleshooting.md#why-is-my-raw-html-being-escaped-or-removed) を参照してください。
+
+**外部の CSS は使えない**: テンプレートの中で、`<link>` や `@import` を使って CSS を読み込まないでください。PDF のエクスポートが失敗します。代わりに、`<style>` ブロックか `style` 属性に CSS を書いてください。
 
 **ファイルのフルパス**: `<span class='url'></span>` は、Markdown ファイルのフルパスを印刷します。フルパスには、ユーザー名が含まれることがあります。他者が作成した文書をエクスポートしたときは、PDF を人に渡す前に、ヘッダーとフッターを確認してください。

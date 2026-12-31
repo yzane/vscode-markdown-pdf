@@ -350,6 +350,7 @@
 #### `markdown-pdf.clip.width`
 #### `markdown-pdf.clip.height`
   - ページの切り抜き領域を指定します
+  - 4つの値をすべて指定してください。1つでも足りないと、ページ全体が出力されます
   - number
 
 ```javascript

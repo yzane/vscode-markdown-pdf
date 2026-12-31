@@ -1073,14 +1073,14 @@ markdown-pdf:
 ---
 ```
 
-The names are the setting names without `markdown-pdf.`. They go under `markdown-pdf:`, so that they do not clash with keys that other tools read. If a setting cannot be used, a notification appears and the log shows the reason.
+The names are the setting names without `markdown-pdf.`. They go under `markdown-pdf:`, so that they do not clash with keys that other tools read. If a setting cannot be used, the log of the export shows the reason.
 
 For details, see [Set options per document with front matter](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/usage.md#front-matter-keys).
 
 I am closing this issue as completed.
 ````
 
-和訳(確認用): 「ご提案ありがとうございます。長くお待たせしてすみません。バージョン X.Y.Z で使えるようになりました。ほとんどの設定を、文書の front matter に書けます。いただいた例は、次のように書きます。(YAML の例)名前は、設定名から `markdown-pdf.` を除いたものです。ほかのツールが読むキーと重ならないように、`markdown-pdf:` の下に書きます。使えない設定があると通知が表示され、ログで理由を確認できます。詳しくは「Set options per document with front matter」を参照してください。対応が完了したので、この issue をクローズします。」
+和訳(確認用): 「ご提案ありがとうございます。長くお待たせしてすみません。バージョン X.Y.Z で使えるようになりました。ほとんどの設定を、文書の front matter に書けます。いただいた例は、次のように書きます。(YAML の例)名前は、設定名から `markdown-pdf.` を除いたものです。ほかのツールが読むキーと重ならないように、`markdown-pdf:` の下に書きます。使えない設定があると、エクスポートのログに理由が記録されます。詳しくは「Set options per document with front matter」を参照してください。対応が完了したので、この issue をクローズします。」
 
 [#147](https://github.com/yzane/vscode-markdown-pdf/issues/147):
 

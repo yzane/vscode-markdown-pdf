@@ -57,7 +57,7 @@ PDF レイアウト調整のために Markdown 本文内で `<style>` を使っ�
 サニタイズ対象:
 - Markdown 本文内に書かれた Raw HTML（markdown-it の `html_block` / `html_inline` として処理されるもの）
 - Include 機能（`:[label](path.md)`）でインクルードされたファイルの内容（同じレンダラを通るため自動的に適用されます）
-- [フロントマターに書いたヘッダーとフッターのテンプレート](headers-footers.md#header-footer-per-document)。`"gfm"` でも `<style>` は残ります
+- [フロントマターに書いたヘッダーとフッターのテンプレート](headers-footers.md#header-footer-per-document)。`"gfm"` の場合も `"gfm-allow-style"` の規則に従うため、`<style>` を使えます
 
 サニタイズ対象外:
 - `markdown-pdf.styles` で指定された外部 CSS（意図的に対象外。ユーザー設定による明示指定が信頼境界）
@@ -179,10 +179,11 @@ Front matter: 'markdown-pdf.scale' was ignored: expected a number from 0.1 to 2.
 
 - 設定を、`markdown-pdf:` の下の行に、字下げして書いていること。`format` のような名前はほかのツールも使うため、フロントマターに直接書いた設定は報告されません。直接書いて使えるのは、`breaks` など [6つの設定](usage.md#front-matter-keys) だけです。
 - フロントマターがファイルの1行目から始まり、`---` だけの行で前後を囲んでいること。
+- ヘッダーやフッターの場合は、`displayHeaderFooter` が `true` になっていること。フロントマターに書いた値は、VS Code の設定より優先されます。
 
-各エクスポートのログには、フロントマターから読み込んだ設定も、`Front matter settings: orientation, margin.top` のように1行で記録されます。用紙の大きさを指定した場合は、書いていない `width` と `height` がこの行に入ることがあります。
+フロントマターから設定を1つ以上読み込んだ場合は、エクスポートのログに `Front matter settings: orientation, margin.top` のような行が記録されます。この行がなければ、設定は1つも読み込まれていません。用紙の大きさを指定した場合は、書いていない `width` と `height` がこの行に入ることがあります。
 
-**`The front matter could not be read as YAML. The file was not generated.`** フロントマターの YAML に間違いがあるため、エクスポートは中止されます。**Show Details** を押すと、間違いのある行を確認できます。よくある原因は、HTML を [`>-` なしで](headers-footers.md#header-footer-per-document)書いたことと、字下げにタブを使ったことです。字下げには空白を使ってください。
+**`The front matter could not be read as YAML. The file was not generated.`** フロントマターの YAML に間違いがあるため、エクスポートは中止されます。**Show Details** を押すと、間違いのある行を確認できます。よくある原因は、HTML を [`>-` も引用符も使わずに](headers-footers.md#header-footer-per-document)書いたことと、字下げにタブを使ったことです。字下げには空白を使ってください。
 
 <a id="how-do-i-troubleshoot-a-failed-export"></a>
 

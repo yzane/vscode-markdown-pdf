@@ -351,6 +351,7 @@
 #### `markdown-pdf.clip.width`
 #### `markdown-pdf.clip.height`
   - An object which specifies clipping region of the page
+  - Set all four values. If one is missing, the whole page is captured
   - number
 
 ```javascript
