@@ -398,6 +398,26 @@ describe('utils', function () {
       assert.ok(result.indexOf('%23') !== -1, 'Expected %23 in result: ' + result);
     });
 
+    it('should keep a path as written when its percent-encoding is not valid', function () {
+      const inDocs = function (name: string) { return fileUri(path.resolve('/home/user')) + '/' + name; };
+      assert.strictEqual(utils.convertImgPath('img%FF.png', '/home/user/doc.md'), inDocs('img%FF.png'));
+      assert.strictEqual(utils.convertImgPath('my%20img%E3%81.png', '/home/user/doc.md'), inDocs('my%20img%E3%81.png'));
+      assert.strictEqual(utils.convertImgPath('50%.png', '/home/user/doc.md'), inDocs('50%.png'));
+      assert.strictEqual(utils.convertImgPath('/home/user/img%FF.png', '/other/doc.md'), inDocs('img%FF.png'));
+      assert.strictEqual(utils.convertImgPath('file:///home/user/img%FF.png', '/other/doc.md'), 'file:///home/user/img%FF.png');
+    });
+
+    it('should remove quotes and escape # when the percent-encoding is not valid', function () {
+      const result = utils.convertImgPath('"a\'b#c%FF.png"', '/home/user/doc.md');
+      assert.ok(result.endsWith('/ab%23c%FF.png'), result);
+    });
+
+    it('should return remote URLs unchanged when the percent-encoding is not valid UTF-8', function () {
+      for (const url of ['https://example.com/caf%E9.png', 'https://example.com/img.png?scale=50%', 'data:image/svg+xml,<svg width="50%"/>']) {
+        assert.strictEqual(utils.convertImgPath(url, '/home/user/doc.md'), url);
+      }
+    });
+
     it('should not crash when filename is empty string', function () {
       assert.doesNotThrow(function () {
         utils.convertImgPath('image.png', '');
@@ -1782,6 +1802,12 @@ describe('utils', function () {
 
     it('should handle empty html string', function () {
       assert.strictEqual(utils.transformHtmlBlock('', '/doc/test.md'), '');
+    });
+
+    it('should keep the other images when the percent-encoding of one src is not valid', function () {
+      const result = utils.transformHtmlBlock('<img src="img%FF.png"><img src="50%.png"><img src="photo.png">', '/doc/test.md');
+      const folder = fileUri(path.resolve('/doc'));
+      assert.strictEqual(result, ['img%FF.png', '50%.png', 'photo.png'].map((name) => `<img src="${folder}/${name}">`).join(''));
     });
 
     it('should handle relative path images', function () {

@@ -48,7 +48,7 @@ suite('Workspace Folder Include Tests', () => {
 
 const IMAGE_NAMES = ['markdown', 'inline', 'block', 'included'];
 
-async function exportDocument(name: string, type: 'html' | 'pdf'): Promise<void> {
+async function exportDocument(name: string, type: 'html' | 'pdf' | 'png' | 'jpeg'): Promise<void> {
   const doc = await vscode.workspace.openTextDocument(path.join(WORKSPACE_DIR, 'docs', name + '.md'));
   await vscode.window.showTextDocument(doc);
   await vscode.commands.executeCommand('extension.markdown-pdf.' + type);
@@ -75,6 +75,14 @@ async function readPdfWhenComplete(filePath: string, maxWait = 30000): Promise<s
       return content;
     }
     assert.ok(waited < maxWait, 'PDF was not written within ' + maxWait + 'ms: ' + filePath);
+    await new Promise<void>((resolve) => setTimeout(resolve, interval));
+  }
+}
+
+async function waitForFile(filePath: string, maxWait = 30000): Promise<void> {
+  const interval = 500;
+  for (let waited = 0; !fs.existsSync(filePath) || fs.statSync(filePath).size === 0; waited += interval) {
+    assert.ok(waited < maxWait, 'No output was written within ' + maxWait + 'ms: ' + filePath);
     await new Promise<void>((resolve) => setTimeout(resolve, interval));
   }
 }
@@ -134,4 +142,37 @@ suite('Workspace Root Image Tests', () => {
       fs.rmSync(pdfPath, { force: true });
     }
   });
+});
+
+suite('Invalid Image Path Tests', () => {
+  test('should export HTML when the percent-encoding of image paths is not valid', async function () {
+    this.timeout(60000);
+
+    const sources = await exportImageSources('invalid-image');
+
+    assert.deepStrictEqual(sources, {
+      relative: 'img%FF.png',
+      root: '/img/img%FF.png',
+      inline: 'img%FF.png',
+      block: '/img/img%FF.png',
+      included: 'img%FF.png',
+      valid: '../img/markdown.png',
+    });
+  });
+
+  for (const type of ['pdf', 'png', 'jpeg'] as const) {
+    test('should export ' + type.toUpperCase() + ' when the percent-encoding of image paths is not valid', async function () {
+      this.timeout(60000);
+
+      const outputPath = path.join(WORKSPACE_DIR, 'docs', 'invalid-image.' + type);
+      fs.rmSync(outputPath, { force: true });
+      try {
+        await exportDocument('invalid-image', type);
+
+        await waitForFile(outputPath);
+      } finally {
+        fs.rmSync(outputPath, { force: true });
+      }
+    });
+  }
 });

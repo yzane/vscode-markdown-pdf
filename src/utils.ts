@@ -178,7 +178,7 @@ export function buildKatexStyleTag(baseDir: string): string {
 
 /** Resolves an image src to an absolute file:// URL, or returns the original src for remote URLs. */
 export function convertImgPath(src: string, filename: string): string {
-  let href = decodeURIComponent(src);
+  let href = decodeHref(src);
   href = href.replace(/("|')/g, '')
     .replace(/\\/g, '/')
     .replace(/#/g, '%23');
