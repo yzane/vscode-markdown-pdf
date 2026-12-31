@@ -62,6 +62,15 @@ export default defineConfig([
     ...installationOption,
   },
   {
+    label: 'integration-on-save',
+    files: 'test/integration-on-save/**/*.test.ts',
+    workspaceFolder: 'test/integration-on-save/workspace',
+    mocha: { ui: 'tdd', timeout: 60000, require: ['tsx'] },
+    skipExtensionDependencies: true,
+    launchArgs,
+    ...installationOption,
+  },
+  {
     label: 'sample',
     files: 'test/sample/generate-sample.ts',
     mocha: { ui: 'tdd', timeout: 120000, require: ['tsx'] },

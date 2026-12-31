@@ -134,7 +134,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
   const isConvertOnSave = vscode.workspace.getConfiguration('markdown-pdf')['convertOnSave'];
   if (isConvertOnSave) {
-    const disposable_onsave = vscode.workspace.onDidSaveTextDocument(function () { markdownPdfOnSave(); });
+    const disposable_onsave = vscode.workspace.onDidSaveTextDocument(markdownPdfOnSave);
     context.subscriptions.push(disposable_onsave);
   }
 }
@@ -265,25 +265,24 @@ async function markdownPdf(document: vscode.TextDocument, option_type: string, i
   }
 }
 
-function markdownPdfOnSave(): void {
+/** Exports the document that was saved, which is not always the one in the active tab. */
+function markdownPdfOnSave(document: vscode.TextDocument): void {
   try {
-    const editor = vscode.window.activeTextEditor;
-    const mode = editor!.document.languageId;
+    const mode = document.languageId;
     if (mode != 'markdown') {
       return;
     }
-    if (!isMarkdownPdfOnSaveExclude()) {
-      markdownPdf(editor!.document, 'settings', true);
+    if (!isMarkdownPdfOnSaveExclude(document)) {
+      markdownPdf(document, 'settings', true);
     }
   } catch (error) {
     reportError({ operation: EXPORT_FAILED_MSG, where: 'markdownPdfOnSave()', error });
   }
 }
 
-function isMarkdownPdfOnSaveExclude(): boolean | undefined {
+function isMarkdownPdfOnSaveExclude(document: vscode.TextDocument): boolean | undefined {
   try {
-    const editor = vscode.window.activeTextEditor;
-    const filename = path.basename(editor!.document.fileName);
+    const filename = path.basename(document.fileName);
     const patterns = vscode.workspace.getConfiguration('markdown-pdf')['convertOnSaveExclude'] || '';
     return utils.isExcludeFile(filename, patterns);
   } catch (error) {

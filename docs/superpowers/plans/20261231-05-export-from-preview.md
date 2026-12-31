@@ -88,7 +88,7 @@ function markdownPdfOnSave(document: vscode.TextDocument): void; // called with 
 function isMarkdownPdfOnSaveExclude(document: vscode.TextDocument): boolean | undefined;
 ```
 
-- [ ] **Step 1: テストのグループを作る** — ラベル `integration-on-save` は `integration-workspace` と同じ形で、`workspaceFolder` は `test/integration-on-save/workspace`。ワークスペースの設定は次のとおり。Markdown はテストが作り、終わったら `.html` と一緒に消す
+- [x] **Step 1: テストのグループを作る** — ラベル `integration-on-save` は `integration-workspace` と同じ形で、`workspaceFolder` は `test/integration-on-save/workspace`。ワークスペースの設定は次のとおり。Markdown はテストが作り、終わったら `.html` と一緒に消す
 
 ```json
 {
@@ -98,7 +98,7 @@ function isMarkdownPdfOnSaveExclude(document: vscode.TextDocument): boolean | un
 }
 ```
 
-- [ ] **Step 2: 失敗するテストを書く** — suite `Convert On Save Tests`。`suiteSetup` で拡張機能の `activate()` を待つ(保存の監視は起動時に始まるため)。文書は保存の直前に毎回 `WorkspaceEdit` で変え、`document.save()` で保存する。通知は Task 1 と同じ方法で集める
+- [x] **Step 2: 失敗するテストを書く** — suite `Convert On Save Tests`。`suiteSetup` で拡張機能の `activate()` を待つ(保存の監視は起動時に始まるため)。文書は保存の直前に毎回 `WorkspaceEdit` で変え、`document.save()` で保存する。通知は Task 1 と同じ方法で集める
 
 | テスト | 確かめること |
 | --- | --- |
@@ -107,10 +107,10 @@ function isMarkdownPdfOnSaveExclude(document: vscode.TextDocument): boolean | un
 | `should export a document saved while the settings are open` | 設定画面を表示して `a.md` を保存する。`a.html` ができる |
 | `should ignore other files and excluded documents` | `b.md` を表示し、`note.txt` と `excluded.md` を保存する。その後、設定画面を表示して `note.txt` をもう一度保存する。最後に `a.md` を保存し、`a.html` ができるのを待つ。ほかの `.html` は1つもできず、通知は0件 |
 
-- [ ] **Step 3: 失敗を確認する** — `npm run build && npx vscode-test --config .vscode-test.mjs --label integration-on-save`。4件とも FAIL
-- [ ] **Step 4: 実装する** — `onDidSaveTextDocument(markdownPdfOnSave)`。言語モードが `markdown` でなければ何もしない。除外は `path.basename(document.fileName)` で判断する
-- [ ] **Step 5: 成功を確認する** — Step 3 のコマンドで PASS、`npm run check` でエラーなし
-- [ ] **Step 6: コミット** — `fix: convert the saved document on save instead of the active one`
+- [x] **Step 3: 失敗を確認する** — `npm run build && npx vscode-test --config .vscode-test.mjs --label integration-on-save`。4件とも FAIL
+- [x] **Step 4: 実装する** — `onDidSaveTextDocument(markdownPdfOnSave)`。言語モードが `markdown` でなければ何もしない。除外は `path.basename(document.fileName)` で判断する
+- [x] **Step 5: 成功を確認する** — Step 3 のコマンドで PASS、`npm run check` でエラーなし
+- [x] **Step 6: コミット** — `fix: convert the saved document on save instead of the active one`
 
 ---
 
