@@ -20,8 +20,9 @@ function parseRootPath(src: string): string | null {
   }
   // PDF output accepts backslashes on every platform (see convertImgPath in utils.ts).
   const normalized = decoded.replace(/\\/g, '/');
-  // "//host" is a web URL. Windows finds a file even with a trailing slash.
-  if (normalized[1] === '/' || normalized.endsWith('/')) {
+  // "//host" is a web URL. A path that ends with "/", "/." or "/.." names a folder,
+  // but join() and Windows would still find a file.
+  if (normalized[1] === '/' || /\/\.{0,2}$/.test(normalized)) {
     return null;
   }
   // A colon names a drive or an alternate data stream on Windows.

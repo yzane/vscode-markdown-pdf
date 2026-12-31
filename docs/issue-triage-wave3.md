@@ -230,7 +230,7 @@ The commands are still not listed while a preview opened to the side is active. 
 
 **対応(2027-01-01、`feature/workspace-root-images`、未リリース):** `/` で始まる画像を、文書が入っているワークスペースのフォルダから探し、なければ今までどおり絶対パスとして扱う。HTML には文書からの相対パスで書く。設計は [20261231-04](superpowers/specs/20261231-04-workspace-root-images-design.md)。
 
-リリース後の返信案([#447](https://github.com/yzane/vscode-markdown-pdf/issues/447) は重複としてクローズ済みのため、返信は #90 だけ):
+リリース後の返信案([#447](https://github.com/yzane/vscode-markdown-pdf/issues/447) はクローズ済みのため、返信は #90 だけ):
 
 ````markdown
 This is available in version X.Y.Z. An image path that starts with `/`, such as `![](/img/test.png)`, is now found in the workspace folder that contains the Markdown file, as in the VS Code preview. It works for PDF, HTML, PNG and JPEG, and also for `<img src="/img/test.png">`.

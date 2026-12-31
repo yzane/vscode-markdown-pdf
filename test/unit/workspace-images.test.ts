@@ -66,6 +66,8 @@ describe('createWorkspaceImageResolver', function () {
     '/%5Cimg/a.png',
     '%2Fimg/a.png',
     '/img/a.png/',
+    '/img/a.png/.',
+    '/img/a.png/x/..',
     '/img/a.png%5C',
     '\\img\\a.png',
     '/../secret.png',

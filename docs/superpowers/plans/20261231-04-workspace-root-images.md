@@ -222,7 +222,7 @@ A relative path, such as `![](images/photo.png)`, starts from the folder of the 
 
 A path that starts with `/`, such as `![](/images/photo.png)` or `<img src="/images/photo.png">`, starts from the workspace folder that contains the document, as in the VS Code preview. When several folders are open, only the folder that contains the document is used. For Azure DevOps Wiki files, open the root folder of the wiki, which contains `.attachments`.
 
-If the image is not there, or the document is not in an open folder, the path is used as written: an absolute path on your computer, such as `/home/user/photo.png` (on Windows, on the drive of the document).
+If the image is not there, or the document is not in an open folder, the path is used as written: an absolute path on your computer, such as `/home/user/photo.png` (on Windows, on the drive of the document, or of the HTML file in HTML output).
 
 - **In an included file**, both kinds of paths start from the exported document or its workspace folder, not from the included file. A path that starts with `/` therefore points to the same image in every file.
 - **In HTML output**, a path that starts with `/` is written as a relative path, such as `../images/photo.png`, when the image is in the workspace folder. Like other relative paths, it no longer works when the HTML file is moved without the images. To avoid this, [embed the images](#embed-images).
@@ -238,7 +238,7 @@ If the image is not there, or the document is not in an open folder, the path is
 
 `![](/images/photo.png)` や `<img src="/images/photo.png">` のように `/` で始まるパスは、VS Code のプレビューと同じく、文書が入っているワークスペースのフォルダが基準です。複数のフォルダを開いているときは、文書が入っているフォルダだけを使います。Azure DevOps Wiki のファイルでは、`.attachments` が入っている、Wiki のルートのフォルダを開いてください。
 
-そこに画像がない場合や、文書が開いているフォルダに入っていない場合は、書かれたままのパスを使います。`/home/user/photo.png` のような、コンピューター上の絶対パスになります（Windows では、文書と同じドライブの中を探します）。
+そこに画像がない場合や、文書が開いているフォルダに入っていない場合は、書かれたままのパスを使います。`/home/user/photo.png` のような、コンピューター上の絶対パスになります（Windows では、文書と同じドライブの中を探します。HTML 出力では、HTML ファイルと同じドライブです）。
 
 - **Include したファイルの中**: どちらのパスも、Include したファイルではなく、エクスポートする文書のフォルダとワークスペースのフォルダが基準です。そのため、`/` で始まるパスは、どのファイルに書いても同じ画像を指します。
 - **HTML 出力**: 画像がワークスペースのフォルダにあれば、`/` で始まるパスは `../images/photo.png` のような相対パスで書き出されます。ほかの相対パスと同じく、HTML ファイルだけを移すと画像が表示されなくなります。これを避けるには、[画像を埋め込んで](#embed-images)ください。

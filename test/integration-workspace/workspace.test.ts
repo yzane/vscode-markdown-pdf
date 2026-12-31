@@ -110,7 +110,8 @@ suite('Workspace Root Image Tests', () => {
 
       assert.deepStrictEqual(Object.keys(sources).sort(), [...IMAGE_NAMES].sort());
       for (const name of IMAGE_NAMES) {
-        assert.ok(sources[name].startsWith('data:image/png;base64,'), name + ': ' + sources[name].slice(0, 100));
+        const image = fs.readFileSync(path.join(WORKSPACE_DIR, 'img', name + '.png'));
+        assert.strictEqual(sources[name], 'data:image/png;base64,' + image.toString('base64'), name);
       }
       assert.deepStrictEqual(missing, { missing: '/img/missing.png' });
     } finally {
