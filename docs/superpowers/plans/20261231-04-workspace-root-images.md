@@ -249,7 +249,7 @@ If the image is not there, or the document is not in an open folder, the path is
 - [ ] **Step 3: `CHANGELOG.md` の未リリースの節の `### Changes` に加える**
 
 ```markdown
-* Images whose path starts with `/`, such as `![](/images/photo.png)`, are now found in the workspace folder that contains the document, as in the VS Code preview. If the image is not there, the path is used as written, as before. In HTML output, the path of an image found this way is written relative to the document (`../images/photo.png`), so it can stop working when the HTML file is published in another folder of a website. See [Paths of images](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/usage.md#image-paths) [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) [#447](https://github.com/yzane/vscode-markdown-pdf/issues/447)
+* Images whose path starts with `/`, such as `![](/images/photo.png)`, are now found in the workspace folder that contains the document, as in the VS Code preview. If the image is not there, the path is used as written, as before. In HTML output, the path of an image found this way is written relative to the document (`../images/photo.png`). See [Paths of images](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/usage.md#image-paths) [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) [#447](https://github.com/yzane/vscode-markdown-pdf/issues/447)
 ```
 
 - [ ] **Step 4: `docs/issue-triage-wave3.md` の #90 のメモ(`sec-90`)に、実装した日と返信案を加え、候補の一覧の7番目の行も更新する**(リリース後にユーザーが投稿する)
