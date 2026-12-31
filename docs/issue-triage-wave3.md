@@ -34,7 +34,7 @@ open issue 134件は、これで Wave 1〜3 のどれかにすべて載った(�
 
 ### フェーズ2: 要判断(C・1件)
 
-- [ ] [#468](https://github.com/yzane/vscode-markdown-pdf/issues/468) — プレビュー画面を採用するか([#469](pr-triage-wave2.md) と一緒に決める)
+- [ ] [#468](https://github.com/yzane/vscode-markdown-pdf/issues/468) — プレビュー画面を採用するかは保留のまま、open で残す(2026-12-31 決定。[#469](pr-triage-wave2.md) も同じ)
 
 ### フェーズ3: リリース後(F・2件)
 
