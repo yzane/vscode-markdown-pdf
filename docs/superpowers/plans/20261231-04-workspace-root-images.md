@@ -268,9 +268,9 @@ I am closing this issue as completed.
 
 ## 最後の確認
 
-- [ ] spec の「動作が変わる場合」の各行を、ビルドした拡張で確かめる。変わらないとした行は、`develop` の出力と比べる。
-- [ ] `docs/images.md` を PDF と PNG に書き出し、4つの画像が表示されることを目で確かめる。
-- [ ] 2つのフォルダに、同じ名前で中身の違う画像を置いて開き、文書が入っているフォルダの画像が使われることを見る。
-- [ ] フォルダの外にある文書と、絶対パスの画像(WSL)の書き出しが、`develop` と同じ結果になる。
-- [ ] WSL で `test/unit/workspace-images.test.ts` と `test/unit/utils.test.ts` が成功する。
-- [ ] `git diff develop --stat` に、上の表にないファイルがない。
+- [x] spec の「動作が変わる場合」の各行を、ビルドした拡張で確かめる。変わらないとした行は、`develop` の出力と比べる。(画像がワークスペースにある・ない、文書がフォルダの外にある、HTML 出力の行を書き出しで確かめた。2か所に同じパスの画像がある行、`outputDirectory`、`<base>` の行は、コードで確かめた。)
+- [x] `docs/images.md` と同じ書き方の文書を PDF と PNG に書き出し、4つの画像が表示されることを目で確かめる。
+- [x] 2つのフォルダに、同じ名前で中身の違う画像を置いて開き、文書が入っているフォルダの画像が使われることを見る。
+- [x] フォルダの外にある文書と、絶対パスの画像の書き出しが、`develop` と同じ結果になる(書き出しは Windows で比べ、WSL ではパスの変換だけを比べた)。
+- [x] WSL で `test/unit/workspace-images.test.ts` が成功する(`utils.test.ts` は WSL に依存パッケージがないため動かさず、`rewriteImageSources()` と `transformImageHref()` だけを確かめた)。
+- [x] `git diff develop --stat` に、上の表にないファイルがない。

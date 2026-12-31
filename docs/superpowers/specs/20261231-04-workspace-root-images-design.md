@@ -44,7 +44,7 @@
 
 | 出力 | `![](/img/a.png)` | `<img src="/img/a.png">` |
 | --- | --- | --- |
-| PDF・PNG・JPEG | OS のルートから探す(Windows では、文書と同じドライブの直下)。`convertImgPath()` が `file:///C:/img/a.png` にする | HTML ブロックの中は左と同じ。文の途中では書かれたまま残り、一時 HTML を開いたブラウザが、OS のルートから探す |
+| PDF・PNG・JPEG | OS のルートから探す(Windows では、文書と同じドライブの直下)。`convertImgPath()` が `file:///C:/img/a.png` にする | HTML ブロックの中は左と同じ。文の途中では書かれたまま残り、一時 HTML を開いたブラウザが、OS のルートから探す(Windows では、一時 HTML の URL が `file:///c%3A/...` になるためドライブを判別できず、表示されない。この変更の前後で同じ) |
 | HTML | 書かれたまま残り、ローカルで開いたブラウザが、OS のルートから探す | 左と同じ |
 | HTML(`embedImages`) | `embed-images.ts` が OS のルートから探して埋め込む | 左と同じ |
 
