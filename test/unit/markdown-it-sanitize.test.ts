@@ -166,6 +166,14 @@ describe('installSanitizeRules: comments that span tokens', function () {
     assert.equal(inline, '<div>\n<!-- a\n<p>text  end</p>\n');
   });
 
+  // markdown-it 14.1.1 ended the comment at the blank line, so the rest of the document was hidden.
+  it('ends a comment with a blank line in a list item where it closes', function () {
+    const { html } = render('- item\n  <!-- a\n\n  b -->\n- two\n\n<div>after</div>\n');
+    assert.match(html, /<!-- a\n\n\s*b -->/);
+    assert.match(html, /<li>two<\/li>/);
+    assert.match(html, /<div>after<\/div>/);
+  });
+
   it('starts every parse outside a comment', function () {
     const toHtml = createRenderer('gfm');
     toHtml('<div>\n<!-- never closed\n');

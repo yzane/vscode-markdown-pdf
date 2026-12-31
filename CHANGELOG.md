@@ -41,6 +41,8 @@
 * Fix: export failed when the name of a parent folder contained the extension of the document (e.g. `notes.md/test.md`) or when the document had no extension. In these cases, HTML export to the folder of the document set in `markdown-pdf.outputDirectory` overwrote the document itself [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226)
 * Fix: a document that has the same name as its output file (e.g. an `.html` file opened in the Markdown language mode and exported to HTML) was overwritten. The export now stops with an error
 * Fix: the link to the list of styles in the description of the `markdown-pdf.highlightStyle` setting was broken
+* Fix: when a list item contained an HTML comment with a blank line in it, the rest of the document was missing from the output
+* Security: update bundled packages that have published security advisories (`js-yaml`, `markdown-it`, `linkify-it`, `ws`, `ip-address`, `basic-ftp`, `semver`)
 
 ## 2.2.0 (2026/07/28)
 
