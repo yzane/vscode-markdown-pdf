@@ -206,7 +206,7 @@ $$\int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}$$
 
 ほかの使い方:
 
-- **右クリックメニュー**: エディタの右クリックメニューにも同じ変換コマンドがあります。詳しくは [メニュー](guide/ja/usage.md#usage-menu) を参照してください。
+- **右クリックメニュー**: エディタ、エクスプローラー、Markdown プレビューの右クリックメニューにも同じ変換コマンドがあります。詳しくは [メニュー](guide/ja/usage.md#usage-menu) を参照してください。
 - **ほかの形式**: `Export (html)`、`Export (png)`、`Export (jpeg)`、`Export (all: pdf, html, png, jpeg)` があります。詳しくは [コマンド](guide/ja/usage.md#usage-commands) を参照してください。
 - **保存時の自動変換**: `"markdown-pdf.convertOnSave": true` を設定し、VS Code を再起動します。詳しくは [自動変換](guide/ja/usage.md#usage-auto-convert) を参照してください。
 - **設定の変え方**: **ファイル > 基本設定 > 設定**（`Ctrl+,`、macOS は `Cmd+,`）を開き、`markdown-pdf` で検索します。詳しくは [拡張機能 設定](guide/ja/usage.md#usage-extension-settings) と [オプション](guide/ja/options.md) を参照してください。

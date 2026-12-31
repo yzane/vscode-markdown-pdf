@@ -103,7 +103,7 @@ async function exportHtml(data: string, filename: string): Promise<boolean>;
 | `should export unsaved changes of a selected file` | 開いてある `c.md` を保存せずに変え、`b.md` を表示して `c.md` を選ぶ。`c.html` に変更後の本文があり、`c.md` のファイルは変わっていない |
 
 - [x] **Step 3: 失敗を確認する** — `npx tsx --test test/unit/notification-text.test.ts` と `npm run build && npx vscode-test --config .vscode-test.mjs --label integration --grep "Explorer Selection"`
-- [x] **Step 4: 実装する** — `runExportCommand` は、`selection` が配列なら、その中の `vscode.Uri` を `exportSelectedFiles` に渡し(なければログに残して終わる)、配列でなければ `exportActiveTab`。`exportSelectedFiles` は、`openMarkdownDocument` と `markdownPdf` を1つずつ `await` し、`false` が返ったら止めて、残りがあれば止めたことの警告を出す。最後まで進んだら、飛ばした項目があれば警告を1回出す。全体を `try/catch` で囲み、`exportActiveTab` と同じく `reportError` する。`exportHtml` は `fs.promises.writeFile` を待ち、失敗の通知の文は変えない。`markdownPdf` は、今 `reportError` しているか、警告を出して中止しているすべての経路で `false` を返す。名前は `path.posix.basename(uri.path)`。`openMarkdownDocument` は `openTextDocument` を呼び、失敗したときと言語モードが `markdown` でないときに、`logger.logWarn` に理由を書いて `undefined` を返す
+- [x] **Step 4: 実装する** — `runExportCommand` は、`selection` が配列なら、その中の `vscode.Uri` を `exportSelectedFiles` に渡し(なければログに残して終わる)、配列でなければ `exportActiveTab`。`exportSelectedFiles` は、`openMarkdownDocument` と `markdownPdf` を1つずつ `await` し、`false` が返ったら止めて、残りがあれば止めたことの警告を出す。最後まで進んだら、飛ばした項目があれば警告を1回出す。全体を `try/catch` で囲み、`exportActiveTab` と同じく `reportError` する。`exportHtml` は `fs.promises.writeFile` を待ち、失敗の通知の文は変えない。`markdownPdf` は、ファイルを書き出せなかったすべての経路で `false` を返す。止めたときは、残りの項目も `openMarkdownDocument` で確かめ、Markdown だけを警告に出す。名前は `path.posix.basename(uri.path)`。`openMarkdownDocument` は `openTextDocument` を呼び、失敗したときと言語モードが `markdown` でないときに、`logger.logWarn` に理由を書いて `undefined` を返す
 - [x] **Step 5: 成功を確認する** — Step 3 のコマンドと `Export Target`、`npm run check`
 - [x] **Step 6: コミット** — `feat: export the files selected in the Explorer`
 
@@ -111,13 +111,13 @@ async function exportHtml(data: string, filename: string): Promise<boolean>;
 
 ### Task 3: 文書と実機での確認
 
-- [ ] **Step 1: `CHANGELOG.md` の未リリースの `### Changes` に加える**
+- [x] **Step 1: `CHANGELOG.md` の未リリースの `### Changes` に加える**
 
 ```markdown
 * Add the export commands to the right-click menu of Markdown files in the Explorer and of the Markdown preview. Select several Markdown files in the Explorer to export them one after another. In the editor, the commands are now grouped in a "Markdown PDF" submenu. See [Menu](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/usage.md#usage-menu)
 ```
 
-- [ ] **Step 2: ガイドの `usage-menu` の手順を、英日同時に置き換える**
+- [x] **Step 2: ガイドの `usage-menu` の手順を、英日同時に置き換える**
 
 > 1. Right-click in one of these places:
 >    - the editor of a Markdown file
@@ -145,13 +145,13 @@ async function exportHtml(data: string, filename: string): Promise<boolean>;
 >
 > VS Code 1.119 以降では、`Ctrl+Shift+V`(macOS: `Cmd+Shift+V`)で Markdown プレビューを表示しているタブでも実行できます。プレビューの文書がエクスポートされます。
 
-- [ ] **Step 3: README の1行を英日同時に変える**
+- [x] **Step 3: README の1行を英日同時に変える**
 
 > - **Right-click menu**: The same export commands are in the right-click menu of the editor, the Explorer and the Markdown preview. See [Menu](guide/en/usage.md#usage-menu).
 
 > - **右クリックメニュー**: エディタ、エクスプローラー、Markdown プレビューの右クリックメニューにも同じ変換コマンドがあります。詳しくは [メニュー](guide/ja/usage.md#usage-menu) を参照してください。
 
-- [ ] **Step 4: 全テスト** — `npm run test:unit`、`npm run check`、`npm run test:integration`
-- [ ] **Step 5: 実際の VS Code で確かめる** — 専用のプロファイルで起動し、右クリックから `Export (pdf)` を選んで PDF ができることを確かめ、結果を spec に書く。1.151.1 は3か所と、エクスプローラーで2つ選んだとき、横に表示したプレビューにサブメニューが出ないこと。1.119.0 は `Ctrl+Shift+V` のプレビュー。1.110.0 は本文とエクスプローラー。エクスプローラーでは、別の Markdown を表示したまま、選んだファイルだけができることを見る。1.110.0 と 1.119.0 は、ユーザーの了承を得てから、公式の配布元の zip を scratchpad の新しいフォルダに展開して使う。同じ操作(本文の右クリックから書き出しまで)を撮り、`guide/images/usage2.gif` を同じ大きさ(697×419)で置き換える。個人のフォルダ名が映らないことを確かめる
-- [ ] **Step 6: `docs/issue-triage-wave2.md` の #99 の項に、複数選択で一部に応えられることを書く**
-- [ ] **Step 7: コミット** — `docs: describe the right-click menus`
+- [x] **Step 4: 全テスト** — `npm run test:unit`、`npm run check`、`npm run test:integration`
+- [x] **Step 5: 実際の VS Code で確かめる** — 専用のプロファイルで起動し、右クリックから `Export (pdf)` を選んで PDF ができることを確かめ、結果を spec に書く。1.151.1 は3か所と、エクスプローラーで2つ選んだとき、横に表示したプレビューにサブメニューが出ないこと。1.119.0 は `Ctrl+Shift+V` のプレビュー。1.110.0 は本文とエクスプローラー。エクスプローラーでは、別の Markdown を表示したまま、選んだファイルだけができることを見る。1.110.0 と 1.119.0 は、ユーザーの了承を得てから、公式の配布元の zip を scratchpad の新しいフォルダに展開して使う。同じ操作(本文の右クリックから書き出しまで)を撮り、`guide/images/usage2.gif` を同じ大きさ(697×419)で置き換える。個人のフォルダ名が映らないことを確かめる
+- [x] **Step 6: `docs/issue-triage-wave2.md` の #99 の項に、複数選択で一部に応えられることを書く**
+- [x] **Step 7: コミット** — `docs: describe the right-click menus`

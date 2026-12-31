@@ -6,9 +6,9 @@
 
 ## コマンド
 
-Markdown ファイルを開き、[コマンド パレット](#usage-command-palette) またはエディタの [右クリックメニュー](#usage-menu) から以下のコマンドを実行します。どちらからでも同じエクスポートのコマンドを使えます。
+[コマンド パレット](#usage-command-palette) または [右クリックメニュー](#usage-menu) から以下のコマンドを実行します。どちらからでも同じエクスポートのコマンドを使えます。
 
-VS Code 1.119 以降では、`Ctrl+Shift+V`(macOS: `Cmd+Shift+V`)で Markdown プレビューを表示しているタブでも、コマンド パレットから実行できます。プレビューの文書がエクスポートされます。
+VS Code 1.119 以降では、`Ctrl+Shift+V`(macOS: `Cmd+Shift+V`)で Markdown プレビューを表示しているタブでも実行できます。プレビューの文書がエクスポートされます。
 
 | コマンド | 出力 |
 |---|---|
@@ -35,8 +35,13 @@ VS Code 1.119 以降では、`Ctrl+Shift+V`(macOS: `Cmd+Shift+V`)で Markdown �
 
 ### メニュー
 
-1. Markdown ファイルを開きます
-1. エディタ上で右クリックして、[コマンド](#usage-commands) のいずれかを選択します
+1. 次のどこかで右クリックします
+   - Markdown ファイルのエディタ
+   - エクスプローラーの Markdown ファイル。ファイルを開いておく必要はありません。複数のファイルを変換するには、先に選択しておきます。1つずつ順に変換します。Markdown でない項目は飛ばし、変換に失敗したファイルがあるとそこで止まります
+   - VS Code 1.119 以降で、`Ctrl+Shift+V`(macOS: `Cmd+Shift+V`)で開いた Markdown プレビュー。横に表示したプレビューでは使えません
+1. **Markdown PDF** を開き、[コマンド](#usage-commands) のいずれかを選択します。このメニューでは、名前の `Markdown PDF:` の部分は表示されません
+
+[markdown-pdf.outputDirectory](options.md#markdown-pdfoutputdirectory) の設定で、別のフォルダにある同じ名前のファイルが1つのフォルダに出力される場合は、最後のファイルだけが残ります。
 
 ![usage2](../images/usage2.gif)
 

@@ -6,9 +6,9 @@
 
 ## Commands
 
-Open a Markdown file, then run one of the following commands from the [Command Palette](#usage-command-palette) or from the editor's [right-click menu](#usage-menu). The same export commands are available in both places.
+Run one of the following commands from the [Command Palette](#usage-command-palette) or from a [right-click menu](#usage-menu). The same export commands are available in both places.
 
-You can also run them from the Command Palette while the tab shows the Markdown preview opened with `Ctrl+Shift+V` (macOS: `Cmd+Shift+V`) in VS Code 1.119 or later. The document in the preview is exported.
+In VS Code 1.119 or later, they also work while the Markdown preview opened with `Ctrl+Shift+V` (macOS: `Cmd+Shift+V`) is the active tab. The previewed document is exported.
 
 | Command | Output |
 |---|---|
@@ -35,8 +35,13 @@ You can also run them from the Command Palette while the tab shows the Markdown 
 
 ### Menu
 
-1. Open the Markdown file
-1. Right click in the editor and select one of the [commands](#usage-commands)
+1. Right-click in one of these places:
+   - the editor of a Markdown file
+   - a Markdown file in the Explorer. The file does not have to be open. To export several files, select them first. They are exported one after another. Items that are not Markdown files are skipped, and the export stops at a file that fails
+   - the Markdown preview opened with `Ctrl+Shift+V` (macOS: `Cmd+Shift+V`) in VS Code 1.119 or later. The menu is not available in a preview opened to the side
+1. Open **Markdown PDF** and select one of the [commands](#usage-commands). The names in this menu leave out `Markdown PDF:`
+
+If [markdown-pdf.outputDirectory](options.md#markdown-pdfoutputdirectory) sends files with the same name from different folders to one folder, only the last one is kept.
 
 ![usage2](../images/usage2.gif)
 

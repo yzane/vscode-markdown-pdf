@@ -1963,9 +1963,9 @@ Since this covers what the two options would do, I decided not to add them, and 
 
 ### E-5. 一括出力/CLI/自動化(3件・いずれも canonical)
 
-- **[#99](https://github.com/yzane/vscode-markdown-pdf/issues/99)** — フォルダ/プロジェクト一括エクスポート([#332](https://github.com/yzane/vscode-markdown-pdf/issues/332)/[#368](https://github.com/yzane/vscode-markdown-pdf/issues/368) の集約先)。
+- **[#99](https://github.com/yzane/vscode-markdown-pdf/issues/99)** — フォルダ/プロジェクト一括エクスポート([#332](https://github.com/yzane/vscode-markdown-pdf/issues/332)/[#368](https://github.com/yzane/vscode-markdown-pdf/issues/368) の集約先)。**一部に対応(2027-01-01、[右クリックメニューの設計](superpowers/specs/20261231-06-context-menu-design.md)、未リリース):** エクスプローラーで複数の Markdown ファイルを選び、右クリックからまとめて書き出せる。フォルダを指定した書き出しは未対応なので、open のまま残す。
 - **[#128](https://github.com/yzane/vscode-markdown-pdf/issues/128)** — CLI 対応([#165](https://github.com/yzane/vscode-markdown-pdf/issues/165)/[#253](https://github.com/yzane/vscode-markdown-pdf/issues/253)/[#304](https://github.com/yzane/vscode-markdown-pdf/issues/304) の集約先)。変換パイプラインが vscode API に密結合のため大規模な分離リファクタが必要。
-- **[#402](https://github.com/yzane/vscode-markdown-pdf/issues/402)** — コマンドへの URI 引数対応([#143](https://github.com/yzane/vscode-markdown-pdf/issues/143) の集約先)。ハンドラが引数を無視することをコードで確認済み(`src/extension.ts:58-63`)。CLI 化より小規模で実現可能な独立機能。
+- **[#402](https://github.com/yzane/vscode-markdown-pdf/issues/402)** — コマンドへの URI 引数対応([#143](https://github.com/yzane/vscode-markdown-pdf/issues/143) の集約先)。ハンドラが引数を無視することをコードで確認済み(`src/extension.ts:58-63`)。CLI 化より小規模で実現可能な独立機能。2027-01-01 から、エクスプローラーのメニューが渡す選択の一覧(`vscode.Uri` の配列)は受け取る(未リリース)。タスクやキー割り当てから渡す文字列のパスには、引き続き対応していない。
 
 ### E-6. その他の機能要望・改善検討(15件 + C の #338/#269/#441)
 
