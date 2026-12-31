@@ -28,7 +28,7 @@ open issue 134件は、これで Wave 1〜3 のどれかにすべて載った(�
 
 ### フェーズ1: 返信付きクローズ(B・2件)
 
-- [ ] [#447](https://github.com/yzane/vscode-markdown-pdf/issues/447) — [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) の重複としてクローズ
+- [x] [#447](https://github.com/yzane/vscode-markdown-pdf/issues/447) — [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) の重複として返信投稿・クローズ済み(2026-12-31)
 - [ ] [#460](https://github.com/yzane/vscode-markdown-pdf/issues/460) — [#109](https://github.com/yzane/vscode-markdown-pdf/issues/109) の重複としてクローズ
 
 ### フェーズ2: 要判断(C・1件)
