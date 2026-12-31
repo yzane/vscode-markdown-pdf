@@ -57,10 +57,10 @@ open issue 134件は、これで Wave 1〜3 のどれかにすべて載った(�
 ````markdown
 Thank you for the request. Azure DevOps Wiki writes these paths from the root of the wiki (`/.attachments/...`). Markdown PDF currently looks for a path that starts with `/` from the root of the file system, so the images are not found.
 
-#90 asks for these paths to be resolved from the workspace folder. That would cover your case when the root folder of the wiki is open in VS Code, so I am closing this issue as a duplicate of #90.
+#90 asks for these paths to be resolved from the workspace folder, and I plan to support that. It will cover your case when the root folder of the wiki is open in VS Code, so I am closing this issue as a duplicate of #90. Please follow #90 for updates.
 ````
 
-和訳(確認用): 「ご要望ありがとうございます。Azure DevOps Wiki は、これらのパスを Wiki のルートから書きます(`/.attachments/...`)。Markdown PDF は今、`/` で始まるパスをファイルシステムのルートから探すため、画像が見つかりません。#90 は、このようなパスをワークスペースのフォルダから解決してほしいという要望です。Wiki のルートフォルダを VS Code で開いていれば、これで解決できるため、#90 の重複としてクローズします。」
+和訳(確認用): 「ご要望ありがとうございます。Azure DevOps Wiki は、これらのパスを Wiki のルートから書きます(`/.attachments/...`)。Markdown PDF は今、`/` で始まるパスをファイルシステムのルートから探すため、画像が見つかりません。#90 は、このようなパスをワークスペースのフォルダから解決してほしいという要望で、対応する予定です。Wiki のルートフォルダを VS Code で開いていれば、これで解決できるため、#90 の重複としてクローズします。今後の状況は #90 をご覧ください。」
 
 #### [#460](https://github.com/yzane/vscode-markdown-pdf/issues/460) — PDF にしおり(アウトライン)を付けたい → [#109](https://github.com/yzane/vscode-markdown-pdf/issues/109)
 
