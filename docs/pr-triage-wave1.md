@@ -86,7 +86,7 @@ dependabot(A-2。(a) は依存名を差し替え、(b) は共通):
 - [ ] [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267)(B-3: ヘッダー・フッターの日時の形式 `%%LOCAL-DATE%%` などで対応。#418 と共通)— 実装済み(2026-12-30、`feature/local-date`)→ 返信+クローズ(返信案は B-3)
 - [ ] [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418)(B-3: 実装は #267 と共通)— 実装済み(2026-12-30)→ 返信+クローズ(返信案は B-3)
 - [x] [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286)(B-4: Chromium 追加引数)— **不採用**(2026-12-30 決定。実装なし)→ 返信+クローズ(返信案は B-4) (2026-12-30 投稿・クローズ確認済み)
-- [ ] [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250)(B-5: footnote)— 実装済み(2026-12-31、`feature/footnotes`)→ `develop` へマージ → 返信+クローズ(返信案は B-5)
+- [ ] [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250)(B-5: footnote)— 実装済み、`develop` へマージ済み(2026-12-31、`feature/footnotes`)→ 返信+クローズ(返信案は B-5)
 - [ ] [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376)(B-6: front-matter ヘッダ/フッタ)— **保留**(2026-12-30 決定。front matter で使える設定を増やすときに、まとめて対応する)。それまで open のまま
 - [x] [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358)(B-7: embedImages・スコープ変更採用)— 実装済み(2026-12-29、`feature/embed-images`)→ Markdown の書き出しは採用しないことだけを伝えて返信+クローズ(返信案は B-7。HTML / PDF には触れない) (2026-12-29 投稿・クローズ確認済み)
 - [ ] [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409)(B-8: フォーマット別ハイライト)— 実装 → 返信+クローズ
