@@ -12,6 +12,15 @@ This VS Code extension converts Markdown files to pdf, html, png or jpeg files.
 
 Highlights of new features and improvements since v2. See [Breaking Changes](#breaking-changes) for changes that may affect existing behavior.
 
+### 2.3.0
+
+- Set the paper size, margins, header, footer and more for one document in its front matter ([details](guide/en/usage.md#front-matter-keys))
+- Add footnotes, as on GitHub ([details](guide/en/features.md#footnotes))
+- Add the export commands to the right-click menu of the Explorer and the Markdown preview ([details](guide/en/usage.md#usage-menu))
+- Add options to embed images and stylesheets in the exported HTML file ([details](guide/en/usage.md#embed-images))
+- Print the local date and time in headers and footers, in the format you want ([details](guide/en/headers-footers.md#header-footer-recipes))
+- Find images whose path starts with `/` in the workspace folder ([details](guide/en/usage.md#image-paths))
+
 ### 2.2.0
 
 - Improve error notifications with actionable hints and a Show Details button ([details](guide/en/troubleshooting.md#how-do-i-troubleshoot-a-failed-export))
@@ -28,7 +37,7 @@ Highlights of new features and improvements since v2. See [Breaking Changes](#br
 
 Changes since v2 that may affect existing behavior. See the [Migration](guide/en/migration.md) page of the user guide for details.
 
-### X.Y.Z
+### 2.3.0
 
 - **Includes** (only documents that use `:[label](path.md)`)
     - Files that can be included: only Markdown, text, HTML, SVG and PlantUML files, by default only in the workspace folder (or the folder of the document) ([details](guide/en/troubleshooting.md#include-outside-folders))

@@ -12,6 +12,15 @@
 
 バージョン 2 以降の主な新機能と改善点です。既存動作に影響する変更は [仕様変更](#仕様変更) を参照してください。
 
+### 2.3.0
+
+- 用紙の大きさ、余白、ヘッダー、フッターなどを、文書ごとにフロントマターで設定できるように対応（[詳細](guide/ja/usage.md#front-matter-keys)）
+- GitHub と同じ書き方の脚注のサポートを追加（[詳細](guide/ja/features.md#footnotes)）
+- エクスプローラーと Markdown プレビューの右クリックメニューに、エクスポートのコマンドを追加（[詳細](guide/ja/usage.md#usage-menu)）
+- 画像とスタイルシートを、出力する HTML ファイルに埋め込むオプションを追加（[詳細](guide/ja/usage.md#embed-images)）
+- ヘッダーとフッターに、現地の日付と時刻を好きな形式で表示できるように対応（[詳細](guide/ja/headers-footers.md#header-footer-recipes)）
+- `/` で始まるパスの画像を、ワークスペースのフォルダから探すように対応（[詳細](guide/ja/usage.md#image-paths)）
+
 ### 2.2.0
 
 - エラー通知を改善し、対処ヒントと Show Details ボタンを追加（[詳細](guide/ja/troubleshooting.md#how-do-i-troubleshoot-a-failed-export)）
@@ -28,7 +37,7 @@
 
 バージョン 2 以降で既存動作に影響する変更です。詳細はユーザーガイドの [移行](guide/ja/migration.md) を参照してください。
 
-### X.Y.Z
+### 2.3.0
 
 - **Include**（`:[label](path.md)` を使う文書だけが対象です）
     - 読めるファイル: Markdown・テキスト・HTML・SVG・PlantUML のファイルだけになり、既定ではワークスペースのフォルダ（なければ文書のフォルダ）の中に限られます（[詳細](guide/ja/troubleshooting.md#include-outside-folders)）
