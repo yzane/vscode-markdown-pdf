@@ -103,6 +103,20 @@ describe('mathBracketsPlugin', () => {
     assert.ok(html(src).includes('</ul>\n<p>Visible ] end.</p>'), html(src));
   });
 
+  it('keeps the text after display math on the same line', () => {
+    const tokens = tokenize('\\[x\\] where x is the value.');
+    assert.ok(!tokens.some((t) => t.type === 'math_block'));
+    const children = tokens.find((t) => t.type === 'inline')?.children ?? [];
+    assert.deepStrictEqual(children.map((t) => [t.type, t.content]), [
+      ['math_inline', 'x'],
+      ['text', ' where x is the value.'],
+    ]);
+  });
+
+  it('emits math_block when only spaces follow the closing \\]', () => {
+    assert.ok(tokenize('\\[x\\]  ').some((t) => t.type === 'math_block'));
+  });
+
   it('does not match an unclosed \\( delimiter', () => {
     const tokens = tokenize('Dangling: \\(x + y.');
     const inline = tokens.find((t) => t.type === 'inline');

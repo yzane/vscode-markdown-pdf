@@ -783,17 +783,17 @@
         "markdown-pdf.executablePath": {
           "type": "string",
           "default": "",
-          "description": "Path to a Chromium or Chrome executable to run instead of the bundled Chromium."
+          "description": "Path to a Chromium, Chrome or Edge executable to use for the export. When empty, an installed browser is used, or one that Markdown PDF downloads."
         },
         "markdown-pdf.chromium.autoDownload": {
           "type": "boolean",
           "default": true,
-          "description": "Automatically download the latest Chrome Stable when no system Chromium/Edge is found and no executable path is specified. Disable to prevent any Chromium download (system or user-specified Chromium must be available)."
+          "description": "Automatically download the latest Chrome Stable when no system Chromium/Edge is found and no executable path is specified. When disabled, nothing is downloaded: an installed browser, the one in markdown-pdf.executablePath or one downloaded earlier is used."
         },
         "markdown-pdf.scale": {
           "type": "number",
           "default": 1,
-          "description": "Scale of the page rendering."
+          "description": "pdf only. Scale of the page rendering."
         },
         "markdown-pdf.displayHeaderFooter": {
           "type": "boolean",
@@ -972,7 +972,7 @@
         "markdown-pdf.math.enabled": {
           "type": "boolean",
           "default": true,
-          "description": "Enable math rendering via KaTeX for $...$, $$...$$, \\(...\\), \\[...\\], and ```math fenced code blocks. Matches the behavior of VS Code's built-in Markdown preview. Set to false to keep the raw $ / \\( / \\[ / ```math text."
+          "description": "Enable math rendering via KaTeX for $...$, $$...$$, \\(...\\), \\[...\\], and ```math fenced code blocks. Matches the behavior of VS Code's built-in Markdown preview. Set to false to print $...$ and $$...$$ as text and ```math as an ordinary code block."
         },
         "markdown-pdf.math.katex.macros": {
           "type": "object",

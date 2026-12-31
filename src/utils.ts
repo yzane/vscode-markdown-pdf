@@ -323,6 +323,8 @@ interface BuildStyleTagsOptions {
   baseDir: string;
   onMissingHighlightStyle?: (requestedStyle: string, resolvedStyle: string) => void;
   resolveHrefFn: (href: string) => string;
+  /** Used for markdownStyles instead of resolveHrefFn. */
+  resolveMarkdownHrefFn?: (href: string) => string;
 }
 
 /**
@@ -404,8 +406,9 @@ export function buildStyleTags(options: BuildStyleTagsOptions): string {
 
   if (options.includeDefaultStyles) {
     if (options.markdownStyles && Array.isArray(options.markdownStyles) && options.markdownStyles.length > 0) {
+      const resolveMarkdownHref = options.resolveMarkdownHrefFn ?? options.resolveHrefFn;
       for (let i = 0; i < options.markdownStyles.length; i++) {
-        const markdownHref = options.resolveHrefFn(options.markdownStyles[i]);
+        const markdownHref = resolveMarkdownHref(options.markdownStyles[i]);
         style += '<link rel="stylesheet" href="' + escapeHtmlAttribute(markdownHref) + '" type="text/css">';
       }
     }

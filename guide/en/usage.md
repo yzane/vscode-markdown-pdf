@@ -103,7 +103,7 @@ The "Front matter" column of the [option list](options.md#list) shows this:
 | ✓ (depends on sanitize) | Can be used only when [markdown-pdf.sanitize](options.md#markdown-pdfsanitize) in your VS Code settings is `"gfm-allow-style"` or `"none"`. See "Stylesheets" below |
 | (empty) | Cannot be used. These settings are about your computer and VS Code, not about one document. For example, a document you receive should not be able to run a program or choose where files are written |
 
-Set all other settings in settings.json. To use different values for one project, put them in that folder's workspace settings (`.vscode/settings.json`).
+Set all other settings in settings.json. To use different values for one project, put them in that folder's workspace settings (`.vscode/settings.json`). The exception is [markdown-pdf.markdown-it-include.additionalFolders](options.md#markdown-pdfmarkdown-it-includeadditionalfolders), which works only in user or remote settings.
 
 **Which value is used**
 

@@ -342,6 +342,25 @@ describe('chromium-resolver', function () {
       assert.deepStrictEqual(installedBuildIds(), [LATEST]);
     });
 
+    it('should call beforeDownload once, before the download starts', async function () {
+      const events: string[] = [];
+      stubInstall(async function () { events.push('install'); throw new Error('stopped'); });
+      await chromiumResolver.resolveChromiumPath('', cacheDir, {
+        autoDownload: true,
+        beforeDownload: function () { events.push('beforeDownload'); },
+      });
+      assert.deepStrictEqual(events, ['beforeDownload', 'install']);
+    });
+
+    it('should not call beforeDownload when no download is needed', async function () {
+      await resolve(true);
+      let called = false;
+      const beforeDownload = function () { called = true; };
+      await chromiumResolver.resolveChromiumPath('', cacheDir, { autoDownload: true, beforeDownload });
+      await chromiumResolver.resolveChromiumPath(existingExecutablePath, cacheDir, { autoDownload: true, beforeDownload });
+      assert.strictEqual(called, false);
+    });
+
     it('should download again when the last download was interrupted', async function () {
       fs.mkdirSync(path.join(cacheDir, 'chrome', 'linux-' + LATEST), { recursive: true });
       assert.deepStrictEqual(await resolve(true), {

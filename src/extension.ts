@@ -278,11 +278,13 @@ async function markdownPdf(document: vscode.TextDocument, option_type: string, i
       let frontMatterProblems: readonly FrontMatterProblem[] = [];
       const env = collectEnvironment();
       const homeDir = os.homedir();
+      // Read once: the document can be edited while the first types are exported.
+      const text = document.getText();
       for (let i = 0; i < types.length; i++) {
         const type = types[i];
         if (types_format.indexOf(type) >= 0) {
           filename = buildExportFilename(mdfilename, type);
-          const settings = readDocumentSettings(document.getText(), uri);
+          const settings = readDocumentSettings(text, uri);
           if (!settings) {
             // Already reported. The other types would fail in the same way.
             isExported = false;
@@ -773,7 +775,12 @@ function exportPdf(
         const cacheDir = getExtensionCacheDir();
         const userExecPath = vscode.workspace.getConfiguration('markdown-pdf')['executablePath'] || '';
         const resolution = await chromiumResolver.resolveChromiumPath(userExecPath, cacheDir, {
-          autoDownload: getAutoDownload()
+          autoDownload: getAutoDownload(),
+          beforeDownload: function () {
+            setProxy();
+            showDownloadProgress(0, 0);
+          },
+          onProgress: showDownloadProgress
         });
         if (!resolution.ok) {
           switch (resolution.reason) {
@@ -947,7 +954,11 @@ function readStyles(uri: vscode.Uri, htmlBody: string | undefined, { read, front
         );
       },
       resolveHrefFn: function (href: string) {
-        return fixHref(uri, href, read) || '';
+        return fixHref(uri, href, read<boolean>('stylesRelativePathFile')) || '';
+      },
+      // The front matter only concerns markdown-pdf.styles, not the styles of the VS Code preview.
+      resolveMarkdownHrefFn: function (href: string) {
+        return fixHref(uri, href, vscode.workspace.getConfiguration('markdown-pdf')['stylesRelativePathFile']) || '';
       },
     }) || '';
 
@@ -976,13 +987,12 @@ function readStyles(uri: vscode.Uri, htmlBody: string | undefined, { read, front
  * VS Code itself now returns http:, https: and file: values unchanged and
  * escapes the attribute value.
  */
-function fixHref(resource: vscode.Uri, href: string, read: SettingReader): string | undefined {
+function fixHref(resource: vscode.Uri, href: string, stylesRelativePathFile: boolean | undefined): string | undefined {
   try {
     if (!href) {
       return href;
     }
 
-    const stylesRelativePathFile = read<boolean>('stylesRelativePathFile');
     const root = vscode.workspace.getWorkspaceFolder(resource);
     return utils.resolveHref(href, resource.fsPath, stylesRelativePathFile, root ? root.uri.fsPath : undefined) ?? undefined;
   } catch (error) {
@@ -1041,7 +1051,7 @@ async function installChromium(): Promise<void> {
 
     const resolution = await chromiumResolver.resolveChromiumPath('', cacheDir, {
       autoDownload: true,
-      onProgress: onProgress
+      onProgress: showDownloadProgress
     });
 
     if (resolution.ok) {
@@ -1069,16 +1079,13 @@ async function installChromium(): Promise<void> {
       error,
     });
   }
+}
 
-  function onProgress(downloadedBytes: number, totalBytes: number): void {
-    const StatusbarMessageTimeout = vscode.workspace.getConfiguration('markdown-pdf')['StatusbarMessageTimeout'];
-    if (totalBytes > 0) {
-      const progress = Math.floor(downloadedBytes / totalBytes * 100);
-      vscode.window.setStatusBarMessage('$(markdown) Installing Chromium ' + progress + '%', StatusbarMessageTimeout);
-      return;
-    }
-    vscode.window.setStatusBarMessage('$(markdown) Installing Chromium ...', StatusbarMessageTimeout);
-  }
+/** Shows the progress of a browser download in the status bar. */
+function showDownloadProgress(downloadedBytes: number, totalBytes: number): void {
+  const StatusbarMessageTimeout = vscode.workspace.getConfiguration('markdown-pdf')['StatusbarMessageTimeout'];
+  const progress = totalBytes > 0 ? Math.floor(downloadedBytes / totalBytes * 100) + '%' : '...';
+  vscode.window.setStatusBarMessage('$(markdown) Installing Chromium ' + progress, StatusbarMessageTimeout);
 }
 
 // Action label that reveals the diagnostics log; selecting it shows the output channel.

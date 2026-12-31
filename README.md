@@ -34,6 +34,9 @@ Changes since v2 that may affect existing behavior. See the [Migration](guide/en
 - Each included file is read on its own, so some documents that use includes look different ([details](guide/en/troubleshooting.md#include-output-changes))
 - In documents that include files, some raw HTML, such as Mermaid diagrams written in HTML, is limited ([details](guide/en/troubleshooting.md#includes-and-raw-html))
 - The front matter of included Markdown files is no longer printed ([details](guide/en/troubleshooting.md#include-output-changes))
+- `<object>` and `<embed>` tags are removed with `markdown-pdf.sanitize: "gfm"` (default) or `"gfm-allow-style"`, and `<link>` tags with `"gfm"` ([details](guide/en/troubleshooting.md#why-is-my-raw-html-being-escaped-or-removed))
+- A line that starts with `[^label]:` is now a footnote, and is not printed when nothing refers to it ([details](guide/en/features.md#footnotes))
+- PlantUML markers set in the front matter no longer apply to included files ([details](guide/en/troubleshooting.md#include-output-changes))
 
 ### 2.2.0
 

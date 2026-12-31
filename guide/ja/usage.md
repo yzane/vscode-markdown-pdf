@@ -103,7 +103,7 @@ markdown-pdf:
 | ✓ (depends on sanitize) | VS Code の設定で [markdown-pdf.sanitize](options.md#markdown-pdfsanitize) が `"gfm-allow-style"` か `"none"` のときだけ使えます。下の「スタイルシート」を参照してください |
 | (空欄) | 使えません。文書ではなく、コンピューターや VS Code に関する設定です。たとえば、人から受け取った文書が、プログラムを起動したり、ファイルの出力先を決めたりできないようにしています |
 
-それ以外の設定は settings.json に書いてください。プロジェクトごとに値を変えたい場合は、そのフォルダのワークスペース設定（`.vscode/settings.json`）に書きます。
+それ以外の設定は settings.json に書いてください。プロジェクトごとに値を変えたい場合は、そのフォルダのワークスペース設定（`.vscode/settings.json`）に書きます。ただし [markdown-pdf.markdown-it-include.additionalFolders](options.md#markdown-pdfmarkdown-it-includeadditionalfolders) は、ユーザー設定とリモート設定でのみ有効です。
 
 **どの値が使われるか**
 

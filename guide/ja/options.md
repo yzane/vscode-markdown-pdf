@@ -47,7 +47,7 @@
 ||[markdown-pdf.plantumlCloseMarker](#markdown-pdfplantumlclosemarker)| |✓|
 ||[markdown-pdf.plantumlServer](#markdown-pdfplantumlserver)| | |
 |[markdown-it-include options](#markdown-it-include-options)|[markdown-pdf.markdown-it-include.enable](#markdown-pdfmarkdown-it-includeenable)| |✓ (only false)|
-||[markdown-pdf.markdown-it-include.additionalFolders](#markdown-pdfmarkdown-it-includeadditionalfolders)| | |
+||[markdown-pdf.markdown-it-include.additionalFolders](#markdown-pdfmarkdown-it-includeadditionalfolders)|machine| |
 |[mermaid options](#mermaid-options)|[markdown-pdf.mermaidServer](#markdown-pdfmermaidserver)| | |
 |[math options](#math-options)|[markdown-pdf.math.enabled](#markdown-pdfmathenabled)| |✓|
 ||[markdown-pdf.math.katex.macros](#markdown-pdfmathkatexmacros)| |✓|
@@ -75,7 +75,9 @@
   - 設定の反映には、Visual Studio Code の再起動が必要です
 
 #### `markdown-pdf.convertOnSaveExclude`
-  - convertOnSave オプションの除外ファイル名を指定します
+  - `markdown-pdf.convertOnSave` で書き出さないファイルを、正規表現のリストで指定します
+  - ファイル名だけと照合します。フォルダ名は対象になりません
+  - 全ての `\` は `\\` と記述する必要があります
 
 ```javascript
 "markdown-pdf.convertOnSaveExclude": [
@@ -83,7 +85,7 @@
   "work.md$",
   "work|test",
   "[0-9][0-9][0-9][0-9]-work",
-  "work\\test"  // 全ての \ は \\ と記述する必要があります。(Windows)
+  "\\.draft\\.md$"
 ],
 ```
 
@@ -210,7 +212,7 @@
 ### Common Options
 
 #### `markdown-pdf.scale`
-  - ページレンダリングのスケール
+  - ページレンダリングのスケール。PDF 出力にのみ適用されます
   - number. Default: 1
 
 ```javascript
@@ -422,7 +424,7 @@
 #### `markdown-pdf.math.enabled`
   - `$…$`, `$$…$$`, `\(…\)`, `\[…\]`, ` ```math ` フェンスドコードブロックを KaTeX で数式としてレンダリングするかを切り替えます。
   - VS Code 標準の Markdown プレビューの挙動と一致します。
-  - `false` に設定すると `$` / `\(` / `\[` / ` ```math ` をそのままのテキストとして保持します（`$X$` のようなプレースホルダが文書内にあり、数式として解釈されてほしくない場合に使用）。
+  - `false` に設定すると、`$…$` と `$$…$$` は文字のまま、` ```math ` は通常のコードブロックとして出力されます。`\(` と `\[` は Markdown の規則に従うため、`(` と `[` として出力されます（`$X$` のようなプレースホルダが文書内にあり、数式として解釈されてほしくない場合に使用）。
   - 単一ドキュメントだけ数式を無効化したい場合は、該当箇所の `$` を `\$` にエスケープするか、YAML フロントマターで設定を上書きします:
 
     ```yaml

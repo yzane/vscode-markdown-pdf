@@ -86,6 +86,7 @@ Markdown PDF supports footnotes[^1] with any label[^details].
 - The inline form `^[note]` is not supported.
 - In PDF, the notes are at the end of the document, not at the bottom of each page.
 - Each [included](#include) file has its own labels, so several files can use `[^1]`. When a file has no note for a label, the note is taken from the files it includes, then from the file that includes it and the other files included there.
+  - A file with notes has to be included on its own line. When it is included inside a sentence, a list item with other text or a table cell, its notes are printed as text.
 
 To change how footnotes look, use the classes `footnote-ref` (the number in the text), `footnotes` (the list), `footnotes-sep` (the line above it) and `footnote-backref` (the link back) in [markdown-pdf.styles](options.md#markdown-pdfstyles).
 

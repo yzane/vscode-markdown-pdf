@@ -85,7 +85,8 @@ function pushMathBlock(state: StateBlock, startLine: number, nextLine: number, c
 
 /**
  * Block rule: matches a block that starts with \[ and continues until \].
- * Handles both single-line (\[x\]) and multi-line forms.
+ * Handles both single-line (\[x\]) and multi-line forms. A single line with more
+ * text after \] is left to the inline rule.
  * Emits math_block with markup '\\['.
  */
 function blockBracketMath(state: StateBlock, startLine: number, endLine: number, silent: boolean): boolean {
@@ -96,6 +97,11 @@ function blockBracketMath(state: StateBlock, startLine: number, endLine: number,
   // Same-line close: \[...\] on the opening line. Scan for \] past the \[.
   const sameLineClose = openLine.indexOf('\\]', 2);
   if (sameLineClose >= 0) {
+    // A block holds only the math. With more text after it, the line is a paragraph
+    // and the inline rule reads the math.
+    if (openLine.slice(sameLineClose + 2).trim() !== '') {
+      return false;
+    }
     if (!silent) {
       pushMathBlock(state, startLine, startLine + 1, openLine.slice(2, sameLineClose).trim());
     }
