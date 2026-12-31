@@ -972,7 +972,7 @@
         "markdown-pdf.math.enabled": {
           "type": "boolean",
           "default": true,
-          "description": "Enable math rendering via KaTeX for $...$, $$...$$, \\(...\\), \\[...\\], and ```math fenced code blocks. Matches the behavior of VS Code's built-in Markdown preview. Set to false to print $...$ and $$...$$ as text and ```math as an ordinary code block."
+          "description": "Enable math rendering via KaTeX for $...$, $$...$$, \\(...\\), \\[...\\], and ```math fenced code blocks. Matches the behavior of VS Code's built-in Markdown preview. Set to false to treat them as ordinary Markdown instead of math."
         },
         "markdown-pdf.math.katex.macros": {
           "type": "object",

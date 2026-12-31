@@ -425,7 +425,7 @@
 #### `markdown-pdf.math.enabled`
   - Enable math rendering via KaTeX for `$…$`, `$$…$$`, `\(…\)`, `\[…\]`, and ` ```math ` fenced code blocks.
   - Matches the behavior of VS Code's built-in Markdown preview.
-  - Set to `false` to print `$…$` and `$$…$$` as text and ` ```math ` as an ordinary code block. `\(` and `\[` then follow the Markdown rules, so they are printed as `(` and `[` (use this if your document contains `$X$`-style placeholders that should not be parsed as math).
+  - Set to `false` to turn math off. ` ```math ` is then an ordinary code block, and everything else follows the usual Markdown rules: `$` is printed as it is, and `\(` and `\[` are printed as `(` and `[` (use this if your document contains `$X$`-style placeholders that should not be parsed as math).
   - To disable math in a single document only, escape the `$` as `\$` at the call site, or override this setting via YAML front matter:
 
     ```yaml

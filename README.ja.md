@@ -35,7 +35,7 @@
 - Include を使う文書では、HTML で書いた Mermaid の図など、一部の生 HTML が制限されます（[詳細](guide/ja/troubleshooting.md#includes-and-raw-html)）
 - Include した Markdown ファイルのフロントマターは出力されなくなりました（[詳細](guide/ja/troubleshooting.md#include-output-changes)）
 - `<object>` / `<embed>` タグは、`markdown-pdf.sanitize` が `"gfm"`（既定）または `"gfm-allow-style"` の場合に除去されます。`<link>` タグは `"gfm"` の場合に除去されます（[詳細](guide/ja/troubleshooting.md#why-is-my-raw-html-being-escaped-or-removed)）
-- `[^label]:` で始まる行は脚注になり、本文から参照されていなければ出力されません（[詳細](guide/ja/features.md#footnotes)）
+- `[^label]:` で始まる行は脚注になり、どこからも参照されていなければ出力されません（[詳細](guide/ja/features.md#footnotes)）
 - フロントマターで変えた PlantUML のマーカーは、Include したファイルには適用されなくなりました（[詳細](guide/ja/troubleshooting.md#include-output-changes)）
 
 ### 2.2.0
