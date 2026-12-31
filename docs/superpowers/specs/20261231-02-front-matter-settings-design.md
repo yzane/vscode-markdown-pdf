@@ -13,7 +13,7 @@
 - [x] spec 単独のレビューと反映(Fable 5.2 / Codex、2026-12-31)
 - [x] 実装 plan の作成([20261231-02-front-matter-settings.md](../plans/20261231-02-front-matter-settings.md)、2026-12-31)
 - [x] spec と plan のレビューと反映(Fable 5.2 / Codex、2026-12-31)
-- [ ] ユーザーの承認
+- [x] ユーザーの承認(2026-12-31。include したファイルのフロントマターを表示する設定は付けない)
 - [ ] 実装・テスト・CHANGELOG・ガイド(英日)
 - [ ] マージ前レビューと [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) の返信案
 - [ ] `develop` へマージ
