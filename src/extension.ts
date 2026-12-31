@@ -171,24 +171,37 @@ async function runExportCommand(option_type: string, _clicked?: unknown, selecti
   await exportSelectedFiles(option_type, uris);
 }
 
+function getItemName(uri: vscode.Uri): string {
+  return path.posix.basename(uri.path);
+}
+
+/** Names the files that were not exported because the export stopped before them. */
+async function reportStoppedExport(failed: vscode.Uri, uris: readonly vscode.Uri[]): Promise<void> {
+  const remaining: string[] = [];
+  for (const uri of uris) {
+    if (await openMarkdownDocument(uri)) {
+      remaining.push(getItemName(uri));
+    }
+  }
+  if (remaining.length > 0) {
+    logger.logWarn('Export stopped. Not exported yet: ' + remaining.join(', '));
+    showWarningToast(buildStoppedExportMessage(getItemName(failed), remaining), false);
+  }
+}
+
 /** Exports the files one after another and stops at the first one that fails. */
 async function exportSelectedFiles(option_type: string, uris: readonly vscode.Uri[]): Promise<void> {
   try {
-    const nameOf = (uri: vscode.Uri): string => path.posix.basename(uri.path);
     const skipped: string[] = [];
     for (const [index, uri] of uris.entries()) {
       const document = await openMarkdownDocument(uri);
       if (!document) {
-        skipped.push(nameOf(uri));
+        skipped.push(getItemName(uri));
         continue;
       }
       if (!await markdownPdf(document, option_type)) {
         // The cause often applies to every file, so going on would repeat the same error.
-        const remaining = uris.slice(index + 1).map(nameOf);
-        if (remaining.length > 0) {
-          logger.logWarn('Export stopped. Not exported yet: ' + remaining.join(', '));
-          showWarningToast(buildStoppedExportMessage(nameOf(uri), remaining), false);
-        }
+        await reportStoppedExport(uri, uris.slice(index + 1));
         return;
       }
     }

@@ -1436,8 +1436,9 @@ suite('Explorer Selection Tests', () => {
     writeSource('d.md', '# Document D\n');
     writeSource('bad.md', '---\nbreaks: [\n---\n# Bad\n');
     writeSource('c.md', '# Document C\n');
+    writeSource('note.txt', 'Plain text\n');
 
-    await exportSelection(['d.md', 'bad.md', 'c.md']);
+    await exportSelection(['d.md', 'bad.md', 'note.txt', 'c.md']);
 
     await readExported('d.html', 'Document D');
     await waitForUnwantedOutput();
@@ -1458,6 +1459,29 @@ suite('Explorer Selection Tests', () => {
     assert.ok(!isExported('c.html'), 'the file after the failure should not be exported');
     assert.strictEqual(shown.errors.length, 1, shown.errors.join('\n'));
     assert.deepStrictEqual(shown.warnings, ['Export stopped because a.md could not be exported. Not exported yet: c.md']);
+  });
+
+  test('should try the other types of a file before stopping', async function () {
+    this.timeout(60000);
+    writeSource('c.md', '# Document C\n');
+    fs.mkdirSync(uriOf('a.pdf').fsPath);
+
+    await vscode.commands.executeCommand('extension.markdown-pdf.all', uriOf('a.md'), [uriOf('a.md'), uriOf('c.md')]);
+
+    assert.deepStrictEqual(['a.html', 'a.png', 'a.jpeg', 'c.html'].filter(isExported), ['a.html', 'a.png', 'a.jpeg']);
+    assert.strictEqual(shown.errors.length, 1, shown.errors.join('\n'));
+    assert.deepStrictEqual(shown.warnings, ['Export stopped because a.md could not be exported. Not exported yet: c.md']);
+  });
+
+  test('should not name items that would be skipped when it stops', async function () {
+    this.timeout(30000);
+    writeSource('note.txt', 'Plain text\n');
+    fs.mkdirSync(uriOf('a.html').fsPath);
+
+    await exportSelection(['a.md', 'note.txt']);
+
+    assert.strictEqual(shown.errors.length, 1, shown.errors.join('\n'));
+    assert.deepStrictEqual(shown.warnings, []);
   });
 
   test('should finish each file before the next one', async function () {
