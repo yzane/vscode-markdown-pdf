@@ -218,6 +218,21 @@ describe('chromium-download', function () {
       }
     });
 
+    it('continues when another window has already moved the broken folder away', async function () {
+      const broken = path.join(managedRoot, 'chrome', 'linux-' + BUILD);
+      writeFile(path.join(broken, 'readme.txt'), 'x');
+      fs.promises.rename = async function (from, to) {
+        if (from === broken) {
+          fs.rmSync(broken, { recursive: true });
+        }
+        return originalRename(from, to);
+      };
+
+      const executablePath = await downloadChromium(cacheDir, LINUX, BUILD);
+
+      assert.strictEqual(read(executablePath), 'new');
+    });
+
     it('rejects with the original error and removes its temporary folder', async function () {
       const failure = new Error('install failed');
       stubInstall(async function (options) {

@@ -196,7 +196,7 @@ async function moveIntoPlace(
 
     try {
       if (occupied) {
-        await fs.promises.rename(target, path.join(temporaryFolder, 'replaced-' + attempt));
+        await moveAside(target, path.join(temporaryFolder, 'replaced-' + attempt));
       }
       await fs.promises.rename(source, target);
       return executableOf(managedRoot, platform, buildId);
@@ -205,6 +205,17 @@ async function moveIntoPlace(
         throw error;
       }
       await new Promise(function (resolve) { setTimeout(resolve, MOVE_RETRY_DELAY_MS); });
+    }
+  }
+}
+
+async function moveAside(folder: string, destination: string): Promise<void> {
+  try {
+    await fs.promises.rename(folder, destination);
+  } catch (error) {
+    // Why: another window that repairs the same build may have moved it already.
+    if (errorCodeOf(error) !== 'ENOENT') {
+      throw error;
     }
   }
 }
@@ -242,7 +253,9 @@ async function removeIfOlderThanADay(target: string, now: number): Promise<void>
       return;
     }
   } catch (error) {
-    logWarn('Failed to check a leftover of a browser download: ' + messageOf(error));
+    if (errorCodeOf(error) !== 'ENOENT') {
+      logWarn('Failed to check a leftover of a browser download: ' + messageOf(error));
+    }
     return;
   }
   await removePath(target);
