@@ -449,21 +449,31 @@ export interface PdfConfig {
 // which can include the full path of the temporary file. An empty element prints nothing.
 const HIDDEN_TEMPLATE = '<div></div>';
 
-/** Builds the options object passed to Puppeteer's page.pdf() call. An empty header or footer template hides that side. */
-export function buildPdfOptions(config: PdfConfig): Record<string, unknown> {
+export type TemplateKey = 'headerTemplate' | 'footerTemplate';
+
+/**
+ * Builds the options object passed to Puppeteer's page.pdf() call. An empty header or footer template hides that side.
+ * sanitizeTemplate gets the templates as Chromium would read them, because a placeholder can complete a "javascript:" URL.
+ */
+export function buildPdfOptions(
+  config: PdfConfig,
+  sanitizeTemplate: (key: TemplateKey, html: string) => string = (_key, html) => html,
+): Record<string, unknown> {
   let formatOption: string = '';
   if (!config.width && !config.height) {
     formatOption = config.format || 'A4';
   }
   // One instant for both templates, so that header and footer agree.
   const now = new Date();
+  const buildTemplate = (key: TemplateKey): string =>
+    sanitizeTemplate(key, transformTemplate(config[key], now)) || HIDDEN_TEMPLATE;
 
   return {
     path: config.path,
     scale: config.scale,
     displayHeaderFooter: config.displayHeaderFooter,
-    headerTemplate: transformTemplate(config.headerTemplate || HIDDEN_TEMPLATE, now),
-    footerTemplate: transformTemplate(config.footerTemplate || HIDDEN_TEMPLATE, now),
+    headerTemplate: buildTemplate('headerTemplate'),
+    footerTemplate: buildTemplate('footerTemplate'),
     printBackground: config.printBackground,
     landscape: config.orientation === 'landscape',
     pageRanges: config.pageRanges,

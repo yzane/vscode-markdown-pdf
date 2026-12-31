@@ -10,6 +10,7 @@ import * as logger from './logger';
 import * as diagnostics from './diagnostics';
 import { buildBrowserEnv } from './browser-env';
 import { createImageEmbedder } from './embed-images';
+import { mergeReports } from './html-sanitizer';
 import { installSanitizeRules } from './markdown-it-sanitize';
 import { buildExportFilename, createTmpHtml, isSameFile, removeTmpHtml } from './export-files';
 import hljs from 'highlight.js';
@@ -32,7 +33,7 @@ import { installPlantuml } from './markdown-it-plantuml-markers';
 import { parseFrontMatter } from './front-matter';
 import { readFrontMatterSettings } from './front-matter-settings';
 import type { FrontMatterProblem, FrontMatterSettings } from './front-matter-settings';
-import { readImageConfig, readPdfConfig } from './output-config';
+import { createTemplateSanitizer, readImageConfig, readPdfConfig } from './output-config';
 import type { SettingReader } from './output-config';
 import { buildFrontMatterReport, buildIncludeReport, escapeNotificationText } from './notification-text';
 import puppeteer from 'puppeteer-core';
@@ -188,6 +189,7 @@ async function markdownPdf(option_type: string, isOnSave = false): Promise<void>
     if (types && Array.isArray(types) && types.length > 0) {
       const sanitizeMode = (vscode.workspace.getConfiguration('markdown-pdf')['sanitize'] || 'gfm') as utils.SanitizeMode;
       let sanitizeReport: utils.SanitizeReport = { removedElements: [], strippedAttributes: [] };
+      let templateReport: utils.SanitizeReport = { removedElements: [], strippedAttributes: [] };
       let embedWarnings: readonly string[] = [];
       let includeWarnings: readonly IncludeWarning[] = [];
       let frontMatterProblems: readonly FrontMatterProblem[] = [];
@@ -233,14 +235,15 @@ async function markdownPdf(option_type: string, isOnSave = false): Promise<void>
             // makeHtml already logged the failure and showed an error toast. Skip this type.
             continue;
           }
-          await exportPdf(html, filename, type, uri, ctx, homeDir);
+          // Only the pdf export uses the templates, so the types after it must not clear the report.
+          templateReport = await exportPdf(html, filename, type, settings, sanitizeMode, uri, ctx, homeDir) ?? templateReport;
         } else {
           reportError({ operation: 'Unsupported output format. Supported: html, pdf, png, jpeg.', where: 'markdownPdf()', context: 'type guard #2 (unexpected type "' + type + '")' });
           return;
         }
       }
       // One notification per invocation, after all export types are processed.
-      notifySanitize(sanitizeReport, sanitizeMode, isOnSave);
+      notifySanitize(mergeReports([sanitizeReport, templateReport]), sanitizeMode, isOnSave);
       notifyEmbedWarnings(embedWarnings, isOnSave);
       notifyIncludeWarnings(includeWarnings, isOnSave);
       notifyFrontMatter(frontMatterProblems, isOnSave);
@@ -580,38 +583,42 @@ function exportHtml(data: string, filename: string): void {
 
 /*
  * export a html to a pdf file (html-pdf)
+ *
+ * Returns what was removed from the header and footer templates of a pdf.
  */
 function exportPdf(
   data: string | undefined,
   filename: string,
   type: string,
+  settings: DocumentSettings,
+  sanitizeMode: utils.SanitizeMode,
   uri: vscode.Uri,
   ctx: diagnostics.ConvertContext,
   homeDir: string
-): Thenable<void> {
+): Thenable<utils.SanitizeReport | undefined> {
   if (data === undefined) {
     // The HTML pipeline failed upstream (already logged + toasted). Callers skip on
     // undefined too; this is a defensive backstop so exportPdf can never write a file
     // with undefined/garbage content.
-    return Promise.resolve();
+    return Promise.resolve(undefined);
   }
   const StatusbarMessageTimeout = vscode.workspace.getConfiguration('markdown-pdf')['StatusbarMessageTimeout'];
   vscode.window.setStatusBarMessage('');
   const exportFilename = getOutputDir(filename, uri);
 
   if (!exportFilename) {
-    return Promise.resolve();  // getOutputDir already showed an error toast
+    return Promise.resolve(undefined);  // getOutputDir already showed an error toast
   }
   ctx.outputPath = exportFilename;
   // A failed check never counts as "another file". Reporting it here lets the other types run.
   try {
     if (isSameFile(uri.fsPath, exportFilename)) {
       reportError({ operation: 'The output file is the same as the source file. The file was not generated.', where: 'exportPdf()' });
-      return Promise.resolve();
+      return Promise.resolve(undefined);
     }
   } catch (error) {
     reportError({ operation: 'Failed to export ' + type + '.', where: 'exportPdf()', error, context: diagnostics.buildContextSummary(ctx, homeDir), classify: true });
-    return Promise.resolve();
+    return Promise.resolve(undefined);
   }
   logger.logInfo('Output: ' + diagnostics.maskHomePath(exportFilename, homeDir));
 
@@ -621,6 +628,7 @@ function exportPdf(
     }, async () => {
       let tmpfilename: string | undefined;
       let browser: Awaited<ReturnType<typeof puppeteer.launch>> | undefined;
+      let templateReport: utils.SanitizeReport | undefined;
 
       try {
         // export html
@@ -705,16 +713,19 @@ function exportPdf(
         // generate pdf
         // https://github.com/GoogleChrome/puppeteer/blob/master/docs/api.md#pagepdfoptions
         if (type == 'pdf') {
-          const read = createSettingReader(new Map(), vscode.workspace.getConfiguration('markdown-pdf', uri));
-          const pdfOptions = utils.buildPdfOptions(readPdfConfig(read, exportFilename));
+          const templateSanitizer = createTemplateSanitizer(settings.frontMatter, sanitizeMode);
+          const pdfOptions = utils.buildPdfOptions(
+            readPdfConfig(settings.readForResource, exportFilename),
+            templateSanitizer.sanitize,
+          );
+          templateReport = templateSanitizer.getReport();
           await page.pdf(pdfOptions);
         }
 
         // generate png and jpeg
         // https://github.com/GoogleChrome/puppeteer/blob/master/docs/api.md#pagescreenshotoptions
         if (type == 'png' || type == 'jpeg') {
-          const read = createSettingReader(new Map(), vscode.workspace.getConfiguration('markdown-pdf'));
-          const imageOptions = utils.buildImageOptions(readImageConfig(read, exportFilename, type));
+          const imageOptions = utils.buildImageOptions(readImageConfig(settings.read, exportFilename, type));
           await page.screenshot(imageOptions);
         }
 
@@ -744,6 +755,7 @@ function exportPdf(
           }
         }
       }
+      return templateReport;
     } // async
   ); // vscode.window.withProgress
 }

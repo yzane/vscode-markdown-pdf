@@ -814,6 +814,60 @@ suite('Front Matter Settings Tests', () => {
     });
   });
 
+  // The paper size in points.
+  async function exportPdfPaperSize(name: string, source: string): Promise<readonly [number, number]> {
+    const pdfPath = path.join(tempDir, name + '.pdf');
+    fs.writeFileSync(path.join(tempDir, name + '.md'), source, 'utf-8');
+    await executeMarkdownPdfCommand(path.join(tempDir, name + '.md'), 'extension.markdown-pdf.pdf');
+    await waitForFile(pdfPath);
+    const box = /\/MediaBox \[([^\]]*)\]/.exec(fs.readFileSync(pdfPath, 'latin1'));
+    assert.ok(box, 'the PDF should have a page size');
+    const [left, bottom, right, top] = box[1].trim().split(/\s+/).map(Number);
+    return [right - left, top - bottom];
+  }
+
+  function assertPaperSize([width, height]: readonly [number, number], expected: readonly [number, number]): void {
+    const isClose = Math.abs(width - expected[0]) <= 1 && Math.abs(height - expected[1]) <= 1;
+    assert.ok(isClose, `expected ${expected.join(' x ')}, got ${width} x ${height}`);
+  }
+
+  test('should use the paper size and the orientation of the front matter', async function () {
+    this.timeout(60000);
+    const source = '---\nmarkdown-pdf: {format: A5, orientation: landscape}\n---\nbody\n';
+    assertPaperSize(await exportPdfPaperSize('main', source), [596, 420]);
+  });
+
+  test('should prefer the format of the front matter over the width and height of the settings', async function () {
+    this.timeout(60000);
+    await withSettings({ width: '10cm', height: '20cm' }, async () => {
+      assertPaperSize(await exportPdfPaperSize('settings', 'body\n'), [283, 567]);
+      assertPaperSize(await exportPdfPaperSize('front-matter', '---\nmarkdown-pdf: {format: A5}\n---\nbody\n'), [420, 596]);
+    });
+  });
+
+  test('should report a removed template element and an ignored setting once for all types', async function () {
+    this.timeout(120000);
+    const originalShowWarning = vscode.window.showWarningMessage;
+    const warnings: string[] = [];
+    const mdPath = path.join(tempDir, 'main.md');
+    fs.writeFileSync(mdPath, '---\nmarkdown-pdf: {footerTemplate: "<script></script>", scale: 3}\n---\nbody\n', 'utf-8');
+    try {
+      (vscode.window as { showWarningMessage: unknown }).showWarningMessage = async (message: string) => {
+        warnings.push(message);
+        return undefined;
+      };
+      await executeMarkdownPdfCommand(mdPath, 'extension.markdown-pdf.all');
+    } finally {
+      (vscode.window as { showWarningMessage: unknown }).showWarningMessage = originalShowWarning;
+    }
+    assert.deepStrictEqual(warnings, [
+      'Markdown PDF: removed <script> for security. See output for details.',
+      'Some settings in the front matter were ignored (1).',
+    ]);
+    const missing = ['html', 'pdf', 'png', 'jpeg'].filter((type) => !fs.existsSync(path.join(tempDir, 'main.' + type)));
+    assert.deepStrictEqual(missing, [], 'every type should be exported');
+  });
+
   test('should show one warning without text from the document when settings are ignored', async function () {
     this.timeout(60000);
     const originalShowWarning = vscode.window.showWarningMessage;

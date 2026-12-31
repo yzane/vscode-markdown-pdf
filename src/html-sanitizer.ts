@@ -222,6 +222,13 @@ export function addToReport(report: SanitizeReport, addition: SanitizeReport | u
   addition?.strippedAttributes.forEach((name) => report.strippedAttributes.push(name));
 }
 
+/** Returns a new report with the entries of all the given ones. */
+export function mergeReports(reports: readonly SanitizeReport[]): SanitizeReport {
+  const merged = emptyReport();
+  reports.forEach((report) => addToReport(merged, report));
+  return merged;
+}
+
 function escapeLessThan(text: string): string {
   return text.replace(/</g, '&lt;');
 }
