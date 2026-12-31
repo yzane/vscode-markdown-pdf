@@ -159,10 +159,10 @@ include したファイルの相対パスの画像は、今も、書き出す文
 
 | ブランチ | 重なり |
 | --- | --- |
-| `bugfix/export-from-preview`([#456](https://github.com/yzane/vscode-markdown-pdf/issues/456)、マージの確認待ち) | `extension.ts` では、書き出す文書を選ぶ関数だけを変えていて、画像の処理とは別の場所。どちらも、書き出す文書の URI からフォルダを決めるため、プレビューから書き出しても結果は同じ。`CHANGELOG.md`、`guide/*/usage.md`、`docs/issue-triage-wave3.md` は、近い行を変えると衝突することがある |
-| `feature/context-menu`(設計の承認待ち) | 今は設計書だけ。画像の処理には触れない |
+| `bugfix/export-from-preview`([#456](https://github.com/yzane/vscode-markdown-pdf/issues/456)、`develop` にマージ済み) | `extension.ts` では、書き出す文書を選ぶ関数だけを変えていて、画像の処理とは別の場所。どちらも、書き出す文書の URI からフォルダを決めるため、プレビューから書き出しても結果は同じ。`CHANGELOG.md`、`guide/*/usage.md`、`docs/issue-triage-wave3.md` は、近い行を変えている(取り込み済み) |
+| `feature/context-menu`(実装中) | 書き出しの処理と `CHANGELOG.md` を変える予定。画像の処理には触れない設計だが、後からマージする方で、もう一度確かめる |
 
-このブランチは `develop` の `63cd762` を元にしている。どちらが先に `develop` に入っても、設計は変わらない。
+このブランチは `develop` の `0086e4f` を元にしている。
 
 ## テスト
 
