@@ -8,7 +8,7 @@
 - [x] 実装 plan の作成([20261231-06-context-menu.md](../plans/20261231-06-context-menu.md)、2026-12-31)
 - [x] spec と plan のレビューと反映(Fable 5.2 / Codex、2026-12-31)
 - [x] ユーザーの承認(1.110.0 と 1.119.0 のダウンロードも了承、2026-12-31)
-- [ ] `bugfix/export-from-preview` のマージ後に、`develop` を取り込む
+- [x] `bugfix/export-from-preview` のマージ後に、`develop` を取り込む(2027-01-01)
 - [ ] 実装・テスト・CHANGELOG・ガイド
 - [ ] マージ前レビュー(Fable 5.2 / Codex)
 - [ ] `develop` へマージ

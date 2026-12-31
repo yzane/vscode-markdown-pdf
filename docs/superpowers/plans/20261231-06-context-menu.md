@@ -89,8 +89,8 @@ function exportPdf(/* unchanged */): Thenable<{ exported: boolean; templateRepor
 async function exportHtml(data: string, filename: string): Promise<boolean>;
 ```
 
-- [ ] **Step 1: 失敗する単体テストを書く** — `buildSkippedItemsMessage`: 1項目、2項目、6項目(5つと `, …`)の文がそれぞれ Global Constraints のとおり。`[x](command:foo)` という名前では、結果に `](` が含まれない。`buildStoppedExportMessage` も、残りが1つ、6つ、リンクに見える名前で確かめる
-- [ ] **Step 2: 失敗する結合テストを書く** — suite `Explorer Selection Tests`。`Export Target Tests` と同じ準備と後始末を使う(共通の関数は suite の外に出す)。`c.md`、`d.md` などは各テストで作る。「できない」ことは、既存の `waitForUnwantedOutput()` の後で確かめる。後始末では、`closeAllEditors` の前に、保存前の変更がある文書をすべて表示して `workbench.action.files.revert` する(残ると保存の確認画面が出て止まる)。コマンドは `executeCommand('extension.markdown-pdf.html', clicked, selection)`
+- [x] **Step 1: 失敗する単体テストを書く** — `buildSkippedItemsMessage`: 1項目、2項目、6項目(5つと `, …`)の文がそれぞれ Global Constraints のとおり。`[x](command:foo)` という名前では、結果に `](` が含まれない。`buildStoppedExportMessage` も、残りが1つ、6つ、リンクに見える名前で確かめる
+- [x] **Step 2: 失敗する結合テストを書く** — suite `Explorer Selection Tests`。`Export Target Tests` と同じ準備と後始末を使う(共通の関数は suite の外に出す)。`c.md`、`d.md` などは各テストで作る。「できない」ことは、既存の `waitForUnwantedOutput()` の後で確かめる。後始末では、`closeAllEditors` の前に、保存前の変更がある文書をすべて表示して `workbench.action.files.revert` する(残ると保存の確認画面が出て止まる)。コマンドは `executeCommand('extension.markdown-pdf.html', clicked, selection)`
 
 | テスト | 確かめること |
 | --- | --- |
@@ -102,10 +102,10 @@ async function exportHtml(data: string, filename: string): Promise<boolean>;
 | `should export nothing for an empty selection` | `a.md` を表示し、`(c.md の URI, [])` で実行する。どのファイルもできない |
 | `should export unsaved changes of a selected file` | 開いてある `c.md` を保存せずに変え、`b.md` を表示して `c.md` を選ぶ。`c.html` に変更後の本文があり、`c.md` のファイルは変わっていない |
 
-- [ ] **Step 3: 失敗を確認する** — `npx tsx --test test/unit/notification-text.test.ts` と `npm run build && npx vscode-test --config .vscode-test.mjs --label integration --grep "Explorer Selection"`
-- [ ] **Step 4: 実装する** — `runExportCommand` は、`selection` が配列なら、その中の `vscode.Uri` を `exportSelectedFiles` に渡し(なければログに残して終わる)、配列でなければ `exportActiveTab`。`exportSelectedFiles` は、`openMarkdownDocument` と `markdownPdf` を1つずつ `await` し、`false` が返ったら止めて、残りがあれば止めたことの警告を出す。最後まで進んだら、飛ばした項目があれば警告を1回出す。全体を `try/catch` で囲み、`exportActiveTab` と同じく `reportError` する。`exportHtml` は `fs.promises.writeFile` を待ち、失敗の通知の文は変えない。`markdownPdf` は、今 `reportError` しているか、警告を出して中止しているすべての経路で `false` を返す。名前は `path.posix.basename(uri.path)`。`openMarkdownDocument` は `openTextDocument` を呼び、失敗したときと言語モードが `markdown` でないときに、`logger.logWarn` に理由を書いて `undefined` を返す
-- [ ] **Step 5: 成功を確認する** — Step 3 のコマンドと `Export Target`、`npm run check`
-- [ ] **Step 6: コミット** — `feat: export the files selected in the Explorer`
+- [x] **Step 3: 失敗を確認する** — `npx tsx --test test/unit/notification-text.test.ts` と `npm run build && npx vscode-test --config .vscode-test.mjs --label integration --grep "Explorer Selection"`
+- [x] **Step 4: 実装する** — `runExportCommand` は、`selection` が配列なら、その中の `vscode.Uri` を `exportSelectedFiles` に渡し(なければログに残して終わる)、配列でなければ `exportActiveTab`。`exportSelectedFiles` は、`openMarkdownDocument` と `markdownPdf` を1つずつ `await` し、`false` が返ったら止めて、残りがあれば止めたことの警告を出す。最後まで進んだら、飛ばした項目があれば警告を1回出す。全体を `try/catch` で囲み、`exportActiveTab` と同じく `reportError` する。`exportHtml` は `fs.promises.writeFile` を待ち、失敗の通知の文は変えない。`markdownPdf` は、今 `reportError` しているか、警告を出して中止しているすべての経路で `false` を返す。名前は `path.posix.basename(uri.path)`。`openMarkdownDocument` は `openTextDocument` を呼び、失敗したときと言語モードが `markdown` でないときに、`logger.logWarn` に理由を書いて `undefined` を返す
+- [x] **Step 5: 成功を確認する** — Step 3 のコマンドと `Export Target`、`npm run check`
+- [x] **Step 6: コミット** — `feat: export the files selected in the Explorer`
 
 ---
 
