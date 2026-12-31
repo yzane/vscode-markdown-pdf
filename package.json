@@ -995,6 +995,7 @@
     "markdown-it": "^14.1.1",
     "markdown-it-container": "^4.0.0",
     "markdown-it-emoji": "^3.0.0",
+    "markdown-it-footnote": "4.2.0",
     "markdown-it-plantuml": "^1.4.1",
     "plantuml-encoder": "^1.4.0",
     "puppeteer-core": "^24.40.0"

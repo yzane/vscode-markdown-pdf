@@ -26,6 +26,7 @@ import { createIncludeReader, resolveIncludeRoots } from './include-access';
 import type { IncludeReader } from './include-access';
 import { markdownItInclude } from './markdown-it-include';
 import { installIncludeGuard } from './markdown-it-include-guard';
+import { installFootnotes } from './markdown-it-footnotes';
 import type { IncludeWarning } from './markdown-it-include';
 import { installPlantuml } from './markdown-it-plantuml-markers';
 import { buildIncludeReport, escapeNotificationText } from './notification-text';
@@ -395,6 +396,9 @@ function convertMarkdownToHtml(
       if (guardedState) {
         installIncludeGuard(md, { hasExpanded: guardedState.hasExpanded, onWarning: onIncludeWarning });
       }
+
+      // Footnotes. Without include, the whole document is one file.
+      installFootnotes(md, { getFileChain: includeState?.getFileChain ?? (() => [filename]) });
 
       // PlantUML
       // https://github.com/gmunguia/markdown-it-plantuml

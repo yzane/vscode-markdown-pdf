@@ -86,7 +86,7 @@ dependabot(A-2。(a) は依存名を差し替え、(b) は共通):
 - [ ] [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267)(B-3: ヘッダー・フッターの日時の形式 `%%LOCAL-DATE%%` などで対応。#418 と共通)— 実装済み(2026-12-30、`feature/local-date`)→ 返信+クローズ(返信案は B-3)
 - [ ] [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418)(B-3: 実装は #267 と共通)— 実装済み(2026-12-30)→ 返信+クローズ(返信案は B-3)
 - [x] [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286)(B-4: Chromium 追加引数)— **不採用**(2026-12-30 決定。実装なし)→ 返信+クローズ(返信案は B-4) (2026-12-30 投稿・クローズ確認済み)
-- [ ] [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250)(B-5: footnote)— 実装 → 返信+クローズ
+- [ ] [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250)(B-5: footnote)— 実装済み、`develop` へマージ済み(2026-12-31、`feature/footnotes`)→ 返信+クローズ(返信案は B-5)
 - [ ] [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376)(B-6: front-matter ヘッダ/フッタ)— **保留**(2026-12-30 決定。front matter で使える設定を増やすときに、まとめて対応する)。それまで open のまま
 - [x] [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358)(B-7: embedImages・スコープ変更採用)— 実装済み(2026-12-29、`feature/embed-images`)→ Markdown の書き出しは採用しないことだけを伝えて返信+クローズ(返信案は B-7。HTML / PDF には触れない) (2026-12-29 投稿・クローズ確認済み)
 - [ ] [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409)(B-8: フォーマット別ハイライト)— 実装 → 返信+クローズ
@@ -416,6 +416,37 @@ I am closing this PR. If there is an argument you still need, please open an iss
 
 - **状況:** `markdown-it-footnote` は**依存にも `md.use(...)` チェーンにも存在しない**([extension.ts](../src/extension.ts) は checkbox/emoji/named-headers/container/plantuml/katex/math/include を登録)。真の機能欠落。
 - **実装面:** 依存 `markdown-it-footnote` 追加 → `src/types/` に `.d.ts`(既存 `markdown-it-container.d.ts` の踏襲)→ プラグインチェーンに `md.use(markdownItFootnote)`。任意で `markdown-pdf.footnote` 設定 + front-matter 上書き(`emoji`/`breaks` と同パターン)。
+- **2026-12-31 実装:** `feature/footnotes`([spec](superpowers/specs/20261231-01-footnotes-design.md) / [plan](superpowers/plans/20261231-01-footnotes.md))。PR と同じ `markdown-it-footnote` を使うが、次の点が異なる。
+  - PR のように登録するだけでは、include したファイルと本体が同じ `[^1]` を使うと注が1つ失われる。注の検索と番号付けを拡張側で行い、ラベルをファイルごとに区別した。
+  - `^[...]` は有効にしない。GitHub にない書き方で、`10^[3]` のような文が変わるため。
+  - 2回目の参照も `[1]` と表示する(プラグインの標準は `[1:1]`)。
+  - 設定は追加しない。常に有効。
+- **確認:** 実際の VS Code で書き出した PDF に、参照から注、注から参照へのリンクが入り、表示も崩れていない。リポジトリの Markdown 186件を `develop` とこのブランチで HTML に変換して比べ、差が出たのは脚注の fixture 2件だけだった。
+- **互換性:** 行頭に `[^ラベル]:` と書いた行は注になり、参照がなければ出力されない。文字のまま出すには `\[^ラベル]:` と書く(ガイドと CHANGELOG に記載)。
+- **対象外:** 注を PDF の各ページの下に出すこと。Chromium の印刷機能だけではできない(spec に調査結果を記載)。
+- **issue [#229](https://github.com/yzane/vscode-markdown-pdf/issues/229) / [#131](https://github.com/yzane/vscode-markdown-pdf/issues/131):** 脚注の要望はこの実装で満たす。返信はリリース後。#131 の返信案([issue-triage-wave2.md](issue-triage-wave2.md))は、脚注をバックログとした部分を下の文に差し替える。
+
+#250 の返信案(投稿とクローズはユーザーが行う。`develop` へのプッシュ後に投稿する):
+
+````markdown
+Thank you for this PR, and sorry for the very long wait. Thanks also to everyone who asked for this here.
+
+Footnotes will be supported in the next release, using the `markdown-it-footnote` plugin as you proposed. The extension has since been rewritten in TypeScript, so I could not merge this PR as it is and added the support to the current code instead. It also keeps the footnotes of included files apart, so several files can use `[^1]`.
+
+Write `[^1]` in the text and `[^1]: note` on its own line, as on GitHub. The notes are listed at the end of the document. The inline form `^[note]` is not supported, because it would change text such as `10^[3]`.
+
+I am closing this PR, as the support is now in the development branch.
+````
+
+和訳(確認用): 「PR をありがとうございます。長い間お待たせして申し訳ありません。ここで要望を寄せてくださった皆さんにも感謝します。次のリリースで脚注に対応します。ご提案のとおり `markdown-it-footnote` プラグインを使っています。その後、拡張機能を TypeScript で書き直したため、この PR をそのままマージすることはできず、現在のコードに対応を加えました。include したファイルの脚注も区別するので、複数のファイルで `[^1]` を使えます。GitHub と同じように、本文に `[^1]`、単独の行に `[^1]: note` と書きます。注は文書の末尾に一覧で出力されます。インライン形式の `^[note]` には対応していません。`10^[3]` のような文が変わってしまうためです。対応は開発ブランチに入ったので、この PR はクローズします。」
+
+#131 の返信案のうち、脚注の部分(リリース後):
+
+````markdown
+Footnotes (`[^1]`) are supported as of the latest release. See [Footnotes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/features.md#footnotes).
+````
+
+和訳(確認用): 「脚注(`[^1]`)は最新のリリースで対応しました。[Footnotes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/ja/features.md#footnotes) を参照してください。」(#229 にも同じ文で返信し、クローズしてよい)
 
 ### B-6.(中・安価) [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) — front-matter からの per-document ヘッダ/フッタ
 

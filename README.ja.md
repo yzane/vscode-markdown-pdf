@@ -106,6 +106,16 @@ PDF の各ページには、既定でヘッダー（ファイル名と日付）�
 
 見出しに GitHub 互換の ID が付くので、`[Section](#section)` のようなリンクが出力の中でも使えます。詳しくは [Heading IDs](guide/ja/features.md#heading-ids) を参照してください。
 
+#### Footnotes
+
+GitHub と同じように、`[^1]` で注を書けます。注は文書の末尾に一覧で出力されます。詳しくは [Footnotes](guide/ja/features.md#footnotes) を参照してください。
+
+```markdown
+Text with a note[^1].
+
+[^1]: The note.
+```
+
 #### Container
 
 `:::` で囲んだ部分を注記や警告のブロックにします。`:::` の後に書いた名前が CSS のクラスになるので、見た目を CSS で整えられます。詳しくは [Container](guide/ja/features.md#container) を参照してください。
@@ -238,6 +248,7 @@ Markdown PDF が役に立ったら、[GitHub Sponsors](https://github.com/sponso
 * [HenrikJoreteg/emoji-images](https://github.com/HenrikJoreteg/emoji-images)
 * [highlightjs/highlight.js](https://github.com/highlightjs/highlight.js)
 * [markdown-it/markdown-it-container](https://github.com/markdown-it/markdown-it-container)
+* [markdown-it/markdown-it-footnote](https://github.com/markdown-it/markdown-it-footnote)
 * [gmunguia/markdown-it-plantuml](https://github.com/gmunguia/markdown-it-plantuml)
 * [mermaid-js/mermaid](https://github.com/mermaid-js/mermaid)
 * [KaTeX/KaTeX](https://github.com/KaTeX/KaTeX)

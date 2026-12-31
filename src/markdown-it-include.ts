@@ -29,6 +29,11 @@ export interface IncludeState {
   hasExpanded(): boolean;
   /** Runs a rule that parses text in which includes stay as written. */
   withoutIncludes<T>(run: () => T): T;
+  /**
+   * The files that lead to the one that wrote a block token. Without a token,
+   * those that lead to the file being parsed.
+   */
+  getFileChain(token?: Token): readonly string[];
 }
 
 // An unclosed comment runs to the end of the block.
@@ -97,7 +102,8 @@ export function markdownItInclude(md: MarkdownIt, options: {
 }): IncludeState {
   const { reader, onWarning } = options;
   const matchers = new WeakMap<StateBlock | StateInline, IncludeMatcher>();
-  // Inline text is parsed after all blocks, so remember which file it came from.
+  // Rules that run after all blocks need the file that a token came from: inline
+  // text is parsed then, and so are the labels of footnotes.
   const contexts = new WeakMap<Token, IncludeContext>();
   let current = reader.rootContext;
   let expanded = false;
@@ -191,7 +197,8 @@ export function markdownItInclude(md: MarkdownIt, options: {
     child.level = state.level;
     withContext(file.context, () => md.block.tokenize(child, child.line, child.lineMax));
     for (const token of state.tokens.slice(firstToken)) {
-      if (token.type === 'inline' && !contexts.has(token)) {
+      // Tokens of a file included by this one are already recorded.
+      if (!contexts.has(token)) {
         contexts.set(token, file.context);
       }
     }
@@ -219,6 +226,10 @@ export function markdownItInclude(md: MarkdownIt, options: {
       state.tokens.push(token);
       state.tokens_meta.push(null);
     }
+  }
+
+  function getFileChain(token?: Token): readonly string[] {
+    return (token ? contexts.get(token) ?? reader.rootContext : current).chain;
   }
 
   md.block.ruler.before('reference', 'include', (state, startLine, _endLine, silent) => {
@@ -272,8 +283,11 @@ export function markdownItInclude(md: MarkdownIt, options: {
     }
   });
 
+  // Runs last: plugins such as footnotes move blocks out of the way, which can
+  // bring two paragraphs together.
+  md.core.ruler.push('include_paragraphs', (state) => showAdjacentParagraphs(state.tokens));
+
   md.core.ruler.after('block', 'include_blocks', (state) => {
-    showAdjacentParagraphs(state.tokens);
     for (const token of state.tokens) {
       if (token.type === 'html_block') {
         findIncludesInHtml(token.content).forEach((written) => onWarning({
@@ -285,5 +299,10 @@ export function markdownItInclude(md: MarkdownIt, options: {
     }
   });
 
-  return { isInsideInclude: () => current !== reader.rootContext, hasExpanded: () => expanded, withoutIncludes };
+  return {
+    isInsideInclude: () => current !== reader.rootContext,
+    hasExpanded: () => expanded,
+    withoutIncludes,
+    getFileChain,
+  };
 }
