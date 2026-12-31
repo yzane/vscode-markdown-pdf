@@ -35,13 +35,13 @@
 | `src/utils.ts` | 走査を `mapTags()` に分け、`rewriteImageSources()` を加える |
 | `src/extension.ts` | `getDocumentWorkspaceFolder()` を分ける。画像の処理の前に、上の2つを通す |
 | `test/unit/workspace-images.test.ts`(新規)、`test/unit/utils.test.ts`、`test/integration-workspace/` | テスト |
-| `guide/en/usage.md`、`guide/ja/usage.md`、`test/fixtures/guide-published-anchors.txt`、`CHANGELOG.md`、`docs/issue-triage-wave2.md` | 文書 |
+| `guide/en/usage.md`、`guide/ja/usage.md`、`test/fixtures/guide-published-anchors.txt`、`CHANGELOG.md`、`docs/issue-triage-wave3.md` | 文書 |
 
 ---
 
 ### Task 0: 準備
 
-- [ ] **Step 1:** `feature/front-matter-settings` と `feature/triage-new-issues` が `develop` に入っていれば、このブランチに `develop` を取り込む(マージの前にユーザーの承認を得る)。入っていなければ、そのまま進めてよいかをユーザーに確認する。
+- [ ] **Step 1:** `develop` が `63cd762` から進んでいれば、このブランチに取り込む(マージの前にユーザーの承認を得る)。
 - [ ] **Step 2:** `npm run test:unit`、`npm run check` → 成功
 
 ### Task 1: パスの判定
@@ -203,7 +203,7 @@ Inline <img alt="inline" src="/img/a.png"> image.
 
 ### Task 4: 文書
 
-**Files:** Modify `guide/en/usage.md`、`guide/ja/usage.md`、`test/fixtures/guide-published-anchors.txt`、`CHANGELOG.md`、`docs/issue-triage-wave2.md`、spec と plan の進捗
+**Files:** Modify `guide/en/usage.md`、`guide/ja/usage.md`、`test/fixtures/guide-published-anchors.txt`、`CHANGELOG.md`、`docs/issue-triage-wave3.md`、spec と plan の進捗
 
 - [ ] **Step 1: ガイドの「Share an HTML file with its images」の節の前に、次の節を加える**
 
@@ -246,7 +246,7 @@ If the image is not there, or the document is not in an open folder, the path is
 * Images whose path starts with `/`, such as `![](/images/photo.png)`, are now found in the workspace folder that contains the document, as in the VS Code preview. If the image is not there, the path is still read as an absolute path. In HTML output, the path of an image found this way is written relative to the document (`../images/photo.png`), so it can stop working when the HTML file is published in another folder of a website. See [Paths of images](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/usage.md#image-paths) [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) [#447](https://github.com/yzane/vscode-markdown-pdf/issues/447)
 ```
 
-- [ ] **Step 4: `docs/issue-triage-wave2.md` の #90 に、実装した日と返信案を加える**(`feature/triage-new-issues` のマージ後。リリース後にユーザーが投稿する)
+- [ ] **Step 4: `docs/issue-triage-wave3.md` の #90 のメモ(`sec-90`)に、実装した日と返信案を加え、候補の一覧の7番目の行も更新する**(リリース後にユーザーが投稿する)
 
 ````markdown
 This is available in version X.Y.Z. An image path that starts with `/`, such as `![](/img/test.png)`, is now found in the workspace folder that contains the Markdown file, as in the VS Code preview. It works for PDF, HTML, PNG and JPEG, and also for `<img src="/img/test.png">`.
