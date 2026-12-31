@@ -17,9 +17,12 @@ Highlights of new features and improvements since v2. See [Breaking Changes](#br
 - Set the paper size, margins, header, footer and more for one document in its front matter ([details](guide/en/usage.md#front-matter-keys))
 - Add footnotes, as on GitHub ([details](guide/en/features.md#footnotes))
 - Add the export commands to the right-click menu of the Explorer and the Markdown preview ([details](guide/en/usage.md#usage-menu))
+- Export several Markdown files in one go by selecting them in the Explorer ([details](guide/en/usage.md#usage-menu))
 - Add options to embed images and stylesheets in the exported HTML file ([details](guide/en/usage.md#embed-images))
 - Print the local date and time in headers and footers, in the format you want ([details](guide/en/headers-footers.md#header-footer-recipes))
 - Find images whose path starts with `/` in the workspace folder ([details](guide/en/usage.md#image-paths))
+- Draw Mermaid diagrams that contain text in angle brackets, such as `<<interface>>` in a class diagram ([details](guide/en/features.md#mermaid))
+- Add a user guide in English and Japanese, with examples for styles, headers, footers and more ([details](guide/en/README.md))
 
 ### 2.2.0
 

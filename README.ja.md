@@ -17,9 +17,12 @@
 - 用紙の大きさ、余白、ヘッダー、フッターなどを、文書ごとにフロントマターで設定できるように対応（[詳細](guide/ja/usage.md#front-matter-keys)）
 - GitHub と同じ書き方の脚注のサポートを追加（[詳細](guide/ja/features.md#footnotes)）
 - エクスプローラーと Markdown プレビューの右クリックメニューに、エクスポートのコマンドを追加（[詳細](guide/ja/usage.md#usage-menu)）
+- エクスプローラーで選択した複数の Markdown ファイルを、まとめてエクスポートできるように対応（[詳細](guide/ja/usage.md#usage-menu)）
 - 画像とスタイルシートを、出力する HTML ファイルに埋め込むオプションを追加（[詳細](guide/ja/usage.md#embed-images)）
 - ヘッダーとフッターに、現地の日付と時刻を好きな形式で表示できるように対応（[詳細](guide/ja/headers-footers.md#header-footer-recipes)）
 - `/` で始まるパスの画像を、ワークスペースのフォルダから探すように対応（[詳細](guide/ja/usage.md#image-paths)）
+- クラス図の `<<interface>>` のように、山括弧で囲んだ文字を含む Mermaid の図の描画に対応（[詳細](guide/ja/features.md#mermaid)）
+- スタイルやヘッダー、フッターなどの例を載せたユーザーガイドを、日本語と英語で追加（[詳細](guide/ja/README.md)）
 
 ### 2.2.0
 
