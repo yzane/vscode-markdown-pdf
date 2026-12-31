@@ -33,6 +33,7 @@
 - Include で読めるのは Markdown・テキスト・HTML・SVG・PlantUML のファイルだけになり、既定ではワークスペースのフォルダ(なければ文書のフォルダ)の中に限られます（[詳細](guide/ja/troubleshooting.md#include-outside-folders)）
 - Include したファイルは1つずつ独立して解釈されるため、Include を使う一部の文書は出力が変わります（[詳細](guide/ja/troubleshooting.md#include-output-changes)）
 - Include を使う文書では、HTML で書いた Mermaid の図など、一部の生 HTML が制限されます（[詳細](guide/ja/troubleshooting.md#includes-and-raw-html)）
+- Include した Markdown ファイルのフロントマターは出力されなくなりました（[詳細](guide/ja/troubleshooting.md#include-output-changes)）
 
 ### 2.2.0
 
@@ -85,6 +86,18 @@ PDF の各ページには、既定でヘッダー（ファイル名と日付）�
 
 ```html
 <div class="page"></div>
+```
+
+#### 文書ごとの設定
+
+Markdown ファイルの先頭に設定を書くと、用紙の大きさ、余白、ヘッダーなどを、その文書だけ変えられます。詳しくは [フロントマターで文書ごとに設定する](guide/ja/usage.md#front-matter-keys) を参照してください。
+
+```yaml
+---
+markdown-pdf:
+  format: A5
+  orientation: landscape
+---
 ```
 
 ### 記法の拡張

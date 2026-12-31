@@ -10,6 +10,7 @@ import { hasIncludableExtension } from './include-access';
 import type { IncludeContext, IncludeReader } from './include-access';
 import { INCLUDE_START, createIncludeMatcher } from './include-syntax';
 import type { IncludeMatch, IncludeMatcher } from './include-syntax';
+import { setReferenceBudget } from './markdown-it-reference-limit';
 
 export interface IncludeWarning {
   /**
@@ -160,6 +161,9 @@ export function markdownItInclude(md: MarkdownIt, options: {
     const result = reader.read(target, current);
     if (result.ok) {
       expanded = true;
+      if (result.frontMatterRemoved) {
+        onWarning({ kind: 'note', message: `The front matter of '${shortenTarget(target)}' was left out.` });
+      }
       return result;
     }
     const { message, resolvedPath, hint } = result;
@@ -272,8 +276,10 @@ export function markdownItInclude(md: MarkdownIt, options: {
     return true;
   });
 
-  // Same as the built-in rule, but with the file that each text came from.
+  // Same as the built-in rule, but with the file that each text came from, and
+  // with the higher limit for reference links.
   md.core.ruler.at('inline', (state) => {
+    setReferenceBudget(state);
     for (const token of state.tokens) {
       const { type, content, children } = token;
       // Only an error heading has children at this point.

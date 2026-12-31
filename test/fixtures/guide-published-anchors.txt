@@ -37,3 +37,5 @@ styling.md#styles-inline
 usage.md#embed-images
 features.md#footnotes
 styling.md#code-colors-by-format
+headers-footers.md#header-footer-per-document
+troubleshooting.md#front-matter-ignored

@@ -485,6 +485,22 @@ describe('errors and warnings', () => {
   });
 });
 
+describe('front matter of an included file', () => {
+  it('is left out of the output and noted for the log', () => {
+    fs.writeFileSync(path.join(dir, 'c.md'), '---\ntitle: c\n---\nChapter.\n');
+    const cases = [
+      [':[c](c.md)', '<p>Chapter.</p>\n'],
+      ['see :[c](c.md)', '<p>see Chapter.</p>\n'],
+    ];
+    for (const [source, expected] of cases) {
+      const { html, warnings } = render(source);
+      assert.equal(html, expected);
+      assert.doesNotMatch(html, /title:|<hr>/);
+      assert.deepEqual(warnings, [{ kind: 'note', message: "The front matter of 'c.md' was left out." }]);
+    }
+  });
+});
+
 describe('limits', () => {
   it('shortens a very long path in the warning about a skipped link', () => {
     const [warning] = render(`:[x](${'a'.repeat(200)}b.pdf)`).warnings;
@@ -505,6 +521,24 @@ describe('limits', () => {
     const { html } = render(':[x](quote0.md)\n\nAfter');
     assert.equal(html.split('<blockquote>').length, html.split('</blockquote>').length);
     assert.match(html, /<p>After<\/p>\n$/);
+  });
+
+  it('limits how much text repeated reference links can add', () => {
+    const urlLength = 50_000;
+    const { html } = render('[r]\n\n'.repeat(2000) + `[r]: https://example.com/${'a'.repeat(urlLength)}\n`);
+    assert.ok(html.includes('<a href='));
+    assert.ok(html.length < 21_000_000, String(html.length));
+  });
+
+  it('keeps every reference link of a long document', () => {
+    const count = 3000;
+    const definition = `\n[r]: https://example.com/${'a'.repeat(100)}\n`;
+    fs.writeFileSync(path.join(dir, 'book.md'), 'See [r].\n\n'.repeat(count) + definition);
+    fs.writeFileSync(path.join(dir, 'inline.txt'), 'see [r] '.repeat(count));
+    const countLinks = (source: string): number => render(source).html.split('<a href=').length - 1;
+    assert.equal(countLinks('See [r].\n\n'.repeat(count) + definition), count);
+    assert.equal(countLinks(':[x](book.md)'), count);
+    assert.equal(countLinks('Text :[x](inline.txt)\n' + definition), count);
   });
 
   it('stops expanding at the limit when files include each other twice', () => {

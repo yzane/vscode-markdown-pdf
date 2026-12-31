@@ -1,7 +1,7 @@
 # オープン Pull Request 棚卸し — Wave 1(2026-06-27)
 
 リリース済みコードと CHANGELOG に照合した、オープン GitHub PR の検証付き棚卸し(2026-06-27 作成。当時のリリース版 = 2.1.0)。**2026-08-08 に現行リリース v2.2.0(CHANGELOG 見出し: 2026/07/28)へ再照合済み** — v2.2.0 の変更(include スキャナ修正 #443/#444、HTML 生成失敗時のエクスポート中止、通知/ログ/診断整備 #436/#437、ダイアログ自動 dismiss、#374 の終了タイムアウト)は本書のクローズ判定・採用判定を変えない(A 群の各機能は 2.1.0 までに実装済みのまま。B 群の各機能は 2.2.0 の `package.json`/CHANGELOG にも存在せず未実装のままであることを確認)。**本文中の「現行コード」は現行リリース v2.2.0 を指す**。ただし「v2.1.0 ベースの現行開発ビルド」と明示した過去の実機検証(2026-07-13)の記述は、当時のビルドを指す。
-姉妹文書: [issue-triage-wave1.md](issue-triage-wave1.md)(issue 側の棚卸し)。
+姉妹文書: [issue-triage-wave1.md](issue-triage-wave1.md)(issue 側の棚卸し)。続きは [pr-triage-wave2.md](pr-triage-wave2.md)(2026-06-28 以降の新着)。
 
 **大前提:** 2.0.0 で拡張全体を **TypeScript に全面書き直し**した(旧 `extension.js` は削除済み)。**そのまま採用できるのは [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) のみ**(現行 TS 対象・GitHub 上 mergeable(base `master`/`CLEAN`)。ただし GitFlow 上 master へ直接マージはしないため **develop へのリターゲット/リベースを依頼してマージする** — B-1)。**他の35件は、それぞれの理由によりそのまま採用しない**: 大半は旧 `extension.js` への patch でマージ不能。`template/template.html` のみを変更する [#314](https://github.com/yzane/vscode-markdown-pdf/pull/314)/[#340](https://github.com/yzane/vscode-markdown-pdf/pull/340) は同ファイルが現存し GitHub 上も MERGEABLE だが、廃止済み CDN 依存+組み込み KaTeX との重複により**方式が陳腐化**(マージ不能ではなく不採用)。[#432](https://github.com/yzane/vscode-markdown-pdf/pull/432) は現行 TS 対象だが 2.1.0 の出荷実装と衝突し(`CONFLICTING`)内容も包含済み、[#413](https://github.com/yzane/vscode-markdown-pdf/pull/413) は README のみの変更で前提が陳腐化、[#215](https://github.com/yzane/vscode-markdown-pdf/pull/215) は新規ファイル追加が主体でスコープ外。判断は「PR の patch をマージできるか」ではなく、「**PR が要求していた機能/修正が、現行コードに既にあるか**」で行う。
 
@@ -87,7 +87,7 @@ dependabot(A-2。(a) は依存名を差し替え、(b) は共通):
 - [ ] [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418)(B-3: 実装は #267 と共通)— 実装済み(2026-12-30)→ 返信+クローズ(返信案は B-3)
 - [x] [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286)(B-4: Chromium 追加引数)— **不採用**(2026-12-30 決定。実装なし)→ 返信+クローズ(返信案は B-4) (2026-12-30 投稿・クローズ確認済み)
 - [ ] [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250)(B-5: footnote)— 実装済み、`develop` へマージ済み(2026-12-31、`feature/footnotes`)→ 返信+クローズ(返信案は B-5)
-- [ ] [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376)(B-6: front-matter ヘッダ/フッタ)— **保留**(2026-12-30 決定。front matter で使える設定を増やすときに、まとめて対応する)。それまで open のまま
+- [ ] [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376)(B-6: front-matter ヘッダ/フッタ)— 実装済み(2026-12-31、`feature/front-matter-settings`。front matter で使える設定全般とまとめて対応)→ リリース後に返信+クローズ(返信案は B-6)
 - [x] [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358)(B-7: embedImages・スコープ変更採用)— 実装済み(2026-12-29、`feature/embed-images`)→ Markdown の書き出しは採用しないことだけを伝えて返信+クローズ(返信案は B-7。HTML / PDF には触れない) (2026-12-29 投稿・クローズ確認済み)
 - [x] [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409)(B-8: フォーマット別ハイライト)— **不採用**(2026-12-31 決定。既存の設定での書き方をガイドに追加)→ 返信+クローズ(返信案は B-8。[#398](https://github.com/yzane/vscode-markdown-pdf/issues/398) は未返信) (2026-12-31 投稿・クローズ確認済み)
 
@@ -446,7 +446,7 @@ I am closing this PR, as the support is now in the development branch.
 Footnotes (`[^1]`) are supported as of the latest release. See [Footnotes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/features.md#footnotes).
 ````
 
-和訳(確認用): 「脚注(`[^1]`)は最新のリリースで対応しました。[Footnotes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/ja/features.md#footnotes) を参照してください。」(#229 にも同じ文で返信し、クローズしてよい)
+和訳(確認用): 「脚注(`[^1]`)は最新のリリースで対応しました。[Footnotes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/ja/features.md#footnotes) を参照してください。」(#229 にも同じ文で返信し、クローズしてよい。※2026-12-31: #131 には、front matter の設定と合わせた [issue-triage-wave2.md](issue-triage-wave2.md) の返信案を使う)
 
 ### B-6.(中・安価) [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) — front-matter からの per-document ヘッダ/フッタ
 
@@ -459,6 +459,45 @@ Footnotes (`[^1]`) are supported as of the latest release. See [Footnotes](https
   - **キーの名前:** `format` や `width` のような一般的な名前は、ほかのツールも front matter で使う。そのまま読むと、既存の文書の出力が変わるおそれがある。`headerTemplate` / `footerTemplate` / `displayHeaderFooter` は重なりにくい。Markdown Extended は `puppeteer:` の下に、md-to-pdf は `pdf_options:` の下にまとめている。
   - **テンプレートの安全性(Chrome 159 で確認):** `<script>` と `onerror` / `onload` は実行されない。HTTP の画像・背景画像・iframe は通信せず、`file:` の iframe も表示されない。外部の CSS(`<link>` と `@import`)を書くと PDF の生成自体が失敗する。`javascript:` のリンクは PDF に残る。本文用のサニタイズはテンプレートに適用されない。
   - **YAML の書き方:** `headerTemplate: <div style="font-size: 9px">` のように引用符なしの1行で書くと、`: ` が原因で YAML エラーになり、変換全体が失敗する。`>-` を使えば書ける。
+- **2026-12-31 実装:** `feature/front-matter-settings`([spec](superpowers/specs/20261231-02-front-matter-settings-design.md) / [plan](superpowers/plans/20261231-02-front-matter-settings.md))。46 個の設定のうち、30 個は front matter で変えられ、4 個は条件付きで使える。PR との違いは次のとおり。
+  - キーは `markdown-pdf:` の下に書く。ほかのツールのキーと重ならず、書き間違いを知らせられる。
+  - `headerTemplate: ""` で、その文書だけヘッダーを消せる。
+  - テンプレートの HTML は、本文と同じようにサニタイズする。
+  - 編集中の内容を読む。
+- **対象外:** front matter の値をテンプレートに差し込むこと([#367](https://github.com/yzane/vscode-markdown-pdf/issues/367))。
+- **関連する issue:** [#82](https://github.com/yzane/vscode-markdown-pdf/issues/82) [#147](https://github.com/yzane/vscode-markdown-pdf/issues/147) [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) [#131](https://github.com/yzane/vscode-markdown-pdf/issues/131) の返信案は [issue-triage-wave2.md](issue-triage-wave2.md) にある。
+
+[#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) の返信案(投稿とクローズはユーザーが行う。リリース後に投稿し、`X.Y.Z` はリリース時の番号に置き換える。ガイドへのリンクも `master` への反映後に有効になる):
+
+````markdown
+Thank you for this PR, and sorry for the very long wait.
+
+Your proposal is included in version X.Y.Z as part of a wider feature: most settings can now be written in the front matter, not only the header and the footer. The extension has since been rewritten in TypeScript, so I added this to the current code instead of merging this PR.
+
+Your example is now written like this:
+
+```yaml
+---
+markdown-pdf:
+  headerTemplate: >-
+    <div style="font-size: 9px; margin-left: 1cm;">东山项目可行性分析报告</div> <div style="font-size: 9px; margin-left: auto; margin-right: 1cm; "><img src="data:image/png;base64,II=" alt="" width=20/></div>
+  footerTemplate: >-
+    <div style="font-size: 9px; margin: 0 auto;"> 20240711 </div>
+---
+```
+
+This differs from your PR in three ways:
+
+- The keys go under `markdown-pdf:`, so that they do not clash with keys that other tools read.
+- An empty string hides the header or the footer for that document, for example `headerTemplate: ""`.
+- The HTML is sanitized in the same way as HTML in the document. For example, `<script>` is removed. The HTML in your example stays as it is.
+
+For details, see [Change the header or footer for one document](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/headers-footers.md#header-footer-per-document).
+
+I am closing this PR because the wider feature covers it.
+````
+
+和訳(確認用): 「PR をありがとうございます。長い間お待たせして申し訳ありません。ご提案の内容は、より広い機能の一部として、バージョン X.Y.Z に入りました。ヘッダーとフッターだけでなく、ほとんどの設定を front matter に書けるようになりました。その後、拡張機能を TypeScript で書き直したため、この PR をマージするのではなく、現在のコードに追加しました。いただいた例は、次のように書きます。(YAML の例)PR とは次の3点が異なります。(1) キーは `markdown-pdf:` の下に書きます。ほかのツールが読むキーと重ならないようにするためです。(2) `headerTemplate: ""` のように空文字列を書くと、その文書のヘッダーやフッターが消えます。(3) HTML は、文書の中の HTML と同じようにサニタイズされます。たとえば、`<script>` は取り除かれます。いただいた例の HTML は、そのまま残ります。詳しくは「Change the header or footer for one document」を参照してください。より広い機能に含まれたため、この PR はクローズします。」
 
 ### B-7.(中・任意・**スコープ変更採用**) [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) — 画像を base64 data URI で埋め込み(自己完結出力。PR の md エクスポート自体は不採用)
 
@@ -584,7 +623,7 @@ I am adding this to the user guide, and closing this issue.
 | [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) | 言語設定の追加 | 同上(言語の設定は追加しない) |
 | [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286) | Chromium 追加引数の設定 | 不採用(2026-12-30 変更)。起動引数を自由に渡す設定は追加しない(B-4) |
 | [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250) | Footnote 対応 | プラグイン未登録。markdown-it-footnote 追加(B-5) |
-| [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) | front-matter からヘッダ/フッタ | **保留**(2026-12-30)。front matter の対応設定を増やすときにまとめて対応する(B-6) |
+| [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) | front-matter からヘッダ/フッタ | 実装済み(2026-12-31)。front matter で使える設定全般とまとめて対応(B-6) |
 | [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) | Markdown を画像 base64 埋め込みでエクスポート(新コマンド) | **スコープ変更採用**: md エクスポート自体は不採用。目的(自己完結1ファイル共有)を HTML 画像埋め込み(`embedImages`)として opt-in 実装(B-7) |
 | [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409) | フォーマット別ハイライト | 不採用(2026-12-31 変更)。既存の `markdown-pdf.styles` での書き方をガイドに追加(B-8) |
 

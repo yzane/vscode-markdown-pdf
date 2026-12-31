@@ -33,6 +33,7 @@ Changes since v2 that may affect existing behavior. See the [Migration](guide/en
 - Includes can read only Markdown, text, HTML, SVG and PlantUML files, by default only in the workspace folder (or the folder of the document) ([details](guide/en/troubleshooting.md#include-outside-folders))
 - Each included file is read on its own, so some documents that use includes look different ([details](guide/en/troubleshooting.md#include-output-changes))
 - In documents that include files, some raw HTML, such as Mermaid diagrams written in HTML, is limited ([details](guide/en/troubleshooting.md#includes-and-raw-html))
+- The front matter of included Markdown files is no longer printed ([details](guide/en/troubleshooting.md#include-output-changes))
 
 ### 2.2.0
 
@@ -85,6 +86,18 @@ Start a new page wherever you put this line. See [Page Break](guide/en/styling.m
 
 ```html
 <div class="page"></div>
+```
+
+#### Per-document settings
+
+Change the paper size, margins, header and more for one document by writing the settings at the top of the Markdown file. See [Set options per document with front matter](guide/en/usage.md#front-matter-keys).
+
+```yaml
+---
+markdown-pdf:
+  format: A5
+  orientation: landscape
+---
 ```
 
 ### Syntax extensions

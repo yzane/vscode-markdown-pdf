@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import type { IncludeWarning } from '../../src/markdown-it-include';
-import { buildIncludeReport, escapeNotificationText } from '../../src/notification-text';
+import { buildFrontMatterReport, buildIncludeReport, escapeNotificationText } from '../../src/notification-text';
 
 const HOME = path.resolve('/home/someone');
 
@@ -108,5 +108,52 @@ describe('buildIncludeReport', () => {
 
   it('does not add the extra line for exactly 100 entries', () => {
     assert.equal(buildIncludeReport(errors(100), HOME).warnLines.length, 100);
+  });
+});
+
+describe('buildFrontMatterReport', () => {
+  const REASON = 'Markdown PDF has no such setting.';
+
+  it('reports nothing when there are no problems', () => {
+    assert.deepEqual(buildFrontMatterReport([]), { toast: null, warnLines: [] });
+  });
+
+  it('counts the problems in the notification and explains each in the log', () => {
+    const report = buildFrontMatterReport([
+      { key: 'markdown-pdf.scale', reason: 'expected a number from 0.1 to 2.' },
+      { key: 'markdown-pdf.executablePath', reason: 'it cannot be set in front matter.' },
+    ]);
+    assert.deepEqual(report, {
+      toast: 'Some settings in the front matter were ignored (2).',
+      warnLines: [
+        "Front matter: 'markdown-pdf.scale' was ignored: expected a number from 0.1 to 2.",
+        "Front matter: 'markdown-pdf.executablePath' was ignored: it cannot be set in front matter.",
+      ],
+    });
+  });
+
+  it('keeps each problem on one line', () => {
+    const report = buildFrontMatterReport([{ key: 'markdown-pdf.a\r\nb\u2028c', reason: REASON }]);
+    assert.deepEqual(report.warnLines, [`Front matter: 'markdown-pdf.a b c' was ignored: ${REASON}`]);
+  });
+
+  it('puts no text from the document into the notification', () => {
+    const report = buildFrontMatterReport([{ key: 'markdown-pdf.[x](command:y)', reason: REASON }]);
+    assert.equal(report.toast, 'Some settings in the front matter were ignored (1).');
+  });
+
+  it('writes a line for each problem, also when they are the same', () => {
+    const problem = { key: 'markdown-pdf.math.katex.macros', reason: 'the value of each macro has to be text.' };
+    assert.equal(buildFrontMatterReport([problem, problem]).warnLines.length, 2);
+  });
+
+  it('limits the log to 100 lines and says how many are missing', () => {
+    const problems = Array.from({ length: 101 }, (_, i) => ({ key: `markdown-pdf.x${i}`, reason: REASON }));
+    const report = buildFrontMatterReport(problems);
+    assert.equal(report.toast, 'Some settings in the front matter were ignored (101).');
+    assert.equal(report.warnLines.length, 101);
+    assert.equal(report.warnLines[99], `Front matter: 'markdown-pdf.x99' was ignored: ${REASON}`);
+    assert.equal(report.warnLines[100], 'Front matter: 1 more not shown.');
+    assert.equal(buildFrontMatterReport(problems.slice(1)).warnLines.length, 100);
   });
 });

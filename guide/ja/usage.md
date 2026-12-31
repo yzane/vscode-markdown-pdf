@@ -70,9 +70,69 @@ Markdown PDF の設定は `markdown-pdf.` で始まります。すべての設�
 
 ## フロントマターで文書ごとに設定する
 
-Markdown ファイルの先頭に YAML フロントマターを書くと、その文書に限って設定を上書きできます。フロントマターで指定できる設定は、[オプションの一覧](options.md#list)の「Front matter」の列に ✓ が付いています。
+1つの文書だけ設定を変えるには、Markdown ファイルの先頭に YAML フロントマターを置き、`markdown-pdf:` の下に設定を書きます。
 
-キーは、設定名から `markdown-pdf.` を除いた名前です。`math.enabled` のように `.` を含むものは、入れ子にして書きます。
+``` yaml
+---
+markdown-pdf:
+  format: A5
+  orientation: landscape
+  margin:
+    top: 2cm
+  headerTemplate: ""
+---
+```
+
+この文書は、A5 の横向きの用紙に、上の余白を 2 cm にして、ヘッダーなしで出力されます。そのほかは VS Code の設定に従います。
+
+キーは、設定名から `markdown-pdf.` を除いた名前です。`margin.top` のように `.` を含むものは、上の例のように入れ子にするか、`margin.top: 2cm` のように1行で書きます。
+
+**使える設定**
+
+[オプションの一覧](options.md#list)の「Front matter」の列で確認できます。
+
+| 印 | 意味 |
+|---|---|
+| ✓ | 使えます |
+| ✓ (only false) | `false` を書いて無効にすることだけできます。文書が、コンピューター上のファイルの読み込みを自分に許可することはできません |
+| ✓ (depends on sanitize) | VS Code の設定で [markdown-pdf.sanitize](options.md#markdown-pdfsanitize) が `"gfm-allow-style"` か `"none"` のときだけ使えます。下の「スタイルシート」を参照してください |
+| (空欄) | 使えません。文書ではなく、コンピューターや VS Code に関する設定です。たとえば、人から受け取った文書が、プログラムを起動したり、ファイルの出力先を決めたりできないようにしています |
+
+それ以外の設定は settings.json に書いてください。プロジェクトごとに値を変えたい場合は、そのフォルダのワークスペース設定（`.vscode/settings.json`）に書きます。
+
+**どの値が使われるか**
+
+`markdown-pdf:` の下に書いた設定は、VS Code の同じ設定より優先されます。優先順位は設定ごとに決まります。`margin.top` だけを書いた場合、ほかの余白は VS Code の設定に従います。
+
+**空の値**
+
+- `headerTemplate:` のように、コロンの後に何も書かない場合は、書いていないのと同じです。VS Code の設定が使われます。
+- `headerTemplate: ""` と書くと、VS Code の設定に書いた場合と同じように、ヘッダーが消えます。
+- 既定値が `""` の設定では、`""` と書くと、VS Code の設定の値が取り消されます。`pageRanges: ""` と書くとすべてのページが出力され、`width: ""` と書くと `width` と `height` の両方が使われなくなります。`format`、`orientation`、`scale`、`quality` のように必ず値が要る設定では、`""` は受け付けられません。
+
+**用紙の大きさ**
+
+`format` か、`width` と `height` の両方を書いてください。`width` と `height` の片方だけを書いた場合は、無視されます。`format` を書くと、VS Code の設定の `width` と `height` は使われません。
+
+**スタイルシート**
+
+`styles` と `stylesRelativePathFile` が使えるかどうかは、`markdown-pdf.sanitize` で決まります。既定の `"gfm"` では、文書が独自の CSS を持ち込めないためです。`styles` には、`https://` か `http://` の URL、または `.css` で終わるパスを、リストで書きます。`\\server\share\report.css` のような、別のコンピューター上のパスは使えません。VS Code の設定のリストは使われず、このリストに置き換わります。
+
+``` yaml
+---
+markdown-pdf:
+  styles:
+    - css/report.css
+---
+```
+
+`stylesInline` が `true` のとき、フロントマターに `styles`、`stylesRelativePathFile`、`stylesInline` のどれかを書いていると、実際のファイル名が `.css` で終わらないスタイルシートと、`@import` を含むスタイルシートは、出力に埋め込まれません。リンクのままになり、「Markdown PDF」出力チャンネルに警告が記録されます。
+
+相対パスの基準は、設定に書いた場合と同じです。[markdown-pdf.styles のパス](styling.md#styles-path) を参照してください。
+
+**`markdown-pdf:` なしでも使える設定**
+
+`breaks`、`emoji`、`plantumlOpenMarker`、`plantumlCloseMarker`、`math.enabled`、`math.katex.macros` は、フロントマターに直接書くこともできます。この場合、`math` は入れ子にして書いてください。
 
 ``` yaml
 ---
@@ -85,7 +145,11 @@ math:
 ---
 ```
 
-✓ の付いていない設定は、フロントマターに書いても無視されます。settings.json で指定してください。プロジェクトごとに値を変えたい場合は、そのフォルダのワークスペース設定（`.vscode/settings.json`）に書きます。
+両方に書いた場合は、`markdown-pdf:` の下の値が使われます。マクロは、両方に書いたものが合わせて使われます。
+
+**設定が無視された場合**
+
+使えない設定や、受け付けられない値は無視され、エクスポートは続行されます。手動エクスポートでは通知が表示されるので、**Show Details** を押して、無視された設定と理由を確認してください。[自動変換](#usage-auto-convert)の場合、理由は **Markdown PDF** 出力チャネルにだけ記録されます。詳しくは [フロントマターの設定が効かないのはなぜ？](troubleshooting.md#front-matter-ignored) を参照してください。
 
 <a id="auto-guess-encoding"></a>
 

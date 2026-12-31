@@ -193,6 +193,34 @@ describe('createIncludeReader', function () {
     assert.strictEqual(messageOf(read(reader, 'a.md')), outsideMessage('a.md'));
   });
 
+  it('leaves out the front matter of Markdown files only, also from the cache', function () {
+    const source = '---\ntitle: t\n---\ntext';
+    for (const name of ['fm.md', 'fm.txt', 'fm.html']) {
+      writeFile('ws/b/' + name, source);
+    }
+    const reader = createReader();
+    for (const attempt of ['first read', 'cached read']) {
+      const markdown = read(reader, '../b/fm.md');
+      assert.ok(markdown.ok, attempt);
+      assert.strictEqual(markdown.text, 'text', attempt);
+      assert.strictEqual(markdown.frontMatterRemoved, true, attempt);
+      for (const target of ['../b/fm.txt', '../b/fm.html']) {
+        const other = read(reader, target);
+        assert.ok(other.ok, attempt);
+        assert.strictEqual(other.text, source, attempt);
+        assert.ok(!('frontMatterRemoved' in other), attempt);
+      }
+    }
+  });
+
+  it('counts the front matter that is left out against the size limit', function () {
+    const source = '---\ntitle: t\n---\ntext';
+    writeFile('ws/b/fm.md', source);
+    const reader = createReader([ws], { ...INCLUDE_LIMITS, maxTotalBytes: source.length * 2 - 1 });
+    assert.ok(read(reader, '../b/fm.md').ok);
+    assert.strictEqual(messageOf(read(reader, '../b/fm.md')), limitMessage('../b/fm.md'));
+  });
+
   describe('comparing real paths', function () {
     /** Reads a.md, with fakes for the real path of the root and of the file. */
     function readWithRealPaths(realRoot: string, realFile: string): IncludeResult {

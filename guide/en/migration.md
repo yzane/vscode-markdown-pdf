@@ -37,6 +37,6 @@ breaks: true
 ---
 ```
 
-Only a few keys in front matter change how the document is converted (here, `breaks`). See [Set options per document with front matter](usage.md#front-matter-keys).
+To change Markdown PDF settings for one document, write them under `markdown-pdf:` in the front matter. A few of them, such as `breaks` in this example, also work without it. See [Set options per document with front matter](usage.md#front-matter-keys).
 
 BOM-prefixed files are still supported.
