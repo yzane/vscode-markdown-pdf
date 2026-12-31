@@ -8,15 +8,14 @@ import * as vscode from 'vscode';
 const WORKSPACE_DIR = path.resolve(__dirname, 'workspace');
 const SOURCES = ['a.md', 'b.md', 'excluded.md', 'note.txt'];
 
-const uriOf = (name: string) => vscode.Uri.file(path.join(WORKSPACE_DIR, name));
+// A new folder for each test, so that nothing else in the workspace is touched.
+let dir = '';
+
+const uriOf = (name: string) => vscode.Uri.file(path.join(dir, name));
 const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 function listExported(): string[] {
-  return fs.readdirSync(WORKSPACE_DIR).filter((name) => name.endsWith('.html')).sort();
-}
-
-function removeGenerated(): void {
-  [...SOURCES, ...listExported()].forEach((name) => fs.rmSync(uriOf(name).fsPath, { force: true }));
+  return fs.readdirSync(dir).filter((name) => name.endsWith('.html')).sort();
 }
 
 // The export writes asynchronously, so the file can appear before it is complete.
@@ -79,7 +78,7 @@ suite('Convert On Save Tests', () => {
   });
 
   setup(() => {
-    removeGenerated();
+    dir = fs.mkdtempSync(path.join(WORKSPACE_DIR, 'on-save-'));
     SOURCES.forEach((name) => fs.writeFileSync(uriOf(name).fsPath, `Text of ${name}\n`, 'utf-8'));
     messages = [];
     const record = async (message: string) => {
@@ -94,7 +93,8 @@ suite('Convert On Save Tests', () => {
     (vscode.window as { showWarningMessage: unknown }).showWarningMessage = originalShowWarning;
     (vscode.window as { showErrorMessage: unknown }).showErrorMessage = originalShowError;
     await vscode.commands.executeCommand('workbench.action.closeAllEditors');
-    removeGenerated();
+    // VS Code can hold the folder for a moment after the tabs are closed.
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   });
 
   test('should export the document saved while its preview is active', async function () {

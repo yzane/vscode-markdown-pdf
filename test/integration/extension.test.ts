@@ -1279,6 +1279,8 @@ suite('Export Target Tests', () => {
 
     await readExported('a.html', 'Document A');
     assert.deepStrictEqual(warnings, []);
+    await waitForCustomEditor(uriOf('a.md'));
+    assert.strictEqual(vscode.window.tabGroups.activeTabGroup.tabs.length, 1, 'the source should not be opened in a tab');
   });
 
   test('should export the previewed document when another editor is visible', async function () {

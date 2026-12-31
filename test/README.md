@@ -70,6 +70,6 @@ Both tasks require a working Chromium/Chrome executable (the same resolution pat
 - Some integration assertions normalize environment-dependent content (file URIs, timestamps, cache paths) before comparison.
 - The PlantUML integration assertions compare the deterministic image URL, not the rendered image bytes — they do not require a local Java VM.
 - Windows-specific unit tests are skipped on non-Windows platforms.
-- Error-handling tests verify safe command completion, but they do not assert user-facing warning UI text.
+- Most error-handling tests verify safe command completion only. The text of a warning is asserted where it is the behavior under test.
 - `npm run sample` and `npm run update-readme-previews` write tracked artifacts; review the diff before committing.
 - These tests do not guarantee pixel-perfect visual quality or full end-to-end UI interaction coverage.
