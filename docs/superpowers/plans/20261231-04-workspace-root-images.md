@@ -41,8 +41,8 @@
 
 ### Task 0: 準備
 
-- [ ] **Step 1:** `develop` が `63cd762` から進んでいれば、このブランチに取り込む(マージの前にユーザーの承認を得る)。
-- [ ] **Step 2:** `npm run test:unit`、`npm run check` → 成功
+- [x] **Step 1:** `develop` が `63cd762` から進んでいれば、このブランチに取り込む(マージの前にユーザーの承認を得る)。
+- [x] **Step 2:** `npm run test:unit`、`npm run check` → 成功
 
 ### Task 1: パスの判定
 
