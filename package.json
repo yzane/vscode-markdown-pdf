@@ -967,7 +967,7 @@
     "preupdate-readme-previews": "npm run build",
     "update-readme-previews": "vscode-test --config .vscode-test.mjs --label readme-previews",
     "pretest:integration": "npm run build",
-    "test:integration": "vscode-test --config .vscode-test.mjs --label integration --label integration-workspace",
+    "test:integration": "vscode-test --config .vscode-test.mjs --label integration --label integration-workspace --label integration-on-save",
     "presample": "npm run build",
     "sample": "vscode-test --config .vscode-test.mjs --label sample"
   },

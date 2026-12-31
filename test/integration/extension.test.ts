@@ -1201,3 +1201,176 @@ suite('Output Check Tests', () => {
     }
   });
 });
+
+suite('Export Target Tests', () => {
+  const PREVIEW_EDITOR = 'vscode.markdown.preview.editor';
+  const NO_DOCUMENT_MESSAGE = 'No Markdown file is open in the active tab. Open the Markdown source, then export again.';
+  const originalShowWarning = vscode.window.showWarningMessage;
+  const originalShowError = vscode.window.showErrorMessage;
+  let dir = '';
+  let warnings: string[] = [];
+  let errors: string[] = [];
+
+  const uriOf = (name: string) => vscode.Uri.file(path.join(dir, name));
+  const isExported = (name: string) => fs.existsSync(uriOf(name).fsPath);
+  const exportHtml = () => vscode.commands.executeCommand('extension.markdown-pdf.html');
+  const waitForUnwantedOutput = () => new Promise<void>((resolve) => setTimeout(resolve, 2000));
+
+  // The extension host learns about tab changes with a delay.
+  async function waitForActiveTab(description: string, matches: (input: unknown) => boolean): Promise<void> {
+    const interval = 50;
+    for (let waited = 0; ; waited += interval) {
+      const tab = vscode.window.tabGroups.activeTabGroup.activeTab;
+      if (tab && matches(tab.input)) {
+        return;
+      }
+      assert.ok(waited < 10000, `${description} did not become the active tab (active: ${tab?.label})`);
+      await new Promise<void>((resolve) => setTimeout(resolve, interval));
+    }
+  }
+
+  function waitForCustomEditor(uri: vscode.Uri): Promise<void> {
+    return waitForActiveTab('the custom editor of ' + uri.toString(), (input) =>
+      input instanceof vscode.TabInputCustom && input.uri.toString() === uri.toString());
+  }
+
+  async function openPreview(uri: vscode.Uri, viewColumn = vscode.ViewColumn.One): Promise<void> {
+    await vscode.commands.executeCommand('vscode.openWith', uri, PREVIEW_EDITOR, viewColumn);
+    await waitForCustomEditor(uri);
+  }
+
+  async function readExported(name: string, marker: string): Promise<string> {
+    await waitForFile(uriOf(name).fsPath, 10000);
+    await readFileUntilContains(uriOf(name).fsPath, '</html>', 10000);
+    return readFileUntilContains(uriOf(name).fsPath, marker, 0);
+  }
+
+  setup(() => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'markdown-pdf-target-'));
+    fs.writeFileSync(uriOf('a.md').fsPath, '# Document A\n', 'utf-8');
+    fs.writeFileSync(uriOf('b.md').fsPath, '# Document B\n', 'utf-8');
+    warnings = [];
+    errors = [];
+    (vscode.window as { showWarningMessage: unknown }).showWarningMessage = async (message: string) => {
+      warnings.push(message);
+      return undefined;
+    };
+    (vscode.window as { showErrorMessage: unknown }).showErrorMessage = async (message: string) => {
+      errors.push(message);
+      return undefined;
+    };
+  });
+
+  teardown(async () => {
+    (vscode.window as { showWarningMessage: unknown }).showWarningMessage = originalShowWarning;
+    (vscode.window as { showErrorMessage: unknown }).showErrorMessage = originalShowError;
+    // Unsaved changes would open a dialog when the tab is closed.
+    await vscode.commands.executeCommand('workbench.action.files.revert');
+    await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+    // VS Code can hold the folder for a moment after the tabs are closed.
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  });
+
+  test('should export the document of the active preview', async function () {
+    this.timeout(30000);
+    await openPreview(uriOf('a.md'));
+
+    await exportHtml();
+
+    await readExported('a.html', 'Document A');
+    assert.deepStrictEqual(warnings, []);
+    await waitForCustomEditor(uriOf('a.md'));
+    // Tabs of earlier suites can still be open, so only the tabs of this document count.
+    const inputs = vscode.window.tabGroups.all.flatMap((group) => group.tabs).map((tab) => tab.input)
+      .filter((input) => (input as { uri?: vscode.Uri } | undefined)?.uri?.toString() === uriOf('a.md').toString());
+    assert.strictEqual(inputs.length, 1, 'the source should not be opened in another tab');
+    assert.ok(inputs[0] instanceof vscode.TabInputCustom);
+  });
+
+  test('should export the previewed document when another editor is visible', async function () {
+    this.timeout(30000);
+    await openPreview(uriOf('a.md'));
+    await vscode.window.showTextDocument(uriOf('b.md'), { viewColumn: vscode.ViewColumn.Two });
+    await vscode.commands.executeCommand('workbench.action.focusFirstEditorGroup');
+    await waitForCustomEditor(uriOf('a.md'));
+
+    await exportHtml();
+
+    await readExported('a.html', 'Document A');
+    await waitForUnwantedOutput();
+    assert.ok(!isExported('b.html'), 'the visible document next to the preview should not be exported');
+  });
+
+  for (const fragment of ['', 'x']) {
+    test(`should export unsaved changes from the preview${fragment ? ' opened from a link to a heading' : ''}`, async function () {
+      this.timeout(30000);
+      await openPreview(uriOf('a.md').with({ fragment }));
+      const edit = new vscode.WorkspaceEdit();
+      edit.insert(uriOf('a.md'), new vscode.Position(0, 0), '# Unsaved heading\n\n');
+      assert.ok(await vscode.workspace.applyEdit(edit));
+
+      await exportHtml();
+
+      await readExported('a.html', 'Unsaved heading');
+      assert.ok(!fs.readFileSync(uriOf('a.md').fsPath, 'utf-8').includes('Unsaved heading'), 'the source should still be unsaved');
+    });
+  }
+
+  test('should ask to save when an untitled document is previewed', async function () {
+    this.timeout(30000);
+    const document = await vscode.workspace.openTextDocument({ language: 'markdown', content: '# Untitled' });
+    await vscode.window.showTextDocument(document);
+    await vscode.commands.executeCommand('reopenActiveEditorWith', PREVIEW_EDITOR);
+    await waitForCustomEditor(document.uri);
+
+    await exportHtml();
+
+    assert.deepStrictEqual(warnings, ['Please save the file!']);
+  });
+
+  test('should not export a visible document when an image is active', async function () {
+    this.timeout(30000);
+    fs.copyFileSync(path.resolve(__dirname, '../../images/icon.png'), uriOf('image.png').fsPath);
+    await vscode.window.showTextDocument(uriOf('b.md'), { viewColumn: vscode.ViewColumn.Two });
+    await vscode.commands.executeCommand('vscode.open', uriOf('image.png'), vscode.ViewColumn.One);
+    await waitForCustomEditor(uriOf('image.png'));
+
+    await exportHtml();
+
+    await waitForUnwantedOutput();
+    assert.ok(!isExported('b.html'), 'the visible document next to the image should not be exported');
+    assert.strictEqual(errors.length, 1, errors.join('\n'));
+  });
+
+  test('should not export a remembered Markdown document when a non-Markdown editor is active', async function () {
+    this.timeout(30000);
+    fs.writeFileSync(uriOf('note.txt').fsPath, 'Plain text\n', 'utf-8');
+    await vscode.window.showTextDocument(uriOf('a.md'), { preview: false });
+    await vscode.window.showTextDocument(uriOf('note.txt'), { preview: false });
+    await waitForActiveTab('note.txt', (input) =>
+      input instanceof vscode.TabInputText && input.uri.toString() === uriOf('note.txt').toString());
+
+    await exportHtml();
+
+    await waitForUnwantedOutput();
+    assert.ok(!isExported('a.html'), 'the Markdown document opened before should not be exported');
+    assert.ok(!isExported('note.html'), 'a file that is not Markdown should not be exported');
+  });
+
+  test('should explain what to do when the active tab has no document', async function () {
+    this.timeout(30000);
+    await vscode.commands.executeCommand('workbench.action.openSettings');
+    await waitForActiveTab('the settings', (input) => input === undefined);
+    await exportHtml();
+    assert.deepStrictEqual(warnings, [NO_DOCUMENT_MESSAGE]);
+
+    await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+    warnings = [];
+    await vscode.commands.executeCommand('markdown.showPreview', uriOf('a.md'));
+    await waitForActiveTab('the preview panel', (input) => input instanceof vscode.TabInputWebview);
+    await exportHtml();
+    await waitForUnwantedOutput();
+    assert.deepStrictEqual(warnings, [NO_DOCUMENT_MESSAGE]);
+    assert.ok(!isExported('a.html'), 'nothing should be exported without a known document');
+  });
+});

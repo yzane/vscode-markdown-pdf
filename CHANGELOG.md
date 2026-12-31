@@ -30,6 +30,8 @@
 * Security: include warnings in notifications no longer contain text from the document, setting values shown in notifications can no longer become links, and include error messages in the exported file no longer add the full path of the file
 * Fix: when the automatic browser download was interrupted, or an export was started while it was running, PDF, PNG and JPEG export kept failing until the folder was deleted by hand. The browser is now downloaded again automatically [#445](https://github.com/yzane/vscode-markdown-pdf/issues/445)
 * Fix: export failed when a newer browser could not be downloaded, even if the one downloaded earlier was still usable
+* Fix: export failed with `No active Editor!` while a Markdown preview opened with `Ctrl+Shift+V` was the active tab (VS Code 1.119 or later), or exported another document that was visible next to it. The document shown in the preview is now exported [#456](https://github.com/yzane/vscode-markdown-pdf/issues/456) [#458](https://github.com/yzane/vscode-markdown-pdf/pull/458)
+* Fix: with `markdown-pdf.convertOnSave`, saving a file exported the document in the active editor even when another file was saved, and failed while the Markdown preview was the active tab. The saved document is now exported
 * Fix: display math opened with `\[` in a list item could take in the text after the list, up to the next `\]`
 * Fix: stylesheets set by URL in `markdown-pdf.styles` were not applied when the URL contained `@` (e.g. a versioned CDN URL such as `water.css@2`)
 * Fix: HTML export failed when an image path contained percent-encoding that is not valid UTF-8 (e.g. `![](img%FF.png)`)

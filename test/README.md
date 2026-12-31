@@ -28,6 +28,7 @@ The tests are split into unit tests for helper behavior, integration tests for V
 - `test/integration/extension.test.ts` drives the extension through the VS Code test harness, comparing generated markup, binaries, and error responses with trusted fixtures.
 - `test/integration/fixtures/` contains the Markdown inputs used by the integration suite.
 - `test/integration/expected/` stores the normalized HTML snapshots used for deterministic comparisons.
+- `test/integration-on-save/on-save.test.ts` runs in a workspace that turns on `markdown-pdf.convertOnSave`, which is read when the extension starts, and verifies which document is exported when a file is saved.
 - `test/sample/generate-sample.ts` runs under the VS Code test harness to export `guide/en/features.md` into `sample/` as pdf/html/png/jpeg.
 - `test/sample/update-readme-previews.ts` runs under the VS Code test harness to regenerate the preview PNGs under `guide/images/` referenced from the user guide; `test/sample/trim-png.ts` crops the surrounding whitespace off each image.
 
@@ -69,6 +70,6 @@ Both tasks require a working Chromium/Chrome executable (the same resolution pat
 - Some integration assertions normalize environment-dependent content (file URIs, timestamps, cache paths) before comparison.
 - The PlantUML integration assertions compare the deterministic image URL, not the rendered image bytes — they do not require a local Java VM.
 - Windows-specific unit tests are skipped on non-Windows platforms.
-- Error-handling tests verify safe command completion, but they do not assert user-facing warning UI text.
+- Most error-handling tests verify safe command completion only. The text of a warning is asserted where it is the behavior under test.
 - `npm run sample` and `npm run update-readme-previews` write tracked artifacts; review the diff before committing.
 - These tests do not guarantee pixel-perfect visual quality or full end-to-end UI interaction coverage.

@@ -2008,6 +2008,8 @@ Since this covers what the two options would do, I decided not to add them, and 
 
 #### [#113](https://github.com/yzane/vscode-markdown-pdf/issues/113) 返信案(クローズしない)
 
+> **2026-12-31 追記:** 文中の [#456](https://github.com/yzane/vscode-markdown-pdf/issues/456) は `bugfix/export-from-preview` で修正した(未リリース)。リリース後に投稿するときは、2. の括弧書き「If the Markdown *preview* tab has focus, …」と、和訳の同じ部分を除く。
+
 ````markdown
 Thanks for the update — reopening this line of investigation rather than treating the old VS Code 1.31 fix as the end of the story, since you're seeing it on a current build.
 

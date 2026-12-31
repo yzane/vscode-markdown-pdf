@@ -12,6 +12,7 @@ import { buildBrowserEnv } from './browser-env';
 import { createImageEmbedder } from './embed-images';
 import { mergeReports } from './html-sanitizer';
 import { installSanitizeRules } from './markdown-it-sanitize';
+import { findDocumentToExport } from './export-target';
 import { buildExportFilename, createTmpHtml, isSameFile, removeTmpHtml } from './export-files';
 import hljs from 'highlight.js';
 import markdownIt from 'markdown-it';
@@ -119,12 +120,12 @@ export function activate(context: vscode.ExtensionContext): void {
   init();
 
   const commands = [
-    vscode.commands.registerCommand('extension.markdown-pdf.settings', async function () { await markdownPdf('settings'); }),
-    vscode.commands.registerCommand('extension.markdown-pdf.pdf', async function () { await markdownPdf('pdf'); }),
-    vscode.commands.registerCommand('extension.markdown-pdf.html', async function () { await markdownPdf('html'); }),
-    vscode.commands.registerCommand('extension.markdown-pdf.png', async function () { await markdownPdf('png'); }),
-    vscode.commands.registerCommand('extension.markdown-pdf.jpeg', async function () { await markdownPdf('jpeg'); }),
-    vscode.commands.registerCommand('extension.markdown-pdf.all', async function () { await markdownPdf('all'); }),
+    vscode.commands.registerCommand('extension.markdown-pdf.settings', async function () { await exportActiveTab('settings'); }),
+    vscode.commands.registerCommand('extension.markdown-pdf.pdf', async function () { await exportActiveTab('pdf'); }),
+    vscode.commands.registerCommand('extension.markdown-pdf.html', async function () { await exportActiveTab('html'); }),
+    vscode.commands.registerCommand('extension.markdown-pdf.png', async function () { await exportActiveTab('png'); }),
+    vscode.commands.registerCommand('extension.markdown-pdf.jpeg', async function () { await exportActiveTab('jpeg'); }),
+    vscode.commands.registerCommand('extension.markdown-pdf.all', async function () { await exportActiveTab('all'); }),
     vscode.commands.registerCommand('extension.markdown-pdf.diagnostics', outputDiagnostics),
   ];
   commands.forEach(function (command) {
@@ -133,7 +134,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
   const isConvertOnSave = vscode.workspace.getConfiguration('markdown-pdf')['convertOnSave'];
   if (isConvertOnSave) {
-    const disposable_onsave = vscode.workspace.onDidSaveTextDocument(function () { markdownPdfOnSave(); });
+    const disposable_onsave = vscode.workspace.onDidSaveTextDocument(markdownPdfOnSave);
     context.subscriptions.push(disposable_onsave);
   }
 }
@@ -143,30 +144,37 @@ export function activate(context: vscode.ExtensionContext): void {
 export function deactivate(): void {
 }
 
-async function markdownPdf(option_type: string, isOnSave = false): Promise<void> {
+/** Exports the document of the active tab. */
+async function exportActiveTab(option_type: string): Promise<void> {
+  try {
+    const document = await findDocumentToExport();
+    if (!document) {
+      logger.logWarn('Export aborted: the active tab does not show a document.');
+      vscode.window.showWarningMessage('No Markdown file is open in the active tab. Open the Markdown source, then export again.');
+      return;
+    }
+    await markdownPdf(document, option_type);
+  } catch (error) {
+    reportError({ operation: EXPORT_FAILED_MSG, where: 'exportActiveTab()', error });
+  }
+}
+
+async function markdownPdf(document: vscode.TextDocument, option_type: string, isOnSave = false): Promise<void> {
 
   try {
 
-    // check active window
-    const editor = vscode.window.activeTextEditor;
-    if (!editor) {
-      logger.logWarn('Export aborted: no active editor.');
-      vscode.window.showWarningMessage('No active Editor!');
-      return;
-    }
-
     // check markdown mode
-    const mode = editor.document.languageId;
+    const mode = document.languageId;
     if (mode != 'markdown') {
-      logger.logWarn('Export aborted: active document is not markdown (languageId=' + mode + ').');
+      logger.logWarn('Export aborted: the document is not markdown (languageId=' + mode + ').');
       vscode.window.showWarningMessage('It is not a markdown mode!');
       return;
     }
 
-    const uri = editor.document.uri;
+    const uri = document.uri;
     const mdfilename = uri.fsPath;
     if (!utils.isExistsPath(mdfilename)) {
-      if (editor.document.isUntitled) {
+      if (document.isUntitled) {
         logger.logWarn('Export aborted: document is untitled (unsaved).');
         vscode.window.showWarningMessage('Please save the file!');
         return;
@@ -200,7 +208,7 @@ async function markdownPdf(option_type: string, isOnSave = false): Promise<void>
         const type = types[i];
         if (types_format.indexOf(type) >= 0) {
           filename = buildExportFilename(mdfilename, type);
-          const settings = readDocumentSettings(editor.document.getText(), uri);
+          const settings = readDocumentSettings(document.getText(), uri);
           if (!settings) {
             // Already reported. The other types would fail in the same way.
             break;
@@ -257,25 +265,24 @@ async function markdownPdf(option_type: string, isOnSave = false): Promise<void>
   }
 }
 
-function markdownPdfOnSave(): void {
+/** Exports the document that was saved, which is not always the one in the active tab. */
+function markdownPdfOnSave(document: vscode.TextDocument): void {
   try {
-    const editor = vscode.window.activeTextEditor;
-    const mode = editor!.document.languageId;
+    const mode = document.languageId;
     if (mode != 'markdown') {
       return;
     }
-    if (!isMarkdownPdfOnSaveExclude()) {
-      markdownPdf('settings', true);
+    if (!isMarkdownPdfOnSaveExclude(document)) {
+      markdownPdf(document, 'settings', true);
     }
   } catch (error) {
     reportError({ operation: EXPORT_FAILED_MSG, where: 'markdownPdfOnSave()', error });
   }
 }
 
-function isMarkdownPdfOnSaveExclude(): boolean | undefined {
+function isMarkdownPdfOnSaveExclude(document: vscode.TextDocument): boolean | undefined {
   try {
-    const editor = vscode.window.activeTextEditor;
-    const filename = path.basename(editor!.document.fileName);
+    const filename = path.basename(document.fileName);
     const patterns = vscode.workspace.getConfiguration('markdown-pdf')['convertOnSaveExclude'] || '';
     return utils.isExcludeFile(filename, patterns);
   } catch (error) {
