@@ -23,7 +23,7 @@
 
 - **macOS と Linux の絶対パス**: ワークスペースに同じ並びのファイルがなければ、今と同じ画像が表示される(Task 1、Task 3)。
 - **フォルダと同じ名前**: `/img` がフォルダのときは直さない(Task 1)。
-- **壊れたパーセントエンコード**(`/img%FF.png`): エラーにならず、書かれたままになる(Task 1)。
+- **壊れたパーセントエンコード**(`/img%FF.png`): パスの判定はエラーを投げずに `null` を返す(Task 1)。PDF などへの変換は、今も `convertImgPath()` がこのパスでエラーになる。既存の不具合なので、この計画では直さない。
 - **`<img src='/a.png' alt="1 > 2">` や大文字の `<IMG SRC=/a.png>`**: `src` だけが変わる(Task 2)。
 - **PDF の、文の途中の `<img>`**: 表示される(Task 3)。
 
@@ -82,6 +82,8 @@ const cases: Array<[document: string, src: string, expected: string | null]> = [
   ['docs/x.md', '//img/a.png', null],
   ['docs/x.md', '/%2Fimg/a.png', null],
   ['docs/x.md', '/%5Cimg/a.png', null],
+  ['docs/x.md', '%2Fimg/a.png', null],
+  ['docs/x.md', '/img/a.png/', null],
   ['docs/x.md', '\\img\\a.png', null],
   ['docs/x.md', '/../secret.png', null],
   ['docs/x.md', '/%2E%2E/secret.png', null],
@@ -97,13 +99,14 @@ const cases: Array<[document: string, src: string, expected: string | null]> = [
 - 一時フォルダに置いた `img/a.png` の絶対パス(Windows 以外では `/` で始まる)を渡す → `null`
 - 文書がフォルダの外にあるとき、`/img/a.png` → `null`
 - Windows のみ: `/img/a.png:stream`、`/C:/img/a.png` → `null`
-- Windows 以外のみ: `/img\\a.png`(`img/a.png` を指す)→ `'../img\\a.png'`。PDF への変換が、どの OS でも `\` を `/` とみなすため
+- すべての OS: `/img\\a.png`(`img/a.png` を指す)→ `'../img\\a.png'`、`/img\\..\\..\\secret.png` → `null`。PDF への変換が、どの OS でも `\` を `/` とみなすため
 
 - [ ] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/workspace-images.test.ts` → モジュールが見つからず FAIL
 - [ ] **Step 3: `src/workspace-images.ts` に実装する**
 
   - 付け足す文字列は、作成時に1回だけ `path.relative(path.dirname(documentPath), workspaceFolder)` から作る。空なら `.`。`..` 以外の部分を含めば、常に `null` を返す関数にする。
-  - デコードした後の1文字目が `/` で、2文字目が `/` でも `\` でもないことを確かめる。つなげるのは `path.join()` で、`path.resolve()` は使わない(絶対パスとして解釈させないため)。
+  - 次の順に調べる。`src` の1文字目が `/` → `?` と `#` より前をデコード(失敗したら `null`)→ `\` を `/` に置き換え → 2文字目と最後の文字が `/` でない → Windows では `:` を含まない → つなげた場所がフォルダの中 → `fs.statSync()` でファイルがある。
+  - つなげるのは `path.join()` で、`path.resolve()` は使わない(絶対パスとして解釈させないため)。
   - 中にあるかは `path.relative()` で調べる。`fs.statSync()` はそのほかの条件をすべて満たした後にだけ呼び、例外は「ない」とみなす。
 
 - [ ] **Step 4: 確認する** — 同じコマンド → PASS。`--experimental-test-coverage` で行・分岐が 80% 以上
@@ -128,6 +131,7 @@ const cases: Array<[html: string, expected: string]> = [
   ['<img src=" &#47;img/a.png&amp;b ">', '<img src="../img/a.png&amp;b">'],
   // Only the first of two attributes counts
   ['<img src="b.png" src="/img/a.png">', '<img src="b.png" src="/img/a.png">'],
+  ['<img src src="/img/a.png">', '<img src src="/img/a.png">'],
   // Everything else stays as written
   ['<div class="page" />', '<div class="page" />'],
   ['<img src="b.png" />', '<img src="b.png" />'],
@@ -136,6 +140,8 @@ const cases: Array<[html: string, expected: string]> = [
   ['<source src="/img/a.png">', '<source src="/img/a.png">'],
   ['<!-- <img src="/img/a.png"> -->', '<!-- <img src="/img/a.png"> -->'],
   ['<script>"<img src=/img/a.png>"</script>', '<script>"<img src=/img/a.png>"</script>'],
+  ['<style><img src="/img/a.png"></style>', '<style><img src="/img/a.png"></style>'],
+  ['<textarea><img src="/img/a.png"></textarea>', '<textarea><img src="/img/a.png"></textarea>'],
   ['<img src="/img/a.png"', '<img src="/img/a.png"'],
   ['', ''],
 ];
@@ -145,7 +151,7 @@ const cases: Array<[html: string, expected: string]> = [
 - [ ] **Step 3: 実装する**
 
   - `transformHtmlBlock()` の走査を、内部の関数 `mapTags(html: string, mapTag: (html: string, start: number, tag: TagMarkup) => string): string` に移す。`transformHtmlBlock()` は `mapTags()` に `transformTag()` を渡すだけにする。閉じタグも今と同じく `mapTag` に渡す。
-  - `rewriteImageSources()` は、`img` の開始タグの最初の `src` にだけ `resolve` を使う。値は `decodeHTMLAttribute()` で戻し、`[\t\n\f\r ]` を前後から除いてから渡す。
+  - `rewriteImageSources()` は、`img` の開始タグの最初の `src` にだけ `resolve` を使う。`rewriteAttributes()` は値のない属性を飛ばすため、最初の `src` は先に `tag.attributes` から選び、値がなければタグを変えない。値は `decodeHTMLAttribute()` で戻し、`[\t\n\f\r ]` を前後から除いてから渡す。
   - `rewriteAttributes()` は `"` と `<` だけをエスケープする。文字参照を戻した値を渡すときは、先に `&` を `&amp;` にする。
 
 - [ ] **Step 4: 確認する** — 同じコマンド → 既存の分も含めて PASS。`npm run check` → 成功
@@ -153,7 +159,7 @@ const cases: Array<[html: string, expected: string]> = [
 
 ### Task 3: 書き出しにつなぐ
 
-**Files:** Modify `src/extension.ts`(`createDocumentIncludeReader()`、`convertMarkdownToHtml()`)、`test/integration-workspace/workspace.test.ts`、Create `test/integration-workspace/workspace/docs/images.md`、`test/integration-workspace/workspace/shared/image.md`、`test/integration-workspace/workspace/img/a.png`(`test/integration/fixtures/test.png` の写し)
+**Files:** Modify `src/extension.ts`(`createDocumentIncludeReader()`、`convertMarkdownToHtml()`)、`test/integration-workspace/workspace.test.ts`、Create `test/integration-workspace/workspace/` の `docs/images.md`、`docs/missing-image.md`、`shared/parts/image.md`、`img/markdown.png`、`img/inline.png`、`img/block.png`、`img/included.png`(8×8 の、1色ずつ違う不透明な PNG。PDF では同じ画像が1つにまとめられるため、色を変える)
 
 **Interfaces:**
 
@@ -165,22 +171,22 @@ const cases: Array<[html: string, expected: string]> = [
 `docs/images.md`:
 
 ```markdown
-![markdown](/img/a.png)
+![markdown](/img/markdown.png)
 
-![missing](/img/missing.png)
+Inline <img alt="inline" src="/img/inline.png"> image.
 
-Inline <img alt="inline" src="/img/a.png"> image.
+<p><img alt="block" src="/img/block.png"></p>
 
-<p><img alt="block" src="/img/a.png"></p>
-
-:[included](../shared/image.md)
+:[included](../shared/parts/image.md)
 ```
 
-`shared/image.md`: `![included](/img/a.png)`
+`shared/parts/image.md`(文書とは違う深さに置き、基準を取り違えると失敗するようにする): `![included](/img/included.png)`
 
-- HTML に書き出す → `alt` が `markdown`、`inline`、`block`、`included` の画像の `src` が `../img/a.png`、`missing` は `/img/missing.png`。
-- `embedImages` を `true` にして書き出す → 上の4つが `data:image/png;base64,` で始まり、`missing` は `/img/missing.png`。設定は終わったら元に戻す。
-- PDF に書き出す → `docs/images.pdf` ができる。4つの画像が表示されることは、「最後の確認」で見る。
+`docs/missing-image.md`: `![missing](/img/missing.png)`
+
+- HTML に書き出す → `alt` が `markdown`、`inline`、`block`、`included` の画像の `src` が、それぞれ `../img/<alt>.png`。`docs/missing-image.md` では `/img/missing.png` のまま。
+- `embedImages` を `true` にして書き出す → 上の4つが `data:image/png;base64,` で始まり、`missing` は `/img/missing.png`。設定は `vscode.ConfigurationTarget.Global` で変え、`finally` で元に戻す(ワークスペースの `settings.json` は Git で管理しているため)。
+- PDF に書き出す → `docs/images.pdf` の中の `/Subtype /Image` がちょうど4つ。画像が1つでも切れると、ブラウザが代わりの絵を入れるため数が変わる(Chrome で確認済み)。
 - 作ったファイルは、テストの後に消す。
 
 - [ ] **Step 2: 失敗を確認する** — `npm run build && npx vscode-test --config .vscode-test.mjs --label integration-workspace` → 追加した分が FAIL
@@ -216,7 +222,7 @@ A relative path, such as `![](images/photo.png)`, starts from the folder of the 
 
 A path that starts with `/`, such as `![](/images/photo.png)` or `<img src="/images/photo.png">`, starts from the workspace folder that contains the document, as in the VS Code preview. When several folders are open, only the folder that contains the document is used.
 
-If the image is not there, or the document is not in an open folder, the path is read as an absolute path on your computer, such as `/home/user/photo.png`.
+If the image is not there, or the document is not in an open folder, the path is used as written: an absolute path on your computer, such as `/home/user/photo.png` (on Windows, on the drive of the document).
 
 - **In an included file**, both kinds of paths start from the exported document or its workspace folder, not from the included file. A path that starts with `/` therefore points to the same image in every file.
 - **In HTML output**, a path that starts with `/` is written as a relative path, such as `../images/photo.png`, when the image is in the workspace folder. Like other relative paths, it no longer works when the HTML file is moved without the images. To avoid this, [embed the images](#embed-images).
@@ -232,7 +238,7 @@ If the image is not there, or the document is not in an open folder, the path is
 
 `![](/images/photo.png)` や `<img src="/images/photo.png">` のように `/` で始まるパスは、VS Code のプレビューと同じく、文書が入っているワークスペースのフォルダが基準です。複数のフォルダを開いているときは、文書が入っているフォルダだけを使います。
 
-そこに画像がない場合や、文書が開いているフォルダに入っていない場合は、`/home/user/photo.png` のような、コンピューター上の絶対パスとして扱います。
+そこに画像がない場合や、文書が開いているフォルダに入っていない場合は、書かれたままのパスを使います。`/home/user/photo.png` のような、コンピューター上の絶対パスになります(Windows では、文書と同じドライブの中を探します)。
 
 - **Include したファイルの中**: どちらのパスも、Include したファイルではなく、エクスポートする文書のフォルダとワークスペースのフォルダが基準です。そのため、`/` で始まるパスは、どのファイルに書いても同じ画像を指します。
 - **HTML 出力**: 画像がワークスペースのフォルダにあれば、`/` で始まるパスは `../images/photo.png` のような相対パスで書き出されます。ほかの相対パスと同じく、HTML ファイルだけを移すと画像が表示されなくなります。これを避けるには、[画像を埋め込んで](#embed-images)ください。
@@ -243,7 +249,7 @@ If the image is not there, or the document is not in an open folder, the path is
 - [ ] **Step 3: `CHANGELOG.md` の未リリースの節の `### Changes` に加える**
 
 ```markdown
-* Images whose path starts with `/`, such as `![](/images/photo.png)`, are now found in the workspace folder that contains the document, as in the VS Code preview. If the image is not there, the path is still read as an absolute path. In HTML output, the path of an image found this way is written relative to the document (`../images/photo.png`), so it can stop working when the HTML file is published in another folder of a website. See [Paths of images](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/usage.md#image-paths) [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) [#447](https://github.com/yzane/vscode-markdown-pdf/issues/447)
+* Images whose path starts with `/`, such as `![](/images/photo.png)`, are now found in the workspace folder that contains the document, as in the VS Code preview. If the image is not there, the path is used as written, as before. In HTML output, the path of an image found this way is written relative to the document (`../images/photo.png`), so it can stop working when the HTML file is published in another folder of a website. See [Paths of images](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/usage.md#image-paths) [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) [#447](https://github.com/yzane/vscode-markdown-pdf/issues/447)
 ```
 
 - [ ] **Step 4: `docs/issue-triage-wave3.md` の #90 のメモ(`sec-90`)に、実装した日と返信案を加え、候補の一覧の7番目の行も更新する**(リリース後にユーザーが投稿する)
@@ -264,6 +270,7 @@ I am closing this issue as completed.
 
 - [ ] spec の「動作が変わる場合」の各行を、ビルドした拡張で確かめる。変わらないとした行は、`develop` の出力と比べる。
 - [ ] `docs/images.md` を PDF と PNG に書き出し、4つの画像が表示されることを目で確かめる。
-- [ ] 2つのフォルダを開いたワークスペースで、文書が入っているフォルダの画像が使われる。
+- [ ] 2つのフォルダに、同じ名前で中身の違う画像を置いて開き、文書が入っているフォルダの画像が使われることを見る。
+- [ ] フォルダの外にある文書と、絶対パスの画像(WSL)の書き出しが、`develop` と同じ結果になる。
 - [ ] WSL で `test/unit/workspace-images.test.ts` と `test/unit/utils.test.ts` が成功する。
 - [ ] `git diff develop --stat` に、上の表にないファイルがない。
