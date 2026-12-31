@@ -160,6 +160,9 @@ export function markdownItInclude(md: MarkdownIt, options: {
     const result = reader.read(target, current);
     if (result.ok) {
       expanded = true;
+      if (result.frontMatterRemoved) {
+        onWarning({ kind: 'note', message: `The front matter of '${shortenTarget(target)}' was left out.` });
+      }
       return result;
     }
     const { message, resolvedPath, hint } = result;

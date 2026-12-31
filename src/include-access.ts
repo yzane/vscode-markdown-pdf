@@ -3,6 +3,7 @@
 // callers read the failures and decide how to report them.
 import fs from 'fs';
 import path from 'path';
+import { removeFrontMatter } from './front-matter';
 
 export interface IncludeLimits {
   readonly maxCount: number;
@@ -23,7 +24,7 @@ export interface IncludeContext {
 }
 
 export type IncludeResult =
-  | { readonly ok: true; readonly text: string; readonly context: IncludeContext }
+  | { readonly ok: true; readonly text: string; readonly context: IncludeContext; readonly frontMatterRemoved?: true }
   | { readonly ok: false; readonly message: string; readonly resolvedPath: string; readonly hint?: string };
 
 export interface IncludeReader {
@@ -31,8 +32,13 @@ export interface IncludeReader {
   read(target: string, context: IncludeContext): IncludeResult;
 }
 
-const INCLUDABLE_EXTENSIONS: ReadonlySet<string> = new Set([
+// Only these can have front matter, which is left out of the included text.
+const MARKDOWN_EXTENSIONS: ReadonlySet<string> = new Set([
   '.md', '.mkd', '.mdwn', '.mdown', '.markdown', '.markdn', '.mdtxt', '.mdtext', '.workbook',
+]);
+
+const INCLUDABLE_EXTENSIONS: ReadonlySet<string> = new Set([
+  ...MARKDOWN_EXTENSIONS,
   '.txt', '.html', '.htm', '.svg', '.puml', '.plantuml',
 ]);
 
@@ -59,6 +65,7 @@ type Failure = keyof typeof MESSAGES;
 interface LoadedFile {
   readonly text: string;
   readonly bytes: number;
+  readonly frontMatterRemoved?: true;
 }
 
 export function hasIncludableExtension(target: string): boolean {
@@ -126,6 +133,15 @@ function normalizeText(text: string): string {
   return text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').replace(/\0/g, '\uFFFD');
 }
 
+/** bytes is the size on disk, so the limits also count the front matter that is left out. */
+function toLoadedFile(realPath: string, content: Buffer): LoadedFile {
+  const text = normalizeText(content.toString('utf8'));
+  const body = MARKDOWN_EXTENSIONS.has(path.extname(realPath).toLowerCase()) ? removeFrontMatter(text) : null;
+  return body === null
+    ? { text, bytes: content.length }
+    : { text: body, bytes: content.length, frontMatterRemoved: true };
+}
+
 /** Creates a reader for one export. It keeps the limits and the file cache of that export. */
 export function createIncludeReader(options: {
   documentPath: string;
@@ -157,8 +173,7 @@ export function createIncludeReader(options: {
       if (stats.size > remaining) {
         return 'limit';
       }
-      const content = fs.readFileSync(realPath);
-      const file = { text: normalizeText(content.toString('utf8')), bytes: content.length };
+      const file = toLoadedFile(realPath, fs.readFileSync(realPath));
       cache.set(realPath, file);
       return file;
     } catch {
@@ -204,7 +219,9 @@ export function createIncludeReader(options: {
     }
     totalBytes += file.bytes;
     // Relative paths stay based on the path as written, not on the link target.
-    return { ok: true, text: file.text, context: { dir: path.dirname(filePath), chain: [...context.chain, realPath] } };
+    const next: IncludeContext = { dir: path.dirname(filePath), chain: [...context.chain, realPath] };
+    const { text, frontMatterRemoved } = file;
+    return { ok: true, text, context: next, ...(frontMatterRemoved ? { frontMatterRemoved } : {}) };
   }
 
   return {

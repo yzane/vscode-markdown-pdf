@@ -4,7 +4,6 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import yaml from 'js-yaml';
 import type { HLJSApi } from 'highlight.js';
 import plantumlEncoder from 'plantuml-encoder';
 import type { ImageEmbedder } from './embed-images';
@@ -15,6 +14,7 @@ import type { Markup } from './html-scanner';
 import { githubSlugify } from './markdown-it-named-headers';
 import { logWarn, formatError } from './logger';
 
+export { parseFrontMatter } from './front-matter';
 export { getDisallowedTags, sanitizeRawHtml } from './html-sanitizer';
 export type { SanitizeMode, SanitizeOptions, SanitizeReport } from './html-sanitizer';
 
@@ -594,40 +594,6 @@ export function renderTemplate(template: string, view: Record<string, string>): 
   return template.replace(/\{\{\{(\w+)\}\}\}/g, function (match: string, key: string): string {
     return key in view ? view[key] : match;
   });
-}
-
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return false;
-  }
-  const prototype = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
-}
-
-/**
- * Parses YAML front matter from a markdown string, tolerating a leading BOM
- * and an empty front matter block. Returns an empty data object when YAML is
- * missing, empty, or not a plain object.
- */
-export function parseFrontMatter(text: string): { data: Record<string, unknown>; content: string } {
-  const match = text.match(/^(?:\uFEFF)?---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)([\s\S]*)$/);
-  if (!match) {
-    const emptyMatch = text.match(/^(?:\uFEFF)?---\r?\n---(?:\r?\n|$)([\s\S]*)$/);
-    if (emptyMatch) {
-      return { data: {}, content: emptyMatch[1] };
-    }
-    return { data: {}, content: text };
-  }
-  const yamlStr = match[1];
-  const content = match[2];
-  if (!yamlStr.trim()) {
-    return { data: {}, content: content };
-  }
-  const data = yaml.load(yamlStr);
-  return {
-    data: isPlainRecord(data) ? data : {},
-    content: content,
-  };
 }
 
 /** Resolves the requested export types from an option string and the configured default, or null for an unsupported type. */
