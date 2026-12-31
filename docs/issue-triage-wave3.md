@@ -141,17 +141,17 @@ To answer the question above: there is currently no setting that adds an outline
 >
 > 対応: `develop` で修正済み・未リリース。一時フォルダにダウンロードし、完成したものだけを新しい保存先に移す([設計](superpowers/specs/20261231-03-browser-download-recovery-design.md))。9/23 のコメント(Linux で `/usr/bin/chromium-browser` が見つからない)は、自動ダウンロードを切った環境で指定のパスにブラウザがないという別の話なので、返信の最後で触れる。
 >
-> リリース後に投稿し、`X.Y.Z` をリリースした版の番号に置き換える。
+> 2.3.0 のリリース後に投稿する。
 
 ````markdown
-Thank you for the detailed report. This is fixed in X.Y.Z.
+Thank you for the detailed report. This is fixed in 2.3.0.
 
 The browser is now downloaded to a temporary folder and used only after the download has finished. If the download is interrupted, Markdown PDF downloads the browser again at the next export, so you no longer need to delete anything by hand. An incomplete browser left by an earlier version is replaced in the same way.
 
 The log in the comment of September 23 shows a different case: automatic download is turned off, and there is no browser at the path set in `markdown-pdf.executablePath`. In that case, set the path of an installed browser, or set `markdown-pdf.chromium.autoDownload` to `true`.
 ````
 
-和訳(確認用): 「詳しいご報告ありがとうございます。X.Y.Z で修正しました。ブラウザを一時フォルダにダウンロードし、完了してから使うようにしました。ダウンロードが中断しても、次の書き出しでダウンロードし直すので、手で消す必要はありません。以前の版が残した不完全なブラウザも、同じように置き換わります。9月23日のコメントのログは別のケースで、自動ダウンロードが無効になっていて、`markdown-pdf.executablePath` で指定した場所にブラウザがありません。その場合は、インストール済みのブラウザのパスを指定するか、`markdown-pdf.chromium.autoDownload` を `true` にしてください。」
+和訳(確認用): 「詳しいご報告ありがとうございます。2.3.0 で修正しました。ブラウザを一時フォルダにダウンロードし、完了してから使うようにしました。ダウンロードが中断しても、次の書き出しでダウンロードし直すので、手で消す必要はありません。以前の版が残した不完全なブラウザも、同じように置き換わります。9月23日のコメントのログは別のケースで、自動ダウンロードが無効になっていて、`markdown-pdf.executablePath` で指定した場所にブラウザがありません。その場合は、インストール済みのブラウザのパスを指定するか、`markdown-pdf.chromium.autoDownload` を `true` にしてください。」
 
 <a id="sec-456"></a>
 
@@ -161,17 +161,17 @@ The log in the comment of September 23 shows a different case: automatic downloa
 >
 > 対応: `develop` へマージ済み(2027-01-01)・未リリース。コマンドは表示中のタブの文書を、自動変換は保存された文書を書き出す([設計](superpowers/specs/20261231-05-export-from-preview-design.md))。PR [#458](https://github.com/yzane/vscode-markdown-pdf/pull/458) とは方式が違うため、別に実装した([PR の棚卸し](pr-triage-wave2.md)の B-1)。
 >
-> リリース後に投稿し、`X.Y.Z` をリリースした版の番号に置き換える。
+> 2.3.0 のリリース後に投稿する。
 
 ````markdown
-Thank you for the clear report. This is fixed in X.Y.Z.
+Thank you for the clear report. This is fixed in 2.3.0.
 
 The export commands now work while the Markdown preview opened with `Ctrl+Shift+V` is the active tab, and they export the document shown in the preview. Before the fix, they could also export another Markdown file that was visible next to the preview.
 
 The commands are still not listed while a preview opened to the side is active. In that case, click in the Markdown source first.
 ````
 
-和訳(確認用): 「分かりやすいご報告ありがとうございます。X.Y.Z で修正しました。`Ctrl+Shift+V` で開いた Markdown プレビューを表示しているタブでも、プレビューの文書を書き出せるようになりました。修正前は、プレビューの隣に見えている別の Markdown ファイルが書き出されることもありました。横に表示したプレビューがアクティブなときは、今もコマンドが一覧に出ません。その場合は、先に Markdown の本文をクリックしてください。」
+和訳(確認用): 「分かりやすいご報告ありがとうございます。2.3.0 で修正しました。`Ctrl+Shift+V` で開いた Markdown プレビューを表示しているタブでも、プレビューの文書を書き出せるようになりました。修正前は、プレビューの隣に見えている別の Markdown ファイルが書き出されることもありました。横に表示したプレビューがアクティブなときは、今もコマンドが一覧に出ません。その場合は、先に Markdown の本文をクリックしてください。」
 
 ## クローズ済み(2件・対応不要)
 
@@ -233,14 +233,14 @@ The commands are still not listed while a preview opened to the side is active. 
 リリース後の返信案([#447](https://github.com/yzane/vscode-markdown-pdf/issues/447) はクローズ済みのため、返信は #90 だけ):
 
 ````markdown
-This is available in version X.Y.Z. An image path that starts with `/`, such as `![](/img/test.png)`, is now found in the workspace folder that contains the Markdown file, as in the VS Code preview. It works for PDF, HTML, PNG and JPEG, and also for `<img src="/img/test.png">`.
+This is available in version 2.3.0. An image path that starts with `/`, such as `![](/img/test.png)`, is now found in the workspace folder that contains the Markdown file, as in the VS Code preview. It works for PDF, HTML, PNG and JPEG, and also for `<img src="/img/test.png">`.
 
 Open the folder that contains `img` in VS Code (File > Open Folder), then export. See [Paths of images](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/usage.md#image-paths) for details.
 
 I am closing this issue as completed.
 ````
 
-和訳(確認用): 「バージョン X.Y.Z で対応しました。`![](/img/test.png)` のように `/` で始まる画像のパスを、VS Code のプレビューと同じく、Markdown ファイルが入っているワークスペースのフォルダから探します。PDF・HTML・PNG・JPEG のすべてと、`<img src="/img/test.png">` で使えます。VS Code で `img` の入っているフォルダを開いて(「ファイル」>「フォルダーを開く」)から、エクスポートしてください。詳細は「画像のパス」を参照してください。対応済みとして、この issue をクローズします。」
+和訳(確認用): 「バージョン 2.3.0 で対応しました。`![](/img/test.png)` のように `/` で始まる画像のパスを、VS Code のプレビューと同じく、Markdown ファイルが入っているワークスペースのフォルダから探します。PDF・HTML・PNG・JPEG のすべてと、`<img src="/img/test.png">` で使えます。VS Code で `img` の入っているフォルダを開いて(「ファイル」>「フォルダーを開く」)から、エクスポートしてください。詳細は「画像のパス」を参照してください。対応済みとして、この issue をクローズします。」
 
 以下は、対応する前の検討用のメモ。
 

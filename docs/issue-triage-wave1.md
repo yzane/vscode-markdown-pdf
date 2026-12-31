@@ -731,12 +731,12 @@ Options: keep this open as a feature request for a real `markdown-pdf.mermaid.en
 
 ### 返信案 — リリース後に投稿(5件)
 
-> 5件とも、図の中の `<` をエスケープせずに出力していたことが原因で、[20261230-03](superpowers/specs/20261230-03-escape-generated-html-design.md) で修正した。修正版のリリース後に、`{VERSION}` をリリースした番号に置き換えて使う(投稿とクローズはユーザーが行う)。
+> 5件とも、図の中の `<` をエスケープせずに出力していたことが原因で、[20261230-03](superpowers/specs/20261230-03-escape-generated-html-design.md) で修正した。2.3.0 のリリース後に使う(投稿とクローズはユーザーが行う)。
 
 #### [#176](https://github.com/yzane/vscode-markdown-pdf/issues/176) — クラス図のアノテーション(`<<enumeration>>`)
 
 ````markdown
-Thank you for the report and the example, and sorry for the late reply. This is fixed in **v{VERSION}**.
+Thank you for the report and the example, and sorry for the late reply. This is fixed in **v2.3.0**.
 
 The extension wrote the text of the diagram to the output without escaping `<`, so the browser read `<<enumeration>>` as an HTML tag and Mermaid received broken text. The text is now escaped, and class diagrams with annotations are drawn correctly.
 
@@ -745,7 +745,7 @@ The workarounds in the comments, such as writing `&lt;`, are no longer needed. D
 Closing as resolved. If it still occurs on the latest version, please leave a comment and we'll reopen.
 ````
 
-和訳(確認用): 「ご報告と例をありがとうございます。返信が遅くなり申し訳ありません。**v{VERSION}** で修正しました。
+和訳(確認用): 「ご報告と例をありがとうございます。返信が遅くなり申し訳ありません。**v2.3.0** で修正しました。
 
 拡張機能が図の文字を出力するときに `<` をエスケープしていなかったため、ブラウザが `<<enumeration>>` を HTML のタグとして読み、Mermaid に壊れた文字が渡っていました。現在はエスケープするようになり、アノテーションのあるクラス図が正しく描画されます。
 
@@ -756,7 +756,7 @@ Closing as resolved. If it still occurs on the latest version, please leave a co
 #### [#195](https://github.com/yzane/vscode-markdown-pdf/issues/195) — 状態遷移図の `<<join>>`
 
 ````markdown
-Thank you for the report, and sorry for the late reply. This is fixed in **v{VERSION}**.
+Thank you for the report, and sorry for the late reply. This is fixed in **v2.3.0**.
 
 You were right about the cause: the extension did not escape `<` inside Mermaid diagrams. The browser read `<<join>>` as an HTML tag and added a closing `</join>` tag, which showed up in the diagram as a stray label or an extra state. The text is now escaped, and neither appears.
 
@@ -765,7 +765,7 @@ If you wrote `&lt;` in your diagrams to avoid this, it is no longer needed, but 
 Closing as resolved. If it still occurs on the latest version, please leave a comment and we'll reopen.
 ````
 
-和訳(確認用): 「ご報告ありがとうございます。返信が遅くなり申し訳ありません。**v{VERSION}** で修正しました。
+和訳(確認用): 「ご報告ありがとうございます。返信が遅くなり申し訳ありません。**v2.3.0** で修正しました。
 
 原因はご指摘のとおりで、拡張機能が Mermaid の図の中の `<` をエスケープしていませんでした。ブラウザが `<<join>>` を HTML のタグとして読んで閉じタグ `</join>` を補い、それが図の中に余分なラベルや状態として表示されていました。現在はエスケープするようになり、どちらも表示されません。
 
@@ -776,7 +776,7 @@ Closing as resolved. If it still occurs on the latest version, please leave a co
 #### [#315](https://github.com/yzane/vscode-markdown-pdf/issues/315) — クラス図のアノテーションで構文エラー
 
 ````markdown
-Thank you for the report and for narrowing it down to the annotation. Sorry for the late reply. This is fixed in **v{VERSION}**.
+Thank you for the report and for narrowing it down to the annotation. Sorry for the late reply. This is fixed in **v2.3.0**.
 
 Annotations are supported. The problem was in the extension: it did not escape `<` inside Mermaid diagrams, so the browser read an annotation such as `<<interface>>` as an HTML tag, and Mermaid reported a syntax error. The text is now escaped, and class diagrams with annotations are drawn in both HTML and PDF.
 
@@ -785,7 +785,7 @@ If you wrote `&lt;` in your diagrams to avoid the error, it is no longer needed,
 Closing as resolved. If it still occurs on the latest version, please leave a comment and we'll reopen.
 ````
 
-和訳(確認用): 「ご報告と、アノテーションが原因であることの切り分けをありがとうございます。返信が遅くなり申し訳ありません。**v{VERSION}** で修正しました。
+和訳(確認用): 「ご報告と、アノテーションが原因であることの切り分けをありがとうございます。返信が遅くなり申し訳ありません。**v2.3.0** で修正しました。
 
 アノテーションには対応しています。問題は拡張機能の側にあり、Mermaid の図の中の `<` をエスケープしていなかったため、ブラウザが `<<interface>>` のようなアノテーションを HTML のタグとして読み、Mermaid が構文エラーを出していました。現在はエスケープするようになり、アノテーションのあるクラス図は HTML でも PDF でも描画されます。
 
@@ -796,7 +796,7 @@ Closing as resolved. If it still occurs on the latest version, please leave a co
 #### [#397](https://github.com/yzane/vscode-markdown-pdf/issues/397) — `namespace` の中のアノテーションで構文エラー(Mermaid 10.2 以降が必要)
 
 ````markdown
-Thank you for the full example and for narrowing it down. Sorry for the late reply. This is fixed in **v{VERSION}**.
+Thank you for the full example and for narrowing it down. Sorry for the late reply. This is fixed in **v2.3.0**.
 
 The extension did not escape `<` inside Mermaid diagrams, so the browser read `<<Abstract>>` and `<<Interface>>` as HTML tags, and Mermaid reported a syntax error. The text is now escaped, and your diagram is drawn.
 
@@ -807,7 +807,7 @@ If you wrote `&lt;` in your diagrams to avoid the error, it is no longer needed,
 Closing as resolved. If it still occurs on the latest version, please leave a comment and we'll reopen.
 ````
 
-和訳(確認用): 「完全な例と原因の切り分けをありがとうございます。返信が遅くなり申し訳ありません。**v{VERSION}** で修正しました。
+和訳(確認用): 「完全な例と原因の切り分けをありがとうございます。返信が遅くなり申し訳ありません。**v2.3.0** で修正しました。
 
 拡張機能が Mermaid の図の中の `<` をエスケープしていなかったため、ブラウザが `<<Abstract>>` と `<<Interface>>` を HTML のタグとして読み、Mermaid が構文エラーを出していました。現在はエスケープするようになり、ご提示の図が描画されます。
 
@@ -820,7 +820,7 @@ Closing as resolved. If it still occurs on the latest version, please leave a co
 #### [#414](https://github.com/yzane/vscode-markdown-pdf/issues/414) — シーケンス図の `Map<String, Object>` で構文エラー
 
 ````markdown
-Thank you for the report and the clear example. This is fixed in **v{VERSION}**.
+Thank you for the report and the clear example. This is fixed in **v2.3.0**.
 
 The extension did not escape `<` inside Mermaid diagrams, so the browser read `<String, Object>` as an HTML tag, and Mermaid reported a syntax error. The text is now escaped, and you can write `Map<String, Object>` as it is.
 
@@ -829,7 +829,7 @@ Replacing `<` with `&lt;` is no longer needed for this extension, so you can kee
 Closing as resolved. If it still occurs on the latest version, please leave a comment and we'll reopen.
 ````
 
-和訳(確認用): 「ご報告と分かりやすい例をありがとうございます。**v{VERSION}** で修正しました。
+和訳(確認用): 「ご報告と分かりやすい例をありがとうございます。**v2.3.0** で修正しました。
 
 拡張機能が Mermaid の図の中の `<` をエスケープしていなかったため、ブラウザが `<String, Object>` を HTML のタグとして読み、Mermaid が構文エラーを出していました。現在はエスケープするようになり、`Map<String, Object>` をそのまま書けます。
 

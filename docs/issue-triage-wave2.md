@@ -1056,12 +1056,12 @@ Thanks for the clear example. When exporting `index.md` to PDF, image paths in t
 
 > ※2026-12-31: 文書ごとの設定を `feature/front-matter-settings` で実装したため、[#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) への統合をやめ、実装済みとしてクローズする文面に差し替えた。根拠・検証メモは C 節の #173 を参照。
 
-返信案(投稿とクローズはユーザーが行う。リリース後に投稿し、`X.Y.Z` はリリース時の番号に置き換える。ガイドへのリンクも `master` への反映後に有効になる):
+返信案(投稿とクローズはユーザーが行う。2.3.0 のリリース後に投稿する。ガイドへのリンクも `master` への反映後に有効になる):
 
 [#82](https://github.com/yzane/vscode-markdown-pdf/issues/82):
 
 ````markdown
-Thank you for the suggestion, and sorry for the long wait. This is available in version X.Y.Z.
+Thank you for the suggestion, and sorry for the long wait. This is available in version 2.3.0.
 
 Most settings can now be written in the front matter of a document. Your example is written like this:
 
@@ -1080,12 +1080,12 @@ For details, see [Set options per document with front matter](https://github.com
 I am closing this issue as completed.
 ````
 
-和訳(確認用): 「ご提案ありがとうございます。長くお待たせしてすみません。バージョン X.Y.Z で使えるようになりました。ほとんどの設定を、文書の front matter に書けます。いただいた例は、次のように書きます。(YAML の例)名前は、設定名から `markdown-pdf.` を除いたものです。ほかのツールが読むキーと重ならないように、`markdown-pdf:` の下に書きます。使えない設定があると、エクスポートのログに理由が記録されます。詳しくは「Set options per document with front matter」を参照してください。対応が完了したので、この issue をクローズします。」
+和訳(確認用): 「ご提案ありがとうございます。長くお待たせしてすみません。バージョン 2.3.0 で使えるようになりました。ほとんどの設定を、文書の front matter に書けます。いただいた例は、次のように書きます。(YAML の例)名前は、設定名から `markdown-pdf.` を除いたものです。ほかのツールが読むキーと重ならないように、`markdown-pdf:` の下に書きます。使えない設定があると、エクスポートのログに理由が記録されます。詳しくは「Set options per document with front matter」を参照してください。対応が完了したので、この issue をクローズします。」
 
 [#147](https://github.com/yzane/vscode-markdown-pdf/issues/147):
 
 ````markdown
-Thank you for the suggestion, and sorry for the long wait. Settings for one document are available in version X.Y.Z, in YAML front matter. Your example is written like this:
+Thank you for the suggestion, and sorry for the long wait. Settings for one document are available in version 2.3.0, in YAML front matter. Your example is written like this:
 
 ```yaml
 ---
@@ -1103,7 +1103,7 @@ For details, see [Set options per document with front matter](https://github.com
 I am closing this issue as completed.
 ````
 
-和訳(確認用): 「ご提案ありがとうございます。長くお待たせしてすみません。バージョン X.Y.Z で、文書ごとの設定を YAML front matter に書けるようになりました。いただいた例は、次のように書きます。(YAML の例)ほかのツールが読むキーと重ならないように、設定は `markdown-pdf:` の下に書きます。TOML の front matter には対応していません。詳しくは「Set options per document with front matter」を参照してください。対応が完了したので、この issue をクローズします。」
+和訳(確認用): 「ご提案ありがとうございます。長くお待たせしてすみません。バージョン 2.3.0 で、文書ごとの設定を YAML front matter に書けるようになりました。いただいた例は、次のように書きます。(YAML の例)ほかのツールが読むキーと重ならないように、設定は `markdown-pdf:` の下に書きます。TOML の front matter には対応していません。詳しくは「Set options per document with front matter」を参照してください。対応が完了したので、この issue をクローズします。」
 
 <a id="sec-b7"></a>
 
@@ -1217,6 +1217,20 @@ Since v2.0.0 a missing include no longer aborts the conversion: you get a warnin
 ````
 
 和訳(確認用): 「v2.0.0 以降、include 先のファイルが無くても変換は中断されず、ENOENT エラーの代わりに警告+インラインの "INCLUDE ERROR" マーカーになります(元のクラッシュは修正済み)。ただし根本の誤検出 — `text:[link](url)` 形の見出しが include ディレクティブとして解釈される — は依然発生し得ます。include のマッチング厳格化は互換性に関わる設計判断です。回避策: `markdown-pdf.markdown-it-include.enable` を無効化するか、コロンの後に空白を入れてください。」
+
+> **2026-12-30 修正:** `bugfix/include-url-links` で URL の誤検出を修正した(2.3.0 に含まれる)。上の返信案は使わず、2.3.0 のリリース後に次の返信案を投稿してクローズする(投稿とクローズはユーザーが行う)。
+
+````markdown
+Sorry for the long wait. This is fixed in version 2.3.0.
+
+A link to a URL written right after a colon, such as `USB-IF:[Compliance](https://www.usb.org/compliance)`, is no longer taken as an include. Also, since version 2.0.0, an include whose file is not found no longer stops the export.
+
+A link to a local Markdown, text, HTML, SVG or PlantUML file written right after a colon is still an include. To write an ordinary link there, put a space after the colon.
+
+I am closing this issue.
+````
+
+和訳(確認用): 「長くお待たせしてすみません。バージョン 2.3.0 で修正しました。`USB-IF:[Compliance](https://www.usb.org/compliance)` のように、コロンの直後に書いた URL へのリンクは、include として扱われなくなりました。また、バージョン 2.0.0 以降は、include 先のファイルが見つからなくても書き出しは止まりません。コロンの直後に書いた、ローカルの Markdown・テキスト・HTML・SVG・PlantUML ファイルへのリンクは、これまでどおり include になります。普通のリンクにするには、コロンの後に空白を入れてください。この issue はクローズします。」
 
 #### [#372](https://github.com/yzane/vscode-markdown-pdf/issues/372) / [#213](https://github.com/yzane/vscode-markdown-pdf/issues/213) — 生成 HTML の CSS リンクが絶対 file:// URL 化される(PR #427 `stylesInline` 待ち)
 
@@ -1356,10 +1370,10 @@ If the file exists on disk, unsaved changes ARE already exported — conversion 
 
 > ※2026-12-31 実装: `feature/front-matter-settings`([spec](superpowers/specs/20261231-02-front-matter-settings-design.md) / [plan](superpowers/plans/20261231-02-front-matter-settings.md))で、余白・用紙・ヘッダーなど、ほとんどの設定を `markdown-pdf:` の下に書けるようにした。上の検証は実装前の記録。TOML は対象外。返信案を、実装済みとしてクローズする文面に差し替えた。PR [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) の返信案は [pr-triage-wave1.md](pr-triage-wave1.md) の B-6 にある。
 
-返信案(投稿とクローズはユーザーが行う。リリース後に投稿し、`X.Y.Z` はリリース時の番号に置き換える。ガイドへのリンクも `master` への反映後に有効になる):
+返信案(投稿とクローズはユーザーが行う。2.3.0 のリリース後に投稿する。ガイドへのリンクも `master` への反映後に有効になる):
 
 ````markdown
-Thank you for the suggestion, and thanks to everyone who shared ideas here. Settings for one document are available in version X.Y.Z. Write them under `markdown-pdf:` in the front matter:
+Thank you for the suggestion, and thanks to everyone who shared ideas here. Settings for one document are available in version 2.3.0. Write them under `markdown-pdf:` in the front matter:
 
 ```yaml
 ---
@@ -1377,7 +1391,7 @@ For details, see [Set options per document with front matter](https://github.com
 I am closing this issue as completed.
 ````
 
-和訳(確認用): 「ご提案ありがとうございます。アイデアを寄せてくださった皆さんにも感謝します。バージョン X.Y.Z で、文書ごとの設定が使えるようになりました。front matter の `markdown-pdf:` の下に書きます。(YAML の例)この例では、その文書だけ、用紙の向きと右の余白が変わります。ほかの余白は VS Code の設定に従います。用紙の大きさ、ヘッダー、フッターなど、ほとんどの設定を使えます。上で紹介されている `<style>` の例は、この目的にはもう必要ありません。`markdown-pdf.sanitize` が既定の設定の場合、文書の中の `<style>` は取り除かれます。詳しくは「Set options per document with front matter」を参照してください。対応が完了したので、この issue をクローズします。」
+和訳(確認用): 「ご提案ありがとうございます。アイデアを寄せてくださった皆さんにも感謝します。バージョン 2.3.0 で、文書ごとの設定が使えるようになりました。front matter の `markdown-pdf:` の下に書きます。(YAML の例)この例では、その文書だけ、用紙の向きと右の余白が変わります。ほかの余白は VS Code の設定に従います。用紙の大きさ、ヘッダー、フッターなど、ほとんどの設定を使えます。上で紹介されている `<style>` の例は、この目的にはもう必要ありません。`markdown-pdf.sanitize` が既定の設定の場合、文書の中の `<style>` は取り除かれます。詳しくは「Set options per document with front matter」を参照してください。対応が完了したので、この issue をクローズします。」
 
 #### [#131](https://github.com/yzane/vscode-markdown-pdf/issues/131) — メタデータ+脚注(2026-12-31 どちらも実装)
 
@@ -1385,10 +1399,10 @@ I am closing this issue as completed.
 >
 > ※2026-12-31 追記: 脚注は `feature/footnotes`、front matter の設定は `feature/front-matter-settings` で実装した。返信案を、両方に対応したことを伝える文面に差し替えた(脚注の文は [pr-triage-wave1.md](pr-triage-wave1.md) の B-5 が元)。
 
-返信案(投稿とクローズはユーザーが行う。リリース後に投稿し、`X.Y.Z` はリリース時の番号に置き換える。ガイドへのリンクも `master` への反映後に有効になる):
+返信案(投稿とクローズはユーザーが行う。2.3.0 のリリース後に投稿する。ガイドへのリンクも `master` への反映後に有効になる):
 
 ````markdown
-Thank you for the suggestion, and sorry for the long wait. Both are supported in version X.Y.Z:
+Thank you for the suggestion, and sorry for the long wait. Both are supported in version 2.3.0:
 
 - **Metadata:** YAML front matter is not printed. You can also use it to change settings for one document, such as the paper size, the margins and the header. See [Set options per document with front matter](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/usage.md#front-matter-keys).
 - **Footnotes:** write `[^1]` in the text and `[^1]: note` on its own line. See [Footnotes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/features.md#footnotes).
@@ -1396,7 +1410,7 @@ Thank you for the suggestion, and sorry for the long wait. Both are supported in
 I am closing this issue as completed.
 ````
 
-和訳(確認用): 「ご提案ありがとうございます。長くお待たせしてすみません。バージョン X.Y.Z で、どちらにも対応しています。メタデータ: YAML front matter は出力されません。用紙の大きさ、余白、ヘッダーなどの設定を、文書ごとに変えるためにも使えます。「Set options per document with front matter」を参照してください。脚注: 本文に `[^1]`、単独の行に `[^1]: note` と書きます。「Footnotes」を参照してください。対応が完了したので、この issue をクローズします。」
+和訳(確認用): 「ご提案ありがとうございます。長くお待たせしてすみません。バージョン 2.3.0 で、どちらにも対応しています。メタデータ: YAML front matter は出力されません。用紙の大きさ、余白、ヘッダーなどの設定を、文書ごとに変えるためにも使えます。「Set options per document with front matter」を参照してください。脚注: 本文に `[^1]`、単独の行に `[^1]: note` と書きます。「Footnotes」を参照してください。対応が完了したので、この issue をクローズします。」
 
 #### [#115](https://github.com/yzane/vscode-markdown-pdf/issues/115) — C# 補間文字列のハイライト(hljs v11 で部分改善)
 
@@ -1848,12 +1862,12 @@ I'm closing this issue as this is a limitation of the supported Markdown syntax 
 - **影響:** 出力が変わるのは、テンプレートを空文字列にしている場合だけ。`"<div></div>"` や空白1文字による従来の回避策は、これまでどおり使える。隠しても余白(`markdown-pdf.margin.*`)は変わらない。
 - **ガイド:** `headers-footers.md` と `options.md` の説明を空文字列に戻した。2.2.0 以前向けの回避策は、最新版に更新すれば済むため書かない(2026-12-30 決定)。
 
-返信案(投稿とクローズはユーザーが行う。リリース後に投稿し、`X.Y.Z` はリリース時の番号に置き換える。ガイドへのリンクも `master` への反映後に有効になる):
+返信案(投稿とクローズはユーザーが行う。2.3.0 のリリース後に投稿する。ガイドへのリンクも `master` への反映後に有効になる):
 
 [#405](https://github.com/yzane/vscode-markdown-pdf/issues/405):
 
 ````markdown
-Thank you for the report. This is fixed in version X.Y.Z.
+Thank you for the report. This is fixed in version 2.3.0.
 
 Your setting was correct. The browser that creates the PDF treats an empty template as "not set" and prints its own default header instead. Now an empty string hides the header, and the footer stays as it is:
 
@@ -1866,19 +1880,19 @@ Your setting was correct. The browser that creates the PDF treats an empty templ
 I am closing this issue as completed.
 ````
 
-和訳(確認用): 「ご報告ありがとうございます。バージョン X.Y.Z で修正しました。設定は正しく書かれていました。PDF を作成するブラウザーが、空のテンプレートを「指定なし」とみなし、代わりに既定のヘッダーを出力していました。今後は、空文字列を指定するとヘッダーが消え、フッターはそのまま残ります。`"markdown-pdf.footerTemplate": ""` で、同じようにフッターを消せます。対応が完了したので、この issue をクローズします。」
+和訳(確認用): 「ご報告ありがとうございます。バージョン 2.3.0 で修正しました。設定は正しく書かれていました。PDF を作成するブラウザーが、空のテンプレートを「指定なし」とみなし、代わりに既定のヘッダーを出力していました。今後は、空文字列を指定するとヘッダーが消え、フッターはそのまま残ります。`"markdown-pdf.footerTemplate": ""` で、同じようにフッターを消せます。対応が完了したので、この issue をクローズします。」
 
 [#385](https://github.com/yzane/vscode-markdown-pdf/issues/385):
 
 ````markdown
 Thank you for pointing this out. You were right: the documentation said that an empty string hides the header, but it did not work. The same was true for the footer.
 
-This is fixed in version X.Y.Z, so both now work as documented. `"<div></div>"` also keeps working, so you do not need to change your settings.
+This is fixed in version 2.3.0, so both now work as documented. `"<div></div>"` also keeps working, so you do not need to change your settings.
 
 I am closing this issue as completed. The same problem was also reported in #405.
 ````
 
-和訳(確認用): 「ご指摘ありがとうございます。おっしゃるとおり、ドキュメントには空文字列でヘッダーを消せると書かれていましたが、実際には消えませんでした。フッターも同じでした。バージョン X.Y.Z で修正し、どちらもドキュメントのとおりに動くようになりました。`"<div></div>"` も引き続き使えるので、設定を変える必要はありません。対応が完了したので、この issue をクローズします。同じ問題は #405 でも報告されていました。」
+和訳(確認用): 「ご指摘ありがとうございます。おっしゃるとおり、ドキュメントには空文字列でヘッダーを消せると書かれていましたが、実際には消えませんでした。フッターも同じでした。バージョン 2.3.0 で修正し、どちらもドキュメントのとおりに動くようになりました。`"<div></div>"` も引き続き使えるので、設定を変える必要はありません。対応が完了したので、この issue をクローズします。同じ問題は #405 でも報告されていました。」
 
 [#331](https://github.com/yzane/vscode-markdown-pdf/issues/331):
 
@@ -1889,14 +1903,14 @@ To remove the date and the file name, set the header template to an empty string
 "markdown-pdf.headerTemplate": ""
 ```
 
-This works in version X.Y.Z and later, so please update the extension if you are on an earlier version.
+This works in version 2.3.0 and later, so please update the extension if you are on an earlier version.
 
 For details, see [Hide only the header or only the footer](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/headers-footers.md#hide-header-or-footer).
 
 I am closing this issue as answered. If this does not work for you, please leave a comment.
 ````
 
-和訳(確認用): 「日付とファイル名を消すには、ヘッダーのテンプレートに空文字列を指定してください。ページ番号のあるフッターは残ります。バージョン X.Y.Z 以降で使えるので、それより前のバージョンをお使いの場合は拡張機能を更新してください。詳しくは「Hide only the header or only the footer」を参照してください。回答済みとしてクローズします。うまくいかない場合はコメントでお知らせください。」
+和訳(確認用): 「日付とファイル名を消すには、ヘッダーのテンプレートに空文字列を指定してください。ページ番号のあるフッターは残ります。バージョン 2.3.0 以降で使えるので、それより前のバージョンをお使いの場合は拡張機能を更新してください。詳しくは「Hide only the header or only the footer」を参照してください。回答済みとしてクローズします。うまくいかない場合はコメントでお知らせください。」
 
 [#123](https://github.com/yzane/vscode-markdown-pdf/issues/123):
 
@@ -1909,12 +1923,12 @@ You can now hide the header or the footer separately by setting its template to 
 "markdown-pdf.headerTemplate": ""
 ```
 
-This works in version X.Y.Z and later. The `"<div></div>"` you are using also keeps working.
+This works in version 2.3.0 and later. The `"<div></div>"` you are using also keeps working.
 
 Since this covers what the two options would do, I decided not to add them, and I am closing this issue. For details, see [Hide only the header or only the footer](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/headers-footers.md#hide-header-or-footer).
 ````
 
-和訳(確認用): 「ご提案ありがとうございます。返信が遅くなり申し訳ありません。テンプレートに空文字列を指定すると、ヘッダーとフッターを別々に消せるようになりました。上の例では、ヘッダーを消してフッターを残します。バージョン X.Y.Z 以降で使えます。お使いの `"<div></div>"` も引き続き使えます。2つのオプションで行いたいことはこれでできるため、オプションは追加せず、この issue をクローズします。詳しくは「Hide only the header or only the footer」を参照してください。」
+和訳(確認用): 「ご提案ありがとうございます。返信が遅くなり申し訳ありません。テンプレートに空文字列を指定すると、ヘッダーとフッターを別々に消せるようになりました。上の例では、ヘッダーを消してフッターを残します。バージョン 2.3.0 以降で使えます。お使いの `"<div></div>"` も引き続き使えます。2つのオプションで行いたいことはこれでできるため、オプションは追加せず、この issue をクローズします。詳しくは「Hide only the header or only the footer」を参照してください。」
 
 ### E-2. 実装候補として有望(低コスト・高価値)(10件)
 
@@ -1944,10 +1958,10 @@ Since this covers what the two options would do, I decided not to add them, and 
 - **[#303](https://github.com/yzane/vscode-markdown-pdf/issues/303)** — markdown-it-imsize 対応([#390](https://github.com/yzane/vscode-markdown-pdf/issues/390) と統合)。
 - **[#236](https://github.com/yzane/vscode-markdown-pdf/issues/236)** — HTML 出力の画像 base64 埋め込みオプション。フォントは既に data URI 埋め込み実装があり技術的下地あり。[#427](https://github.com/yzane/vscode-markdown-pdf/pull/427)(stylesInline)と合わせ「自己完結 HTML」路線で設計可。
 
-  **2026-12-29 実装:** `feature/embed-images` で `markdown-pdf.embedImages` を実装した。返信案(リリース後に、文面の承認を得てから返信とクローズを一度に行う。`X.Y.Z` はリリース時の番号に置き換える):
+  **2026-12-29 実装:** `feature/embed-images` で `markdown-pdf.embedImages` を実装した。返信案(2.3.0 のリリース後に、文面の承認を得てから返信とクローズを一度に行う):
 
   ````markdown
-  Thank you for the suggestion. This is available in version X.Y.Z.
+  Thank you for the suggestion. This is available in version 2.3.0.
 
   When `markdown-pdf.embedImages` is set to `true`, local images written in Markdown syntax or with an `img` tag are embedded in the exported HTML file as base64. This covers both cases you describe: sending the HTML file to someone, and exporting it to another folder with `markdown-pdf.outputDirectory`.
 
@@ -1956,7 +1970,7 @@ Since this covers what the two options would do, I decided not to add them, and 
   I am closing this issue as completed.
   ````
 
-  和訳(確認用): 「ご提案ありがとうございます。バージョン X.Y.Z で使えるようになりました。`markdown-pdf.embedImages` を `true` にすると、Markdown の画像記法か `img` タグで書いたローカル画像が、Base64 で HTML ファイルに埋め込まれます。HTML を人に送る場合と、`markdown-pdf.outputDirectory` で別のフォルダに出力する場合の、どちらにも対応します。Web 上の画像はリンクのままです。独自のスタイルシートを使っている場合は、新しい `markdown-pdf.stylesInline` で、`markdown-pdf.styles` に指定したローカルのスタイルシートも埋め込めます。対応が完了したので、この issue をクローズします。」
+  和訳(確認用): 「ご提案ありがとうございます。バージョン 2.3.0 で使えるようになりました。`markdown-pdf.embedImages` を `true` にすると、Markdown の画像記法か `img` タグで書いたローカル画像が、Base64 で HTML ファイルに埋め込まれます。HTML を人に送る場合と、`markdown-pdf.outputDirectory` で別のフォルダに出力する場合の、どちらにも対応します。Web 上の画像はリンクのままです。独自のスタイルシートを使っている場合は、新しい `markdown-pdf.stylesInline` で、`markdown-pdf.styles` に指定したローカルのスタイルシートも埋め込めます。対応が完了したので、この issue をクローズします。」
 - **[#90](https://github.com/yzane/vscode-markdown-pdf/issues/90)** — `/` 始まりパスのワークスペースルート基準解決(VS Code プレビュー互換)。`resolveHref` に類似分岐が既にあり実装容易。対応の候補(対応するかは別途検討)。詳細は [Wave 3](issue-triage-wave3.md#sec-90)。
 
 - **[#169](https://github.com/yzane/vscode-markdown-pdf/issues/169)** — PDF 用画像パス変換で `image.png#icon` が `image.png%23icon` になり、フラグメントとして扱えないことを v2.2.0 の変換処理で確認(HTML 出力用変換では保持、PDF 生成自体は未検証)。実ファイル名中の `#` との互換性を考慮して修正方法を検討する。
@@ -2054,10 +2068,10 @@ I'm therefore closing this issue.
 
 - **2026-12-30 修正:** `bugfix/output-files` で修正。
 
-返信案(投稿とクローズはユーザーが行う。リリース後に投稿し、`vX.Y.Z` はリリース時の番号に置き換える。投稿者に確認や再テストは頼まない):
+返信案(投稿とクローズはユーザーが行う。2.3.0 のリリース後に投稿する。投稿者に確認や再テストは頼まない):
 
 ````markdown
-Sorry for the long wait. Two cases of this error are fixed in vX.Y.Z:
+Sorry for the long wait. Two cases of this error are fixed in v2.3.0:
 
 - the Markdown file has no extension
 - the name of a parent folder contains the extension of the file, as in `notes.md/test.md`
@@ -2065,7 +2079,7 @@ Sorry for the long wait. Two cases of this error are fixed in vX.Y.Z:
 In both cases the extension built a wrong path for the output and temporary files. The export now also waits until the temporary HTML file is written before the browser opens it. The temporary file stays next to the Markdown file, because relative links and images are resolved from there.
 ````
 
-和訳(確認用): 「長くお待たせしてすみません。このエラーのうち、次の2つの場合を vX.Y.Z で修正しました。(1) Markdown ファイルに拡張子がない場合、(2) `notes.md/test.md` のように、親フォルダの名前にファイルの拡張子が含まれる場合。どちらも、出力ファイルと一時ファイルのパスを誤って作っていました。また、一時 HTML の書き込みが終わるのを待ってから、ブラウザで開くようにしました。相対リンクと画像はそこから解決されるため、一時ファイルは引き続き Markdown の隣に作ります。」
+和訳(確認用): 「長くお待たせしてすみません。このエラーのうち、次の2つの場合を v2.3.0 で修正しました。(1) Markdown ファイルに拡張子がない場合、(2) `notes.md/test.md` のように、親フォルダの名前にファイルの拡張子が含まれる場合。どちらも、出力ファイルと一時ファイルのパスを誤って作っていました。また、一時 HTML の書き込みが終わるのを待ってから、ブラウザで開くようにしました。相対リンクと画像はそこから解決されるため、一時ファイルは引き続き Markdown の隣に作ります。」
 
 #### [#408](https://github.com/yzane/vscode-markdown-pdf/issues/408) 返信案(#226 へ重複統合)
 
@@ -2184,7 +2198,7 @@ Until the release, you can set `markdown-pdf.executablePath` to Google Chrome. I
 
 和訳(確認用): 「詳しい報告をありがとうございます。A/B テストとスクリプトのおかげで、すぐに確認できました。Edge 159 で再現し、`__COMPAT_LAYER` があると `Code: 0` で起動に失敗し、取り除くと起動することを確認しました。同じテストで、Chrome 159 は正常に起動しました。次のリリースに向けて修正したので、PR を作っていただく必要はありません。お申し出に感謝します。修正は、ご提案と1点だけ異なります。`Detectors*` のレイヤーだけでなく、変数ごとブラウザの環境変数から取り除きます。手元のテストでは `RunAsInvoker` などのレイヤーでも Edge が終了したため、残すと同じ失敗が起きるからです。VS Code 自身の環境変数は変えません。リリースまでは、`markdown-pdf.executablePath` に Google Chrome を設定すると回避できます。リリースしたら、この issue をクローズします。」
 
-[#451](https://github.com/yzane/vscode-markdown-pdf/issues/451) の返信案(リリース後に、ユーザーが投稿してクローズする。`X.Y.Z` は実際の版に置き換える。2026-12-31 差し替え: 数か月前の報告のため、報告者に確認を依頼しない文面にした):
+[#451](https://github.com/yzane/vscode-markdown-pdf/issues/451) の返信案(2.3.0 のリリース後に、ユーザーが投稿してクローズする。2026-12-31 差し替え: 数か月前の報告のため、報告者に確認を依頼しない文面にした):
 
 ````markdown
 Thank you for the report and for sharing the workaround.
@@ -2193,10 +2207,10 @@ This is probably the same problem as #473. When Windows starts VS Code with a co
 
 I don't think a running Edge is the cause, because each export already starts the browser with a new temporary profile.
 
-The fix for #473 is included in version X.Y.Z, so updating the extension should solve this. I am closing this issue.
+The fix for #473 is included in version 2.3.0, so updating the extension should solve this. I am closing this issue.
 ````
 
-和訳(確認用): 「報告と回避方法の共有をありがとうございます。おそらく #473 と同じ問題です。Windows が互換レイヤー付きで VS Code を起動すると、Edge は環境変数 `__COMPAT_LAYER` を引き継いで自分を起動し直し、最初のプロセスは終了コード 0 で終わります。`Code: 0`、空の stderr、残った `msedge.exe` という症状と一致します。手元のテストでは同じ条件でも Chrome は正常に起動したので、Chrome for Testing で成功することも説明できます。起動済みの Edge が原因ではないと考えています。変換のたびに、新しい一時プロファイルでブラウザを起動しているためです。#473 の修正はバージョン X.Y.Z に含まれているので、拡張機能を更新すれば解決するはずです。この issue はクローズします。」
+和訳(確認用): 「報告と回避方法の共有をありがとうございます。おそらく #473 と同じ問題です。Windows が互換レイヤー付きで VS Code を起動すると、Edge は環境変数 `__COMPAT_LAYER` を引き継いで自分を起動し直し、最初のプロセスは終了コード 0 で終わります。`Code: 0`、空の stderr、残った `msedge.exe` という症状と一致します。手元のテストでは同じ条件でも Chrome は正常に起動したので、Chrome for Testing で成功することも説明できます。起動済みの Edge が原因ではないと考えています。変換のたびに、新しい一時プロファイルでブラウザを起動しているためです。#473 の修正はバージョン 2.3.0 に含まれているので、拡張機能を更新すれば解決するはずです。この issue はクローズします。」
 
 ---
 ## 付録: 各 issue の依頼内容(日本語要約)

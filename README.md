@@ -10,53 +10,31 @@ This VS Code extension converts Markdown files to pdf, html, png or jpeg files.
 
 ## What's New
 
-Highlights of new features and improvements since v2. See [Breaking Changes](#breaking-changes) for changes that may affect existing behavior.
+Highlights of the latest version. See [Breaking Changes](#breaking-changes) for changes that may affect existing behavior, and the [Change Log](CHANGELOG.md) for earlier versions.
 
-### 2.2.0
+### 2.3.0
 
-- Improve error notifications with actionable hints and a Show Details button ([details](guide/en/troubleshooting.md#how-do-i-troubleshoot-a-failed-export))
-- Add detailed logging to the new Markdown PDF output channel ([details](guide/en/troubleshooting.md#how-do-i-troubleshoot-a-failed-export))
-- Add `Markdown PDF: Output Diagnostics` command for bug reports ([details](guide/en/troubleshooting.md#how-do-i-troubleshoot-a-failed-export))
-
-### 2.1.0
-
-- Add PlantUML fenced code block support ([details](guide/en/features.md#plantuml))
-- Add math rendering via KaTeX ([details](guide/en/features.md#math))
-- Auto-download latest Chrome Stable ([details](guide/en/options.md#markdown-pdfchromiumautodownload))
+- Front matter: add settings for each document, such as paper size and margins ([details](guide/en/usage.md#front-matter-keys))
+- Footnotes: add support for `[^1]`, as on GitHub ([details](guide/en/features.md#footnotes))
+- Right-click menu: add export to the Explorer and the preview ([details](guide/en/usage.md#usage-menu))
+- Multiple files: add export of the files selected in the Explorer ([details](guide/en/usage.md#usage-menu))
+- Images and CSS: add options to embed them in the HTML file ([details](guide/en/usage.md#embed-images))
+- Date and time: add local date and time in any format to headers and footers ([details](guide/en/headers-footers.md#header-footer-recipes))
+- Image paths: add support for paths that start with `/` ([details](guide/en/usage.md#image-paths))
+- Mermaid: add support for diagrams with text such as `<<interface>>` ([details](guide/en/features.md#mermaid))
 
 ## Breaking Changes
 
-Changes since v2 that may affect existing behavior. See the [Migration](guide/en/migration.md) page of the user guide for details.
+Changes in the latest version that may affect existing behavior. When you upgrade from 2.1.0 or earlier, also see [Migration](guide/en/migration.md) and the [Change Log](CHANGELOG.md).
 
-### X.Y.Z
+### 2.3.0
 
-- **Includes** (only documents that use `:[label](path.md)`)
+- **Includes** (only documents that use <code>:[label]&#40;path.md)</code>)
     - Files that can be included: only Markdown, text, HTML, SVG and PlantUML files, by default only in the workspace folder (or the folder of the document) ([details](guide/en/troubleshooting.md#include-outside-folders))
     - Output: each file is read on its own, so some documents look different. The front matter of included files is no longer printed, and PlantUML markers set in the front matter of the main document no longer apply to them ([details](guide/en/troubleshooting.md#include-output-changes))
     - Raw HTML: some of it, such as Mermaid diagrams written in HTML, is limited in these documents ([details](guide/en/troubleshooting.md#includes-and-raw-html))
 - **Raw HTML**: `<object>` and `<embed>` tags are removed with `markdown-pdf.sanitize: "gfm"` (default) or `"gfm-allow-style"`, and `<link>` tags with `"gfm"` ([details](guide/en/troubleshooting.md#why-is-my-raw-html-being-escaped-or-removed))
 - **Footnotes**: a line that starts with `[^label]:` is now a footnote, and is not printed when nothing refers to it ([details](guide/en/features.md#footnotes))
-
-### 2.2.0
-
-- With `markdown-pdf.sanitize: "gfm"` (default) or `"gfm-allow-style"`, block-level `<script>` and `<iframe>` elements are now removed together with their content, instead of being escaped and left as visible text in the output. Block-level `<style>` elements are also removed with `"gfm"`; `"gfm-allow-style"` keeps them. A notification reports what was removed during an export.
-    - Details: [Why is my raw HTML being escaped or removed?](guide/en/troubleshooting.md#why-is-my-raw-html-being-escaped-or-removed)
-
-### 2.1.0
-
-- Security hardening: To mitigate XSS-like risk ([#411](https://github.com/yzane/vscode-markdown-pdf/issues/411)), raw HTML in Markdown is now sanitized by default following the [GFM Disallowed Raw HTML extension](https://github.github.com/gfm/#disallowed-raw-html-extension-). Tags such as `<script>`, `<iframe>`, `<style>`, and `on*` / `javascript:` attributes are stripped from Markdown body content. The behavior is controlled by the new [markdown-pdf.sanitize](guide/en/options.md#markdown-pdfsanitize) setting.
-    - Details: [Why is my raw HTML being escaped or removed?](guide/en/troubleshooting.md#why-is-my-raw-html-being-escaped-or-removed)
-
-### 2.0.0
-
-- Heading IDs now follow GitHub-compatible VS Code slug generation. Existing internal anchors in your documents may change.
-    - Details: [Why did my heading anchors change?](guide/en/migration.md#why-did-my-heading-anchors-change)
-- Highlight.js upgraded from v9 to v11. Some highlight style names have been renamed or removed.
-    - Details: [Why did my syntax highlight style stop working?](guide/en/migration.md#why-did-my-syntax-highlight-style-stop-working)
-- Front matter parsing is now stricter. Some previously accepted formats may be rejected.
-    - Details: [Why is my front matter no longer parsed?](guide/en/migration.md#why-is-my-front-matter-no-longer-parsed)
-- Chromium is resolved from an installed Chrome/Edge browser first, or auto-downloaded on first use.
-    - Details: [How is the Chromium browser selected?](guide/en/chromium.md#how-is-the-chromium-browser-selected) / [Where is Chromium downloaded?](guide/en/chromium.md#where-is-chromium-downloaded)
 
 ## Features
 
@@ -147,9 +125,7 @@ Wrap text in `:::` blocks to make notes and warnings. The name after `:::` becom
 
 Insert the content of another Markdown file. See [Include](guide/en/features.md#include).
 
-```markdown
-:[Changelog](CHANGELOG.md)
-```
+<pre><code>:[Changelog]&#40;CHANGELOG.md)</code></pre>
 
 ### Diagrams & math
 
@@ -197,7 +173,9 @@ $$\int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}$$
 
 ## Getting Started
 
+<div>
 <a id="usage"></a><a id="command-palette"></a><a id="menu"></a><a id="auto-convert"></a><a id="extension-settings"></a>
+</div>
 
 1. Install Markdown PDF from the Extensions view in VS Code (search for `Markdown PDF`).
 1. Open a saved Markdown file.
@@ -221,6 +199,7 @@ See [Chromium](guide/en/chromium.md) for the search order, the download location
 
 ## Documentation
 
+<div>
 <a id="table-of-contents"></a><a id="list"></a><a id="basic-syntax-extensions"></a><a id="content-composition"></a><a id="fenced-code-block"></a><a id="block-markers"></a><a id="sample-files"></a><a id="options"></a><a id="list-1"></a><a id="save-options"></a>
 <a id="markdown-pdftype"></a><a id="markdown-pdfconvertonsave"></a><a id="markdown-pdfconvertonsaveexclude"></a><a id="markdown-pdfoutputdirectory"></a><a id="markdown-pdfoutputdirectoryrelativepathfile"></a><a id="styles-options"></a><a id="markdown-pdfstyles"></a><a id="markdown-pdfstylesrelativepathfile"></a><a id="markdown-pdfincludedefaultstyles"></a><a id="syntax-highlight-options"></a>
 <a id="markdown-pdfhighlight"></a><a id="markdown-pdfhighlightstyle"></a><a id="markdown-options"></a><a id="markdown-pdfbreaks"></a><a id="emoji-options"></a><a id="markdown-pdfemoji"></a><a id="configuration-options"></a><a id="markdown-pdfexecutablepath"></a><a id="markdown-pdfchromiumautodownload"></a><a id="common-options"></a>
@@ -229,6 +208,7 @@ See [Chromium](guide/en/chromium.md) for the search order, the download location
 <a id="markdown-pdfclipheight"></a><a id="markdown-pdfomitbackground"></a><a id="plantuml-options"></a><a id="markdown-pdfplantumlopenmarker"></a><a id="markdown-pdfplantumlclosemarker"></a><a id="markdown-pdfplantumlserver"></a><a id="markdown-it-include-options"></a><a id="markdown-pdfmarkdown-it-includeenable"></a><a id="mermaid-options"></a><a id="markdown-pdfmermaidserver"></a>
 <a id="math-options"></a><a id="markdown-pdfmathenabled"></a><a id="markdown-pdfmathkatexmacros"></a><a id="sanitize-options"></a><a id="markdown-pdfsanitize"></a><a id="faq"></a><a id="how-can-i-change-emoji-size-"></a><a id="auto-guess-encoding-of-files"></a><a id="output-directory"></a><a id="why-did-my-heading-anchors-change"></a>
 <a id="why-did-my-syntax-highlight-style-stop-working"></a><a id="why-is-my-front-matter-no-longer-parsed"></a><a id="why-is-my-raw-html-being-escaped-or-removed"></a><a id="how-do-i-troubleshoot-a-failed-export"></a><a id="how-is-the-chromium-browser-selected"></a><a id="where-is-chromium-downloaded"></a><a id="known-issues"></a><a id="markdown-pdfstyles-option"></a>
+</div>
 
 The details that used to be in this README are now in the user guide:
 
@@ -242,6 +222,10 @@ The details that used to be in this README are now in the user guide:
 - [Migration](guide/en/migration.md): changes when upgrading to v2.x
 
 ## [Change Log](CHANGELOG.md)
+
+<div>
+<a id="220"></a><a id="210"></a><a id="220-1"></a><a id="210-1"></a><a id="200"></a>
+</div>
 
 See [CHANGELOG.md](CHANGELOG.md) for the full change history.
 

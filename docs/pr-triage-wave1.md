@@ -89,7 +89,7 @@ dependabot(A-2。(a) は依存名を差し替え、(b) は共通):
 - [ ] [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250)(B-5: footnote)— 実装済み、`develop` へマージ済み(2026-12-31、`feature/footnotes`)→ 返信+クローズ(返信案は B-5)
 - [ ] [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376)(B-6: front-matter ヘッダ/フッタ)— 実装済み(2026-12-31、`feature/front-matter-settings`。front matter で使える設定全般とまとめて対応)→ リリース後に返信+クローズ(返信案は B-6)
 - [x] [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358)(B-7: embedImages・スコープ変更採用)— 実装済み(2026-12-29、`feature/embed-images`)→ Markdown の書き出しは採用しないことだけを伝えて返信+クローズ(返信案は B-7。HTML / PDF には触れない) (2026-12-29 投稿・クローズ確認済み)
-- [x] [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409)(B-8: フォーマット別ハイライト)— **不採用**(2026-12-31 決定。既存の設定での書き方をガイドに追加)→ 返信+クローズ(返信案は B-8。[#398](https://github.com/yzane/vscode-markdown-pdf/issues/398) は未返信) (2026-12-31 投稿・クローズ確認済み)
+- [x] [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409)(B-8: フォーマット別ハイライト)— **不採用**(2026-12-31 決定。既存の設定での書き方をガイドに追加)→ 返信+クローズ(返信案は B-8。[#398](https://github.com/yzane/vscode-markdown-pdf/issues/398) も返信・クローズ済み) (2026-12-31 投稿・クローズ確認済み)
 
 ### 対応不要(C. バックログ・保留 2件)
 
@@ -341,17 +341,17 @@ The base branch is still `master`, so this PR stays open for now. GitHub should 
 - **対象外:** コロンの直後にローカルファイルへの通常のリンクを書いた場合(`参照:[図](fig.png)`)は include と区別できないため、これまでどおり include として扱う。回避方法(コロンの後に空白)はガイドの Include の項に書いた。
 - **issue [#181](https://github.com/yzane/vscode-markdown-pdf/issues/181):** コメントで報告された URL の誤検出(`USB-IF:[Compliance](https://www.usb.org/compliance)`)はこの修正で解消する。最初の報告(`Ljava\lang\String;`)は元の文書が示されておらず確認できない。URL ではないため include の誤検出は残りうるが、変換全体が失敗する症状は 2.0.0 で解消している。リリース後にクローズしてよい。
 
-返信案(投稿とクローズはユーザーが行う。`develop` へのプッシュ後に投稿する):
+返信案(投稿とクローズはユーザーが行う。2.3.0 のリリース後に投稿する):
 
 ````markdown
 Thank you for this PR and the clear explanation, and sorry for the late reply.
 
 You were right about the cause, and I adopted your approach: a link to a URL right after a colon is no longer treated as an include. The extension has since been rewritten in TypeScript, so I could not merge this PR as it is and made the fix in the current code instead. It also covers other URL schemes, such as `mailto:`.
 
-The fix will be included in the next release, so I am closing this PR.
+The fix is included in version 2.3.0, so I am closing this PR.
 ````
 
-和訳(確認用): 「PR と分かりやすい説明をありがとうございます。返信が遅くなり申し訳ありません。原因はご指摘のとおりで、ご提案の方法を採用しました。コロンの直後に書いた URL へのリンクは、include として扱われなくなります。その後、拡張機能を TypeScript で書き直したため、この PR をそのままマージすることはできず、現在のコードで修正しました。`mailto:` など、ほかの URL スキームも対象にしています。修正は次のリリースに含まれるので、この PR はクローズします。」
+和訳(確認用): 「PR と分かりやすい説明をありがとうございます。返信が遅くなり申し訳ありません。原因はご指摘のとおりで、ご提案の方法を採用しました。コロンの直後に書いた URL へのリンクは、include として扱われなくなります。その後、拡張機能を TypeScript で書き直したため、この PR をそのままマージすることはできず、現在のコードで修正しました。`mailto:` など、ほかの URL スキームも対象にしています。修正はバージョン 2.3.0 に含まれるので、この PR はクローズします。」
 
 ### B-3.(中) [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) + [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) — ブラウザのロケール/言語 → **ヘッダー・フッターの日時の形式で対応**
 
@@ -361,7 +361,7 @@ The fix will be included in the next release, so I am closing this PR.
 - **2026-12-30 実装:** `feature/local-date` で実装した。`%%LOCAL-DATE%%`、`%%LOCAL-TIME%%`、`%%LOCAL-DATETIME%%` を追加し、日付と時刻は `%%LOCAL-DATE:DD/MM/YYYY%%`、`%%LOCAL-TIME:hh:mm%%` のように形式を選べる。
 - **Linux での再現(2026-12-30):** Linux 版の Chrome で、`--lang` だけを `ja` や `de` にしても `class="date"` は米国式のままで、`LANG` と `LANGUAGE` も渡すと切り替わった。#267 の返信案はこの結果に基づく。
 
-[#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) の返信案(投稿とクローズはユーザーが行う。`develop` へのプッシュ後に投稿する):
+[#267](https://github.com/yzane/vscode-markdown-pdf/pull/267) の返信案(投稿とクローズはユーザーが行う。2.3.0 のリリース後に投稿する):
 
 ````markdown
 Thank you for this PR and for tracking down why `--lang` has no effect on Linux. I was able to reproduce it, and the date format did change once I set `LANG` and `LANGUAGE`. Sorry for the late reply.
@@ -373,22 +373,22 @@ I decided not to change the browser language, because it also affects other thin
 
 This works the same on every OS and does not depend on the language of VS Code.
 
-It will be included in the next release, so I am closing this PR.
+It is included in version 2.3.0, so I am closing this PR.
 ````
 
-和訳(確認用): 「この PR と、Linux で `--lang` が効かない原因の調査をありがとうございます。こちらでも再現し、`LANG` と `LANGUAGE` を設定すると日付の形式が変わることを確認しました。返信が遅くなり申し訳ありません。ブラウザの言語を変えると、フォントや数値の書式など文書のほかの部分にも影響するため、言語は変えないことにしました。代わりに、`markdown-pdf.headerTemplate` と `markdown-pdf.footerTemplate` に日付の形式を直接書けるようにしました。`%%LOCAL-DATE:DD.MM.YYYY%%` は現地の日付を `30.12.2026` のように、`%%LOCAL-TIME:hh:mm%%` は時刻を `17:05` のように出力します。どの OS でも同じように動き、VS Code の言語には左右されません。次のリリースに含まれるので、この PR はクローズします。」
+和訳(確認用): 「この PR と、Linux で `--lang` が効かない原因の調査をありがとうございます。こちらでも再現し、`LANG` と `LANGUAGE` を設定すると日付の形式が変わることを確認しました。返信が遅くなり申し訳ありません。ブラウザの言語を変えると、フォントや数値の書式など文書のほかの部分にも影響するため、言語は変えないことにしました。代わりに、`markdown-pdf.headerTemplate` と `markdown-pdf.footerTemplate` に日付の形式を直接書けるようにしました。`%%LOCAL-DATE:DD.MM.YYYY%%` は現地の日付を `30.12.2026` のように、`%%LOCAL-TIME:hh:mm%%` は時刻を `17:05` のように出力します。どの OS でも同じように動き、VS Code の言語には左右されません。バージョン 2.3.0 に含まれるので、この PR はクローズします。」
 
-[#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) の返信案(投稿とクローズはユーザーが行う。`develop` へのプッシュ後に投稿する):
+[#418](https://github.com/yzane/vscode-markdown-pdf/pull/418) の返信案(投稿とクローズはユーザーが行う。2.3.0 のリリース後に投稿する):
 
 ````markdown
 Thank you for this PR, and sorry for the late reply.
 
 The requests I have received about the language were for the date format in the PDF header and footer. Changing the browser language also affects other things in the document, such as fonts and number formats, so I decided not to add a language setting. Instead, you can now write the date format directly in `markdown-pdf.headerTemplate` and `markdown-pdf.footerTemplate`. For example, `%%LOCAL-DATE:D.M.YYYY%%` prints the date in your time zone, such as `30.12.2026`.
 
-It will be included in the next release, so I am closing this PR. If you needed the language setting for something other than the date, please open an issue and tell me what you want to do.
+It is included in version 2.3.0, so I am closing this PR. If you needed the language setting for something other than the date, please open an issue and tell me what you want to do.
 ````
 
-和訳(確認用): 「この PR をありがとうございます。返信が遅くなり申し訳ありません。言語についてこれまでに受けた要望は、PDF のヘッダー・フッターの日付の形式に関するものでした。ブラウザの言語を変えると、フォントや数値の書式など文書のほかの部分にも影響するため、言語の設定は追加しないことにしました。代わりに、`markdown-pdf.headerTemplate` と `markdown-pdf.footerTemplate` に日付の形式を直接書けるようにしました。たとえば `%%LOCAL-DATE:D.M.YYYY%%` は、現地の日付を `30.12.2026` のように出力します。次のリリースに含まれるので、この PR はクローズします。日付以外の目的で言語の設定が必要でしたら、issue でやりたいことを教えてください。」
+和訳(確認用): 「この PR をありがとうございます。返信が遅くなり申し訳ありません。言語についてこれまでに受けた要望は、PDF のヘッダー・フッターの日付の形式に関するものでした。ブラウザの言語を変えると、フォントや数値の書式など文書のほかの部分にも影響するため、言語の設定は追加しないことにしました。代わりに、`markdown-pdf.headerTemplate` と `markdown-pdf.footerTemplate` に日付の形式を直接書けるようにしました。たとえば `%%LOCAL-DATE:D.M.YYYY%%` は、現地の日付を `30.12.2026` のように出力します。バージョン 2.3.0 に含まれるので、この PR はクローズします。日付以外の目的で言語の設定が必要でしたら、issue でやりたいことを教えてください。」
 
 ### B-4.(中) [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286) — Chromium 追加起動引数の設定 → **不採用**
 
@@ -426,27 +426,27 @@ I am closing this PR. If there is an argument you still need, please open an iss
 - **対象外:** 注を PDF の各ページの下に出すこと。Chromium の印刷機能だけではできない(spec に調査結果を記載)。
 - **issue [#229](https://github.com/yzane/vscode-markdown-pdf/issues/229) / [#131](https://github.com/yzane/vscode-markdown-pdf/issues/131):** 脚注の要望はこの実装で満たす。返信はリリース後。#131 の返信案([issue-triage-wave2.md](issue-triage-wave2.md))は、脚注をバックログとした部分を下の文に差し替える。
 
-#250 の返信案(投稿とクローズはユーザーが行う。`develop` へのプッシュ後に投稿する):
+#250 の返信案(投稿とクローズはユーザーが行う。2.3.0 のリリース後に投稿する):
 
 ````markdown
 Thank you for this PR, and sorry for the very long wait. Thanks also to everyone who asked for this here.
 
-Footnotes will be supported in the next release, using the `markdown-it-footnote` plugin as you proposed. The extension has since been rewritten in TypeScript, so I could not merge this PR as it is and added the support to the current code instead. It also keeps the footnotes of included files apart, so several files can use `[^1]`.
+Footnotes are supported in version 2.3.0, using the `markdown-it-footnote` plugin as you proposed. The extension has since been rewritten in TypeScript, so I could not merge this PR as it is and added the support to the current code instead. It also keeps the footnotes of included files apart, so several files can use `[^1]`.
 
 Write `[^1]` in the text and `[^1]: note` on its own line, as on GitHub. The notes are listed at the end of the document. The inline form `^[note]` is not supported, because it would change text such as `10^[3]`.
 
-I am closing this PR, as the support is now in the development branch.
+I am closing this PR, as the support is now released.
 ````
 
-和訳(確認用): 「PR をありがとうございます。長い間お待たせして申し訳ありません。ここで要望を寄せてくださった皆さんにも感謝します。次のリリースで脚注に対応します。ご提案のとおり `markdown-it-footnote` プラグインを使っています。その後、拡張機能を TypeScript で書き直したため、この PR をそのままマージすることはできず、現在のコードに対応を加えました。include したファイルの脚注も区別するので、複数のファイルで `[^1]` を使えます。GitHub と同じように、本文に `[^1]`、単独の行に `[^1]: note` と書きます。注は文書の末尾に一覧で出力されます。インライン形式の `^[note]` には対応していません。`10^[3]` のような文が変わってしまうためです。対応は開発ブランチに入ったので、この PR はクローズします。」
+和訳(確認用): 「PR をありがとうございます。長い間お待たせして申し訳ありません。ここで要望を寄せてくださった皆さんにも感謝します。バージョン 2.3.0 で脚注に対応しました。ご提案のとおり `markdown-it-footnote` プラグインを使っています。その後、拡張機能を TypeScript で書き直したため、この PR をそのままマージすることはできず、現在のコードに対応を加えました。include したファイルの脚注も区別するので、複数のファイルで `[^1]` を使えます。GitHub と同じように、本文に `[^1]`、単独の行に `[^1]: note` と書きます。注は文書の末尾に一覧で出力されます。インライン形式の `^[note]` には対応していません。`10^[3]` のような文が変わってしまうためです。対応版をリリースしたので、この PR はクローズします。」
 
 #131 の返信案のうち、脚注の部分(リリース後):
 
 ````markdown
-Footnotes (`[^1]`) are supported as of the latest release. See [Footnotes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/features.md#footnotes).
+Footnotes (`[^1]`) are supported as of version 2.3.0. See [Footnotes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/features.md#footnotes).
 ````
 
-和訳(確認用): 「脚注(`[^1]`)は最新のリリースで対応しました。[Footnotes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/ja/features.md#footnotes) を参照してください。」(#229 にも同じ文で返信し、クローズしてよい。※2026-12-31: #131 には、front matter の設定と合わせた [issue-triage-wave2.md](issue-triage-wave2.md) の返信案を使う)
+和訳(確認用): 「脚注(`[^1]`)はバージョン 2.3.0 で対応しました。[Footnotes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/ja/features.md#footnotes) を参照してください。」(#229 にも同じ文で返信し、クローズしてよい。※2026-12-31: #131 には、front matter の設定と合わせた [issue-triage-wave2.md](issue-triage-wave2.md) の返信案を使う)
 
 ### B-6.(中・安価) [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) — front-matter からの per-document ヘッダ/フッタ
 
@@ -467,12 +467,12 @@ Footnotes (`[^1]`) are supported as of the latest release. See [Footnotes](https
 - **対象外:** front matter の値をテンプレートに差し込むこと([#367](https://github.com/yzane/vscode-markdown-pdf/issues/367))。
 - **関連する issue:** [#82](https://github.com/yzane/vscode-markdown-pdf/issues/82) [#147](https://github.com/yzane/vscode-markdown-pdf/issues/147) [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) [#131](https://github.com/yzane/vscode-markdown-pdf/issues/131) の返信案は [issue-triage-wave2.md](issue-triage-wave2.md) にある。
 
-[#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) の返信案(投稿とクローズはユーザーが行う。リリース後に投稿し、`X.Y.Z` はリリース時の番号に置き換える。ガイドへのリンクも `master` への反映後に有効になる):
+[#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) の返信案(投稿とクローズはユーザーが行う。2.3.0 のリリース後に投稿する。ガイドへのリンクも `master` への反映後に有効になる):
 
 ````markdown
 Thank you for this PR, and sorry for the very long wait.
 
-Your proposal is included in version X.Y.Z as part of a wider feature: most settings can now be written in the front matter, not only the header and the footer. The extension has since been rewritten in TypeScript, so I added this to the current code instead of merging this PR.
+Your proposal is included in version 2.3.0 as part of a wider feature: most settings can now be written in the front matter, not only the header and the footer. The extension has since been rewritten in TypeScript, so I added this to the current code instead of merging this PR.
 
 Your example is now written like this:
 
@@ -497,7 +497,7 @@ For details, see [Change the header or footer for one document](https://github.c
 I am closing this PR because the wider feature covers it.
 ````
 
-和訳(確認用): 「PR をありがとうございます。長い間お待たせして申し訳ありません。ご提案の内容は、より広い機能の一部として、バージョン X.Y.Z に入りました。ヘッダーとフッターだけでなく、ほとんどの設定を front matter に書けるようになりました。その後、拡張機能を TypeScript で書き直したため、この PR をマージするのではなく、現在のコードに追加しました。いただいた例は、次のように書きます。(YAML の例)PR とは次の3点が異なります。(1) キーは `markdown-pdf:` の下に書きます。ほかのツールが読むキーと重ならないようにするためです。(2) `headerTemplate: ""` のように空文字列を書くと、その文書のヘッダーやフッターが消えます。(3) HTML は、文書の中の HTML と同じようにサニタイズされます。たとえば、`<script>` は取り除かれます。いただいた例の HTML は、そのまま残ります。詳しくは「Change the header or footer for one document」を参照してください。より広い機能に含まれたため、この PR はクローズします。」
+和訳(確認用): 「PR をありがとうございます。長い間お待たせして申し訳ありません。ご提案の内容は、より広い機能の一部として、バージョン 2.3.0 に入りました。ヘッダーとフッターだけでなく、ほとんどの設定を front matter に書けるようになりました。その後、拡張機能を TypeScript で書き直したため、この PR をマージするのではなく、現在のコードに追加しました。いただいた例は、次のように書きます。(YAML の例)PR とは次の3点が異なります。(1) キーは `markdown-pdf:` の下に書きます。ほかのツールが読むキーと重ならないようにするためです。(2) `headerTemplate: ""` のように空文字列を書くと、その文書のヘッダーやフッターが消えます。(3) HTML は、文書の中の HTML と同じようにサニタイズされます。たとえば、`<script>` は取り除かれます。いただいた例の HTML は、そのまま残ります。詳しくは「Change the header or footer for one document」を参照してください。より広い機能に含まれたため、この PR はクローズします。」
 
 ### B-7.(中・任意・**スコープ変更採用**) [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358) — 画像を base64 data URI で埋め込み(自己完結出力。PR の md エクスポート自体は不採用)
 

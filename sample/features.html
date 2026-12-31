@@ -404,6 +404,12 @@ code {
 <td><code># Heading</code> → <code>#heading</code></td>
 </tr>
 <tr>
+<td></td>
+<td><a href="#footnotes">Footnotes</a></td>
+<td>Numbered notes at the end of the document</td>
+<td><code>[^1]</code></td>
+</tr>
+<tr>
 <td><a href="#content-composition">Content composition</a></td>
 <td><a href="#container">Container</a></td>
 <td>Admonition-like blocks</td>
@@ -479,6 +485,31 @@ code {
 </div></code></pre>
 <p>The <code>## Installation steps {#install}</code> syntax is not supported: <code>{#install}</code> is printed as text.</p>
 <p>See also: <a href="migration.md#why-did-my-heading-anchors-change">Why did my heading anchors change?</a> on the Migration page.</p>
+<p><a id="footnotes"></a></p>
+<h3 id="footnotes">Footnotes</h3>
+<p>Write <code>[^label]</code> in the text and <code>[^label]: note</code> on a line of its own, as on GitHub. The notes are listed at the end of the document, with links in both directions, in HTML and PDF.</p>
+<pre class="hljs"><code><div>Markdown PDF supports footnotes[^1] with any label[^details].
+
+[<span class="hljs-symbol">^1</span>]: <span class="hljs-link">A short note.</span>
+
+[<span class="hljs-symbol">^details</span>]: <span class="hljs-link">A note can have several paragraphs.</span>
+
+<span class="hljs-code">    Indent them by four spaces.
+</span></div></code></pre>
+<ul>
+<li>The numbers follow the order of the references. The label itself is not printed, and it cannot contain spaces, <code>[</code>, <code>]</code> or <code>^</code>. Upper and lower case letters are the same: <code>[^Note]</code> refers to <code>[^note]:</code>.</li>
+<li>A <code>[^label]</code> without a note stays as it is. A note that is never referenced is not printed.</li>
+<li>To print a line such as <code>[^abc]: any other letter</code> as text, or <code>[^1]</code> when a note with that label exists, put a backslash before it: <code>\[^abc]: any other letter</code>.</li>
+<li>Put a reference after a link, not inside the link text. Leave a blank line between a quote and a note.</li>
+<li>The inline form <code>^[note]</code> is not supported.</li>
+<li>In PDF, the notes are at the end of the document, not at the bottom of each page.</li>
+<li>Each <a href="#include">included</a> file has its own labels, so several files can use <code>[^1]</code>. When a file has no note for a label, the note is taken from the files it includes, then from the file that includes it and the other files included there.
+<ul>
+<li>A file with notes has to be included on a line of its own. When the include shares its line with other text, or is in a table cell, its notes are printed as text.</li>
+</ul>
+</li>
+</ul>
+<p>To change how footnotes look, use the classes <code>footnote-ref</code> (the number in the text), <code>footnotes</code> (the list), <code>footnotes-sep</code> (the line above it) and <code>footnote-backref</code> (the link back) in <a href="options.md#markdown-pdfstyles">markdown-pdf.styles</a>.</p>
 <h2 id="content-composition">Content composition</h2>
 <h3 id="container">Container</h3>
 <p>Admonition-like blocks via <a href="https://github.com/markdown-it/markdown-it-container">markdown-it-container</a>. The identifier after <code>:::</code> becomes the block's CSS class, so you can style warnings, tips, and notes by pairing it with <a href="options.md#markdown-pdfstyles">markdown-pdf.styles</a>.</p>
@@ -503,6 +534,23 @@ code {
 <p>See also: <a href="options.md#markdown-pdfstyles">markdown-pdf.styles</a>.</p>
 <h3 id="include">Include</h3>
 <p>Embed the content of another Markdown file inline using <code>:[alternate-text](relative-path-to-file.md)</code>. If a referenced fragment cannot be read (missing file, permission error, etc.), the extension reports the error at the include site and continues exporting the rest of the document.</p>
+<p>A link to a URL right after a colon, such as <code>See:[docs](https://example.com/)</code>, is not an include and stays an ordinary link. To write an ordinary link to a local file right after a colon, put a space after the colon.</p>
+<p><strong>Which files can be included</strong></p>
+<ul>
+<li>Files in the workspace folder that contains the document, including its subfolders. When the document is outside the workspace, or no folder is open, files in the folder of the document and its subfolders. Other folders can be added with <a href="options.md#markdown-pdfmarkdown-it-includeadditionalfolders">markdown-pdf.markdown-it-include.additionalFolders</a>.</li>
+<li>Markdown (<code>.md</code>, <code>.mkd</code>, <code>.mdwn</code>, <code>.mdown</code>, <code>.markdown</code>, <code>.markdn</code>, <code>.mdtxt</code>, <code>.mdtext</code>, <code>.workbook</code>), <code>.txt</code>, <code>.html</code>, <code>.htm</code>, <code>.svg</code>, <code>.puml</code> and <code>.plantuml</code> files. With any other extension, it stays an ordinary link.</li>
+</ul>
+<p>A relative path starts from the folder of the file that contains the include.</p>
+<p><strong>Where an include works</strong></p>
+<ul>
+<li>On a line of its own: the file is read as Markdown and inserted as headings, paragraphs, lists and so on.</li>
+<li>Inside a sentence, a heading or a table cell: the file is inserted as part of that text. Lists and headings in it appear as plain characters.</li>
+<li>Inside an HTML block: put a blank line before and after the include.</li>
+<li>It is not expanded in code, math, PlantUML diagrams, HTML tags and comments, or in the URL of a link or image.</li>
+</ul>
+<p><strong>Front matter</strong> at the top of an included Markdown file is not printed, and the settings in it are not used. Only the front matter of the document you export counts.</p>
+<p><strong>Limits</strong> for one export: 1,000 includes, 10 MB of included files in total, and 20 levels of includes inside includes. An include over a limit shows an error, and the export continues.</p>
+<p>See <a href="troubleshooting.md#include-outside-folders">Why is a file not included?</a> if a file is not included.</p>
 <p>Given the following directory layout (where <code>README.md</code> is the document being exported):</p>
 <pre class="hljs"><code><div>├── [plugins]
 │  └── README.md
@@ -583,7 +631,7 @@ stateDiagram
 <h4 id="mermaid-version-and-supported-diagrams">Mermaid version and supported diagrams</h4>
 <p>The default <a href="options.md#markdown-pdfmermaidserver">markdown-pdf.mermaidServer</a> URL has no version number, so it always loads the latest Mermaid, and the output can change when a new Mermaid version is released. To keep the output the same, set a URL with a version number:</p>
 <pre class="hljs"><code><div><span class="hljs-punctuation">{</span>
-  <span class="hljs-attr">&quot;markdown-pdf.mermaidServer&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;https://unpkg.com/mermaid@11/dist/mermaid.min.js&quot;</span>
+  <span class="hljs-attr">&quot;markdown-pdf.mermaidServer&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;https://unpkg.com/mermaid@13/dist/mermaid.min.js&quot;</span>
 <span class="hljs-punctuation">}</span>
 </div></code></pre>
 <p>Markdown PDF draws Mermaid and <a href="#plantuml">PlantUML</a> diagrams only. Other diagram syntaxes, such as flowchart.js (<code>```flow</code>), are not supported.</p>
