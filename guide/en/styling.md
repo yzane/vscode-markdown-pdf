@@ -178,7 +178,7 @@ To use light code colors in PDF and dark ones in HTML, leave [markdown-pdf.highl
 @import url("https://cdn.jsdelivr.net/npm/highlight.js@11/styles/monokai.min.css") screen;
 ```
 
-`screen` applies the style to HTML, PNG and JPEG. PDF, which uses `print`, keeps the default light colors. For another style, replace `monokai` with a name from the [list of styles](https://github.com/highlightjs/highlight.js/tree/main/src/styles).
+`screen` applies the style to HTML, PNG and JPEG. PDF, which uses `print`, keeps the default light colors. For another style, replace `monokai` with a name from the [list of styles](https://github.com/highlightjs/highlight.js/tree/11.11.1/src/styles).
 
 - HTML, PNG and JPEG always get the same colors.
 - Some colors and spacing of the default style remain where the added style does not set them.

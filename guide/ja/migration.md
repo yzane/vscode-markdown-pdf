@@ -16,7 +16,7 @@
 
 バージョン 2.0.0 から、Markdown PDF は `highlight.js` v11 を使用するようになりました (以前は v9)。v9 のスタイル名の一部は名称変更または削除されています。Markdown PDF は古いスタイル名を可能な範囲で現在の名前にマッピングし、見つからないときは警告メッセージを表示します。マッピング不能な場合は `tomorrow.css` にフォールバックします。
 
-[利用可能なスタイル](https://github.com/highlightjs/highlight.js/tree/main/src/styles)を確認し、[markdown-pdf.highlightStyle](options.md#markdown-pdfhighlightstyle) の設定を現行のスタイル名に更新してください。
+[利用可能なスタイル](https://github.com/highlightjs/highlight.js/tree/11.11.1/src/styles)を確認し、[markdown-pdf.highlightStyle](options.md#markdown-pdfhighlightstyle) の設定を現行のスタイル名に更新してください。
 
 <a id="why-is-my-front-matter-no-longer-parsed"></a>
 

@@ -178,7 +178,7 @@ PDF のコードは明るい配色、HTML のコードは暗い配色にする�
 @import url("https://cdn.jsdelivr.net/npm/highlight.js@11/styles/monokai.min.css") screen;
 ```
 
-`screen` を付けると、このスタイルは HTML、PNG、JPEG に適用されます。PDF は `print` として扱われるため、既定の明るい配色のままです。別のスタイルを使うには、`monokai` を[スタイルの一覧](https://github.com/highlightjs/highlight.js/tree/main/src/styles)にある名前に置き換えます。
+`screen` を付けると、このスタイルは HTML、PNG、JPEG に適用されます。PDF は `print` として扱われるため、既定の明るい配色のままです。別のスタイルを使うには、`monokai` を[スタイルの一覧](https://github.com/highlightjs/highlight.js/tree/11.11.1/src/styles)にある名前に置き換えます。
 
 - HTML、PNG、JPEG は常に同じ配色になります。
 - 追加したスタイルが指定していない色や余白は、既定のスタイルのものが残ります。

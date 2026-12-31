@@ -740,7 +740,7 @@
             "base16/zenburn.min.css"
           ],
           "default": "",
-          "markdownDescription": "Set the current highlight.js style file name. [highlight.js demo](https://highlightjs.org/demo) [highlight.js/src/styles](https://github.com/highlightjs/highlight.js/tree/main/src/styles)"
+          "markdownDescription": "Set the current highlight.js style file name. [highlight.js demo](https://highlightjs.org/demo) [highlight.js/src/styles](https://github.com/highlightjs/highlight.js/tree/11.11.1/src/styles)"
         },
         "markdown-pdf.breaks": {
           "type": "boolean",
