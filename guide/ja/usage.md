@@ -8,6 +8,8 @@
 
 Markdown ファイルを開き、[コマンド パレット](#usage-command-palette) またはエディタの [右クリックメニュー](#usage-menu) から以下のコマンドを実行します。どちらからでも同じエクスポートのコマンドを使えます。
 
+VS Code 1.119 以降では、`Ctrl+Shift+V`(macOS: `Cmd+Shift+V`)で Markdown プレビューを表示しているタブでも、コマンド パレットから実行できます。プレビューの文書がエクスポートされます。
+
 | コマンド | 出力 |
 |---|---|
 | `Markdown PDF: Export (settings.json)` | [markdown-pdf.type](options.md#markdown-pdftype) で指定した形式 (既定: pdf) |
@@ -223,7 +225,7 @@ Visual Studio Code の `files.autoGuessEncoding` オプションを使うと、�
 
 ### コマンドがコマンド パレットに出てこない
 
-エクスポートのコマンドは、アクティブなエディタが Markdown ファイルのときだけ表示されます。Markdown のエディタをクリックしてから、もう一度コマンド パレットを開いてください。
+エクスポートのコマンドは、アクティブなタブが Markdown ファイルのときだけ表示されます。横に表示したプレビューがアクティブなときは表示されません。Markdown のエディタをクリックしてから、もう一度コマンド パレットを開いてください。
 
 ### 複数の Markdown ファイルを1つの PDF にする
 

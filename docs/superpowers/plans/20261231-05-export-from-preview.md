@@ -118,14 +118,14 @@ function isMarkdownPdfOnSaveExclude(document: vscode.TextDocument): boolean | un
 
 **Files:** Modify `CHANGELOG.md`、`guide/en/usage.md`、`guide/ja/usage.md`、`test/README.md`、`docs/issue-triage-wave3.md`、`docs/pr-triage-wave2.md`、spec と plan
 
-- [ ] **Step 1: `CHANGELOG.md` の未リリースの `### Fixes` に加える**
+- [x] **Step 1: `CHANGELOG.md` の未リリースの `### Fixes` に加える**
 
 ```markdown
 * Fix: export failed with `No active Editor!` while the Markdown preview was the active tab, or exported another document that was visible next to it. The document shown in the preview is now exported [#456](https://github.com/yzane/vscode-markdown-pdf/issues/456) [#458](https://github.com/yzane/vscode-markdown-pdf/pull/458)
 * Fix: with `markdown-pdf.convertOnSave`, saving a file exported the document in the active editor even when another file was saved, and failed while the Markdown preview was the active tab. The saved document is now exported
 ```
 
-- [ ] **Step 2: ガイドの `usage.md` を英日同時に変える**
+- [x] **Step 2: ガイドの `usage.md` を英日同時に変える**
 
 `usage-commands` の最初の段落の後に加える:
 
@@ -139,8 +139,8 @@ function isMarkdownPdfOnSaveExclude(document: vscode.TextDocument): boolean | un
 
 > エクスポートのコマンドは、アクティブなタブが Markdown ファイルのときだけ表示されます。横に表示したプレビューがアクティブなときは表示されません。Markdown のエディタをクリックしてから、もう一度コマンド パレットを開いてください。
 
-- [ ] **Step 3: `test/README.md` に `test/integration-on-save/` の説明を1行加える**
-- [ ] **Step 4: 全テスト** — `npm run test:unit`、`npm run check`、`npm run test:integration` がすべて成功
-- [ ] **Step 5: 実際の VS Code で確かめる** — 専用のプロファイルで起動し、キー操作だけで #456 の手順を行う(`a.md` を開く → `Ctrl+Shift+V` → `F1` → `Markdown PDF: Export (pdf)`)。`a.pdf` ができること、隣に `b.md` が見えていても `a.pdf` ができることを確かめ、結果を spec に書く
-- [ ] **Step 6: 棚卸し文書** — `issue-triage-wave3.md` の #456 と `pr-triage-wave2.md` の B-1 に、結果(`develop` で修正・未リリース)と返信案(英語と和訳、版は `X.Y.Z`)を書く
-- [ ] **Step 7: コミット** — `docs: describe export from the Markdown preview`
+- [x] **Step 3: `test/README.md` に `test/integration-on-save/` の説明を1行加える**
+- [x] **Step 4: 全テスト** — `npm run test:unit`、`npm run check`、`npm run test:integration` がすべて成功
+- [x] **Step 5: 実際の VS Code で確かめる** — 専用のプロファイルで起動し、キー操作だけで #456 の手順を行う(`a.md` を開く → `Ctrl+Shift+V` → `F1` → `Markdown PDF: Export (pdf)`)。`a.pdf` ができること、隣に `b.md` が見えていても `a.pdf` ができることを確かめ、結果を spec に書く
+- [x] **Step 6: 棚卸し文書** — `issue-triage-wave3.md` の #456 と `pr-triage-wave2.md` の B-1 に、結果(`develop` で修正・未リリース)と返信案(英語と和訳、版は `X.Y.Z`)を書く
+- [x] **Step 7: コミット** — `docs: describe export from the Markdown preview`

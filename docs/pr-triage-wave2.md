@@ -6,7 +6,7 @@
 
 **基準:** リリース版 v2.2.0(`37bee5a`)と、ローカルの `develop`(`c469f21`)。差分をすべて読み、`develop` に取り込んだときに衝突するかを `git merge-tree` で調べた。PR のコードは実行していない。
 
-**未クローズの13件の内訳:** クローズ **5**(どれも条件付き) / 採用候補 **3** / 保留 **5**。クローズ・マージ済みの3件([#444](https://github.com/yzane/vscode-markdown-pdf/pull/444) [#449](https://github.com/yzane/vscode-markdown-pdf/pull/449) [#462](https://github.com/yzane/vscode-markdown-pdf/pull/462))は対応不要。**今すぐ返信が必要な PR はない**ため、返信案は付けていない。採用したものは、取り込むブランチで返信案を書く。
+**未クローズの13件の内訳:** クローズ **5**(どれも条件付き) / 採用候補 **3** / 保留 **5**。クローズ・マージ済みの3件([#444](https://github.com/yzane/vscode-markdown-pdf/pull/444) [#449](https://github.com/yzane/vscode-markdown-pdf/pull/449) [#462](https://github.com/yzane/vscode-markdown-pdf/pull/462))は対応不要。**今すぐ返信が必要な PR はない**ため、返信案は付けていない。採用したものは、取り込むブランチで返信案を書く([#458](https://github.com/yzane/vscode-markdown-pdf/pull/458) は、別に実装したうえで [B-1](#b-1) に書いた)。
 
 | 区分 | 件数 | PR |
 |---|---|---|
@@ -21,7 +21,7 @@ open の PR 23件は、これで Wave 1 と Wave 2 のどちらかにすべて�
 > 対応を実行したらチェックを入れ、末尾に完了日を追記する。返信の投稿とクローズはユーザーが行う。分類は提案であり、採否はまだ決まっていない。
 
 - [ ] [#452](https://github.com/yzane/vscode-markdown-pdf/pull/452) [#457](https://github.com/yzane/vscode-markdown-pdf/pull/457) [#466](https://github.com/yzane/vscode-markdown-pdf/pull/466) [#470](https://github.com/yzane/vscode-markdown-pdf/pull/470) — 依存パッケージを `develop` でまとめて更新(A-1)。リリース後に閉じたかを確認
-- [ ] [#458](https://github.com/yzane/vscode-markdown-pdf/pull/458) — 修正して取り込み(B-1)
+- [ ] [#458](https://github.com/yzane/vscode-markdown-pdf/pull/458) — 別に実装した。リリース後に返信してクローズ(B-1)
 - [ ] [#454](https://github.com/yzane/vscode-markdown-pdf/pull/454) — 取り込み(B-2)。[#453](https://github.com/yzane/vscode-markdown-pdf/pull/453) は、その後に返信してクローズ
 - [ ] [#459](https://github.com/yzane/vscode-markdown-pdf/pull/459) — 修正して取り込み(B-3)
 
@@ -57,14 +57,27 @@ open の PR 23件は、これで Wave 1 と Wave 2 のどちらかにすべて�
 
 どれも `develop` と衝突する。[#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) と同じく、投稿者のコミットを残して手元で取り込み、直す方法を勧める。説明は README ではなくガイド(英日)に書く。
 
+<a id="b-1"></a>
+
 ### B-1. [#458](https://github.com/yzane/vscode-markdown-pdf/pull/458) — プレビューを開いたままでも書き出せるようにする([#456](https://github.com/yzane/vscode-markdown-pdf/issues/456))
 
 - **内容:** 最後に開いていた Markdown 文書を覚えておき、エディタがないときはそれを書き出す。単体テストと結合テスト付き。
 - **衝突:** `src/extension.ts` のみ。
-- **直す点:**
-  1. **別の文書を書き出すことがある。** A のプレビューを開いたまま B を編集し、A のプレビューに戻って書き出すと、B が書き出される。設定画面など、プレビューと関係のないタブからも最後の文書が書き出される(PR の結合テストは設定画面からの書き出しだけを確かめている)。プレビューの文書を特定できるときだけ書き出すようにする。タブから分かるのは名前だけなので、同じ名前のファイルが2つある場合も考える。
-  2. エクスプローラーから直接プレビューを開いた場合は、覚えている文書がなければ今と同じエラーになり、あれば**その別の文書**が書き出される。特定できないときは書き出さず、案内の文を「Markdown の本文を開いてから実行してください」に変えるとよい。
-- どちらもコードを読んで分かったことで、動かしての確認はしていない。
+- **結果(2026-12-31):** PR は取り込まず、別に実装した(`develop` へのマージ待ち・未リリース、[設計](superpowers/specs/20261231-05-export-from-preview-design.md))。理由は次のとおり。
+  1. **別の文書を書き出すことがある。** A のプレビューの隣に B が見えていると、PR でも B が書き出される。設定画面など、プレビューと関係のないタブからも最後の文書が書き出される。
+  2. `Ctrl+Shift+V` のプレビューのタブ(VS Code 1.119 以降)からは、元のファイルの場所が正確に分かる。棚卸しのときの「タブから分かるのは名前だけ」は、横に表示したプレビューだけに当てはまる。最後の文書を覚えておく必要はない。
+- **投稿者の貢献:** 「Markdown でないエディタを表示しているときは、前に開いた Markdown を書き出さない」というテストを、`Co-authored-by` を付けて取り込んだ。`CHANGELOG.md` に PR のリンクを載せた。
+- **返信案**(リリース後に投稿してクローズ。`X.Y.Z` はリリースした版の番号に置き換える):
+
+````markdown
+Thank you for working on this. The problem is fixed in X.Y.Z, with a different approach from this pull request, so I am closing it.
+
+The tab of the Markdown preview opened with `Ctrl+Shift+V` tells the extension which file it shows. The export commands now use that file instead of the last active document. With the last active document, another file could still be exported when it was visible next to the preview, and so could a file from an unrelated tab such as the settings.
+
+Your test for a non-Markdown editor is included in the fix with you as a co-author, and the change log links to this pull request.
+````
+
+和訳(確認用): 「対応いただきありがとうございます。この問題は X.Y.Z で修正しました。この PR とは違う方法にしたため、PR はクローズします。`Ctrl+Shift+V` で開いた Markdown プレビューのタブからは、どのファイルを表示しているかが分かります。書き出しのコマンドは、最後にアクティブだった文書ではなく、そのファイルを使うようにしました。最後の文書を使う方法では、プレビューの隣に別のファイルが見えているときや、設定画面のような関係のないタブから、別のファイルが書き出されることがあります。Markdown でないエディタについてのテストは、共同作者としてお名前を付けて修正に取り込み、変更履歴からこの PR にリンクしました。」
 
 ### B-2. [#454](https://github.com/yzane/vscode-markdown-pdf/pull/454) — PDF のしおり([#109](https://github.com/yzane/vscode-markdown-pdf/issues/109) [#378](https://github.com/yzane/vscode-markdown-pdf/issues/378) [#460](https://github.com/yzane/vscode-markdown-pdf/issues/460))
 

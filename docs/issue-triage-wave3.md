@@ -11,14 +11,14 @@
 
 **基準:** リリース版 **v2.2.0**(`master` = `37bee5a`)と、ローカルの `develop`(`c469f21`)。以下の「実測」は、両方のソースを Windows 11 / Chrome 159 で動かした結果である。
 
-**未クローズの14件の内訳:** 返信付きでクローズ **2** / 要判断 **1** / 残すバックログ **8** / 修正済み・リリース待ち **3**。即クローズ(A)と解消見込み(D)に当たるものはない。クローズ済みの2件([#443](https://github.com/yzane/vscode-markdown-pdf/issues/443) [#467](https://github.com/yzane/vscode-markdown-pdf/issues/467))は対応不要。
+**未クローズの14件の内訳:** 返信付きでクローズ **2** / 要判断 **1** / 残すバックログ **7** / 修正済み・リリース待ち **4**。即クローズ(A)と解消見込み(D)に当たるものはない。クローズ済みの2件([#443](https://github.com/yzane/vscode-markdown-pdf/issues/443) [#467](https://github.com/yzane/vscode-markdown-pdf/issues/467))は対応不要。
 
 | 区分 | 件数 | issue |
 |---|---|---|
 | **B. 返信付きでクローズ** | 2 | [#447](https://github.com/yzane/vscode-markdown-pdf/issues/447) [#460](https://github.com/yzane/vscode-markdown-pdf/issues/460) |
 | **C. 要判断** | 1 | [#468](https://github.com/yzane/vscode-markdown-pdf/issues/468) |
-| **E. 残すバックログ** | 8 | [#456](https://github.com/yzane/vscode-markdown-pdf/issues/456) [#442](https://github.com/yzane/vscode-markdown-pdf/issues/442) [#471](https://github.com/yzane/vscode-markdown-pdf/issues/471) [#455](https://github.com/yzane/vscode-markdown-pdf/issues/455) [#446](https://github.com/yzane/vscode-markdown-pdf/issues/446) [#472](https://github.com/yzane/vscode-markdown-pdf/issues/472) [#448](https://github.com/yzane/vscode-markdown-pdf/issues/448) [#461](https://github.com/yzane/vscode-markdown-pdf/issues/461) |
-| **F. 修正済み・リリース待ち** | 3 | [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473) [#451](https://github.com/yzane/vscode-markdown-pdf/issues/451) [#445](https://github.com/yzane/vscode-markdown-pdf/issues/445) |
+| **E. 残すバックログ** | 7 | [#442](https://github.com/yzane/vscode-markdown-pdf/issues/442) [#471](https://github.com/yzane/vscode-markdown-pdf/issues/471) [#455](https://github.com/yzane/vscode-markdown-pdf/issues/455) [#446](https://github.com/yzane/vscode-markdown-pdf/issues/446) [#472](https://github.com/yzane/vscode-markdown-pdf/issues/472) [#448](https://github.com/yzane/vscode-markdown-pdf/issues/448) [#461](https://github.com/yzane/vscode-markdown-pdf/issues/461) |
+| **F. 修正済み・リリース待ち** | 4 | [#456](https://github.com/yzane/vscode-markdown-pdf/issues/456) [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473) [#451](https://github.com/yzane/vscode-markdown-pdf/issues/451) [#445](https://github.com/yzane/vscode-markdown-pdf/issues/445) |
 
 open issue 134件は、これで Wave 1〜3 のどれかにすべて載った(記録漏れなし)。
 
@@ -36,13 +36,14 @@ open issue 134件は、これで Wave 1〜3 のどれかにすべて載った(�
 
 - [ ] [#468](https://github.com/yzane/vscode-markdown-pdf/issues/468) — プレビュー画面を採用するかは保留のまま、open で残す(2026-12-31 決定。[#469](pr-triage-wave2.md) も同じ)
 
-### フェーズ3: リリース後(F・3件)
+### フェーズ3: リリース後(F・4件)
 
 - [ ] [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473) — クローズ(返信は 2026-12-30 投稿済み)
 - [ ] [#451](https://github.com/yzane/vscode-markdown-pdf/issues/451) — 返信してクローズ(文面は Wave 2 の [F-1](issue-triage-wave2.md#sec-f))
 - [ ] [#445](https://github.com/yzane/vscode-markdown-pdf/issues/445) — 返信してクローズ(文面は下の [F](#sec-445))
+- [ ] [#456](https://github.com/yzane/vscode-markdown-pdf/issues/456) — 返信してクローズ(文面は下の [F](#sec-456))
 
-### 対応不要(E・8件)
+### 対応不要(E・7件)
 
 バックログとして open のまま残す。実装の順番は末尾の「次に着手する候補」を参照。
 
@@ -96,13 +97,11 @@ To answer the question above: there is currently no setting that adds an outline
 
 ---
 
-## E. 残すバックログ(8件)
+## E. 残すバックログ(7件)
 
-### E-1. 現存バグ(1件)
+### E-1. 現存バグ(0件)
 
-| # | 内容と検証 | 対応案 |
-|---|---|---|
-| [#456](https://github.com/yzane/vscode-markdown-pdf/issues/456) | **Markdown プレビューを開いたまま書き出すと `No active Editor!` で止まる。** コードで確認した。`develop` も同じで、コマンドは一覧に出るのに実行すると止まる。本文に戻れば書き出せる(10/6 のコメントも同じ回避策)。VS Code を起動しての再現はしていない | PR [#458](https://github.com/yzane/vscode-markdown-pdf/pull/458) がある。そのままでは別の文書を書き出すことがあるため、プレビューの文書を特定する処理を足して取り込む([PR の棚卸し](pr-triage-wave2.md)の B-1) |
+[#456](https://github.com/yzane/vscode-markdown-pdf/issues/456) は、2026-12-31 に [F](#sec-456) へ移動した。
 
 ### E-2. 実装候補(5件)
 
@@ -128,7 +127,7 @@ To answer the question above: there is currently no setting that adds an outline
 
 ---
 
-## F. 修正済み・リリース待ち(3件)
+## F. 修正済み・リリース待ち(4件)
 
 - [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473) — Windows の Edge が `Code: 0` で起動しない。`develop` で修正済み。返信は 2026-12-30 に投稿済みで、リリース後にクローズする。起票者が予告した PR は出ていない。
 - [#451](https://github.com/yzane/vscode-markdown-pdf/issues/451) — [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473) と症状が一致し、同じ原因の可能性が高いが、環境変数の情報がなく確定はできない。リリース後に返信してクローズする。どちらも経緯と返信案は Wave 2 の [F-1](issue-triage-wave2.md#sec-f) にある。
@@ -152,6 +151,26 @@ The log in the comment of September 23 shows a different case: automatic downloa
 ````
 
 和訳(確認用): 「詳しいご報告ありがとうございます。X.Y.Z で修正しました。ブラウザを一時フォルダにダウンロードし、完了してから使うようにしました。ダウンロードが中断しても、次の書き出しでダウンロードし直すので、手で消す必要はありません。以前の版が残した不完全なブラウザも、同じように置き換わります。9月23日のコメントのログは別のケースで、自動ダウンロードが無効になっていて、`markdown-pdf.executablePath` で指定した場所にブラウザがありません。その場合は、インストール済みのブラウザのパスを指定するか、`markdown-pdf.chromium.autoDownload` を `true` にしてください。」
+
+<a id="sec-456"></a>
+
+#### [#456](https://github.com/yzane/vscode-markdown-pdf/issues/456) — プレビューを表示したまま書き出すと失敗する(2026-12-31 に E-1 から移動)
+
+> 検証: VS Code 1.151.1 を起動して再現した。`Ctrl+Shift+V` のプレビュー(VS Code 1.119 以降)では `No active Editor!` で止まる。隣に別の Markdown が見えていると、その別の文書が書き出される。保存時の自動変換も、プレビューの表示中は失敗し、ほかの文書を表示していると違う文書を書き出していた。
+>
+> 対応: `develop` へのマージ待ち・未リリース。コマンドは表示中のタブの文書を、自動変換は保存された文書を書き出す([設計](superpowers/specs/20261231-05-export-from-preview-design.md))。PR [#458](https://github.com/yzane/vscode-markdown-pdf/pull/458) とは方式が違うため、別に実装した([PR の棚卸し](pr-triage-wave2.md)の B-1)。
+>
+> リリース後に投稿し、`X.Y.Z` をリリースした版の番号に置き換える。
+
+````markdown
+Thank you for the clear report. This is fixed in X.Y.Z.
+
+The export commands now work while the Markdown preview opened with `Ctrl+Shift+V` is the active tab, and they export the document shown in the preview. Before the fix, they could also export another Markdown file that was visible next to the preview.
+
+The commands are still not listed while a preview opened to the side is active. In that case, click in the Markdown source first.
+````
+
+和訳(確認用): 「分かりやすいご報告ありがとうございます。X.Y.Z で修正しました。`Ctrl+Shift+V` で開いた Markdown プレビューを表示しているタブでも、プレビューの文書を書き出せるようになりました。修正前は、プレビューの隣に見えている別の Markdown ファイルが書き出されることもありました。横に表示したプレビューがアクティブなときは、今もコマンドが一覧に出ません。その場合は、先に Markdown の本文をクリックしてください。」
 
 ## クローズ済み(2件・対応不要)
 
@@ -197,7 +216,7 @@ The log in the comment of September 23 shows a different case: automatic downloa
 |---|---|---|---|
 | 1 | [#445](https://github.com/yzane/vscode-markdown-pdf/issues/445) 途中で止まったダウンロードからの復旧 | **`develop` で修正済み・未リリース(2026-12-31、[F](#sec-445))。** 再現済みのバグ。インストール済みのブラウザがない環境では、PDF を作れない状態が続く | 小 |
 | 2 | 本体の依存パッケージの更新([#457](https://github.com/yzane/vscode-markdown-pdf/pull/457) [#466](https://github.com/yzane/vscode-markdown-pdf/pull/466) [#470](https://github.com/yzane/vscode-markdown-pdf/pull/470) の3つと、linkify-it、ws、basic-ftp、semver) | 公開済みの脆弱性情報があり、リリース前に済ませたい。`npm audit` の指摘が14件から7件に減ることを、ロックファイルの写しで確認した。残る7件は別に検討する。開発用の [#452](https://github.com/yzane/vscode-markdown-pdf/pull/452) は配布物に影響しないため、急がない | 小(出力の確認が必要) |
-| 3 | [#456](https://github.com/yzane/vscode-markdown-pdf/issues/456) プレビューからの書き出し(PR [#458](https://github.com/yzane/vscode-markdown-pdf/pull/458)) | v2.2.0 のバグ。PR を土台にできるが、プレビューの文書を特定する処理を足す必要がある | 小〜中(特定の方法しだい) |
+| 3 | [#456](https://github.com/yzane/vscode-markdown-pdf/issues/456) プレビューからの書き出し(PR [#458](https://github.com/yzane/vscode-markdown-pdf/pull/458)) | **修正済み・`develop` へのマージ待ち(2026-12-31、[F](#sec-456))。** v2.2.0 のバグ。保存時の自動変換が違う文書を書き出す問題も、同じ原因なので一緒に直した | 小 |
 | 4 | [#109](https://github.com/yzane/vscode-markdown-pdf/issues/109) PDF のしおり(PR [#454](https://github.com/yzane/vscode-markdown-pdf/pull/454)) | 👍13。同じ要望が5件、PR が2件ある。ブラウザがしおりを作れることは確認済みで、書き出しコマンドを通した確認はこれから | 小 |
 | 5 | [#406](https://github.com/yzane/vscode-markdown-pdf/issues/406) GitHub のアラート記法(PR [#459](https://github.com/yzane/vscode-markdown-pdf/pull/459)) | 需要が多く、PR にテストもある | 中 |
 | 6 | [#455](https://github.com/yzane/vscode-markdown-pdf/issues/455) スタイルをフォルダごとに設定 | front matter の対応が終わってから | 小 |

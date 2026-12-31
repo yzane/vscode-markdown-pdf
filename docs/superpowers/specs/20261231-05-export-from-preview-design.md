@@ -8,9 +8,9 @@
 - [x] 実装 plan の作成([20261231-05-export-from-preview.md](../plans/20261231-05-export-from-preview.md)、2026-12-31)
 - [x] spec と plan のレビューと反映(Fable 5.2 / Codex、2026-12-31)
 - [x] ユーザーの承認(2026-12-31。右クリックメニューの整理は、別のブランチで設計する)
-- [ ] 実装・テスト・CHANGELOG・ガイド
+- [x] 実装・テスト・CHANGELOG・ガイド(2026-12-31)
 - [ ] マージ前レビュー(Fable 5.2 / Codex)
-- [ ] 棚卸し文書に返信案を追加([#456](https://github.com/yzane/vscode-markdown-pdf/issues/456)、[#458](https://github.com/yzane/vscode-markdown-pdf/pull/458))
+- [x] 棚卸し文書に返信案を追加([#456](../../issue-triage-wave3.md#sec-456)、[#458](../../pr-triage-wave2.md#b-1)、2026-12-31)
 - [ ] `develop` へマージ
 - [ ] リリース後に [#456](https://github.com/yzane/vscode-markdown-pdf/issues/456) と [#458](https://github.com/yzane/vscode-markdown-pdf/pull/458) へ返信してクローズ
 
@@ -101,6 +101,8 @@ PR を土台にせず、別に実装する。方式が違い、追加された�
 - 自動変換: プレビューを表示中の保存、別の文書を表示中の保存、設定画面を表示中の保存、除外の設定、Markdown でないファイルの保存。自動変換の設定は起動時に読まれるため、専用のワークスペースを使うテストのグループを追加する。
 
 最後に、実際の VS Code で `Ctrl+Shift+V` とコマンド パレットを使い、#456 の手順で PDF ができることを確かめる。
+
+結果(2026-12-31、VS Code 1.151.1): `a.md` を開いて `Ctrl+Shift+V` でプレビューに切り替え、`F1` から `Markdown PDF: Export (pdf)` を選ぶと `a.pdf` ができた。隣のグループに `b.md` が見えている状態でも、できたのは `a.pdf` だけだった。
 
 ## 文書の更新
 

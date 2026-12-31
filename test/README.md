@@ -28,6 +28,7 @@ The tests are split into unit tests for helper behavior, integration tests for V
 - `test/integration/extension.test.ts` drives the extension through the VS Code test harness, comparing generated markup, binaries, and error responses with trusted fixtures.
 - `test/integration/fixtures/` contains the Markdown inputs used by the integration suite.
 - `test/integration/expected/` stores the normalized HTML snapshots used for deterministic comparisons.
+- `test/integration-on-save/on-save.test.ts` runs in a workspace that turns on `markdown-pdf.convertOnSave`, which is read when the extension starts, and verifies which document is exported when a file is saved.
 - `test/sample/generate-sample.ts` runs under the VS Code test harness to export `guide/en/features.md` into `sample/` as pdf/html/png/jpeg.
 - `test/sample/update-readme-previews.ts` runs under the VS Code test harness to regenerate the preview PNGs under `guide/images/` referenced from the user guide; `test/sample/trim-png.ts` crops the surrounding whitespace off each image.
 
