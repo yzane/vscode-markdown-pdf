@@ -55,12 +55,10 @@ open issue 134件は、これで Wave 1〜3 のどれかにすべて載った(�
 > [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) を実装するときの注意: macOS と Linux では `/home/...` のような絶対パスの画像が今は表示できるため、それを壊さない順番で探す。
 
 ````markdown
-Thank you for the request. Azure DevOps Wiki writes these paths from the root of the wiki (`/.attachments/...`). Markdown PDF currently looks for a path that starts with `/` from the root of the file system, so the images are not found.
-
-#90 asks for these paths to be resolved from the workspace folder, and I plan to support that. It will cover your case when the root folder of the wiki is open in VS Code, so I am closing this issue as a duplicate of #90. Please follow #90 for updates.
+Thank you for the request. The paths in your files start with `/` (`/.attachments/...`), and #90 already asks for such paths to be resolved from the workspace folder. I am closing this issue as a duplicate of #90. Please follow #90 for updates.
 ````
 
-和訳(確認用): 「ご要望ありがとうございます。Azure DevOps Wiki は、これらのパスを Wiki のルートから書きます(`/.attachments/...`)。Markdown PDF は今、`/` で始まるパスをファイルシステムのルートから探すため、画像が見つかりません。#90 は、このようなパスをワークスペースのフォルダから解決してほしいという要望で、対応する予定です。Wiki のルートフォルダを VS Code で開いていれば、これで解決できるため、#90 の重複としてクローズします。今後の状況は #90 をご覧ください。」
+和訳(確認用): 「ご要望ありがとうございます。お使いのファイルのパスは `/` で始まっています(`/.attachments/...`)。このようなパスをワークスペースのフォルダから解決してほしいという要望は、すでに #90 にあります。#90 の重複としてクローズします。今後の状況は #90 をご覧ください。」
 
 #### [#460](https://github.com/yzane/vscode-markdown-pdf/issues/460) — PDF にしおり(アウトライン)を付けたい → [#109](https://github.com/yzane/vscode-markdown-pdf/issues/109)
 
@@ -160,7 +158,7 @@ Thank you for the suggestion and for finding the change that is needed. This is 
 
 ## 次に着手する候補(issue と PR の合計・推奨順)
 
-[#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) は対応する方針(2026-12-31 決定、着手はまだ)。ほかの採否と、全体の順番は未決定。1〜3 は次のリリースに入れることを、4 以降はその後を勧める。
+[#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) は対応の候補で、対応するかは別途検討する。どの項目も採否と順番は未決定。1〜3 は次のリリースに入れることを、4 以降はその後を勧める。
 
 | 順 | 内容 | 理由 | 大きさ |
 |---|---|---|---|
@@ -170,12 +168,12 @@ Thank you for the suggestion and for finding the change that is needed. This is 
 | 4 | [#109](https://github.com/yzane/vscode-markdown-pdf/issues/109) PDF のしおり(PR [#454](https://github.com/yzane/vscode-markdown-pdf/pull/454)) | 👍13。同じ要望が5件、PR が2件ある。ブラウザがしおりを作れることは確認済みで、書き出しコマンドを通した確認はこれから | 小 |
 | 5 | [#406](https://github.com/yzane/vscode-markdown-pdf/issues/406) GitHub のアラート記法(PR [#459](https://github.com/yzane/vscode-markdown-pdf/pull/459)) | 需要が多く、PR にテストもある | 中 |
 | 6 | [#455](https://github.com/yzane/vscode-markdown-pdf/issues/455) スタイルをフォルダごとに設定 | front matter の対応が終わってから | 小 |
-| 7 | [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) `/` で始まる画像パス([#447](https://github.com/yzane/vscode-markdown-pdf/issues/447) も同じ原因) | **対応する方針**。👍4。VS Code のプレビューでは表示されるのに、出力では表示されない。詳細は[下のメモ](#sec-90) | 小 |
+| 7 | [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) `/` で始まる画像パス([#447](https://github.com/yzane/vscode-markdown-pdf/issues/447) も同じ原因) | 対応の候補(対応するかは別途検討)。👍4。VS Code のプレビューでは表示されるのに、出力では表示されない。詳細は[下のメモ](#sec-90) | 小 |
 | 8 | [#442](https://github.com/yzane/vscode-markdown-pdf/issues/442) B5 の追加、[#446](https://github.com/yzane/vscode-markdown-pdf/issues/446) Brave、[#472](https://github.com/yzane/vscode-markdown-pdf/issues/472) マクロ | どれも小さく、空いたときにできる | 小 |
 
 <a id="sec-90"></a>
 
-### [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) `/` で始まる画像パス — 対応するときのメモ
+### [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) `/` で始まる画像パス — 検討用のメモ
 
 **今の動き**(`develop` = `f2f01f5`、Windows 11 で実測)。フォルダをワークスペースとして開き、`docs/x.md` から `img/test.png` を2通りの書き方で参照した。
 
@@ -188,9 +186,9 @@ Thank you for the suggestion and for finding the change that is needed. This is 
 - HTML: `/img/test.png` がそのまま書かれるため、ファイルをブラウザで開くとドライブの直下を探す。
 - `markdown-pdf.embedImages`: 別の処理(`src/embed-images.ts`)でパスを決めているが、結果は同じになる(コードで確認)。
 
-**目標:** VS Code のプレビューと同じように、`/` をワークスペースのフォルダとして扱う。
+**対応する場合の目標:** VS Code のプレビューと同じように、`/` をワークスペースのフォルダとして扱う。
 
-**設計で決めること:**
+**対応する場合に、設計で決めること:**
 
 - 探す順番。macOS と Linux では `/home/user/pic.png` のような絶対パスの画像が今は表示できるため、それを壊さない。見た目だけではどちらの意味か区別できないので、両方の場所を順番に探す。
 - マルチルートワークスペースでは、Markdown ファイルが入っているフォルダを使う。`outputDirectory` と `styles` は、すでにこの方法(`getWorkspaceFolder`)で対応している。
