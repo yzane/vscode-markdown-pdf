@@ -126,6 +126,8 @@ markdown-pdf:
 ---
 ```
 
+フロントマターに `styles`、`stylesRelativePathFile`、`stylesInline` のどれかを書いた場合、`.css` で終わらないスタイルシートと、`@import` を含むスタイルシートは、出力に埋め込まれません。リンクのままになり、「Markdown PDF」出力チャンネルに警告が記録されます。
+
 相対パスの基準は、設定に書いた場合と同じです。[markdown-pdf.styles のパス](styling.md#styles-path) を参照してください。
 
 **`markdown-pdf:` なしでも使える設定**

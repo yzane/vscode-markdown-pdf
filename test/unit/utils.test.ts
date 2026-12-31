@@ -1052,14 +1052,16 @@ describe('utils', function () {
       }
     });
 
-    describe('with requireCssFile', function () {
+    describe('with chosenByDocument', function () {
       const os = require('os');
+      const { execFileSync } = require('child_process');
       let dir: string;
       let warnings: string[];
 
       before(function () {
         dir = fs.mkdtempSync(path.join(os.tmpdir(), 'styles-css-file-'));
         fs.writeFileSync(path.join(dir, 'a.css'), 'h1 { color: red; }');
+        fs.writeFileSync(path.join(dir, 'import.css'), '@IMPORT "b.css";');
       });
 
       after(function () {
@@ -1067,10 +1069,10 @@ describe('utils', function () {
       });
 
       /** Builds the tag for a style sheet. With realName, the path is a link to that file. */
-      function build(name: string, requireCssFile: boolean | undefined, realName?: string): string {
+      function build(name: string, chosenByDocument: boolean | undefined, realName?: string): string {
         warnings = [];
         logger.setLogSink({ info() {}, warn: (message: string) => { warnings.push(message); }, error() {}, show() {} });
-        const realpath = realName ? mock.method(fs, 'realpathSync', () => path.join(dir, realName)) : undefined;
+        const realpath = realName ? mock.method(fs.realpathSync, 'native', () => path.join(dir, realName)) : undefined;
         try {
           return utils.buildStyleTags({
             includeDefaultStyles: false,
@@ -1079,7 +1081,7 @@ describe('utils', function () {
             markdownStyles: [],
             markdownPdfStyles: [name],
             stylesInline: true,
-            requireCssFile,
+            chosenByDocument,
             baseDir,
             resolveHrefFn: (href: string) => utils.resolveHref(href, path.join(dir, 'main.md'), true, undefined) || '',
           });
@@ -1106,8 +1108,32 @@ describe('utils', function () {
         assert.strictEqual(warnings.length, 1);
       });
 
-      it('should not look at the real name when it is not set', function () {
+      it('should keep a link tag and warn when the CSS contains @import', function () {
+        const result = build('import.css', true);
+        assert.ok(result.startsWith('<link rel="stylesheet" href="file://'), result);
+        assert.strictEqual(warnings.length, 1);
+        assert.match(warnings[0], /contains "@import"/);
+      });
+
+      it('should find the real name behind a Windows short name', function (t) {
+        const longPath = path.join(dir, 'notes long.css_backup');
+        fs.writeFileSync(longPath, 'SECRET TEXT');
+        const shortPath: string = process.platform === 'win32'
+          ? execFileSync('cmd.exe', ['/d', '/c', `for %I in ("${longPath}") do @echo %~sI`], { encoding: 'utf-8', windowsVerbatimArguments: true }).trim()
+          : '';
+        if (!/~\d+\.css$/i.test(shortPath)) {
+          t.skip('short names are not available');
+          return;
+        }
+        const result = build(path.basename(shortPath), true);
+        assert.ok(result.startsWith('<link rel="stylesheet" href="file://'), result);
+        assert.match(warnings[0], /does not end with "\.css"/);
+      });
+
+      it('should embed as before when it is not set', function () {
         assert.strictEqual(build('a.css', undefined, 'secret.txt'), '\n<style>\nh1 { color: red; }\n</style>\n');
+        assert.strictEqual(build('import.css', undefined), '\n<style>\n@IMPORT "b.css";\n</style>\n');
+        assert.deepStrictEqual(warnings, []);
       });
     });
 

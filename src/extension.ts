@@ -817,8 +817,7 @@ function readStyles(uri: vscode.Uri, htmlBody: string | undefined, { read, front
       markdownStyles: markdownStyles,
       markdownPdfStyles: markdownPdfStyles,
       stylesInline: stylesInline,
-      // The document may come with a link named .css that leads to another file.
-      requireCssFile: ['styles', 'stylesRelativePathFile', 'stylesInline'].some((key) => frontMatter.values.has(key)),
+      chosenByDocument: ['styles', 'stylesRelativePathFile', 'stylesInline'].some((key) => frontMatter.values.has(key)),
       baseDir: EXTENSION_ROOT,
       onMissingHighlightStyle: function (requestedStyle: string, resolvedStyle: string) {
         vscode.window.showWarningMessage(

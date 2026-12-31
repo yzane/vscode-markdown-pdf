@@ -845,12 +845,23 @@ suite('Front Matter Settings Tests', () => {
     });
   });
 
-  test('should report a removed template element and an ignored setting once for all types', async function () {
+  test('should export the clip area of the front matter to PNG', async function () {
+    this.timeout(60000);
+    const mdPath = path.join(tempDir, 'main.md');
+    const pngPath = path.join(tempDir, 'main.png');
+    fs.writeFileSync(mdPath, '---\nmarkdown-pdf: {clip: {x: 0, y: 0, width: 120, height: 60}}\n---\nbody\n', 'utf-8');
+    await executeMarkdownPdfCommand(mdPath, 'extension.markdown-pdf.png');
+    await waitForFile(pngPath);
+    const png = fs.readFileSync(pngPath);
+    assert.deepStrictEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [120, 60]);
+  });
+
+  test('should report removed elements of the body and a template, and an ignored setting, once for all types', async function () {
     this.timeout(120000);
     const originalShowWarning = vscode.window.showWarningMessage;
     const warnings: string[] = [];
     const mdPath = path.join(tempDir, 'main.md');
-    fs.writeFileSync(mdPath, '---\nmarkdown-pdf: {footerTemplate: "<script></script>", scale: 3}\n---\nbody\n', 'utf-8');
+    fs.writeFileSync(mdPath, '---\nmarkdown-pdf: {footerTemplate: "<script></script>", scale: 3}\n---\n<iframe src="x.html"></iframe>\n', 'utf-8');
     try {
       (vscode.window as { showWarningMessage: unknown }).showWarningMessage = async (message: string) => {
         warnings.push(message);
@@ -861,7 +872,7 @@ suite('Front Matter Settings Tests', () => {
       (vscode.window as { showWarningMessage: unknown }).showWarningMessage = originalShowWarning;
     }
     assert.deepStrictEqual(warnings, [
-      'Markdown PDF: removed <script> for security. See output for details.',
+      'Markdown PDF: removed <iframe>, <script> for security. See output for details.',
       'Some settings in the front matter were ignored (1).',
     ]);
     const missing = ['html', 'pdf', 'png', 'jpeg'].filter((type) => !fs.existsSync(path.join(tempDir, 'main.' + type)));

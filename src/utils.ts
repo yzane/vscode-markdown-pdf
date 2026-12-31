@@ -313,8 +313,11 @@ interface BuildStyleTagsOptions {
   markdownStyles: string[] | string;
   markdownPdfStyles: string[] | string;
   stylesInline?: boolean;
-  /** Embeds only files whose real name, after following links, ends with .css. */
-  requireCssFile?: boolean;
+  /**
+   * The front matter chose the stylesheets or turned stylesInline on. Embeds only
+   * files whose real name ends with .css and that do not load others with @import.
+   */
+  chosenByDocument?: boolean;
   baseDir: string;
   onMissingHighlightStyle?: (requestedStyle: string, resolvedStyle: string) => void;
   resolveHrefFn: (href: string) => string;
@@ -333,10 +336,11 @@ export function escapeHtmlAttribute(value: string): string {
     .replace(/>/g, '&gt;');
 }
 
-/** Checks the name of the file that the href leads to after following links. Logs why it cannot be used. */
+/** Checks the name of the file that the href leads to after following links and short names. Logs why it cannot be used. */
 function leadsToCssFile(href: string): boolean {
   try {
-    if (/\.css$/i.test(fs.realpathSync(removeFileScheme(href)))) {
+    // Only the native version expands a Windows short name: NOTES~1.CSS can be notes.css_backup.
+    if (/\.css$/i.test(fs.realpathSync.native(removeFileScheme(href)))) {
       return true;
     }
     logWarn(`Stylesheet not inlined because the name of the linked file does not end with ".css", using a link instead: ${href}`);
@@ -349,15 +353,15 @@ function leadsToCssFile(href: string): boolean {
 /**
  * Embeds a stylesheet given as a resolved href from resolveHref() in a <style> tag.
  * Returns '' when the file is empty, and null when the stylesheet has to stay a
- * <link>: it is not a readable local UTF-8 file, it is not a .css file although
- * requireCssFile is set, or its content would close the <style> tag early and
- * inject the rest into the document as HTML.
+ * <link>: it is not a readable local UTF-8 file, its content would close the
+ * <style> tag early and inject the rest into the document as HTML, or it does not
+ * meet the conditions of chosenByDocument.
  */
-function inlineLocalStylesheet(href: string, requireCssFile: boolean): string | null {
+function inlineLocalStylesheet(href: string, chosenByDocument: boolean): string | null {
   if (!href.startsWith('file://')) {
     return null;
   }
-  if (requireCssFile && !leadsToCssFile(href)) {
+  if (chosenByDocument && !leadsToCssFile(href)) {
     return null;
   }
   const content = readFile(href, null);
@@ -375,6 +379,12 @@ function inlineLocalStylesheet(href: string, requireCssFile: boolean): string | 
   }
   if (/<\/style/i.test(css)) {
     logWarn(`Stylesheet not inlined because it contains "</style", using a link instead: ${href}`);
+    return null;
+  }
+  // Once embedded, a relative @import is resolved from the exported file. The document
+  // could come with a file of that name, and so get its own CSS in.
+  if (chosenByDocument && /@import/i.test(css)) {
+    logWarn(`Stylesheet not inlined because it contains "@import", using a link instead: ${href}`);
     return null;
   }
   return css ? '\n<style>\n' + css + '\n</style>\n' : '';
@@ -422,7 +432,7 @@ export function buildStyleTags(options: BuildStyleTagsOptions): string {
     for (let i = 0; i < options.markdownPdfStyles.length; i++) {
       const markdownPdfHref = options.resolveHrefFn(options.markdownPdfStyles[i]);
       // Settings are not type-checked, so a string such as "false" must not enable inlining.
-      const inlined = options.stylesInline === true ? inlineLocalStylesheet(markdownPdfHref, options.requireCssFile === true) : null;
+      const inlined = options.stylesInline === true ? inlineLocalStylesheet(markdownPdfHref, options.chosenByDocument === true) : null;
       style += inlined ?? '<link rel="stylesheet" href="' + escapeHtmlAttribute(markdownPdfHref) + '" type="text/css">';
     }
   }
