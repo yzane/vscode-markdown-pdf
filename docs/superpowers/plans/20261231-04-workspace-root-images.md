@@ -220,7 +220,7 @@ Inline <img alt="inline" src="/img/inline.png"> image.
 
 A relative path, such as `![](images/photo.png)`, starts from the folder of the document.
 
-A path that starts with `/`, such as `![](/images/photo.png)` or `<img src="/images/photo.png">`, starts from the workspace folder that contains the document, as in the VS Code preview. When several folders are open, only the folder that contains the document is used. For Azure DevOps Wiki files, open the root folder of the wiki, which contains `.attachments`.
+A path that starts with `/`, such as `![](/images/photo.png)` or `<img src="/images/photo.png">`, starts from the workspace folder that contains the document, as in the VS Code preview. When several folders are open, only the folder that contains the document is used.
 
 If the image is not there, or the document is not in an open folder, the path is used as written: an absolute path on your computer, such as `/home/user/photo.png` (on Windows, on the drive of the document; in HTML output without embedded images, on the drive of the HTML file).
 
@@ -236,7 +236,7 @@ If the image is not there, or the document is not in an open folder, the path is
 
 `![](images/photo.png)` のような相対パスは、文書のフォルダが基準です。
 
-`![](/images/photo.png)` や `<img src="/images/photo.png">` のように `/` で始まるパスは、VS Code のプレビューと同じく、文書が入っているワークスペースのフォルダが基準です。複数のフォルダを開いているときは、文書が入っているフォルダだけを使います。Azure DevOps Wiki のファイルでは、`.attachments` が入っている、Wiki のルートのフォルダを開いてください。
+`![](/images/photo.png)` や `<img src="/images/photo.png">` のように `/` で始まるパスは、VS Code のプレビューと同じく、文書が入っているワークスペースのフォルダが基準です。複数のフォルダを開いているときは、文書が入っているフォルダだけを使います。
 
 そこに画像がない場合や、文書が開いているフォルダに入っていない場合は、書かれたままのパスを使います。`/home/user/photo.png` のような、コンピューター上の絶対パスになります（Windows では、文書と同じドライブの中を探します。画像を埋め込まない HTML 出力では、HTML ファイルと同じドライブです）。
 
