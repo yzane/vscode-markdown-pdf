@@ -182,7 +182,42 @@ PDF のコードは明るい配色、HTML のコードは暗い配色にする�
 
 - HTML、PNG、JPEG は常に同じ配色になります。
 - 追加したスタイルが指定していない色や余白は、既定のスタイルのものが残ります。
-- 出力するときと HTML を開くときに、インターネット接続が必要です。接続なしで使うには、スタイルのファイルの内容をスタイルシートにコピーし、`@media screen { ... }` で囲みます。
+- 出力するときと HTML を開くときに、インターネット接続が必要です。接続なしで使うには、次の手順でスタイルをスタイルシートにコピーします。
+
+インターネット接続なしで使う手順:
+
+1. スタイルのファイル（例: [monokai.min.css](https://cdn.jsdelivr.net/npm/highlight.js@11/styles/monokai.min.css)）をブラウザで開き、内容をすべてコピーします。
+2. VS Code で開いたフォルダの直下に、`code-colors.css` などの名前でファイルを作ります。コピーした内容を `@media screen { ... }` の中に貼り付けます。`@import` の行は書きません。
+
+   ```css
+   @media screen {
+     /* Paste the whole content of the style file here. It looks like this: */
+     pre code.hljs { display: block; overflow-x: auto; padding: 1em }
+     .hljs { background: #272822; color: #ddd }
+     /* ... */
+   }
+   ```
+
+3. [markdown-pdf.styles](options.md#markdown-pdfstyles) にこのファイルを指定します。
+
+   ```json
+   {
+     "markdown-pdf.styles": ["code-colors.css"]
+   }
+   ```
+
+ファイルの配置は次のようになります。Markdown ファイルがサブフォルダにあっても、設定は変わりません。
+
+```text
+my-project/
+├── .vscode/
+│   └── settings.json
+├── code-colors.css
+└── docs/
+    └── manual.md
+```
+
+別の場所に置く場合は、[markdown-pdf.styles のパス](#styles-path) を参照してください。HTML を1ファイルで共有するには、[スタイルシートを出力に埋め込む](#styles-inline) を参照してください。
 
 ### 用紙全体の背景色
 
