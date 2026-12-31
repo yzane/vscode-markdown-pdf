@@ -168,6 +168,57 @@ pre code {
 }
 ```
 
+<a id="code-colors-by-format"></a>
+
+### PDF と HTML でコードの色を変える
+
+PDF のコードは明るい配色、HTML のコードは暗い配色にするには、[markdown-pdf.highlightStyle](options.md#markdown-pdfhighlightstyle) を既定値のままにし、スタイルシートの先頭に次の行を追加します。
+
+```css
+@import url("https://cdn.jsdelivr.net/npm/highlight.js@11/styles/monokai.min.css") screen;
+```
+
+`screen` を付けると、このスタイルは HTML、PNG、JPEG に適用されます。PDF は `print` として扱われるため、既定の明るい配色のままです。別のスタイルを使うには、`monokai` を[スタイルの一覧](https://github.com/highlightjs/highlight.js/tree/main/src/styles)にある名前に置き換えます。
+
+- HTML、PNG、JPEG は常に同じ配色になります。
+- 追加したスタイルが指定していない色や余白は、既定のスタイルのものが残ります。
+- 出力するときと HTML を開くときに、インターネット接続が必要です。接続なしで使うには、次の手順でスタイルをスタイルシートにコピーします。
+
+インターネット接続なしで使う手順:
+
+1. スタイルのファイル（例: [monokai.min.css](https://cdn.jsdelivr.net/npm/highlight.js@11/styles/monokai.min.css)）をブラウザで開き、内容をすべてコピーします。
+2. VS Code で開いたフォルダの直下に、`code-colors.css` などの名前でファイルを作ります。コピーした内容を `@media screen { ... }` の中に貼り付けます。`@import` の行は書きません。
+
+   ```css
+   @media screen {
+     /* Paste the whole content of the style file here. It looks like this: */
+     pre code.hljs { display: block; overflow-x: auto; padding: 1em }
+     .hljs { background: #272822; color: #ddd }
+     /* ... */
+   }
+   ```
+
+3. [markdown-pdf.styles](options.md#markdown-pdfstyles) にこのファイルを指定します。
+
+   ```json
+   {
+     "markdown-pdf.styles": ["code-colors.css"]
+   }
+   ```
+
+ファイルの配置は次のようになります。Markdown ファイルがサブフォルダにあっても、設定は変わりません。
+
+```text
+my-project/
+├── .vscode/
+│   └── settings.json
+├── code-colors.css
+└── docs/
+    └── manual.md
+```
+
+別の場所に置く場合は、[markdown-pdf.styles のパス](#styles-path) を参照してください。HTML を1ファイルで共有するには、[スタイルシートを出力に埋め込む](#styles-inline) を参照してください。
+
 ### 用紙全体の背景色
 
 ```css

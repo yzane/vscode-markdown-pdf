@@ -36,3 +36,4 @@ chromium.md#remote-environments
 styling.md#styles-inline
 usage.md#embed-images
 features.md#footnotes
+styling.md#code-colors-by-format

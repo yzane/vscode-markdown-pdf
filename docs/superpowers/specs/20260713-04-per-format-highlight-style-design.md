@@ -1,5 +1,7 @@
 # 出力フォーマット別コードハイライトスタイル 設計
 
+> **不採用 (2026-12-31):** この設定は実装しない。既存の `markdown-pdf.styles` で PDF と HTML の配色を分けられるため、書き方をガイドに載せた。理由は [pr-triage-wave1.md](../../pr-triage-wave1.md) の B-8 を参照。HTML と PNG / JPEG を別々の配色にする要望が来たら、この文書をもとに検討する。
+
 > 改訂 (2026-07-13): Codex レビューを反映し設計を 2 点変更。(1) スキーマ方式を「既存 `highlightStyle` の `anyOf` 二枝化」から**新設定 `markdown-pdf.highlightStyleByFormat` の追加**へ変更 — 混合型設定は Settings GUI が JSON 編集へフォールバックし、既存 513 件の enum ドロップダウンを全ユーザーが失うため(VS Code の contribution 仕様上の確定挙動として扱う)。(2) `resolveHighlightStyle()` にディレクトリ包含検証を追加 — 現行実装はスタイル名を `path.join` するだけで、`../` によるスタイルディレクトリ外への脱出を防いでいない(既存の弱点であり、enum なしの object 値導入で拡大するため本件で修正する)。
 >
 > 改訂 2 (2026-07-13): Codex レビュー(2巡目)を反映。(1) 包含判定を親ディレクトリ成分単位に修正(`..foo.css` のような正当名を誤拒否しない)。(2) `resolveHighlightStyle()` は非 export のため、包含検証のテストは公開 API `buildStyleTags()` 経由で行うと明記(export 化はしない)。(3) 「値の選択(優先順位)」と「選択後のファイル存在フォールバック」が別段階であること — フォーマット指定値が不存在でも `default` / `highlightStyle` へは**戻らず** `tomorrow.css` へ落ちる — を意図的な仕様として明文化し、境界テストを追加。
