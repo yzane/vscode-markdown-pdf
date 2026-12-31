@@ -1518,6 +1518,15 @@ suite('Explorer Selection Tests', () => {
     });
   }
 
+  test('should ignore an array that a key binding passes', async function () {
+    this.timeout(30000);
+    await vscode.window.showTextDocument(uriOf('a.md'));
+
+    await exportHtml('b.md', []);
+
+    await readExported('a.html', 'Document A');
+  });
+
   test('should export nothing for an empty selection', async function () {
     this.timeout(30000);
     writeSource('c.md', '# Document C\n');

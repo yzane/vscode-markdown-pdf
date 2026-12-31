@@ -157,8 +157,8 @@ export function deactivate(): void {
 }
 
 /** The Explorer passes the clicked item and the whole selection. Other callers pass no selection. */
-async function runExportCommand(option_type: string, _clicked?: unknown, selection?: unknown): Promise<void> {
-  if (!Array.isArray(selection)) {
+async function runExportCommand(option_type: string, clicked?: unknown, selection?: unknown): Promise<void> {
+  if (!(clicked instanceof vscode.Uri) || !Array.isArray(selection)) {
     await exportActiveTab(option_type);
     return;
   }
@@ -177,15 +177,17 @@ function getItemName(uri: vscode.Uri): string {
 
 /** Names the files that were not exported because the export stopped before them. */
 async function reportStoppedExport(failed: vscode.Uri, uris: readonly vscode.Uri[]): Promise<void> {
-  const remaining: string[] = [];
+  const remaining: vscode.Uri[] = [];
   for (const uri of uris) {
     if (await openMarkdownDocument(uri)) {
-      remaining.push(getItemName(uri));
+      remaining.push(uri);
     }
   }
   if (remaining.length > 0) {
-    logger.logWarn('Export stopped. Not exported yet: ' + remaining.join(', '));
-    showWarningToast(buildStoppedExportMessage(getItemName(failed), remaining), false);
+    // Files in different folders can have the same name, so the log has the paths.
+    const paths = remaining.map((uri) => diagnostics.maskHomePath(uri.fsPath, os.homedir()));
+    logger.logWarn('Export stopped. Not exported yet: ' + paths.join(', '));
+    showWarningToast(buildStoppedExportMessage(getItemName(failed), remaining.map(getItemName)), false);
   }
 }
 
