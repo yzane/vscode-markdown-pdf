@@ -27,14 +27,21 @@ export function readPdfConfig(read: SettingReader, outputPath: string): PdfConfi
   };
 }
 
+/** Reads a number that can be 0. The settings write "not set" as "" or null. */
+function readNumber(read: SettingReader, key: string): number | null {
+  const value = read<number>(key);
+  return value === 0 ? 0 : value || null;
+}
+
 export function readImageConfig(read: SettingReader, outputPath: string, type: 'png' | 'jpeg'): ImageConfig {
   return {
     path: outputPath,
     type,
-    quality: read<number>('quality') || 100,
+    quality: readNumber(read, 'quality') ?? 100,
     clip: {
-      x: read<number>('clip.x') || null,
-      y: read<number>('clip.y') || null,
+      x: readNumber(read, 'clip.x'),
+      y: readNumber(read, 'clip.y'),
+      // An area without width or height counts as not set.
       width: read<number>('clip.width') || null,
       height: read<number>('clip.height') || null,
     },

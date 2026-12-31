@@ -77,4 +77,32 @@ describe('readImageConfig', function () {
       { path: '/out/a.jpeg', quality: 80, fullPage: false, clip: { x: 1, y: 2, width: 100, height: 50 }, omitBackground: true },
     );
   });
+
+  const FULL_CLIP = { 'clip.x': 0, 'clip.y': 0, 'clip.width': 100, 'clip.height': 50 };
+  const readClip = (values: Record<string, unknown>) => {
+    const { fullPage, clip } = buildImageOptions(readImageConfig(createReader({ ...FULL_CLIP, ...values }), '/out/a.png', 'png'));
+    return { fullPage, clip };
+  };
+
+  it('should accept 0 for the position of the clip area', function () {
+    assert.deepStrictEqual(readClip({}), { fullPage: false, clip: { x: 0, y: 0, width: 100, height: 50 } });
+  });
+
+  for (const key of Object.keys(FULL_CLIP)) {
+    it(`should take the whole page when ${key} is not set`, function () {
+      for (const value of ['', null, undefined]) {
+        assert.deepStrictEqual(readClip({ [key]: value }), { fullPage: true, clip: undefined }, String(value));
+      }
+    });
+  }
+
+  it('should take the whole page when the clip area has no width or height', function () {
+    assert.deepStrictEqual(readClip({ 'clip.width': 0 }), { fullPage: true, clip: undefined });
+    assert.deepStrictEqual(readClip({ 'clip.height': 0 }), { fullPage: true, clip: undefined });
+  });
+
+  it('should accept 0 for the quality and use 100 when it is not set', function () {
+    const readQuality = (quality: unknown) => readImageConfig(createReader({ quality }), '/out/a.jpeg', 'jpeg').quality;
+    assert.deepStrictEqual([0, '', null, undefined].map(readQuality), [0, 100, 100, 100]);
+  });
 });
