@@ -37,7 +37,7 @@ In VS Code 1.119 or later, they also work while the Markdown preview opened with
 
 1. Right-click in one of these places:
    - the editor of a Markdown file
-   - a Markdown file in the Explorer. The file does not have to be open. To export several files, select them first. They are exported one after another. Items that are not Markdown files are skipped, and the export stops at a file that fails
+   - a Markdown file in the Explorer. The file does not have to be open. To export several files, select them first, then right-click one of the Markdown files. They are exported one after another. Items that are not Markdown files are skipped, and the export stops at a file that fails
    - the Markdown preview opened with `Ctrl+Shift+V` (macOS: `Cmd+Shift+V`) in VS Code 1.119 or later. The menu is not available in a preview opened to the side
 1. Open **Markdown PDF** and select one of the [commands](#usage-commands). The names in this menu leave out `Markdown PDF:`
 
