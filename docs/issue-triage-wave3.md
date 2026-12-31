@@ -11,13 +11,13 @@
 
 **基準:** リリース版 **v2.2.0**(`master` = `37bee5a`)と、ローカルの `develop`(`c469f21`)。以下の「実測」は、両方のソースを Windows 11 / Chrome 159 で動かした結果である。
 
-**未クローズの14件の内訳:** 返信付きでクローズ **4** / 要判断 **1** / 残すバックログ **7** / 修正済み・リリース待ち **2**。即クローズ(A)と解消見込み(D)に当たるものはない。クローズ済みの2件([#443](https://github.com/yzane/vscode-markdown-pdf/issues/443) [#467](https://github.com/yzane/vscode-markdown-pdf/issues/467))は対応不要。
+**未クローズの14件の内訳:** 返信付きでクローズ **2** / 要判断 **1** / 残すバックログ **9** / 修正済み・リリース待ち **2**。即クローズ(A)と解消見込み(D)に当たるものはない。クローズ済みの2件([#443](https://github.com/yzane/vscode-markdown-pdf/issues/443) [#467](https://github.com/yzane/vscode-markdown-pdf/issues/467))は対応不要。
 
 | 区分 | 件数 | issue |
 |---|---|---|
-| **B. 返信付きでクローズ** | 4 | [#442](https://github.com/yzane/vscode-markdown-pdf/issues/442) [#471](https://github.com/yzane/vscode-markdown-pdf/issues/471) [#447](https://github.com/yzane/vscode-markdown-pdf/issues/447) [#460](https://github.com/yzane/vscode-markdown-pdf/issues/460) |
+| **B. 返信付きでクローズ** | 2 | [#447](https://github.com/yzane/vscode-markdown-pdf/issues/447) [#460](https://github.com/yzane/vscode-markdown-pdf/issues/460) |
 | **C. 要判断** | 1 | [#468](https://github.com/yzane/vscode-markdown-pdf/issues/468) |
-| **E. 残すバックログ** | 7 | [#445](https://github.com/yzane/vscode-markdown-pdf/issues/445) [#456](https://github.com/yzane/vscode-markdown-pdf/issues/456) [#455](https://github.com/yzane/vscode-markdown-pdf/issues/455) [#446](https://github.com/yzane/vscode-markdown-pdf/issues/446) [#472](https://github.com/yzane/vscode-markdown-pdf/issues/472) [#448](https://github.com/yzane/vscode-markdown-pdf/issues/448) [#461](https://github.com/yzane/vscode-markdown-pdf/issues/461) |
+| **E. 残すバックログ** | 9 | [#445](https://github.com/yzane/vscode-markdown-pdf/issues/445) [#456](https://github.com/yzane/vscode-markdown-pdf/issues/456) [#442](https://github.com/yzane/vscode-markdown-pdf/issues/442) [#471](https://github.com/yzane/vscode-markdown-pdf/issues/471) [#455](https://github.com/yzane/vscode-markdown-pdf/issues/455) [#446](https://github.com/yzane/vscode-markdown-pdf/issues/446) [#472](https://github.com/yzane/vscode-markdown-pdf/issues/472) [#448](https://github.com/yzane/vscode-markdown-pdf/issues/448) [#461](https://github.com/yzane/vscode-markdown-pdf/issues/461) |
 | **F. 修正済み・リリース待ち** | 2 | [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473) [#451](https://github.com/yzane/vscode-markdown-pdf/issues/451) |
 
 open issue 134件は、これで Wave 1〜3 のどれかにすべて載った(記録漏れなし)。
@@ -26,10 +26,8 @@ open issue 134件は、これで Wave 1〜3 のどれかにすべて載った(�
 
 > 対応を実行したらチェックを入れ、末尾に完了日を追記する。返信の投稿とクローズはユーザーが行う。分類は提案であり、実行前に1件ずつ確認する。
 
-### フェーズ1: 返信付きクローズ(B・4件)
+### フェーズ1: 返信付きクローズ(B・2件)
 
-- [ ] [#442](https://github.com/yzane/vscode-markdown-pdf/issues/442) — 幅と高さで B5 を指定できることを案内してクローズ
-- [ ] [#471](https://github.com/yzane/vscode-markdown-pdf/issues/471) — 設定だけで色を変える方法を案内してクローズ(既定の色は [#103](https://github.com/yzane/vscode-markdown-pdf/issues/103) で扱う)
 - [ ] [#447](https://github.com/yzane/vscode-markdown-pdf/issues/447) — [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) の重複としてクローズ
 - [ ] [#460](https://github.com/yzane/vscode-markdown-pdf/issues/460) — [#109](https://github.com/yzane/vscode-markdown-pdf/issues/109) の重複としてクローズ
 
@@ -42,70 +40,13 @@ open issue 134件は、これで Wave 1〜3 のどれかにすべて載った(�
 - [ ] [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473) — クローズ(返信は 2026-12-30 投稿済み)
 - [ ] [#451](https://github.com/yzane/vscode-markdown-pdf/issues/451) — 返信してクローズ(文面は Wave 2 の [F-1](issue-triage-wave2.md#sec-f))
 
-### 対応不要(E・7件)
+### 対応不要(E・9件)
 
 バックログとして open のまま残す。実装の順番は末尾の「次に着手する候補」を参照。
 
 ---
 
-## B. 返信付きでクローズ(4件)
-
-### B-1. 今の版で実現できる(2件)
-
-#### [#442](https://github.com/yzane/vscode-markdown-pdf/issues/442) — 用紙サイズ B5 を追加してほしい
-
-> 検証: `markdown-pdf.format` は Puppeteer の用紙名をそのまま渡しており、Puppeteer に B5 はない(渡すとエラーになる)。`markdown-pdf.width` と `markdown-pdf.height` で指定すれば B5 で出力できる。実測では、`182mm` × `257mm` が 516 × 729.12 pt、`176mm` × `250mm` が 498.96 × 708.96 pt になった。
->
-> 選択肢に B5 を足すことも、拡張側で幅と高さに置き換えれば可能。ただし JIS と ISO で大きさが違うため、名前を2つに分ける必要がある。要望は1件で、設定2行で済むため、追加は提案しない。
-
-````markdown
-Thank you for the request. `markdown-pdf.format` has no B5, but you can set the paper size directly. For JIS B5:
-
-```json
-"markdown-pdf.width": "182mm",
-"markdown-pdf.height": "257mm"
-```
-
-For ISO B5, use `"176mm"` and `"250mm"`. These settings take priority over `markdown-pdf.format`.
-
-I am closing this issue, as B5 is possible with these settings.
-````
-
-和訳(確認用): 「ご要望ありがとうございます。`markdown-pdf.format` に B5 はありませんが、用紙の大きさを直接指定できます。JIS B5 は上の例のとおりです。ISO B5 は `"176mm"` と `"250mm"` にしてください。この2つは `markdown-pdf.format` より優先されます。この設定で B5 を使えるため、この issue はクローズします。」
-
-#### [#471](https://github.com/yzane/vscode-markdown-pdf/issues/471) — インラインコードの色を設定で変えたい
-
-> 検証: [#103](https://github.com/yzane/vscode-markdown-pdf/issues/103)(既定色のコントラスト不足、👍15)と同じ色の話。報告者の困りごとは、同梱の CSS を「マシンごと」「更新のたび」に書き換えていること。`markdown-pdf.styles` に CSS を `data:` URL で直接書くと、CSS ファイルを各マシンに配る必要がなくなる。v2.2.0 のコードで、色・背景色・枠線が変わることを実測した。
->
-> 11/18 のコメントは、背景色と枠線も変えたい、プリセットもほしいという要望。背景色と枠線は同じ方法で指定できるが、**プリセットはできない**。色専用の設定とプリセットは、要望が1件ずつで上の方法もあるため、追加を提案しない。追加したい場合は、クローズせずに残す。既定の色を変えるかどうかは [#103](https://github.com/yzane/vscode-markdown-pdf/issues/103) で扱う。
-
-````markdown
-You can change this color without editing the extension's files. Add this to your user settings:
-
-```json
-"markdown-pdf.styles": [
-  "data:text/css,:not(pre):not(.hljs)%20%3E%20code%7Bcolor:%23A31515%7D"
-]
-```
-
-The CSS is written in the setting itself, so there is no file to copy to each machine, and an update of the extension does not overwrite it. `%23` stands for `#`, so replace `A31515` with the color you want.
-
-The background and the border can be changed in the same way:
-
-```json
-"markdown-pdf.styles": [
-  "data:text/css,:not(pre):not(.hljs)%20%3E%20code%7Bcolor:%23A31515;background-color:%23f5f5f5;border:1px%20solid%20%23cccccc%7D"
-]
-```
-
-This covers the text, background and border colors without a separate setting, although there are no presets. The default color itself is discussed in #103.
-
-I am closing this issue, as the color can be changed in the settings.
-````
-
-和訳(確認用): 「拡張機能のファイルを編集せずに、この色を変えられます。ユーザー設定に上の内容を追加してください。CSS を設定の中に直接書くので、各マシンにファイルをコピーする必要がなく、拡張機能を更新しても上書きされません。`%23` は `#` を表すので、`A31515` をお好みの色に置き換えてください。背景色と枠線も同じ方法で変えられます。専用の設定がなくても文字色・背景色・枠線を変えられますが、プリセットはありません。既定の色そのものは #103 で扱っています。設定で色を変えられるため、この issue はクローズします。」
-
-### B-2. 重複統合クローズ(2件)
+## B. 返信付きでクローズ(2件・重複統合)
 
 #### [#447](https://github.com/yzane/vscode-markdown-pdf/issues/447) — 添付フォルダの場所を設定したい(Azure DevOps Wiki)→ [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90)
 
@@ -143,7 +84,7 @@ Thank you for the suggestion and for finding the change that is needed. This is 
 
 ---
 
-## E. 残すバックログ(7件)
+## E. 残すバックログ(9件)
 
 ### E-1. 現存バグ(2件)
 
@@ -152,10 +93,12 @@ Thank you for the suggestion and for finding the change that is needed. This is 
 | [#445](https://github.com/yzane/vscode-markdown-pdf/issues/445) | **ブラウザのダウンロードが途中で止まると、その後も失敗が続く。** v2.2.0 と `develop` の両方で再現した。フォルダだけあって実行ファイルがない状態を作ると、報告と同じ `The browser folder ... exists but the executable ... is missing` で失敗する。`autoDownload` が `false` のときは、存在しない実行ファイルを「見つかった」として返す。インストール済みのブラウザがなく、同じ版を取りに行く間は失敗が続く(Chrome の新しい版が出て別のフォルダになるか、フォルダを手で消すと直る) | [chromium-resolver.ts](../src/chromium-resolver.ts) で、実行ファイルがない版のフォルダを消してからダウンロードし直す。キャッシュを探すときは、実行ファイルがあるかも確かめ、なければ古い版を使う。別の VS Code がダウンロードしている最中のフォルダは消さない。9/23 のコメント(Linux で `/usr/bin/chromium-browser` が見つからない)は、自動ダウンロードを切った環境で指定のパスがないという別の話 |
 | [#456](https://github.com/yzane/vscode-markdown-pdf/issues/456) | **Markdown プレビューを開いたまま書き出すと `No active Editor!` で止まる。** コードで確認した。`develop` も同じで、コマンドは一覧に出るのに実行すると止まる。本文に戻れば書き出せる(10/6 のコメントも同じ回避策)。VS Code を起動しての再現はしていない | PR [#458](https://github.com/yzane/vscode-markdown-pdf/pull/458) がある。そのままでは別の文書を書き出すことがあるため、プレビューの文書を特定する処理を足して取り込む([PR の棚卸し](pr-triage-wave2.md)の B-1) |
 
-### E-2. 実装候補(3件)
+### E-2. 実装候補(5件)
 
 | # | 内容 | 実装メモ |
 |---|---|---|
+| [#442](https://github.com/yzane/vscode-markdown-pdf/issues/442) | 用紙サイズの選択肢に B5 を追加してほしい | **2026-12-31 ユーザーの指摘で、クローズから変更。** 求められているのは選択肢の追加で、幅と高さで指定する方法を案内してクローズするのは、要望への答えにならない。Puppeteer に B5 はないため、拡張側で幅と高さに置き換える。JIS(182 × 257 mm)と ISO(176 × 250 mm)で大きさが違うので、選択肢を分ける。どちらの寸法も `markdown-pdf.width` と `markdown-pdf.height` で出力できることは実測した。B4 なども一緒に足すかは、採用するときに決める |
+| [#471](https://github.com/yzane/vscode-markdown-pdf/issues/471) | インラインコードの色を設定で変えたい | [#442](https://github.com/yzane/vscode-markdown-pdf/issues/442) と同じ理由で、クローズから変更。求められているのは色の設定の追加。11/18 のコメントは、背景色、枠線、プリセットも希望している。今も `markdown-pdf.styles` に CSS を `data:` URL で書けば、ファイルを配らずに色・背景色・枠線を変えられるが(v2.2.0 のコードで実測)、書き方が難しく、プリセットもない。既定の色のコントラスト([#103](https://github.com/yzane/vscode-markdown-pdf/issues/103)、👍15)と一緒に考える |
 | [#455](https://github.com/yzane/vscode-markdown-pdf/issues/455) | `markdown-pdf.styles` と `markdown-pdf.stylesRelativePathFile` を、フォルダごとに設定したい | もっともな要望。複数フォルダのワークスペースでは、フォルダの設定に書いても使われない。報告では `package.json` に1行足すだけとしているが、設定を読む側も文書の場所を渡していないため、**コードの変更も必要**([extension.ts](../src/extension.ts) の `readStyles` と `fixHref`)。`feature/front-matter-settings` が同じ場所を変えるため、その後に行う |
 | [#446](https://github.com/yzane/vscode-markdown-pdf/issues/446) | Brave を自動で見つけてほしい | 候補のパスを足すだけ。このPCの Brave で PDF を作れることを確認した。今も `markdown-pdf.executablePath` で指定すれば使える。起票者から PR の申し出あり |
 | [#472](https://github.com/yzane/vscode-markdown-pdf/issues/472) | KaTeX のマクロを、文書全体で使えるようにしたい | 再現した。`\def` と `\newcommand` は次の数式で使えない。`\gdef` と `\global\def` なら v2.2.0 でも使える。KaTeX の `globalGroup` を有効にすると `\newcommand` も使えるが、同じ `\newcommand` を2回書いた文書はエラーになる。起票者の希望は、既定が `false` の設定と、マクロをほかの文書や別の書き出しに持ち越さないこと。既存の文書への影響を避けられるため、この形を勧める |
@@ -208,7 +151,7 @@ Thank you for the suggestion and for finding the change that is needed. This is 
 
 - PDF しおり: **[#109](https://github.com/yzane/vscode-markdown-pdf/issues/109)** ← [#460](https://github.com/yzane/vscode-markdown-pdf/issues/460)(関連: [#378](https://github.com/yzane/vscode-markdown-pdf/issues/378)、PR [#453](https://github.com/yzane/vscode-markdown-pdf/pull/453) [#454](https://github.com/yzane/vscode-markdown-pdf/pull/454))
 - `/` で始まるパス: **[#90](https://github.com/yzane/vscode-markdown-pdf/issues/90)** ← [#447](https://github.com/yzane/vscode-markdown-pdf/issues/447)
-- インラインコードの色: [#471](https://github.com/yzane/vscode-markdown-pdf/issues/471) は設定で対応できるためクローズ(関連: 既定の色は [#103](https://github.com/yzane/vscode-markdown-pdf/issues/103))
+- インラインコードの色: [#471](https://github.com/yzane/vscode-markdown-pdf/issues/471) と [#103](https://github.com/yzane/vscode-markdown-pdf/issues/103)(既定の色)は関連。別の要望なので、どちらも残す
 - Edge の `Code: 0`: [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473) と [#451](https://github.com/yzane/vscode-markdown-pdf/issues/451) は関連(同じ原因の可能性が高いが未確定)
 
 ---
@@ -227,7 +170,7 @@ Thank you for the suggestion and for finding the change that is needed. This is 
 | 4 | [#109](https://github.com/yzane/vscode-markdown-pdf/issues/109) PDF のしおり(PR [#454](https://github.com/yzane/vscode-markdown-pdf/pull/454)) | 👍13。同じ要望が5件、PR が2件ある。ブラウザがしおりを作れることは確認済みで、書き出しコマンドを通した確認はこれから | 小 |
 | 5 | [#406](https://github.com/yzane/vscode-markdown-pdf/issues/406) GitHub のアラート記法(PR [#459](https://github.com/yzane/vscode-markdown-pdf/pull/459)) | 需要が多く、PR にテストもある | 中 |
 | 6 | [#455](https://github.com/yzane/vscode-markdown-pdf/issues/455) スタイルをフォルダごとに設定 | front matter の対応が終わってから | 小 |
-| 7 | [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) `/` で始まるパス、[#446](https://github.com/yzane/vscode-markdown-pdf/issues/446) Brave、[#472](https://github.com/yzane/vscode-markdown-pdf/issues/472) マクロ | どれも小さく、空いたときにできる | 小 |
+| 7 | [#442](https://github.com/yzane/vscode-markdown-pdf/issues/442) B5 の追加、[#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) `/` で始まるパス、[#446](https://github.com/yzane/vscode-markdown-pdf/issues/446) Brave、[#472](https://github.com/yzane/vscode-markdown-pdf/issues/472) マクロ | どれも小さく、空いたときにできる | 小 |
 
 ---
 
