@@ -160,7 +160,7 @@ Thank you for the suggestion and for finding the change that is needed. This is 
 
 ## 次に着手する候補(issue と PR の合計・推奨順)
 
-採否と順番は未決定。1〜3 は次のリリースに入れることを、4 以降はその後を勧める。
+[#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) は対応する方針(2026-12-31 決定、着手はまだ)。ほかの採否と、全体の順番は未決定。1〜3 は次のリリースに入れることを、4 以降はその後を勧める。
 
 | 順 | 内容 | 理由 | 大きさ |
 |---|---|---|---|
@@ -170,7 +170,33 @@ Thank you for the suggestion and for finding the change that is needed. This is 
 | 4 | [#109](https://github.com/yzane/vscode-markdown-pdf/issues/109) PDF のしおり(PR [#454](https://github.com/yzane/vscode-markdown-pdf/pull/454)) | 👍13。同じ要望が5件、PR が2件ある。ブラウザがしおりを作れることは確認済みで、書き出しコマンドを通した確認はこれから | 小 |
 | 5 | [#406](https://github.com/yzane/vscode-markdown-pdf/issues/406) GitHub のアラート記法(PR [#459](https://github.com/yzane/vscode-markdown-pdf/pull/459)) | 需要が多く、PR にテストもある | 中 |
 | 6 | [#455](https://github.com/yzane/vscode-markdown-pdf/issues/455) スタイルをフォルダごとに設定 | front matter の対応が終わってから | 小 |
-| 7 | [#442](https://github.com/yzane/vscode-markdown-pdf/issues/442) B5 の追加、[#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) `/` で始まるパス、[#446](https://github.com/yzane/vscode-markdown-pdf/issues/446) Brave、[#472](https://github.com/yzane/vscode-markdown-pdf/issues/472) マクロ | どれも小さく、空いたときにできる | 小 |
+| 7 | [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) `/` で始まる画像パス([#447](https://github.com/yzane/vscode-markdown-pdf/issues/447) も同じ原因) | **対応する方針**。👍4。VS Code のプレビューでは表示されるのに、出力では表示されない。詳細は[下のメモ](#sec-90) | 小 |
+| 8 | [#442](https://github.com/yzane/vscode-markdown-pdf/issues/442) B5 の追加、[#446](https://github.com/yzane/vscode-markdown-pdf/issues/446) Brave、[#472](https://github.com/yzane/vscode-markdown-pdf/issues/472) マクロ | どれも小さく、空いたときにできる | 小 |
+
+<a id="sec-90"></a>
+
+### [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) `/` で始まる画像パス — 対応するときのメモ
+
+**今の動き**(`develop` = `f2f01f5`、Windows 11 で実測)。フォルダをワークスペースとして開き、`docs/x.md` から `img/test.png` を2通りの書き方で参照した。
+
+| 書き方 | VS Code のプレビュー | Markdown PDF の出力 |
+|---|---|---|
+| `/img/test.png` | ワークスペースの `img/test.png` を参照 | 表示されない |
+| `../img/test.png` | 同じ画像を参照 | 表示される |
+
+- PDF、PNG、JPEG: `/` で始まるパスを OS の絶対パスとして扱う(`src/utils.ts` の `convertImgPath`)。Windows では、Markdown ファイルと同じドライブの直下を探す。ワークスペースの場所は使っていない。
+- HTML: `/img/test.png` がそのまま書かれるため、ファイルをブラウザで開くとドライブの直下を探す。
+- `markdown-pdf.embedImages`: 別の処理(`src/embed-images.ts`)でパスを決めているが、結果は同じになる(コードで確認)。
+
+**目標:** VS Code のプレビューと同じように、`/` をワークスペースのフォルダとして扱う。
+
+**設計で決めること:**
+
+- 探す順番。macOS と Linux では `/home/user/pic.png` のような絶対パスの画像が今は表示できるため、それを壊さない。見た目だけではどちらの意味か区別できないので、両方の場所を順番に探す。
+- マルチルートワークスペースでは、Markdown ファイルが入っているフォルダを使う。`outputDirectory` と `styles` は、すでにこの方法(`getWorkspaceFolder`)で対応している。
+- ファイルだけを開いていて、ワークスペースがない場合の動き。
+- HTML 出力で、埋め込まないときにどのようなパスを書くか。
+- `<img src="/...">` と、include で読み込んだファイルの中の画像も対象にする。
 
 ---
 
