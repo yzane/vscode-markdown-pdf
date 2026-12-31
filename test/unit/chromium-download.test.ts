@@ -3,9 +3,6 @@ import assert from 'assert';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-// Use require() to get a mutable CJS object for monkey-patching in tests
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const PB: typeof import('@puppeteer/browsers') = require('@puppeteer/browsers');
 import {
   downloadChromium,
   findManagedBuild,
@@ -13,22 +10,12 @@ import {
   removeOldBuilds,
   removeStaleDownloads
 } from '../../src/chromium-download';
+import { PB, executableIn, replaceInPB, writeFile } from './helpers/browser-cache';
+import type { InstallOptions } from './helpers/browser-cache';
 
 const LINUX = PB.BrowserPlatform.LINUX;
 const BUILD = '131.0.6778.85';
 const HOUR_MS = 60 * 60 * 1000;
-
-type InstallOptions = Parameters<typeof PB.install>[0];
-
-function executableIn(root: string, buildId: string, platform = LINUX): string {
-  return PB.computeExecutablePath({ browser: PB.Browser.CHROME, buildId, cacheDir: root, platform });
-}
-
-function writeFile(file: string, content: string): string {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, content);
-  return file;
-}
 
 function setAge(target: string, hours: number): void {
   const time = new Date(Date.now() - hours * HOUR_MS);
@@ -36,22 +23,23 @@ function setAge(target: string, hours: number): void {
 }
 
 describe('chromium-download', function () {
-  const originalInstall = PB.install;
   const originalRename = fs.promises.rename;
   const originalNow = Date.now;
   let cacheDir: string;
   let managedRoot: string;
   let installCalls: InstallOptions[];
+  let restoreInstall: () => void;
 
   beforeEach(function () {
     cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), 'markdown-pdf-chromium-download-'));
     managedRoot = path.join(cacheDir, 'chromium');
     installCalls = [];
+    restoreInstall = function () { /* nothing replaced yet */ };
     stubInstall(async function () { /* finishes at once */ });
   });
 
   afterEach(function () {
-    Object.defineProperty(PB, 'install', { value: originalInstall, configurable: true, writable: true });
+    restoreInstall();
     fs.promises.rename = originalRename;
     Date.now = originalNow;
     fs.rmSync(cacheDir, { recursive: true, force: true });
@@ -60,12 +48,16 @@ describe('chromium-download', function () {
   // Replaces PB.install with a fake that writes the executable into the given
   // cacheDir, after running `during` (which may block, throw or add files).
   function stubInstall(during: (options: InstallOptions, call: number) => Promise<void>): void {
-    const fake = async function (options: InstallOptions) {
+    replaceInstall(async function (options) {
       installCalls.push(options);
       await during(options, installCalls.length);
       writeFile(executableIn(options.cacheDir, options.buildId), 'new');
-    };
-    Object.defineProperty(PB, 'install', { value: fake, configurable: true, writable: true });
+    });
+  }
+
+  function replaceInstall(fake: (options: InstallOptions) => Promise<void>): void {
+    restoreInstall();
+    restoreInstall = replaceInPB('install', fake);
   }
 
   function temporaryFolders(): string[] {
@@ -220,12 +212,8 @@ describe('chromium-download', function () {
     });
 
     it('rejects when the finished download has no executable', async function () {
-      Object.defineProperty(PB, 'install', {
-        value: async function (options: InstallOptions) {
-          writeFile(path.join(options.cacheDir, 'chrome', 'linux-' + BUILD, 'readme.txt'), 'x');
-        },
-        configurable: true,
-        writable: true
+      replaceInstall(async function (options) {
+        writeFile(path.join(options.cacheDir, 'chrome', 'linux-' + BUILD, 'readme.txt'), 'x');
       });
 
       await assert.rejects(downloadChromium(cacheDir, LINUX, BUILD), /executable is missing/);
@@ -278,6 +266,8 @@ describe('chromium-download', function () {
     async function installsAfterWaiting(progress: [number, number] | null, elapsedMs: number): Promise<number> {
       let release: () => void = function () { /* replaced below */ };
       const blocked = new Promise<void>(function (resolve) { release = resolve; });
+      let firstBlocked: () => void = function () { /* replaced below */ };
+      const reachedBlock = new Promise<void>(function (resolve) { firstBlocked = resolve; });
       stubInstall(async function (options, call) {
         if (call > 1) {
           return;
@@ -285,26 +275,22 @@ describe('chromium-download', function () {
         if (progress) {
           (options.downloadProgressCallback as (d: number, t: number) => void)(progress[0], progress[1]);
         }
+        firstBlocked();
         await blocked;
       });
 
       const first = downloadChromium(cacheDir, LINUX, BUILD);
-      while (installCalls.length === 0) {
-        await new Promise(function (resolve) { setImmediate(resolve); });
-      }
+      await reachedBlock;
       const later = originalNow() + elapsedMs;
       Date.now = function () { return later; };
       const second = downloadChromium(cacheDir, LINUX, BUILD);
-      for (let i = 0; i < 50 && installCalls.length === 1; i++) {
-        await new Promise(function (resolve) { setImmediate(resolve); });
-      }
-      const started = installCalls.length;
-      if (started === 2) {
+      if (second !== first) {
+        // The new download must not wait for the stalled one.
         assert.strictEqual(read(await second), 'new');
       }
       release();
       assert.strictEqual(await first, await second);
-      return started;
+      return installCalls.length;
     }
 
     it('starts again when the transfer has stopped for more than 60 seconds', async function () {

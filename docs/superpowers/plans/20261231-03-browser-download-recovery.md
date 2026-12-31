@@ -101,7 +101,7 @@ function removeStaleDownloads(cacheDir: string, now?: number): Promise<void>; //
 
 **Interfaces — Consumes:** Task 1 の関数。`cleanupOldChromium()` は `removeOldBuilds()` に置き換えて消す。ほかの公開関数のシグネチャは変えない。
 
-- [ ] **Step 1: 失敗するテストを書く**
+- [x] **Step 1: 失敗するテストを書く**
 
 `resolveChromiumPath` のテストは、`process.platform` を `aix` にして、インストール済みのブラウザを見つけないようにしている。`PB.detectBrowserPlatform` も `linux` を返すように置き換える。
 
@@ -115,15 +115,15 @@ function removeStaleDownloads(cacheDir: string, now?: number): Promise<void>; //
 
 存在しないパスを返す偽物を使っている既存のテストは、一時フォルダに実際のファイルを作る共通の補助関数に置き換える。確かめている内容(選ぶ順番、`source`、`reason`、`install` に渡す `buildId`)は減らさない。`cleanupOldChromium` のテストは Task 1 の `removeOldBuilds` に移す。
 
-- [ ] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/chromium-resolver.test.ts`
-- [ ] **Step 3: 実装する**
+- [x] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/chromium-resolver.test.ts`
+- [x] **Step 3: 実装する**
 
   - `ensureChromiumDownloaded()`: `removeStaleDownloads()` → `findManagedBuild()` があればそのパス → `downloadChromium()` → `removeOldBuilds()`。
   - `findLatestCachedChromium()` と `hasAnyCachedChromiumSync()`: `listUsableBuilds()` を使う。
   - `resolveChromiumPath()`: 最新版のダウンロードに失敗したら、エラーをログに書いた後で `findLatestCachedChromium()` を試す。見つかったら、その版をモジュールの変数に覚え、次からはダウンロードを試さない。`resetLatestBuildIdCache()` はこの変数も消す。
 
-- [ ] **Step 4: 成功を確認する** — `npm run test:unit` と `npm run check`
-- [ ] **Step 5: コミット** — `fix: recover from an incomplete browser download`
+- [x] **Step 4: 成功を確認する** — `npm run test:unit` と `npm run check`
+- [x] **Step 5: コミット** — `fix: recover from an incomplete browser download`
 
 ---
 
