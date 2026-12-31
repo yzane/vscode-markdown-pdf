@@ -46,7 +46,7 @@
 
 **Files:** Modify `package.json`。Create `test/unit/menus.test.ts`
 
-- [ ] **Step 1: 失敗するテストを書く** — `package.json` を読んで確かめる
+- [x] **Step 1: 失敗するテストを書く** — `package.json` を読んで確かめる
 
 | テスト | 確かめること |
 | --- | --- |
@@ -54,10 +54,10 @@
 | `offers the submenu in the editor, the Explorer and the Markdown preview` | `editor/context`、`explorer/context`、`webview/context` がそれぞれ1項目で、`submenu` が上の ID。`when` は、本文が `resourceLangId == markdown`、エクスプローラーが `resourceLangId == markdown && !explorerResourceIsFolder`、プレビューが `webviewId == 'vscode.markdown.preview.editor' && resourceLangId == markdown` |
 | `keeps the names shown in the Command Palette` | 7つのコマンドの `category + ': ' + title` が、今の `title` と同じ7つの文字列(テストに直接書く) |
 
-- [ ] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/menus.test.ts` → 3件 FAIL
-- [ ] **Step 3: `package.json` を変える** — `group` は、3か所とも `markdown-pdf`、サブメニューの中は `1_export@1` から `1_export@6`
-- [ ] **Step 4: 成功を確認する** — 同じコマンドで PASS、`npm run test:unit` も成功
-- [ ] **Step 5: コミット** — `feat: group the export commands in a submenu`
+- [x] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/menus.test.ts` → 3件 FAIL
+- [x] **Step 3: `package.json` を変える** — `group` は、3か所とも `markdown-pdf`、サブメニューの中は `1_export@1` から `1_export@6`
+- [x] **Step 4: 成功を確認する** — 同じコマンドで PASS、`npm run test:unit` も成功
+- [x] **Step 5: コミット** — `feat: group the export commands in a submenu`
 
 ---
 
