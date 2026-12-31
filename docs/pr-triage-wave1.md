@@ -1,7 +1,7 @@
 # オープン Pull Request 棚卸し — Wave 1(2026-06-27)
 
 リリース済みコードと CHANGELOG に照合した、オープン GitHub PR の検証付き棚卸し(2026-06-27 作成。当時のリリース版 = 2.1.0)。**2026-08-08 に現行リリース v2.2.0(CHANGELOG 見出し: 2026/07/28)へ再照合済み** — v2.2.0 の変更(include スキャナ修正 #443/#444、HTML 生成失敗時のエクスポート中止、通知/ログ/診断整備 #436/#437、ダイアログ自動 dismiss、#374 の終了タイムアウト)は本書のクローズ判定・採用判定を変えない(A 群の各機能は 2.1.0 までに実装済みのまま。B 群の各機能は 2.2.0 の `package.json`/CHANGELOG にも存在せず未実装のままであることを確認)。**本文中の「現行コード」は現行リリース v2.2.0 を指す**。ただし「v2.1.0 ベースの現行開発ビルド」と明示した過去の実機検証(2026-07-13)の記述は、当時のビルドを指す。
-姉妹文書: [issue-triage-wave1.md](issue-triage-wave1.md)(issue 側の棚卸し)。
+姉妹文書: [issue-triage-wave1.md](issue-triage-wave1.md)(issue 側の棚卸し)。続きは [pr-triage-wave2.md](pr-triage-wave2.md)(2026-06-28 以降の新着)。
 
 **大前提:** 2.0.0 で拡張全体を **TypeScript に全面書き直し**した(旧 `extension.js` は削除済み)。**そのまま採用できるのは [#427](https://github.com/yzane/vscode-markdown-pdf/pull/427) のみ**(現行 TS 対象・GitHub 上 mergeable(base `master`/`CLEAN`)。ただし GitFlow 上 master へ直接マージはしないため **develop へのリターゲット/リベースを依頼してマージする** — B-1)。**他の35件は、それぞれの理由によりそのまま採用しない**: 大半は旧 `extension.js` への patch でマージ不能。`template/template.html` のみを変更する [#314](https://github.com/yzane/vscode-markdown-pdf/pull/314)/[#340](https://github.com/yzane/vscode-markdown-pdf/pull/340) は同ファイルが現存し GitHub 上も MERGEABLE だが、廃止済み CDN 依存+組み込み KaTeX との重複により**方式が陳腐化**(マージ不能ではなく不採用)。[#432](https://github.com/yzane/vscode-markdown-pdf/pull/432) は現行 TS 対象だが 2.1.0 の出荷実装と衝突し(`CONFLICTING`)内容も包含済み、[#413](https://github.com/yzane/vscode-markdown-pdf/pull/413) は README のみの変更で前提が陳腐化、[#215](https://github.com/yzane/vscode-markdown-pdf/pull/215) は新規ファイル追加が主体でスコープ外。判断は「PR の patch をマージできるか」ではなく、「**PR が要求していた機能/修正が、現行コードに既にあるか**」で行う。
 
