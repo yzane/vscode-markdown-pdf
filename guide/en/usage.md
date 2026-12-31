@@ -179,6 +179,20 @@ For example, to output to the "output" directory in the same directory as the Ma
 "markdown-pdf.outputDirectoryRelativePathFile": true,
 ```
 
+<a id="image-paths"></a>
+
+## Paths of images
+
+A relative path, such as `![](images/photo.png)`, starts from the folder of the document.
+
+A path that starts with `/`, such as `![](/images/photo.png)` or `<img src="/images/photo.png">`, starts from the workspace folder that contains the document, as in the VS Code preview. When several folders are open, only the folder that contains the document is used.
+
+If the image is not there, or the document is not in an open folder, the path is used as written: an absolute path on your computer, such as `/home/user/photo.png` (on Windows, on the drive of the document; in HTML output without embedded images, on the drive of the HTML file).
+
+- **In an included file**, both kinds of paths start from the exported document or its workspace folder, not from the included file. A path that starts with `/` therefore points to the same image in every file.
+- **In HTML output**, a path that starts with `/` is written as a relative path, such as `../images/photo.png`, when the image is in the workspace folder. Like other relative paths, it no longer works when the HTML file is moved without the images. To avoid this, [embed the images](#embed-images).
+- **Links**, such as `[text](/docs/page.md)`, are not changed.
+
 <a id="embed-images"></a>
 
 ## Share an HTML file with its images

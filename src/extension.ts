@@ -10,6 +10,7 @@ import * as logger from './logger';
 import * as diagnostics from './diagnostics';
 import { buildBrowserEnv } from './browser-env';
 import { createImageEmbedder } from './embed-images';
+import { createWorkspaceImageResolver } from './workspace-images';
 import { mergeReports } from './html-sanitizer';
 import { installSanitizeRules } from './markdown-it-sanitize';
 import { findDocumentToExport, openMarkdownDocument } from './export-target';
@@ -408,14 +409,19 @@ function readDocumentSettings(text: string, uri: vscode.Uri): DocumentSettings |
   };
 }
 
-/** Lets a document include files from its workspace folder and from the folders in the user's setting. */
-function createDocumentIncludeReader(filename: string, uri: vscode.Uri, homeDir: string): IncludeReader {
+/** The workspace folder of a document, if its path can be used on this file system. */
+function getDocumentWorkspaceFolder(uri: vscode.Uri): string | undefined {
   const folder = vscode.workspace.getWorkspaceFolder(uri);
   // The path of a folder on another file system means something else here.
   const isSameFileSystem = folder?.uri.scheme === uri.scheme && folder.uri.authority === uri.authority;
+  return isSameFileSystem ? folder.uri.fsPath : undefined;
+}
+
+/** Lets a document include files from its workspace folder and from the folders in the user's setting. */
+function createDocumentIncludeReader(filename: string, uri: vscode.Uri, homeDir: string): IncludeReader {
   const { roots, ignored } = resolveIncludeRoots({
     documentPath: filename,
-    workspaceFolder: isSameFileSystem ? folder.uri.fsPath : undefined,
+    workspaceFolder: getDocumentWorkspaceFolder(uri),
     additionalFolders: vscode.workspace.getConfiguration('markdown-pdf')['markdown-it-include']['additionalFolders'],
     homeDir,
   });
@@ -460,12 +466,16 @@ function convertMarkdownToHtml(
       const embedImages = type === 'html' && read('embedImages') === true;
       const imageEmbedder = embedImages ? createImageEmbedder(filename) : undefined;
 
+      // Like the VS Code preview, "/" can mean the workspace folder of the document.
+      const workspaceFolder = getDocumentWorkspaceFolder(uri);
+      const resolveImage = workspaceFolder ? createWorkspaceImageResolver(filename, workspaceFolder) : undefined;
+
       // convert the img src of the markdown
       const defaultRender = md.renderer.rules.image;
       md.renderer.rules.image = function (tokens, idx, options, env, self) {
         const token = tokens[idx];
         const href = token.attrs![token.attrIndex('src')][1];
-        const transformedHref = utils.transformImageHref(href, type, filename, imageEmbedder);
+        const transformedHref = utils.transformImageHref(resolveImage?.(href) ?? href, type, filename, imageEmbedder);
         token.attrs![token.attrIndex('src')][1] = transformedHref;
         return defaultRender!(tokens, idx, options, env, self);
       };
@@ -473,12 +483,23 @@ function convertMarkdownToHtml(
       const sanitizeMode = (vscode.workspace.getConfiguration('markdown-pdf')['sanitize'] || 'gfm') as utils.SanitizeMode;
       const sanitizeReport: utils.SanitizeReport = { removedElements: [], strippedAttributes: [] };
       const transformHtml = function (h: string) { return utils.transformHtmlBlock(h, filename, imageEmbedder); };
+      // Workspace images become relative paths first, so that the transform gets what
+      // the user could have written.
+      const withWorkspaceImages = function (transform?: (h: string) => string) {
+        if (!resolveImage) {
+          return transform;
+        }
+        return function (h: string) {
+          const rewritten = utils.rewriteImageSources(h, resolveImage);
+          return transform ? transform(rewritten) : rewritten;
+        };
+      };
       installSanitizeRules(
         md,
         sanitizeMode,
         sanitizeReport,
-        type !== 'html' || imageEmbedder ? transformHtml : undefined,
-        imageEmbedder ? transformHtml : undefined,
+        withWorkspaceImages(type !== 'html' || imageEmbedder ? transformHtml : undefined),
+        withWorkspaceImages(imageEmbedder ? transformHtml : undefined),
       );
 
       // checkbox

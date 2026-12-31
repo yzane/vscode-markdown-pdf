@@ -39,3 +39,4 @@ features.md#footnotes
 styling.md#code-colors-by-format
 headers-footers.md#header-footer-per-document
 troubleshooting.md#front-matter-ignored
+usage.md#image-paths
