@@ -507,23 +507,22 @@ describe('limits', () => {
     assert.match(html, /<p>After<\/p>\n$/);
   });
 
-  // markdown-it limits how much text reference links can add. The include plugin replaces the rule that sets the limit.
-  it('keeps the limit of markdown-it for repeated reference links', () => {
-    const { html } = render('[r]\n\n'.repeat(2000) + `[r]: https://example.com/${'a'.repeat(5000)}\n`);
-    const links = html.match(/<a href=/g) ?? [];
-    assert.ok(links.length > 0 && links.length < 100, String(links.length));
+  it('limits how much text repeated reference links can add', () => {
+    const urlLength = 50_000;
+    const { html } = render('[r]\n\n'.repeat(2000) + `[r]: https://example.com/${'a'.repeat(urlLength)}\n`);
+    assert.ok(html.includes('<a href='));
+    assert.ok(html.length < 21_000_000, String(html.length));
   });
 
-  it('counts the included text in the limit for reference links', () => {
-    const url = `https://example.com/${'a'.repeat(80)}`;
-    const count = 1500;
-    const book = `${`[r]${' word'.repeat(30)}\n\n`.repeat(count)}[r]: ${url}\n`;
-    fs.writeFileSync(path.join(dir, 'book.md'), book);
-    try {
-      assert.equal(render(':[x](book.md)').html.match(/<a href=/g)?.length, count);
-    } finally {
-      fs.rmSync(path.join(dir, 'book.md'));
-    }
+  it('keeps every reference link of a long document', () => {
+    const count = 3000;
+    const definition = `\n[r]: https://example.com/${'a'.repeat(100)}\n`;
+    fs.writeFileSync(path.join(dir, 'book.md'), 'See [r].\n\n'.repeat(count) + definition);
+    fs.writeFileSync(path.join(dir, 'inline.txt'), 'see [r] '.repeat(count));
+    const countLinks = (source: string): number => render(source).html.split('<a href=').length - 1;
+    assert.equal(countLinks('See [r].\n\n'.repeat(count) + definition), count);
+    assert.equal(countLinks(':[x](book.md)'), count);
+    assert.equal(countLinks('Text :[x](inline.txt)\n' + definition), count);
   });
 
   it('stops expanding at the limit when files include each other twice', () => {

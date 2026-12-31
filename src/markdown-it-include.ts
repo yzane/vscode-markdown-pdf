@@ -10,6 +10,7 @@ import { hasIncludableExtension } from './include-access';
 import type { IncludeContext, IncludeReader } from './include-access';
 import { INCLUDE_START, createIncludeMatcher } from './include-syntax';
 import type { IncludeMatch, IncludeMatcher } from './include-syntax';
+import { setReferenceBudget } from './markdown-it-reference-limit';
 
 export interface IncludeWarning {
   /**
@@ -44,9 +45,6 @@ const HTML_LINK_TAG_RE = /^<\/?a[\s/>]/i;
 // Links without an end can overlap, so their targets could add up to far more
 // text than the document has.
 const SKIPPED_TARGET_MAX_LENGTH = 200;
-
-// The smallest limit that markdown-it sets for the text added by reference links.
-const REFERENCE_BUDGET_MIN = 100_000;
 
 const HTML_BLOCK_HINT = 'Put a blank line before and after it.';
 
@@ -110,7 +108,6 @@ export function markdownItInclude(md: MarkdownIt, options: {
   const contexts = new WeakMap<Token, IncludeContext>();
   let current = reader.rootContext;
   let expanded = false;
-  let includedLength = 0;
   let suppressed = false;
 
   function withContext(context: IncludeContext, parse: () => void): void {
@@ -164,7 +161,6 @@ export function markdownItInclude(md: MarkdownIt, options: {
     const result = reader.read(target, current);
     if (result.ok) {
       expanded = true;
-      includedLength += result.text.length;
       return result;
     }
     const { message, resolvedPath, hint } = result;
@@ -278,11 +274,9 @@ export function markdownItInclude(md: MarkdownIt, options: {
   });
 
   // Same as the built-in rule, but with the file that each text came from, and
-  // with the included text counted in the limit for reference links.
+  // with the higher limit for reference links.
   md.core.ruler.at('inline', (state) => {
-    if (state.env.references) {
-      state.env.referenceBudget = Math.max(REFERENCE_BUDGET_MIN, state.src.length + includedLength);
-    }
+    setReferenceBudget(state);
     for (const token of state.tokens) {
       const { type, content, children } = token;
       // Only an error heading has children at this point.
