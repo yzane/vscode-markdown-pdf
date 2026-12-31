@@ -126,7 +126,7 @@ markdown-pdf:
 ---
 ```
 
-When the front matter sets `styles`, `stylesRelativePathFile` or `stylesInline`, a stylesheet that does not end with `.css` or that contains `@import` is not embedded in the output. It stays a link, and a warning is written to the "Markdown PDF" output channel.
+When `stylesInline` is `true` and the front matter sets `styles`, `stylesRelativePathFile` or `stylesInline`, a stylesheet is not embedded in the output if its real file name does not end with `.css` or if it contains `@import`. It stays a link, and a warning is written to the "Markdown PDF" output channel.
 
 Relative paths work as in the setting. See [Paths in markdown-pdf.styles](styling.md#styles-path).
 
