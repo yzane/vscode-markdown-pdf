@@ -4,7 +4,7 @@
 
 Inline <img alt="inline" src="img%FF.png"> image.
 
-<p><img alt="block" src="/img/img%FF.png"></p>
+<p><img alt="block" src="/img/50%.png"></p>
 
 :[included](../shared/parts/invalid-image.md)
 

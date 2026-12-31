@@ -154,13 +154,29 @@ suite('Invalid Image Path Tests', () => {
       relative: 'img%FF.png',
       root: '/img/img%FF.png',
       inline: 'img%FF.png',
-      block: '/img/img%FF.png',
+      block: '/img/50%.png',
       included: 'img%FF.png',
       valid: '../img/markdown.png',
     });
   });
 
-  for (const type of ['pdf', 'png', 'jpeg'] as const) {
+  test('should export PDF with the other images when the percent-encoding of image paths is not valid', async function () {
+    this.timeout(60000);
+
+    const pdfPath = path.join(WORKSPACE_DIR, 'docs', 'invalid-image.pdf');
+    fs.rmSync(pdfPath, { force: true });
+    try {
+      await exportDocument('invalid-image', 'pdf');
+
+      const pdf = await readPdfWhenComplete(pdfPath);
+      // The valid image is 8 pixels wide. The broken image icon has another size.
+      assert.match(pdf, /\/Subtype \/Image[^>]*\/Width 8\b/);
+    } finally {
+      fs.rmSync(pdfPath, { force: true });
+    }
+  });
+
+  for (const type of ['png', 'jpeg'] as const) {
     test('should export ' + type.toUpperCase() + ' when the percent-encoding of image paths is not valid', async function () {
       this.timeout(60000);
 
