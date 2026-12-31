@@ -42,6 +42,7 @@ open issue 134件は、これで Wave 1〜3 のどれかにすべて載った(�
 - [ ] [#451](https://github.com/yzane/vscode-markdown-pdf/issues/451) — 返信してクローズ(文面は Wave 2 の [F-1](issue-triage-wave2.md#sec-f))
 - [ ] [#445](https://github.com/yzane/vscode-markdown-pdf/issues/445) — 返信してクローズ(文面は下の [F](#sec-445))
 - [ ] [#456](https://github.com/yzane/vscode-markdown-pdf/issues/456) — 返信してクローズ(文面は下の [F](#sec-456))
+- [ ] [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90)(以前からの issue) — 返信してクローズ(文面は下の[メモ](#sec-90))
 
 ### 対応不要(E・7件)
 
@@ -210,7 +211,7 @@ The commands are still not listed while a preview opened to the side is active. 
 
 ## 次に着手する候補(issue と PR の合計・推奨順)
 
-[#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) は対応の候補で、対応するかは別途検討する。どの項目も採否と順番は未決定。1〜3 は次のリリースに入れることを、4 以降はその後を勧める。
+[#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) は 2026-12-31 に対応を決めた。ほかの項目は、採否と順番は未決定。1〜3 は次のリリースに入れることを、4 以降はその後を勧める。
 
 | 順 | 内容 | 理由 | 大きさ |
 |---|---|---|---|
@@ -220,12 +221,28 @@ The commands are still not listed while a preview opened to the side is active. 
 | 4 | [#109](https://github.com/yzane/vscode-markdown-pdf/issues/109) PDF のしおり(PR [#454](https://github.com/yzane/vscode-markdown-pdf/pull/454)) | 👍13。同じ要望が5件、PR が2件ある。ブラウザがしおりを作れることは確認済みで、書き出しコマンドを通した確認はこれから | 小 |
 | 5 | [#406](https://github.com/yzane/vscode-markdown-pdf/issues/406) GitHub のアラート記法(PR [#459](https://github.com/yzane/vscode-markdown-pdf/pull/459)) | 需要が多く、PR にテストもある | 中 |
 | 6 | [#455](https://github.com/yzane/vscode-markdown-pdf/issues/455) スタイルをフォルダごとに設定 | front matter の対応が終わってから | 小 |
-| 7 | [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) `/` で始まる画像パス([#447](https://github.com/yzane/vscode-markdown-pdf/issues/447) も同じ原因) | 対応の候補(対応するかは別途検討)。👍4。VS Code のプレビューでは表示されるのに、出力では表示されない。詳細は[下のメモ](#sec-90) | 小 |
+| 7 | [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) `/` で始まる画像パス([#447](https://github.com/yzane/vscode-markdown-pdf/issues/447) も同じ原因) | **`feature/workspace-root-images` で対応済み・未リリース(2027-01-01)。** 👍4。VS Code のプレビューでは表示されるのに、出力では表示されない。詳細と返信案は[下のメモ](#sec-90) | 小 |
 | 8 | [#442](https://github.com/yzane/vscode-markdown-pdf/issues/442) B5 の追加、[#446](https://github.com/yzane/vscode-markdown-pdf/issues/446) Brave、[#472](https://github.com/yzane/vscode-markdown-pdf/issues/472) マクロ | どれも小さく、空いたときにできる | 小 |
 
 <a id="sec-90"></a>
 
-### [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) `/` で始まる画像パス — 検討用のメモ
+### [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) `/` で始まる画像パス
+
+**対応(2027-01-01、`feature/workspace-root-images`、未リリース):** `/` で始まる画像を、文書が入っているワークスペースのフォルダから探し、なければ今までどおり絶対パスとして扱う。HTML には文書からの相対パスで書く。設計は [20261231-04](superpowers/specs/20261231-04-workspace-root-images-design.md)。
+
+リリース後の返信案([#447](https://github.com/yzane/vscode-markdown-pdf/issues/447) は重複としてクローズ済みのため、返信は #90 だけ):
+
+````markdown
+This is available in version X.Y.Z. An image path that starts with `/`, such as `![](/img/test.png)`, is now found in the workspace folder that contains the Markdown file, as in the VS Code preview. It works for PDF, HTML, PNG and JPEG, and also for `<img src="/img/test.png">`.
+
+Open the folder that contains `img` in VS Code (File > Open Folder), then export. See [Paths of images](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/usage.md#image-paths) for details.
+
+I am closing this issue as completed.
+````
+
+和訳(確認用): 「バージョン X.Y.Z で対応しました。`![](/img/test.png)` のように `/` で始まる画像のパスを、VS Code のプレビューと同じく、Markdown ファイルが入っているワークスペースのフォルダから探します。PDF・HTML・PNG・JPEG のすべてと、`<img src="/img/test.png">` で使えます。VS Code で `img` の入っているフォルダを開いて(「ファイル」>「フォルダーを開く」)から、エクスポートしてください。詳細は「画像のパス」を参照してください。対応済みとして、この issue をクローズします。」
+
+以下は、対応する前の検討用のメモ。
 
 **今の動き**(`develop` = `f2f01f5`、Windows 11 で実測)。フォルダをワークスペースとして開き、`docs/x.md` から `img/test.png` を2通りの書き方で参照した。
 

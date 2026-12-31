@@ -57,7 +57,7 @@ export type ImageSrcResolver = (src: string) => string | null;
 export function createWorkspaceImageResolver(documentPath: string, workspaceFolder: string): ImageSrcResolver;
 ```
 
-- [ ] **Step 1: 失敗するテストを書く**
+- [x] **Step 1: 失敗するテストを書く**
 
 `fs.mkdtempSync()` で作ったフォルダに、`img/a.png`、`img/a b.png`、`img/C#.png`、`img/画像.png`、`.attachments/a.png`、`docs/sub/` を置く。フォルダの外(隣)に `secret.png` を置く。
 
@@ -101,16 +101,16 @@ const cases: Array<[document: string, src: string, expected: string | null]> = [
 - Windows のみ: `/img/a.png:stream`、`/C:/img/a.png` → `null`
 - すべての OS: `/img\\a.png`(`img/a.png` を指す)→ `'../img\\a.png'`、`/img\\..\\..\\secret.png` → `null`。PDF への変換が、どの OS でも `\` を `/` とみなすため
 
-- [ ] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/workspace-images.test.ts` → モジュールが見つからず FAIL
-- [ ] **Step 3: `src/workspace-images.ts` に実装する**
+- [x] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/workspace-images.test.ts` → モジュールが見つからず FAIL
+- [x] **Step 3: `src/workspace-images.ts` に実装する**
 
   - 付け足す文字列は、作成時に1回だけ `path.relative(path.dirname(documentPath), workspaceFolder)` から作る。空なら `.`。`..` 以外の部分を含めば、常に `null` を返す関数にする。
   - 次の順に調べる。`src` の1文字目が `/` → `?` と `#` より前をデコード(失敗したら `null`)→ `\` を `/` に置き換え → 2文字目と最後の文字が `/` でない → Windows では `:` を含まない → つなげた場所がフォルダの中 → `fs.statSync()` でファイルがある。
   - つなげるのは `path.join()` で、`path.resolve()` は使わない(絶対パスとして解釈させないため)。
   - 中にあるかは `path.relative()` で調べる。`fs.statSync()` はそのほかの条件をすべて満たした後にだけ呼び、例外は「ない」とみなす。
 
-- [ ] **Step 4: 確認する** — 同じコマンド → PASS。`--experimental-test-coverage` で行・分岐が 80% 以上
-- [ ] **Step 5: コミットする** — `feat: find images that start with "/" in the workspace folder`
+- [x] **Step 4: 確認する** — 同じコマンド → PASS。`--experimental-test-coverage` で行・分岐が 80% 以上
+- [x] **Step 5: コミットする** — `feat: find images that start with "/" in the workspace folder`
 
 ### Task 2: 生 HTML の `<img src>`
 
@@ -121,7 +121,7 @@ const cases: Array<[document: string, src: string, expected: string | null]> = [
 - Consumes: `ImageSrcResolver`(Task 1)
 - Produces: `rewriteImageSources(html: string, resolve: ImageSrcResolver): string`
 
-- [ ] **Step 1: 失敗するテストを書く** — `resolve` は `(src) => src.startsWith('/img/') ? '..' + src : null` とする。
+- [x] **Step 1: 失敗するテストを書く** — `resolve` は `(src) => src.startsWith('/img/') ? '..' + src : null` とする。
 
 ```ts
 const cases: Array<[html: string, expected: string]> = [
@@ -147,15 +147,15 @@ const cases: Array<[html: string, expected: string]> = [
 ];
 ```
 
-- [ ] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/utils.test.ts` → 追加した分が FAIL
-- [ ] **Step 3: 実装する**
+- [x] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/utils.test.ts` → 追加した分が FAIL
+- [x] **Step 3: 実装する**
 
   - `transformHtmlBlock()` の走査を、内部の関数 `mapTags(html: string, mapTag: (html: string, start: number, tag: TagMarkup) => string): string` に移す。`transformHtmlBlock()` は `mapTags()` に `transformTag()` を渡すだけにする。閉じタグも今と同じく `mapTag` に渡す。
   - `rewriteImageSources()` は、`img` の開始タグの最初の `src` にだけ `resolve` を使う。`rewriteAttributes()` は値のない属性を飛ばすため、最初の `src` は先に `tag.attributes` から選び、値がなければタグを変えない。値は `decodeHTMLAttribute()` で戻し、`[\t\n\f\r ]` を前後から除いてから渡す。
   - `rewriteAttributes()` は `"` と `<` だけをエスケープする。文字参照を戻した値を渡すときは、先に `&` を `&amp;` にする。
 
-- [ ] **Step 4: 確認する** — 同じコマンド → 既存の分も含めて PASS。`npm run check` → 成功
-- [ ] **Step 5: コミットする** — `feat: rewrite the src of raw HTML images with a resolver`
+- [x] **Step 4: 確認する** — 同じコマンド → 既存の分も含めて PASS。`npm run check` → 成功
+- [x] **Step 5: コミットする** — `feat: rewrite the src of raw HTML images with a resolver`
 
 ### Task 3: 書き出しにつなぐ
 
@@ -166,7 +166,7 @@ const cases: Array<[html: string, expected: string]> = [
 - Consumes: `createWorkspaceImageResolver()`(Task 1)、`rewriteImageSources()`(Task 2)
 - Produces: `getDocumentWorkspaceFolder(uri: vscode.Uri): string | undefined` — 文書と同じファイルシステムにあるフォルダの `fsPath`
 
-- [ ] **Step 1: 失敗する結合テストを書く**
+- [x] **Step 1: 失敗する結合テストを書く**
 
 `docs/images.md`:
 
@@ -189,8 +189,8 @@ Inline <img alt="inline" src="/img/inline.png"> image.
 - PDF に書き出す → `docs/images.pdf` の中の `/Subtype /Image` がちょうど4つ。画像が1つでも切れると、ブラウザが代わりの絵を入れるため数が変わる(Chrome で確認済み)。
 - 作ったファイルは、テストの後に消す。
 
-- [ ] **Step 2: 失敗を確認する** — `npm run build && npx vscode-test --config .vscode-test.mjs --label integration-workspace` → 追加した分が FAIL
-- [ ] **Step 3: 実装する**
+- [x] **Step 2: 失敗を確認する** — `npm run build && npx vscode-test --config .vscode-test.mjs --label integration-workspace` → 追加した分が FAIL
+- [x] **Step 3: 実装する**
 
   - `createDocumentIncludeReader()` の `isSameFileSystem` の確認を `getDocumentWorkspaceFolder()` に移し、両方で使う。
   - `convertMarkdownToHtml()` で、フォルダがあるときだけ `createWorkspaceImageResolver(filename, folder)` を作る。
@@ -204,14 +204,14 @@ Inline <img alt="inline" src="/img/inline.png"> image.
 | HTML | `R` | `R` |
 | HTML(`embedImages`) | `R` → `T` | `R` → `T` |
 
-- [ ] **Step 4: 確認する** — Step 2 のコマンド → PASS。`npm run check`、`npm run test:unit`、`npm run test:integration` → 成功
-- [ ] **Step 5: コミットする** — `feat: show images that start with "/" from the workspace folder`
+- [x] **Step 4: 確認する** — Step 2 のコマンド → PASS。`npm run check`、`npm run test:unit`、`npm run test:integration` → 成功
+- [x] **Step 5: コミットする** — `feat: show images that start with "/" from the workspace folder`
 
 ### Task 4: 文書
 
 **Files:** Modify `guide/en/usage.md`、`guide/ja/usage.md`、`test/fixtures/guide-published-anchors.txt`、`CHANGELOG.md`、`docs/issue-triage-wave3.md`、spec と plan の進捗
 
-- [ ] **Step 1: ガイドの「Share an HTML file with its images」の節の前に、次の節を加える**
+- [x] **Step 1: ガイドの「Share an HTML file with its images」の節の前に、次の節を加える**
 
 ```markdown
 <a id="image-paths"></a>
@@ -220,7 +220,7 @@ Inline <img alt="inline" src="/img/inline.png"> image.
 
 A relative path, such as `![](images/photo.png)`, starts from the folder of the document.
 
-A path that starts with `/`, such as `![](/images/photo.png)` or `<img src="/images/photo.png">`, starts from the workspace folder that contains the document, as in the VS Code preview. When several folders are open, only the folder that contains the document is used.
+A path that starts with `/`, such as `![](/images/photo.png)` or `<img src="/images/photo.png">`, starts from the workspace folder that contains the document, as in the VS Code preview. When several folders are open, only the folder that contains the document is used. For Azure DevOps Wiki files, open the root folder of the wiki, which contains `.attachments`.
 
 If the image is not there, or the document is not in an open folder, the path is used as written: an absolute path on your computer, such as `/home/user/photo.png` (on Windows, on the drive of the document).
 
@@ -236,23 +236,23 @@ If the image is not there, or the document is not in an open folder, the path is
 
 `![](images/photo.png)` のような相対パスは、文書のフォルダが基準です。
 
-`![](/images/photo.png)` や `<img src="/images/photo.png">` のように `/` で始まるパスは、VS Code のプレビューと同じく、文書が入っているワークスペースのフォルダが基準です。複数のフォルダを開いているときは、文書が入っているフォルダだけを使います。
+`![](/images/photo.png)` や `<img src="/images/photo.png">` のように `/` で始まるパスは、VS Code のプレビューと同じく、文書が入っているワークスペースのフォルダが基準です。複数のフォルダを開いているときは、文書が入っているフォルダだけを使います。Azure DevOps Wiki のファイルでは、`.attachments` が入っている、Wiki のルートのフォルダを開いてください。
 
-そこに画像がない場合や、文書が開いているフォルダに入っていない場合は、書かれたままのパスを使います。`/home/user/photo.png` のような、コンピューター上の絶対パスになります(Windows では、文書と同じドライブの中を探します)。
+そこに画像がない場合や、文書が開いているフォルダに入っていない場合は、書かれたままのパスを使います。`/home/user/photo.png` のような、コンピューター上の絶対パスになります（Windows では、文書と同じドライブの中を探します）。
 
 - **Include したファイルの中**: どちらのパスも、Include したファイルではなく、エクスポートする文書のフォルダとワークスペースのフォルダが基準です。そのため、`/` で始まるパスは、どのファイルに書いても同じ画像を指します。
 - **HTML 出力**: 画像がワークスペースのフォルダにあれば、`/` で始まるパスは `../images/photo.png` のような相対パスで書き出されます。ほかの相対パスと同じく、HTML ファイルだけを移すと画像が表示されなくなります。これを避けるには、[画像を埋め込んで](#embed-images)ください。
 - **リンク**: `[text](/docs/page.md)` などのリンクは変わりません。
 ```
 
-- [ ] **Step 2: `usage.md#image-paths` を `guide-published-anchors.txt` の末尾に加える** — `npx tsx --test test/unit/guide-docs.test.ts test/unit/guide-structure.test.ts` → PASS
-- [ ] **Step 3: `CHANGELOG.md` の未リリースの節の `### Changes` に加える**
+- [x] **Step 2: `usage.md#image-paths` を `guide-published-anchors.txt` の末尾に加える** — `npx tsx --test test/unit/guide-docs.test.ts test/unit/guide-structure.test.ts` → PASS
+- [x] **Step 3: `CHANGELOG.md` の未リリースの節の `### Changes` に加える**
 
 ```markdown
 * Images whose path starts with `/`, such as `![](/images/photo.png)`, are now found in the workspace folder that contains the document, as in the VS Code preview. If the image is not there, the path is used as written, as before. In HTML output, the path of an image found this way is written relative to the document (`../images/photo.png`). See [Paths of images](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/usage.md#image-paths) [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90) [#447](https://github.com/yzane/vscode-markdown-pdf/issues/447)
 ```
 
-- [ ] **Step 4: `docs/issue-triage-wave3.md` の #90 のメモ(`sec-90`)に、実装した日と返信案を加え、候補の一覧の7番目の行も更新する**(リリース後にユーザーが投稿する)
+- [x] **Step 4: `docs/issue-triage-wave3.md` の #90 のメモ(`sec-90`)に、実装した日と返信案を加え、候補の一覧の7番目の行も更新する**(リリース後にユーザーが投稿する)
 
 ````markdown
 This is available in version X.Y.Z. An image path that starts with `/`, such as `![](/img/test.png)`, is now found in the workspace folder that contains the Markdown file, as in the VS Code preview. It works for PDF, HTML, PNG and JPEG, and also for `<img src="/img/test.png">`.
@@ -264,7 +264,7 @@ I am closing this issue as completed.
 
   和訳(確認用): 「バージョン X.Y.Z で対応しました。`![](/img/test.png)` のように `/` で始まる画像のパスを、VS Code のプレビューと同じく、Markdown ファイルが入っているワークスペースのフォルダから探します。PDF・HTML・PNG・JPEG のすべてと、`<img src="/img/test.png">` で使えます。VS Code で `img` の入っているフォルダを開いて(「ファイル」>「フォルダーを開く」)から、エクスポートしてください。詳細は「画像のパス」を参照してください。対応済みとして、この issue をクローズします。」
 
-- [ ] **Step 5: コミットする** — `docs: describe image paths that start with "/"`
+- [x] **Step 5: コミットする** — `docs: describe image paths that start with "/"`
 
 ## 最後の確認
 
