@@ -11,42 +11,42 @@
 ||[markdown-pdf.convertOnSaveExclude](#markdown-pdfconvertonsaveexclude)| | |
 ||[markdown-pdf.outputDirectory](#markdown-pdfoutputdirectory)| | |
 ||[markdown-pdf.outputDirectoryRelativePathFile](#markdown-pdfoutputdirectoryrelativepathfile)| | |
-|[Styles options](#styles-options)|[markdown-pdf.styles](#markdown-pdfstyles)| | |
-||[markdown-pdf.stylesRelativePathFile](#markdown-pdfstylesrelativepathfile)| | |
-||[markdown-pdf.stylesInline](#markdown-pdfstylesinline)| | |
-||[markdown-pdf.includeDefaultStyles](#markdown-pdfincludedefaultstyles)| | |
-|[Syntax highlight options](#syntax-highlight-options)|[markdown-pdf.highlight](#markdown-pdfhighlight)| | |
-||[markdown-pdf.highlightStyle](#markdown-pdfhighlightstyle)| | |
+|[Styles options](#styles-options)|[markdown-pdf.styles](#markdown-pdfstyles)| |✓ (depends on sanitize)|
+||[markdown-pdf.stylesRelativePathFile](#markdown-pdfstylesrelativepathfile)| |✓ (depends on sanitize)|
+||[markdown-pdf.stylesInline](#markdown-pdfstylesinline)| |✓|
+||[markdown-pdf.includeDefaultStyles](#markdown-pdfincludedefaultstyles)| |✓|
+|[Syntax highlight options](#syntax-highlight-options)|[markdown-pdf.highlight](#markdown-pdfhighlight)| |✓|
+||[markdown-pdf.highlightStyle](#markdown-pdfhighlightstyle)| |✓|
 |[Markdown options](#markdown-options)|[markdown-pdf.breaks](#markdown-pdfbreaks)| |✓|
 |[Emoji options](#emoji-options)|[markdown-pdf.emoji](#markdown-pdfemoji)| |✓|
 |[Configuration options](#configuration-options)|[markdown-pdf.executablePath](#markdown-pdfexecutablepath)| | |
 ||[markdown-pdf.chromium.autoDownload](#markdown-pdfchromiumautodownload)| | |
 ||[markdown-pdf.StatusbarMessageTimeout](#markdown-pdfstatusbarmessagetimeout)| | |
-|[Common Options](#common-options)|[markdown-pdf.scale](#markdown-pdfscale)| | |
-|[HTML options](#html-options)|[markdown-pdf.embedImages](#markdown-pdfembedimages)| | |
-|[PDF options](#pdf-options)|[markdown-pdf.displayHeaderFooter](#markdown-pdfdisplayheaderfooter)|resource| |
-||[markdown-pdf.headerTemplate](#markdown-pdfheadertemplate)|resource| |
-||[markdown-pdf.footerTemplate](#markdown-pdffootertemplate)|resource| |
-||[markdown-pdf.printBackground](#markdown-pdfprintbackground)|resource| |
-||[markdown-pdf.orientation](#markdown-pdforientation)|resource| |
-||[markdown-pdf.pageRanges](#markdown-pdfpageranges)|resource| |
-||[markdown-pdf.format](#markdown-pdfformat)|resource| |
-||[markdown-pdf.width](#markdown-pdfwidth)|resource| |
-||[markdown-pdf.height](#markdown-pdfheight)|resource| |
-||[markdown-pdf.margin.top](#markdown-pdfmargintop)|resource| |
-||[markdown-pdf.margin.bottom](#markdown-pdfmarginbottom)|resource| |
-||[markdown-pdf.margin.right](#markdown-pdfmarginright)|resource| |
-||[markdown-pdf.margin.left](#markdown-pdfmarginleft)|resource| |
-|[PNG JPEG options](#png-jpeg-options)|[markdown-pdf.quality](#markdown-pdfquality)| | |
-||[markdown-pdf.clip.x](#markdown-pdfclipx)| | |
-||[markdown-pdf.clip.y](#markdown-pdfclipy)| | |
-||[markdown-pdf.clip.width](#markdown-pdfclipwidth)| | |
-||[markdown-pdf.clip.height](#markdown-pdfclipheight)| | |
-||[markdown-pdf.omitBackground](#markdown-pdfomitbackground)| | |
+|[Common Options](#common-options)|[markdown-pdf.scale](#markdown-pdfscale)| |✓|
+|[HTML options](#html-options)|[markdown-pdf.embedImages](#markdown-pdfembedimages)| |✓ (only false)|
+|[PDF options](#pdf-options)|[markdown-pdf.displayHeaderFooter](#markdown-pdfdisplayheaderfooter)|resource|✓|
+||[markdown-pdf.headerTemplate](#markdown-pdfheadertemplate)|resource|✓|
+||[markdown-pdf.footerTemplate](#markdown-pdffootertemplate)|resource|✓|
+||[markdown-pdf.printBackground](#markdown-pdfprintbackground)|resource|✓|
+||[markdown-pdf.orientation](#markdown-pdforientation)|resource|✓|
+||[markdown-pdf.pageRanges](#markdown-pdfpageranges)|resource|✓|
+||[markdown-pdf.format](#markdown-pdfformat)|resource|✓|
+||[markdown-pdf.width](#markdown-pdfwidth)|resource|✓|
+||[markdown-pdf.height](#markdown-pdfheight)|resource|✓|
+||[markdown-pdf.margin.top](#markdown-pdfmargintop)|resource|✓|
+||[markdown-pdf.margin.bottom](#markdown-pdfmarginbottom)|resource|✓|
+||[markdown-pdf.margin.right](#markdown-pdfmarginright)|resource|✓|
+||[markdown-pdf.margin.left](#markdown-pdfmarginleft)|resource|✓|
+|[PNG JPEG options](#png-jpeg-options)|[markdown-pdf.quality](#markdown-pdfquality)| |✓|
+||[markdown-pdf.clip.x](#markdown-pdfclipx)| |✓|
+||[markdown-pdf.clip.y](#markdown-pdfclipy)| |✓|
+||[markdown-pdf.clip.width](#markdown-pdfclipwidth)| |✓|
+||[markdown-pdf.clip.height](#markdown-pdfclipheight)| |✓|
+||[markdown-pdf.omitBackground](#markdown-pdfomitbackground)| |✓|
 |[PlantUML options](#plantuml-options)|[markdown-pdf.plantumlOpenMarker](#markdown-pdfplantumlopenmarker)| |✓|
 ||[markdown-pdf.plantumlCloseMarker](#markdown-pdfplantumlclosemarker)| |✓|
 ||[markdown-pdf.plantumlServer](#markdown-pdfplantumlserver)| | |
-|[markdown-it-include options](#markdown-it-include-options)|[markdown-pdf.markdown-it-include.enable](#markdown-pdfmarkdown-it-includeenable)| | |
+|[markdown-it-include options](#markdown-it-include-options)|[markdown-pdf.markdown-it-include.enable](#markdown-pdfmarkdown-it-includeenable)| |✓ (only false)|
 ||[markdown-pdf.markdown-it-include.additionalFolders](#markdown-pdfmarkdown-it-includeadditionalfolders)| | |
 |[mermaid options](#mermaid-options)|[markdown-pdf.mermaidServer](#markdown-pdfmermaidserver)| | |
 |[math options](#math-options)|[markdown-pdf.math.enabled](#markdown-pdfmathenabled)| |✓|
@@ -315,6 +315,7 @@
 #### `markdown-pdf.width`
 #### `markdown-pdf.height`
   - Paper width / height, accepts values labeled with units(mm, cm, in, px)
+  - Set both the width and the height
   - If it is set, it overrides the markdown-pdf.format option
 
 ```javascript
@@ -351,6 +352,7 @@
 #### `markdown-pdf.clip.width`
 #### `markdown-pdf.clip.height`
   - An object which specifies clipping region of the page
+  - Set all four values. If one is missing, the whole page is captured
   - number
 
 ```javascript

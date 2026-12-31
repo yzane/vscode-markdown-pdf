@@ -485,6 +485,22 @@ describe('errors and warnings', () => {
   });
 });
 
+describe('front matter of an included file', () => {
+  it('is left out of the output and noted for the log', () => {
+    fs.writeFileSync(path.join(dir, 'c.md'), '---\ntitle: c\n---\nChapter.\n');
+    const cases = [
+      [':[c](c.md)', '<p>Chapter.</p>\n'],
+      ['see :[c](c.md)', '<p>see Chapter.</p>\n'],
+    ];
+    for (const [source, expected] of cases) {
+      const { html, warnings } = render(source);
+      assert.equal(html, expected);
+      assert.doesNotMatch(html, /title:|<hr>/);
+      assert.deepEqual(warnings, [{ kind: 'note', message: "The front matter of 'c.md' was left out." }]);
+    }
+  });
+});
+
 describe('limits', () => {
   it('shortens a very long path in the warning about a skipped link', () => {
     const [warning] = render(`:[x](${'a'.repeat(200)}b.pdf)`).warnings;

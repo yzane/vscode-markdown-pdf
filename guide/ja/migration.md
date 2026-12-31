@@ -37,6 +37,6 @@ breaks: true
 ---
 ```
 
-フロントマターで変換の動作を変えられるキーは一部だけです（この例では `breaks`）。[フロントマターで文書ごとに設定する](usage.md#front-matter-keys) を参照してください。
+文書ごとに Markdown PDF の設定を変えるには、フロントマターの `markdown-pdf:` の下に書きます。この例の `breaks` のように、一部の設定は `markdown-pdf:` なしでも働きます。[フロントマターで文書ごとに設定する](usage.md#front-matter-keys) を参照してください。
 
 BOM 付きファイルは引き続きサポートされます。

@@ -77,7 +77,7 @@ The following are not embedded:
 - **Files that your CSS refers to**, such as fonts and images in `url(...)`, and stylesheets in `@import`: relative paths no longer work, because they are resolved from the exported HTML file instead of the CSS file. This also applies to PDF, PNG and JPEG output, where they are resolved from the Markdown file's folder. Use an `https://` URL, or a `data:` URI for fonts and images.
 - **Images in the Markdown document**: to embed them in HTML output, see [Share an HTML file with its images](usage.md#embed-images).
 
-A stylesheet also stays a link when the file cannot be read, is not saved as UTF-8, or contains the text `</style`. In these cases, a warning is written to the "Markdown PDF" output channel.
+A stylesheet also stays a link when the file cannot be read, is not saved as UTF-8, or contains the text `</style`. In these cases, a warning is written to the "Markdown PDF" output channel. The same applies to some more stylesheets when a document sets these options in its front matter. See "Stylesheets" in [Set options per document with front matter](usage.md#front-matter-keys).
 
 <a id="emoji-size"></a><a id="how-can-i-change-emoji-size-"></a>
 

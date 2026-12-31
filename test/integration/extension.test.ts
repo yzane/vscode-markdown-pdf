@@ -80,6 +80,7 @@ const HTML_FEATURES: HtmlFeature[] = [
   { name: 'math-disabled' },
   { name: 'page-break' },
   { name: 'footnotes' },
+  { name: 'frontmatter-settings' },
 ];
 
 suite('Integration HTML Snapshot Tests', () => {
@@ -202,6 +203,33 @@ suite('Error Handling Tests', () => {
       );
     } finally {
       safeDelete(generatedHtmlPath);
+    }
+  });
+
+  test('should report one error and write no file when the front matter is not valid YAML', async function () {
+    this.timeout(60000);
+
+    // Generated and removed by the test. The base name must not match a fixture.
+    const mdPath = path.resolve(FIXTURES_DIR, '_front-matter-error.md');
+    const outputPaths = ['html', 'pdf', 'png', 'jpeg'].map((type) => path.resolve(FIXTURES_DIR, '_front-matter-error.' + type));
+    const originalShowError = vscode.window.showErrorMessage;
+    const errors: string[] = [];
+    outputPaths.forEach((file) => fs.rmSync(file, { force: true }));
+
+    try {
+      fs.writeFileSync(mdPath, '---\nheaderTemplate: <div style="font-size: 9px">\n---\n', 'utf-8');
+      (vscode.window as { showErrorMessage: unknown }).showErrorMessage = async (message: string) => {
+        errors.push(message);
+        return undefined;
+      };
+
+      await assert.doesNotReject(() => executeMarkdownPdfCommand(mdPath, 'extension.markdown-pdf.all'));
+
+      assert.deepStrictEqual(errors, ['ERROR: The front matter could not be read as YAML. The file was not generated.']);
+      assert.deepStrictEqual(outputPaths.filter((file) => fs.existsSync(file)), []);
+    } finally {
+      (vscode.window as { showErrorMessage: unknown }).showErrorMessage = originalShowError;
+      [mdPath, ...outputPaths].forEach(safeDelete);
     }
   });
 
@@ -679,6 +707,192 @@ suite('Include Guard Tests', () => {
     assert.ok(!html.includes('Included text.'));
     assert.ok([CONTAINER, BASE, FENCE].every((text) => html.includes(text)));
     assert.ok(!html.includes(SECURE));
+  });
+});
+
+suite('Front Matter Settings Tests', () => {
+  let tempDir: string;
+
+  setup(function () {
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'markdown-pdf-front-matter-'));
+  });
+
+  teardown(function () {
+    // On Windows, the file watcher of VS Code can still hold the folder for a moment.
+    fs.rmSync(tempDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  });
+
+  async function exportHtml(name: string, source: string): Promise<string> {
+    const htmlPath = path.join(tempDir, name + '.html');
+    fs.writeFileSync(path.join(tempDir, name + '.md'), source, 'utf-8');
+    await executeMarkdownPdfCommand(path.join(tempDir, name + '.md'), 'extension.markdown-pdf.html');
+    await waitForFile(htmlPath);
+    return readFileUntilContains(htmlPath, '</html>');
+  }
+
+  async function withSettings(settings: Record<string, unknown>, run: () => Promise<void>): Promise<void> {
+    const config = vscode.workspace.getConfiguration('markdown-pdf');
+    const originalValues = Object.keys(settings).map((key) => [key, config.inspect(key)?.globalValue] as const);
+    try {
+      for (const [key, value] of Object.entries(settings)) {
+        await config.update(key, value, vscode.ConfigurationTarget.Global);
+      }
+      await run();
+    } finally {
+      for (const [key, value] of originalValues) {
+        await config.update(key, value, vscode.ConfigurationTarget.Global);
+      }
+    }
+  }
+
+  test('should leave out the highlight style sheet when highlight is false', async function () {
+    this.timeout(60000);
+    const body = '```js\nconst a = 1;\n```\n';
+    // A rule, not a class: the setting only decides about the style sheet.
+    const rule = /\.hljs-/;
+    assert.ok(rule.test(await exportHtml('default', body)), 'the style sheet should be there by default');
+    const html = await exportHtml('off', '---\nmarkdown-pdf:\n  highlight: false\n---\n' + body);
+    assert.ok(!rule.test(html), 'the style sheet should be left out');
+  });
+
+  test('should use the PlantUML markers in the document but not in the files it includes', async function () {
+    this.timeout(60000);
+    fs.writeFileSync(path.join(tempDir, 'part.md'), '# secret\n', 'utf-8');
+    const html = await exportHtml('main', [
+      '---',
+      'markdown-pdf: {plantumlOpenMarker: "#", plantumlCloseMarker: "%%"}',
+      '---',
+      ':[a](part.md)',
+      '',
+      '#',
+      'Bob -> Alice : hello',
+      '%%',
+      '',
+    ].join('\n'));
+    assert.match(html, /<h1[^>]*>secret<\/h1>/);
+    assert.strictEqual((html.match(/<img[^>]*\/svg\//g) ?? []).length, 1, 'only the diagram of the document should be an image');
+  });
+
+  test('should not embed a file that only a link names .css', async function () {
+    this.timeout(60000);
+    fs.writeFileSync(path.join(tempDir, 'real.css'), 'h1 { color: rgb(1, 2, 3); }', 'utf-8');
+    fs.writeFileSync(path.join(tempDir, 'secret.txt'), 'SECRET TEXT', 'utf-8');
+    try {
+      fs.symlinkSync(path.join(tempDir, 'secret.txt'), path.join(tempDir, 'link.css'));
+    } catch {
+      this.skip(); // Windows can refuse to create symbolic links.
+    }
+
+    const styles = ['real.css', 'link.css'];
+    const assertOnlyRealIsEmbedded = (html: string): void => {
+      assert.ok(html.includes('<style>\nh1 { color: rgb(1, 2, 3); }\n</style>'), 'a real style sheet should be embedded');
+      assert.ok(!html.includes('SECRET TEXT'));
+      assert.strictEqual(extractStylesheetHrefs(html).length, 1, 'the link should stay a link');
+    };
+    await withSettings({ sanitize: 'none' }, async () => {
+      assertOnlyRealIsEmbedded(await exportHtml('own', `---\nmarkdown-pdf:\n  styles: [${styles}]\n  stylesInline: true\n---\nbody\n`));
+    });
+    // The document can also bring a link with the name of a style sheet in the user's settings.
+    await withSettings({ styles }, async () => {
+      assertOnlyRealIsEmbedded(await exportHtml('settings', '---\nmarkdown-pdf:\n  stylesInline: true\n---\nbody\n'));
+    });
+  });
+
+  test('should embed only .css files when the front matter turns stylesInline on', async function () {
+    this.timeout(60000);
+    fs.writeFileSync(path.join(tempDir, 'style.txt'), 'h1 { color: rgb(1, 2, 3); }', 'utf-8');
+    const embedded = '<style>\nh1 { color: rgb(1, 2, 3); }\n</style>';
+    await withSettings({ styles: ['style.txt'] }, async () => {
+      const html = await exportHtml('front-matter', '---\nmarkdown-pdf:\n  stylesInline: true\n---\nbody\n');
+      assert.ok(!html.includes('rgb(1, 2, 3)'), 'the content should not be embedded');
+      assert.strictEqual(extractStylesheetHrefs(html).length, 1, 'the link should stay a link');
+    });
+    await withSettings({ styles: ['style.txt'], stylesInline: true }, async () => {
+      const html = await exportHtml('settings', 'body\n');
+      assert.ok(html.includes(embedded), 'the settings alone should embed any file');
+      assert.deepStrictEqual(extractStylesheetHrefs(html), []);
+    });
+  });
+
+  // The paper size in points.
+  async function exportPdfPaperSize(name: string, source: string): Promise<readonly [number, number]> {
+    const pdfPath = path.join(tempDir, name + '.pdf');
+    fs.writeFileSync(path.join(tempDir, name + '.md'), source, 'utf-8');
+    await executeMarkdownPdfCommand(path.join(tempDir, name + '.md'), 'extension.markdown-pdf.pdf');
+    await waitForFile(pdfPath);
+    const box = /\/MediaBox \[([^\]]*)\]/.exec(fs.readFileSync(pdfPath, 'latin1'));
+    assert.ok(box, 'the PDF should have a page size');
+    const [left, bottom, right, top] = box[1].trim().split(/\s+/).map(Number);
+    return [right - left, top - bottom];
+  }
+
+  function assertPaperSize([width, height]: readonly [number, number], expected: readonly [number, number]): void {
+    const isClose = Math.abs(width - expected[0]) <= 1 && Math.abs(height - expected[1]) <= 1;
+    assert.ok(isClose, `expected ${expected.join(' x ')}, got ${width} x ${height}`);
+  }
+
+  test('should use the paper size and the orientation of the front matter', async function () {
+    this.timeout(60000);
+    const source = '---\nmarkdown-pdf: {format: A5, orientation: landscape}\n---\nbody\n';
+    assertPaperSize(await exportPdfPaperSize('main', source), [596, 420]);
+  });
+
+  test('should prefer the format of the front matter over the width and height of the settings', async function () {
+    this.timeout(60000);
+    await withSettings({ width: '10cm', height: '20cm' }, async () => {
+      assertPaperSize(await exportPdfPaperSize('settings', 'body\n'), [283, 567]);
+      assertPaperSize(await exportPdfPaperSize('front-matter', '---\nmarkdown-pdf: {format: A5}\n---\nbody\n'), [420, 596]);
+    });
+  });
+
+  test('should export the clip area of the front matter to PNG', async function () {
+    this.timeout(60000);
+    const mdPath = path.join(tempDir, 'main.md');
+    const pngPath = path.join(tempDir, 'main.png');
+    fs.writeFileSync(mdPath, '---\nmarkdown-pdf: {clip: {x: 0, y: 0, width: 120, height: 60}}\n---\nbody\n', 'utf-8');
+    await executeMarkdownPdfCommand(mdPath, 'extension.markdown-pdf.png');
+    await waitForFile(pngPath);
+    const png = fs.readFileSync(pngPath);
+    assert.deepStrictEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [120, 60]);
+  });
+
+  test('should report removed elements of the body and a template, and an ignored setting, once for all types', async function () {
+    this.timeout(120000);
+    const originalShowWarning = vscode.window.showWarningMessage;
+    const warnings: string[] = [];
+    const mdPath = path.join(tempDir, 'main.md');
+    fs.writeFileSync(mdPath, '---\nmarkdown-pdf: {footerTemplate: "<script></script>", scale: 3}\n---\n<iframe src="x.html"></iframe>\n', 'utf-8');
+    try {
+      (vscode.window as { showWarningMessage: unknown }).showWarningMessage = async (message: string) => {
+        warnings.push(message);
+        return undefined;
+      };
+      await executeMarkdownPdfCommand(mdPath, 'extension.markdown-pdf.all');
+    } finally {
+      (vscode.window as { showWarningMessage: unknown }).showWarningMessage = originalShowWarning;
+    }
+    assert.deepStrictEqual(warnings, [
+      'Markdown PDF: removed <iframe>, <script> for security. See output for details.',
+      'Some settings in the front matter were ignored (1).',
+    ]);
+    const missing = ['html', 'pdf', 'png', 'jpeg'].filter((type) => !fs.existsSync(path.join(tempDir, 'main.' + type)));
+    assert.deepStrictEqual(missing, [], 'every type should be exported');
+  });
+
+  test('should show one warning without text from the document when settings are ignored', async function () {
+    this.timeout(60000);
+    const originalShowWarning = vscode.window.showWarningMessage;
+    const warnings: string[] = [];
+    try {
+      (vscode.window as { showWarningMessage: unknown }).showWarningMessage = async (message: string) => {
+        warnings.push(message);
+        return undefined;
+      };
+      await exportHtml('main', '---\nmarkdown-pdf: {scale: 3, "[x](command:y)": 1}\n---\nbody\n');
+    } finally {
+      (vscode.window as { showWarningMessage: unknown }).showWarningMessage = originalShowWarning;
+    }
+    assert.deepStrictEqual(warnings, ['Some settings in the front matter were ignored (2).']);
   });
 });
 

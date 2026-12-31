@@ -209,8 +209,8 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 - [x] [#253](https://github.com/yzane/vscode-markdown-pdf/issues/253) → [#128](https://github.com/yzane/vscode-markdown-pdf/issues/128)(2026-12-15 #128 の重複としてクローズ確認済み)
 - [x] [#165](https://github.com/yzane/vscode-markdown-pdf/issues/165) → [#128](https://github.com/yzane/vscode-markdown-pdf/issues/128)(2026-12-15 #128 の重複としてクローズ確認済み)
 - [x] [#220](https://github.com/yzane/vscode-markdown-pdf/issues/220) → [#272](https://github.com/yzane/vscode-markdown-pdf/issues/272)(2026-12-15 #272 の重複としてクローズ確認済み)
-- [ ] [#82](https://github.com/yzane/vscode-markdown-pdf/issues/82) → [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) — 2026-12-13 に C から移動。専用返信案あり(#173 への返信と同時投稿が望ましい) **【README待ち: R2】**
-- [ ] [#147](https://github.com/yzane/vscode-markdown-pdf/issues/147) → [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) — 同上 **【README待ち: R2】**
+- [ ] [#82](https://github.com/yzane/vscode-markdown-pdf/issues/82) — 実装済み(2026-12-31、`feature/front-matter-settings`)。リリース後に返信+クローズ(専用返信案は B-6 の末尾)
+- [ ] [#147](https://github.com/yzane/vscode-markdown-pdf/issues/147) — 同上
 
 [B-7](#sec-b7) 1.x で修正済み(3件):
 
@@ -281,8 +281,8 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 - [ ] [#368](https://github.com/yzane/vscode-markdown-pdf/issues/368) — #338 とは別文面 **【クローズ前に対応要】** 統合先 #99 は「個別ファイルの一括出力」で結合 PDF を含まないため、#99 に結合版の要望を一言残してからクローズ(残さないなら open 維持) **【README待ち: R8】**
 - [x] [#338](https://github.com/yzane/vscode-markdown-pdf/issues/338) — Markdown/HTML の取り込み対応を確認、CSV 等の拡張要望を E-6 に記録、返信せず open 維持 (2026-12-27 確認済み)。※2026-12-30: `bugfix/include-file-access` で CSV は include の対象外になったため、返信案を修正
 - [ ] [#438](https://github.com/yzane/vscode-markdown-pdf/issues/438) **【README待ち: R8】**
-- [ ] [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) — front matter 設定の追跡 issue として open 維持(#82/#147 は B-6 でここへ統合) **【README待ち: R2】**
-- [ ] [#131](https://github.com/yzane/vscode-markdown-pdf/issues/131) **【README待ち: R2】**
+- [ ] [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) — front matter の設定を実装済み(2026-12-31、`feature/front-matter-settings`)。返信案を差し替え、リリース後に返信+クローズ
+- [ ] [#131](https://github.com/yzane/vscode-markdown-pdf/issues/131) — 脚注と front matter の設定を実装済み(2026-12-31)。返信案を差し替え、リリース後に返信+クローズ
 - [x] [#115](https://github.com/yzane/vscode-markdown-pdf/issues/115) — C# 補間部分の既定 CSS 不足を確認、修正対象として E-1 に記録、返信せず open 維持 (2026-12-27 確認済み)
 - [ ] [#248](https://github.com/yzane/vscode-markdown-pdf/issues/248) **【README待ち: R4】**
 - [x] [#269](https://github.com/yzane/vscode-markdown-pdf/issues/269) — Web 対応の設計検討対象として E-6 に記録、返信せず open 維持 (2026-12-27 確認済み)
@@ -802,7 +802,7 @@ Thanks for the request. The PDF header and footer templates support values such 
 
 [#273](https://github.com/yzane/vscode-markdown-pdf/issues/273):
 
-`````markdown
+````markdown
 The ` ```flow ` block is flowchart.js syntax, which is a Markdown Preview Enhanced feature; Markdown PDF supports Mermaid (` ```mermaid `) and PlantUML diagrams only. The same chart can be written in Mermaid, for example:
 
 ```mermaid
@@ -811,7 +811,7 @@ graph LR
 ```
 
 Closing as out of scope — if a Mermaid diagram fails to render in the exported PDF on the latest version (v2.2.0+), please leave a comment and we'll reopen.
-`````
+````
 
 和訳(確認用): 「` ```flow ` ブロックは flowchart.js の記法で、Markdown Preview Enhanced の機能です。Markdown PDF が対応しているのは Mermaid(` ```mermaid `)と PlantUML の図のみです。同じ図は Mermaid で書けます(例: 上記の `graph LR`)。スコープ外としてクローズします。最新版(v2.2.0 以降)で Mermaid の図が出力 PDF に描画されない場合は、コメントでお知らせください — こちらで再オープンします。」
 
@@ -946,7 +946,7 @@ Consolidating: this is the same request / root cause as #{N}. {EXTRA} Closing as
 | [#253](https://github.com/yzane/vscode-markdown-pdf/issues/253) | [#128](https://github.com/yzane/vscode-markdown-pdf/issues/128) | 公式 CLI・Docker イメージは未提供。PR #215 は未マージの CLI 試作。専用返信は下記 |
 | [#165](https://github.com/yzane/vscode-markdown-pdf/issues/165) | [#128](https://github.com/yzane/vscode-markdown-pdf/issues/128) | 公式 CLI は未提供。スレッド内の Ubuntu での動作報告と CI 向けのコミュニティ製 Docker イメージの共有に謝意を伝える。専用返信は下記 |
 | [#220](https://github.com/yzane/vscode-markdown-pdf/issues/220) | [#272](https://github.com/yzane/vscode-markdown-pdf/issues/272) | PDF 出力では相対画像パスを出力元の Markdown から解決する。パスを書き換える回避策と子文書単体のプレビューへの影響は専用返信を参照 |
-| [#82](https://github.com/yzane/vscode-markdown-pdf/issues/82) [#147](https://github.com/yzane/vscode-markdown-pdf/issues/147) | [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) | (共通テンプレートは使わない。本節末尾の専用返信案を使用) |
+| [#82](https://github.com/yzane/vscode-markdown-pdf/issues/82) [#147](https://github.com/yzane/vscode-markdown-pdf/issues/147) | [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) | (共通テンプレートは使わない。本節末尾の専用返信案を使用。※2026-12-31: 実装したため統合はやめ、実装済みとしてクローズする) |
 
 > **2026-12-12 再検証:** 14件と集約先11件([#408](https://github.com/yzane/vscode-markdown-pdf/issues/408) [#405](https://github.com/yzane/vscode-markdown-pdf/issues/405) [#367](https://github.com/yzane/vscode-markdown-pdf/issues/367) [#209](https://github.com/yzane/vscode-markdown-pdf/issues/209) [#109](https://github.com/yzane/vscode-markdown-pdf/issues/109) [#87](https://github.com/yzane/vscode-markdown-pdf/issues/87) [#219](https://github.com/yzane/vscode-markdown-pdf/issues/219) [#402](https://github.com/yzane/vscode-markdown-pdf/issues/402) [#99](https://github.com/yzane/vscode-markdown-pdf/issues/99) [#128](https://github.com/yzane/vscode-markdown-pdf/issues/128) [#272](https://github.com/yzane/vscode-markdown-pdf/issues/272))はすべて open のまま。変更点: (1) [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) は専用返信へ(下記)。(2) [#396](https://github.com/yzane/vscode-markdown-pdf/issues/396) の「we'll go with YAML front matter」は確約に読めるため、PR [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) が未マージである現状に合わせて「予定の方向」に弱めた。(3) [#391](https://github.com/yzane/vscode-markdown-pdf/issues/391) にアウトライン実装 PR [#453](https://github.com/yzane/vscode-markdown-pdf/pull/453)/[#454](https://github.com/yzane/vscode-markdown-pdf/pull/454) の存在を追記。(4) CLI 系3件の `markdown-to-file`(npm v1.5.4、wll8 氏作)は実在するが依存が puppeteer-core 2.x / markdown-it 10 = 本拡張 1.x エンジンベースのため、その旨を明記。
 
@@ -1052,17 +1052,58 @@ Thanks for the clear example. When exporting `index.md` to PDF, image paths in t
 
 > 分かりやすい例をありがとうございます。`index.md` を PDF に出力するとき、include された Markdown 内の画像パスは `index.md` を基準に解決されます。ご提示の構成では、`assets/item1.png` と書けば結合後の PDF で画像を参照できますが、`subfolder/item1.md` を単体でプレビューすると画像が表示されなくなる場合があります。include されたファイルを基準に画像パスを解決する件は #272 で追跡しているため、本件は重複としてクローズします。
 
-#### [#82](https://github.com/yzane/vscode-markdown-pdf/issues/82) / [#147](https://github.com/yzane/vscode-markdown-pdf/issues/147) 専用返信案(→ [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) へ統合。2026-12-13 に C から移動)
+#### [#82](https://github.com/yzane/vscode-markdown-pdf/issues/82) / [#147](https://github.com/yzane/vscode-markdown-pdf/issues/147) 専用返信案(2026-12-13 に C から移動)
 
-> front matter からの設定取り込みは部分対応にとどまり、追跡は [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173)(C 節・open 維持)に一本化する。本文は #173 への返信と同じで、締めだけが異なる。#173 への返信(C 節)と同じタイミングで投稿するのが望ましい(先にこちらだけ投稿しても、#173 は open のため誘導先としては成立する)。根拠・検証メモは C 節の #173 を参照。
+> ※2026-12-31: 文書ごとの設定を `feature/front-matter-settings` で実装したため、[#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) への統合をやめ、実装済みとしてクローズする文面に差し替えた。根拠・検証メモは C 節の #173 を参照。
+
+返信案(投稿とクローズはユーザーが行う。リリース後に投稿し、`X.Y.Z` はリリース時の番号に置き換える。ガイドへのリンクも `master` への反映後に有効になる):
+
+[#82](https://github.com/yzane/vscode-markdown-pdf/issues/82):
 
 ````markdown
-Partial support exists: YAML front matter is parsed and hidden from the output (since v1.4.2; v2.0.0 replaced the parser with a stricter built-in one), and these keys can be overridden per document: `breaks`, `emoji`, `plantumlOpenMarker`, `plantumlCloseMarker`, and — since v2.1.0 — `math.enabled` / `math.katex.macros`. PDF layout settings (format, orientation, margins, header/footer templates) are not read from front matter yet; PR #376 proposes this for header/footer templates and is still under review. TOML front matter (#147) is not supported.
+Thank you for the suggestion, and sorry for the long wait. This is available in version X.Y.Z.
 
-Per-document settings are tracked in #173 — closing this one in favor of it.
+Most settings can now be written in the front matter of a document. Your example is written like this:
+
+```yaml
+---
+markdown-pdf:
+  headerTemplate: "<div style=\"font-size: 9px; margin-left: 1cm;\"> <span class='title'></span></div> <div style=\"font-size: 9px; margin-left: auto; margin-right: 1cm; \"> <span class='date'></span></div>"
+  format: "A4"
+---
+```
+
+The names are the setting names without `markdown-pdf.`. They go under `markdown-pdf:`, so that they do not clash with keys that other tools read. If a setting cannot be used, the log of the export shows the reason.
+
+For details, see [Set options per document with front matter](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/usage.md#front-matter-keys).
+
+I am closing this issue as completed.
 ````
 
-和訳(確認用): 「部分的に対応しています。YAML front matter は解析され出力からは除去されます(v1.4.2 以降。v2.0.0 でより厳格な組み込みパーサに置き換え)。文書ごとに上書きできるキーは `breaks`、`emoji`、`plantumlOpenMarker`、`plantumlCloseMarker`、および v2.1.0 以降の `math.enabled` / `math.katex.macros` です。PDF レイアウト設定(format、orientation、マージン、ヘッダ/フッタテンプレート)はまだ front matter から読み込みません。ヘッダ/フッタテンプレートについては PR #376 が提案しており、レビュー中です。TOML front matter(#147)は未対応です。文書単位設定は #173 で追跡します。本件はそちらへの統合としてクローズします。」
+和訳(確認用): 「ご提案ありがとうございます。長くお待たせしてすみません。バージョン X.Y.Z で使えるようになりました。ほとんどの設定を、文書の front matter に書けます。いただいた例は、次のように書きます。(YAML の例)名前は、設定名から `markdown-pdf.` を除いたものです。ほかのツールが読むキーと重ならないように、`markdown-pdf:` の下に書きます。使えない設定があると、エクスポートのログに理由が記録されます。詳しくは「Set options per document with front matter」を参照してください。対応が完了したので、この issue をクローズします。」
+
+[#147](https://github.com/yzane/vscode-markdown-pdf/issues/147):
+
+````markdown
+Thank you for the suggestion, and sorry for the long wait. Settings for one document are available in version X.Y.Z, in YAML front matter. Your example is written like this:
+
+```yaml
+---
+markdown-pdf:
+  format: A4
+  highlight: false
+  orientation: landscape
+---
+```
+
+The settings go under `markdown-pdf:`, so that they do not clash with keys that other tools read. TOML front matter is not supported.
+
+For details, see [Set options per document with front matter](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/usage.md#front-matter-keys).
+
+I am closing this issue as completed.
+````
+
+和訳(確認用): 「ご提案ありがとうございます。長くお待たせしてすみません。バージョン X.Y.Z で、文書ごとの設定を YAML front matter に書けるようになりました。いただいた例は、次のように書きます。(YAML の例)ほかのツールが読むキーと重ならないように、設定は `markdown-pdf:` の下に書きます。TOML の front matter には対応していません。詳しくは「Set options per document with front matter」を参照してください。対応が完了したので、この issue をクローズします。」
 
 <a id="sec-b7"></a>
 
@@ -1305,7 +1346,7 @@ If the file exists on disk, unsaved changes ARE already exported — conversion 
 
 和訳(確認用): 「ファイルがディスク上に存在する場合、未保存の変更は既にエクスポートに反映されます(変換はディスク上のファイルではなくエディタバッファを読みます)。一度も保存していない(untitled)文書だけが先に保存を必要とします。出力先パスと相対的な画像/include の解決が元ファイルの場所に依存するためです。untitled のケースでしたら、保存ダイアログを挟むフローは検討し得る設計変更です — 該当するか確認いただけますか?」
 
-#### [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) — front matter からの設定取り込み(一部のみ対応・追跡 issue として open 維持)
+#### [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) — front matter からの設定取り込み(2026-12-31 実装)
 
 > ※2026-12-13: 同根の [#82](https://github.com/yzane/vscode-markdown-pdf/issues/82)/[#147](https://github.com/yzane/vscode-markdown-pdf/issues/147) は本件への重複統合クローズとして **B-6 へ移動**した(返信案は B-6 の末尾)。本件が追跡先(canonical)。
 
@@ -1313,29 +1354,49 @@ If the file exists on disk, unsaved changes ARE already exported — conversion 
 >
 > ※2026-12-12 訂正: 旧文面の「Partial support exists since v2.0.0」は時期が誤り。front matter の解析と `breaks`/`emoji`/PlantUML マーカーの上書きは **v1.4.2(2020、gray-matter 導入)** からあり、v2.0.0 はパーサを厳格な自前実装に置き換えただけ(`math` は v2.1.0)。また「1本の追跡 issue に統合」と言いながら番号を示していなかったため #173 を明示し、両スレッドで言及されている PR [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376)(front matter の header/footer テンプレート、open)にも触れた。#173 スレッドにある文書内 `<style>` の回避策は v2.1.0 以降の既定サニタイズで除去される点も注記。
 
-本文(#82/#147 への返信と共通):
+> ※2026-12-31 実装: `feature/front-matter-settings`([spec](superpowers/specs/20261231-02-front-matter-settings-design.md) / [plan](superpowers/plans/20261231-02-front-matter-settings.md))で、余白・用紙・ヘッダーなど、ほとんどの設定を `markdown-pdf:` の下に書けるようにした。上の検証は実装前の記録。TOML は対象外。返信案を、実装済みとしてクローズする文面に差し替えた。PR [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) の返信案は [pr-triage-wave1.md](pr-triage-wave1.md) の B-6 にある。
+
+返信案(投稿とクローズはユーザーが行う。リリース後に投稿し、`X.Y.Z` はリリース時の番号に置き換える。ガイドへのリンクも `master` への反映後に有効になる):
 
 ````markdown
-Partial support exists: YAML front matter is parsed and hidden from the output (since v1.4.2; v2.0.0 replaced the parser with a stricter built-in one), and these keys can be overridden per document: `breaks`, `emoji`, `plantumlOpenMarker`, `plantumlCloseMarker`, and — since v2.1.0 — `math.enabled` / `math.katex.macros`. PDF layout settings (format, orientation, margins, header/footer templates) are not read from front matter yet; PR #376 proposes this for header/footer templates and is still under review. TOML front matter (#147) is not supported.
+Thank you for the suggestion, and thanks to everyone who shared ideas here. Settings for one document are available in version X.Y.Z. Write them under `markdown-pdf:` in the front matter:
+
+```yaml
+---
+markdown-pdf:
+  orientation: landscape
+  margin:
+    right: 10cm
+---
+```
+
+This changes the orientation and the right margin for that document only. The other margins come from your VS Code settings. Most settings can be used, including the paper size, the header and the footer. The `<style>` examples above are no longer needed for this. With the default `markdown-pdf.sanitize` setting, `<style>` in a document is removed.
+
+For details, see [Set options per document with front matter](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/usage.md#front-matter-keys).
+
+I am closing this issue as completed.
 ````
 
-続けて締め(#82/#147 の締めは B-6 を参照):
+和訳(確認用): 「ご提案ありがとうございます。アイデアを寄せてくださった皆さんにも感謝します。バージョン X.Y.Z で、文書ごとの設定が使えるようになりました。front matter の `markdown-pdf:` の下に書きます。(YAML の例)この例では、その文書だけ、用紙の向きと右の余白が変わります。ほかの余白は VS Code の設定に従います。用紙の大きさ、ヘッダー、フッターなど、ほとんどの設定を使えます。上で紹介されている `<style>` の例は、この目的にはもう必要ありません。`markdown-pdf.sanitize` が既定の設定の場合、文書の中の `<style>` は取り除かれます。詳しくは「Set options per document with front matter」を参照してください。対応が完了したので、この issue をクローズします。」
 
-- [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173)(open 維持): ``Keeping this issue open as the tracking issue for per-document settings (#82 and #147 are consolidated here). Note: the in-document `<style>` workaround mentioned above now requires `"markdown-pdf.sanitize": "gfm-allow-style"` (v2.1.0+).``
-
-和訳(確認用): 「部分的に対応しています。YAML front matter は解析され出力からは除去されます(v1.4.2 以降。v2.0.0 でより厳格な組み込みパーサに置き換え)。文書ごとに上書きできるキーは `breaks`、`emoji`、`plantumlOpenMarker`、`plantumlCloseMarker`、および v2.1.0 以降の `math.enabled` / `math.katex.macros` です。PDF レイアウト設定(format、orientation、マージン、ヘッダ/フッタテンプレート)はまだ front matter から読み込みません。ヘッダ/フッタテンプレートについては PR #376 が提案しており、レビュー中です。TOML front matter(#147)は未対応です。」/ #173 の締め: 「文書単位設定の追跡 issue として本件を open のまま残します(#82・#147 はここに統合)。なお上で紹介されている文書内 `<style>` の回避策は、v2.1.0 以降 `"markdown-pdf.sanitize": "gfm-allow-style"` が必要です。」/ #82・#147 の締め: 「文書単位設定は #173 で追跡します。本件はそちらへの統合としてクローズします。」
-
-#### [#131](https://github.com/yzane/vscode-markdown-pdf/issues/131) — メタデータ+脚注(メタデータのみ対応)
+#### [#131](https://github.com/yzane/vscode-markdown-pdf/issues/131) — メタデータ+脚注(2026-12-31 どちらも実装)
 
 > ※2026-12-12 訂正: 上と同じく「since v2.0.0」を v1.4.2 に修正(CHANGELOG 1.4.2 "Avoid to display front matter #157")。
 >
-> ※2026-12-31 追記: 脚注は `feature/footnotes` で実装した。リリース後に返信し、脚注の文は [pr-triage-wave1.md](pr-triage-wave1.md) の B-5 にある文に差し替える。
+> ※2026-12-31 追記: 脚注は `feature/footnotes`、front matter の設定は `feature/front-matter-settings` で実装した。返信案を、両方に対応したことを伝える文面に差し替えた(脚注の文は [pr-triage-wave1.md](pr-triage-wave1.md) の B-5 が元)。
+
+返信案(投稿とクローズはユーザーが行う。リリース後に投稿し、`X.Y.Z` はリリース時の番号に置き換える。ガイドへのリンクも `master` への反映後に有効になる):
 
 ````markdown
-Front matter (metadata) is parsed and stripped from the output (since v1.4.2; stricter built-in parser since v2.0.0), with a few per-document options supported (`breaks`, `emoji`, PlantUML markers, `math`). Footnote support (`markdown-it-footnote`) is still on the backlog — consolidating that half with #229.
+Thank you for the suggestion, and sorry for the long wait. Both are supported in version X.Y.Z:
+
+- **Metadata:** YAML front matter is not printed. You can also use it to change settings for one document, such as the paper size, the margins and the header. See [Set options per document with front matter](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/usage.md#front-matter-keys).
+- **Footnotes:** write `[^1]` in the text and `[^1]: note` on its own line. See [Footnotes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/features.md#footnotes).
+
+I am closing this issue as completed.
 ````
 
-和訳(確認用): 「front matter(メタデータ)は解析され出力から除去されます(v1.4.2 以降。v2.0.0 からはより厳格な組み込みパーサ)。いくつかの文書単位オプション(`breaks`、`emoji`、PlantUML マーカー、`math`)に対応しています。脚注対応(`markdown-it-footnote`)は引き続きバックログで、その部分は #229 に統合します。」
+和訳(確認用): 「ご提案ありがとうございます。長くお待たせしてすみません。バージョン X.Y.Z で、どちらにも対応しています。メタデータ: YAML front matter は出力されません。用紙の大きさ、余白、ヘッダーなどの設定を、文書ごとに変えるためにも使えます。「Set options per document with front matter」を参照してください。脚注: 本文に `[^1]`、単独の行に `[^1]: note` と書きます。「Footnotes」を参照してください。対応が完了したので、この issue をクローズします。」
 
 #### [#115](https://github.com/yzane/vscode-markdown-pdf/issues/115) — C# 補間文字列のハイライト(hljs v11 で部分改善)
 
@@ -1860,7 +1921,7 @@ Since this covers what the two options would do, I decided not to add them, and 
 | # | 内容 | 実装メモ |
 |---|---|---|
 | [#378](https://github.com/yzane/vscode-markdown-pdf/issues/378) / [#109](https://github.com/yzane/vscode-markdown-pdf/issues/109) | PDF アウトライン(しおり)生成。[#109](https://github.com/yzane/vscode-markdown-pdf/issues/109) が PDF ブックマーク系 canonical([#391](https://github.com/yzane/vscode-markdown-pdf/issues/391)/[#70](https://github.com/yzane/vscode-markdown-pdf/issues/70) の集約先)。※2026-12-12: 同一要望の新規 issue [#460](https://github.com/yzane/vscode-markdown-pdf/issues/460) と実装 PR [#453](https://github.com/yzane/vscode-markdown-pdf/pull/453)/[#454](https://github.com/yzane/vscode-markdown-pdf/pull/454) が open(いずれも本書の範囲外) | 現行 puppeteer-core ^24.40 は `page.pdf({ outline: true })`(experimental)対応済み。`buildPdfOptions`(`src/utils.ts:368-388`)に 1 オプション+設定露出のみ |
-| [#367](https://github.com/yzane/vscode-markdown-pdf/issues/367) | front matter → ヘッダ/フッタ/タイトル変数展開の canonical([#193](https://github.com/yzane/vscode-markdown-pdf/issues/193)/[#396](https://github.com/yzane/vscode-markdown-pdf/issues/396) の集約先) | Wave 1 PR 棚卸しで PR [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) 採用済み(計画 B-6。※2026-12-30: front matter の対応設定を増やすときにまとめて対応することにし、それまで保留)。`parseFrontMatter` 基盤は 2.0.0 で実装済み |
+| [#367](https://github.com/yzane/vscode-markdown-pdf/issues/367) | front matter → ヘッダ/フッタ/タイトル変数展開の canonical([#193](https://github.com/yzane/vscode-markdown-pdf/issues/193)/[#396](https://github.com/yzane/vscode-markdown-pdf/issues/396) の集約先) | Wave 1 PR 棚卸しで PR [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376) 採用済み(計画 B-6。※2026-12-30: front matter の対応設定を増やすときにまとめて対応することにし、それまで保留。※2026-12-31: 設定としての指定は `feature/front-matter-settings` で実装した。値の差し込みは含まないため、本件は open のまま)。`parseFrontMatter` 基盤は 2.0.0 で実装済み |
 | [#209](https://github.com/yzane/vscode-markdown-pdf/issues/209) | title から `.md` 拡張子を除去([#158](https://github.com/yzane/vscode-markdown-pdf/issues/158) の集約先)。現行は `path.basename(uri.fsPath)` 固定 | `path.parse().name` 化+front matter `title` 優先([#367](https://github.com/yzane/vscode-markdown-pdf/issues/367)/[#382](https://github.com/yzane/vscode-markdown-pdf/issues/382) と併せて設計) |
 | [#382](https://github.com/yzane/vscode-markdown-pdf/issues/382) | 生成 HTML の `<title>` を front matter で指定 | 同上(title 系でまとめて対応) |
 | [#261](https://github.com/yzane/vscode-markdown-pdf/issues/261) | PDF プロパティ(Title/Subject/Author/Keywords)。Chromium は `document.title`→`/Title` のみ(実機確認) | /Title は title 系対応で改善。他フィールドは pdf-lib 等の後処理が必要=設計判断 |
@@ -2016,7 +2077,7 @@ This is the same issue as #226, so I'll close this as a duplicate and keep the d
 
 - 出力パス破壊・一時 HTML 処理: **[#226](https://github.com/yzane/vscode-markdown-pdf/issues/226)**(アンカー) ← [#408](https://github.com/yzane/vscode-markdown-pdf/issues/408)(2026-12-27 方針変更。パス誤生成は実機確認済み、一時 HTML 書き込み競合は未再現。2026-12-30: `bugfix/output-files` で修正)
 - 空テンプレート: **[#405](https://github.com/yzane/vscode-markdown-pdf/issues/405)**(アンカー)← [#385](https://github.com/yzane/vscode-markdown-pdf/issues/385)(関連: [#123](https://github.com/yzane/vscode-markdown-pdf/issues/123) [#331](https://github.com/yzane/vscode-markdown-pdf/issues/331))
-- front matter 変数: **[#367](https://github.com/yzane/vscode-markdown-pdf/issues/367)**(アンカー)← [#193](https://github.com/yzane/vscode-markdown-pdf/issues/193) [#396](https://github.com/yzane/vscode-markdown-pdf/issues/396)(関連: per-file 設定 [#82](https://github.com/yzane/vscode-markdown-pdf/issues/82)/[#147](https://github.com/yzane/vscode-markdown-pdf/issues/147)/[#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) → [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) を canonical 推奨)。※2026-12-13: [#82](https://github.com/yzane/vscode-markdown-pdf/issues/82)/[#147](https://github.com/yzane/vscode-markdown-pdf/issues/147) は [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) への重複統合として B-6 でクローズ、[#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) は C で open 維持
+- front matter 変数: **[#367](https://github.com/yzane/vscode-markdown-pdf/issues/367)**(アンカー)← [#193](https://github.com/yzane/vscode-markdown-pdf/issues/193) [#396](https://github.com/yzane/vscode-markdown-pdf/issues/396)(関連: per-file 設定 [#82](https://github.com/yzane/vscode-markdown-pdf/issues/82)/[#147](https://github.com/yzane/vscode-markdown-pdf/issues/147)/[#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) → [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) を canonical 推奨)。※2026-12-13: [#82](https://github.com/yzane/vscode-markdown-pdf/issues/82)/[#147](https://github.com/yzane/vscode-markdown-pdf/issues/147) は [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) への重複統合として B-6 でクローズ、[#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) は C で open 維持。※2026-12-31: `feature/front-matter-settings` で実装したため、統合はせず、3件ともリリース後に返信してクローズする
 - title 改善: **[#209](https://github.com/yzane/vscode-markdown-pdf/issues/209)**(アンカー)← [#158](https://github.com/yzane/vscode-markdown-pdf/issues/158)(関連: [#382](https://github.com/yzane/vscode-markdown-pdf/issues/382) [#261](https://github.com/yzane/vscode-markdown-pdf/issues/261))
 - PDF しおり: **[#109](https://github.com/yzane/vscode-markdown-pdf/issues/109)**(アンカー)← [#391](https://github.com/yzane/vscode-markdown-pdf/issues/391) [#70](https://github.com/yzane/vscode-markdown-pdf/issues/70) [#378](https://github.com/yzane/vscode-markdown-pdf/issues/378)(2026-12-31 に重複へ変更。返信案は [Wave 3](issue-triage-wave3.md))
 - リンク拡張子変換: **[#219](https://github.com/yzane/vscode-markdown-pdf/issues/219)**(アンカー)← [#200](https://github.com/yzane/vscode-markdown-pdf/issues/200)(関連: [#142](https://github.com/yzane/vscode-markdown-pdf/issues/142))
@@ -2043,7 +2104,7 @@ This is the same issue as #226, so I'll close this as a duplicate and keep the d
 | ID | 内容 | README(develop)の現状 | 関係する issue |
 |---|---|---|---|
 | R1 | ヘッダだけ/フッタだけを隠す方法。空文字 `""` では Chrome 既定のヘッダ(日時・タイトル)が出てしまう。現時点で効くのは `"<div></div>"`(Chrome 158 で確認済み) | `markdown-pdf.displayHeaderFooter` の説明が「To hide the header: `"markdown-pdf.headerTemplate": ""`」と案内しており**誤り**。[#405](https://github.com/yzane/vscode-markdown-pdf/issues/405) の修正までは `"<div></div>"` を案内すべき。※2026-12-30: #405 を修正し、ガイドの説明も空文字列に直した。残りはリリース後の返信だけ([返信案](#sec-405)) | [#331](https://github.com/yzane/vscode-markdown-pdf/issues/331) [#385](https://github.com/yzane/vscode-markdown-pdf/issues/385) [#123](https://github.com/yzane/vscode-markdown-pdf/issues/123)([#405](https://github.com/yzane/vscode-markdown-pdf/issues/405) は E-1) |
-| R2 | front matter で文書ごとに上書きできるキーの一覧(`breaks` / `emoji` / `plantumlOpenMarker` / `plantumlCloseMarker` / `math.enabled` / `math.katex.macros` の6つのみ)。PDF レイアウト系は未対応 | 一覧が無い。さらに FAQ「Why is my front matter no longer parsed?」の例が `"markdown-pdf": displayHeaderFooter: true` で、**効かない設定が効くように読める** | [#82](https://github.com/yzane/vscode-markdown-pdf/issues/82) [#147](https://github.com/yzane/vscode-markdown-pdf/issues/147) [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) [#131](https://github.com/yzane/vscode-markdown-pdf/issues/131) [#257](https://github.com/yzane/vscode-markdown-pdf/issues/257) |
+| R2 | front matter で文書ごとに上書きできるキーの一覧(`breaks` / `emoji` / `plantumlOpenMarker` / `plantumlCloseMarker` / `math.enabled` / `math.katex.macros` の6つのみ)。PDF レイアウト系は未対応 | ※2026-12-31: `feature/front-matter-settings` でほとんどの設定に対応し、ガイドの説明も書き直した。以下は当時の記録。一覧が無い。さらに FAQ「Why is my front matter no longer parsed?」の例が `"markdown-pdf": displayHeaderFooter: true` で、**効かない設定が効くように読める** | [#82](https://github.com/yzane/vscode-markdown-pdf/issues/82) [#147](https://github.com/yzane/vscode-markdown-pdf/issues/147) [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) [#131](https://github.com/yzane/vscode-markdown-pdf/issues/131) [#257](https://github.com/yzane/vscode-markdown-pdf/issues/257) |
 | R3 | `markdown-pdf.styles` の相対パスの基準。既定(`stylesRelativePathFile: false`)は**ワークスペースフォルダ基準**(フォルダ未オープン時のみ Markdown ファイル基準)。`~` と絶対パスは可、`file://` で包まない、Windows は `\\` でエスケープ | `stylesRelativePathFile` の説明は「true ならファイル基準」とあるだけで、既定の基準が書かれていない(1.4.2 以降も「効かない」報告が続く原因と推定) | [#126](https://github.com/yzane/vscode-markdown-pdf/issues/126) [#134](https://github.com/yzane/vscode-markdown-pdf/issues/134) [#133](https://github.com/yzane/vscode-markdown-pdf/issues/133) [#424](https://github.com/yzane/vscode-markdown-pdf/issues/424) |
 | R4 | 改ページは `<div class="page"></div>`(閉じタグあり)を推奨形として統一。`<div class="page"/>` は PDF では v2.0.1 以降動くが、HTML エクスポートでは正規化されず後続を巻き込む | 冒頭・Features・FAQ など4箇所に `<div class="page"/>` が残る | [#248](https://github.com/yzane/vscode-markdown-pdf/issues/248) [#407](https://github.com/yzane/vscode-markdown-pdf/issues/407) |
 

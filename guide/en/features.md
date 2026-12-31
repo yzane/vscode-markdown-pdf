@@ -143,6 +143,8 @@ A relative path starts from the folder of the file that contains the include.
 - Inside an HTML block: put a blank line before and after the include.
 - It is not expanded in code, math, PlantUML diagrams, HTML tags and comments, or in the URL of a link or image.
 
+**Front matter** at the top of an included Markdown file is not printed, and the settings in it are not used. Only the front matter of the document you export counts.
+
 **Limits** for one export: 1,000 includes, 10 MB of included files in total, and 20 levels of includes inside includes. An include over a limit shows an error, and the export continues.
 
 See [Why is a file not included?](troubleshooting.md#include-outside-folders) if a file is not included.

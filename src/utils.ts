@@ -4,7 +4,6 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import yaml from 'js-yaml';
 import type { HLJSApi } from 'highlight.js';
 import plantumlEncoder from 'plantuml-encoder';
 import type { ImageEmbedder } from './embed-images';
@@ -15,6 +14,7 @@ import type { Markup } from './html-scanner';
 import { githubSlugify } from './markdown-it-named-headers';
 import { logWarn, formatError } from './logger';
 
+export { parseFrontMatter } from './front-matter';
 export { getDisallowedTags, sanitizeRawHtml } from './html-sanitizer';
 export type { SanitizeMode, SanitizeOptions, SanitizeReport } from './html-sanitizer';
 
@@ -82,6 +82,16 @@ export function transformTemplate(templateText: string, now: Date = new Date()):
   return replaceLocalDateTimes(templateText, now);
 }
 
+/** Removes the "file://" that resolveHref() puts before a path. */
+function removeFileScheme(filename: string): string {
+  if (filename.indexOf('file://') !== 0) {
+    return filename;
+  }
+  return process.platform === 'win32'
+    ? filename.replace(/^file:\/\/\//, '').replace(/^file:\/\//, '')
+    : filename.replace(/^file:\/\//, '');
+}
+
 /**
  * Reads a file synchronously, stripping file:// URI prefixes beforehand.
  * Returns '' on any I/O failure; warnings are logged via logWarn (not-found vs read-error) and errors are never re-thrown.
@@ -93,14 +103,7 @@ export function readFile(filename: string, encode?: BufferEncoding | null): stri
   if (!encode && encode !== null) {
     encode = 'utf-8';
   }
-  if (filename.indexOf('file://') === 0) {
-    if (process.platform === 'win32') {
-      filename = filename.replace(/^file:\/\/\//, '')
-        .replace(/^file:\/\//, '');
-    } else {
-      filename = filename.replace(/^file:\/\//, '');
-    }
-  }
+  filename = removeFileScheme(filename);
   try {
     return fs.readFileSync(filename, encode);
   } catch (error: unknown) {
@@ -310,6 +313,11 @@ interface BuildStyleTagsOptions {
   markdownStyles: string[] | string;
   markdownPdfStyles: string[] | string;
   stylesInline?: boolean;
+  /**
+   * The front matter chose the stylesheets or turned stylesInline on. Embeds only
+   * files whose real name ends with .css and that do not load others with @import.
+   */
+  chosenByDocument?: boolean;
   baseDir: string;
   onMissingHighlightStyle?: (requestedStyle: string, resolvedStyle: string) => void;
   resolveHrefFn: (href: string) => string;
@@ -328,14 +336,32 @@ export function escapeHtmlAttribute(value: string): string {
     .replace(/>/g, '&gt;');
 }
 
+/** Checks the name of the file that the href leads to after following links and short names. Logs why it cannot be used. */
+function leadsToCssFile(href: string): boolean {
+  try {
+    // Only the native version expands a Windows short name: NOTES~1.CSS can be notes.css_backup.
+    if (/\.css$/i.test(fs.realpathSync.native(removeFileScheme(href)))) {
+      return true;
+    }
+    logWarn(`Stylesheet not inlined because the name of the linked file does not end with ".css", using a link instead: ${href}`);
+  } catch (error) {
+    logWarn(`Stylesheet not inlined because its path could not be resolved, using a link instead: ${href}`, formatError(error));
+  }
+  return false;
+}
+
 /**
  * Embeds a stylesheet given as a resolved href from resolveHref() in a <style> tag.
  * Returns '' when the file is empty, and null when the stylesheet has to stay a
- * <link>: it is not a readable local UTF-8 file, or its content would close the
- * <style> tag early and inject the rest into the document as HTML.
+ * <link>: it is not a readable local UTF-8 file, its content would close the
+ * <style> tag early and inject the rest into the document as HTML, or it does not
+ * meet the conditions of chosenByDocument.
  */
-function inlineLocalStylesheet(href: string): string | null {
+function inlineLocalStylesheet(href: string, chosenByDocument: boolean): string | null {
   if (!href.startsWith('file://')) {
+    return null;
+  }
+  if (chosenByDocument && !leadsToCssFile(href)) {
     return null;
   }
   const content = readFile(href, null);
@@ -353,6 +379,12 @@ function inlineLocalStylesheet(href: string): string | null {
   }
   if (/<\/style/i.test(css)) {
     logWarn(`Stylesheet not inlined because it contains "</style", using a link instead: ${href}`);
+    return null;
+  }
+  // Once embedded, a relative @import is resolved from the exported file. The document
+  // could come with a file of that name, and so get its own CSS in.
+  if (chosenByDocument && /@import/i.test(css)) {
+    logWarn(`Stylesheet not inlined because it contains "@import", using a link instead: ${href}`);
     return null;
   }
   return css ? '\n<style>\n' + css + '\n</style>\n' : '';
@@ -400,7 +432,7 @@ export function buildStyleTags(options: BuildStyleTagsOptions): string {
     for (let i = 0; i < options.markdownPdfStyles.length; i++) {
       const markdownPdfHref = options.resolveHrefFn(options.markdownPdfStyles[i]);
       // Settings are not type-checked, so a string such as "false" must not enable inlining.
-      const inlined = options.stylesInline === true ? inlineLocalStylesheet(markdownPdfHref) : null;
+      const inlined = options.stylesInline === true ? inlineLocalStylesheet(markdownPdfHref, options.chosenByDocument === true) : null;
       style += inlined ?? '<link rel="stylesheet" href="' + escapeHtmlAttribute(markdownPdfHref) + '" type="text/css">';
     }
   }
@@ -408,17 +440,17 @@ export function buildStyleTags(options: BuildStyleTagsOptions): string {
   return style;
 }
 
-interface PdfConfig {
+export interface PdfConfig {
   path: string;
   width: string;
   height: string;
   format: string;
   orientation: string;
-  scale: number;
-  displayHeaderFooter: boolean;
+  scale: number | undefined;
+  displayHeaderFooter: boolean | undefined;
   headerTemplate: string;
   footerTemplate: string;
-  printBackground: boolean;
+  printBackground: boolean | undefined;
   pageRanges: string;
   margin: { top: string; right: string; bottom: string; left: string };
 }
@@ -427,21 +459,31 @@ interface PdfConfig {
 // which can include the full path of the temporary file. An empty element prints nothing.
 const HIDDEN_TEMPLATE = '<div></div>';
 
-/** Builds the options object passed to Puppeteer's page.pdf() call. An empty header or footer template hides that side. */
-export function buildPdfOptions(config: PdfConfig): Record<string, unknown> {
+export type TemplateKey = 'headerTemplate' | 'footerTemplate';
+
+/**
+ * Builds the options object passed to Puppeteer's page.pdf() call. An empty header or footer template hides that side.
+ * sanitizeTemplate gets the templates as Chromium would read them, because a placeholder can complete a "javascript:" URL.
+ */
+export function buildPdfOptions(
+  config: PdfConfig,
+  sanitizeTemplate: (key: TemplateKey, html: string) => string = (_key, html) => html,
+): Record<string, unknown> {
   let formatOption: string = '';
   if (!config.width && !config.height) {
     formatOption = config.format || 'A4';
   }
   // One instant for both templates, so that header and footer agree.
   const now = new Date();
+  const buildTemplate = (key: TemplateKey): string =>
+    sanitizeTemplate(key, transformTemplate(config[key], now)) || HIDDEN_TEMPLATE;
 
   return {
     path: config.path,
     scale: config.scale,
     displayHeaderFooter: config.displayHeaderFooter,
-    headerTemplate: transformTemplate(config.headerTemplate || HIDDEN_TEMPLATE, now),
-    footerTemplate: transformTemplate(config.footerTemplate || HIDDEN_TEMPLATE, now),
+    headerTemplate: buildTemplate('headerTemplate'),
+    footerTemplate: buildTemplate('footerTemplate'),
     printBackground: config.printBackground,
     landscape: config.orientation === 'landscape',
     pageRanges: config.pageRanges,
@@ -453,12 +495,12 @@ export function buildPdfOptions(config: PdfConfig): Record<string, unknown> {
   };
 }
 
-interface ImageConfig {
+export interface ImageConfig {
   path: string;
   type: string;
   quality: number;
   clip: { x: number | null; y: number | null; width: number | null; height: number | null };
-  omitBackground: boolean;
+  omitBackground: boolean | undefined;
 }
 
 /** Builds the options object passed to Puppeteer's page.screenshot() call. */
@@ -594,40 +636,6 @@ export function renderTemplate(template: string, view: Record<string, string>): 
   return template.replace(/\{\{\{(\w+)\}\}\}/g, function (match: string, key: string): string {
     return key in view ? view[key] : match;
   });
-}
-
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return false;
-  }
-  const prototype = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
-}
-
-/**
- * Parses YAML front matter from a markdown string, tolerating a leading BOM
- * and an empty front matter block. Returns an empty data object when YAML is
- * missing, empty, or not a plain object.
- */
-export function parseFrontMatter(text: string): { data: Record<string, unknown>; content: string } {
-  const match = text.match(/^(?:\uFEFF)?---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)([\s\S]*)$/);
-  if (!match) {
-    const emptyMatch = text.match(/^(?:\uFEFF)?---\r?\n---(?:\r?\n|$)([\s\S]*)$/);
-    if (emptyMatch) {
-      return { data: {}, content: emptyMatch[1] };
-    }
-    return { data: {}, content: text };
-  }
-  const yamlStr = match[1];
-  const content = match[2];
-  if (!yamlStr.trim()) {
-    return { data: {}, content: content };
-  }
-  const data = yaml.load(yamlStr);
-  return {
-    data: isPlainRecord(data) ? data : {},
-    content: content,
-  };
 }
 
 /** Resolves the requested export types from an option string and the configured default, or null for an unsupported type. */

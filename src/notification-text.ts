@@ -1,6 +1,7 @@
-// Builds the texts that report include problems. Kept free of any 'vscode'
-// import so it stays unit-testable.
+// Builds the texts that report problems with includes and front matter. Kept
+// free of any 'vscode' import so it stays unit-testable.
 import { maskHomePath } from './diagnostics';
+import type { FrontMatterProblem } from './front-matter-settings';
 import type { IncludeWarning } from './markdown-it-include';
 
 const MAX_LOG_LINES = 100;
@@ -15,6 +16,14 @@ export function escapeNotificationText(text: string): string {
   return text.replace(/\]\(/g, '] (');
 }
 
+/** Cuts a long list and says how many lines are missing. */
+function limitLogLines(lines: readonly string[], label: string): readonly string[] {
+  if (lines.length <= MAX_LOG_LINES) {
+    return lines;
+  }
+  return [...lines.slice(0, MAX_LOG_LINES), label + ': ' + (lines.length - MAX_LOG_LINES) + ' more not shown.'];
+}
+
 function toLogLine(warning: IncludeWarning, homeDir: string): string {
   const parts = [
     'Include: ' + warning.message,
@@ -26,11 +35,7 @@ function toLogLine(warning: IncludeWarning, homeDir: string): string {
 }
 
 function toLogLines(warnings: readonly IncludeWarning[], homeDir: string): readonly string[] {
-  const lines = [...new Set(warnings.map((warning) => toLogLine(warning, homeDir)))];
-  if (lines.length <= MAX_LOG_LINES) {
-    return lines;
-  }
-  return [...lines.slice(0, MAX_LOG_LINES), 'Include: ' + (lines.length - MAX_LOG_LINES) + ' more not shown.'];
+  return limitLogLines([...new Set(warnings.map((warning) => toLogLine(warning, homeDir)))], 'Include');
 }
 
 /**
@@ -55,5 +60,22 @@ export function buildIncludeReport(warnings: readonly IncludeWarning[], homeDir:
     toast: sentences.length > 0 ? sentences.join(' ') : null,
     warnLines: toLogLines(shown, homeDir),
     infoLines: toLogLines(warnings.filter(isLogOnly), homeDir),
+  };
+}
+
+/**
+ * Builds the notification and the log lines for the front matter settings that
+ * were ignored. The notification holds no text from the document, as above. The
+ * log names the keys, never their values.
+ */
+export function buildFrontMatterReport(problems: readonly FrontMatterProblem[]): {
+  readonly toast: string | null;
+  readonly warnLines: readonly string[];
+} {
+  const lines = problems.map(({ key, reason }) =>
+    ("Front matter: '" + key + "' was ignored: " + reason).replace(LINE_BREAKS_RE, ' '));
+  return {
+    toast: problems.length > 0 ? 'Some settings in the front matter were ignored (' + problems.length + ').' : null,
+    warnLines: limitLogLines(lines, 'Front matter'),
   };
 }

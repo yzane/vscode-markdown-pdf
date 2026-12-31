@@ -50,15 +50,18 @@ Caveats for external CSS:
 
 - CSS can still make outbound network requests through `@import url(...)`, `background: url(...)`, attribute selectors with `url(...)`, etc. Only reference stylesheet files you trust.
 - When `markdown-pdf.stylesRelativePathFile` is `true`, the stylesheet path is resolved relative to the opened Markdown file. Be cautious about opening Markdown from untrusted locations that may ship a malicious sibling `.css`.
+- With `"gfm-allow-style"` or `"none"`, a document can also choose its stylesheets in the [front matter](usage.md#front-matter-keys).
 
 **Sanitization scope**
 
 Sanitized:
 - Raw HTML written inside the Markdown body (rendered via markdown-it's `html_block` / `html_inline`)
 - Content pulled in by the Include feature (`:[label](path.md)`) — it goes through the same renderer
+- [Header and footer templates in the front matter](headers-footers.md#header-footer-per-document). With `"gfm"`, they also follow the rules of `"gfm-allow-style"`, so `<style>` works there
 
 Not sanitized:
 - External CSS loaded via `markdown-pdf.styles` (by design — user-configured trust boundary)
+- Header and footer templates in your VS Code settings
 - The extension's built-in stylesheets and HTML template
 - HTML emitted by the extension itself (mermaid, highlight.js, emoji, PlantUML). Text taken from the document, such as the source of a Mermaid diagram or the name after `:::`, is escaped so that the browser does not read it as HTML. Mermaid handles HTML in diagram labels by its own rules
 
@@ -135,6 +138,7 @@ Each included file is now read on its own, so text is no longer joined across fi
 - A file with several paragraphs, included inside a sentence, becomes one paragraph.
 - Code in an included file is shown as written, even if it contains the include syntax.
 - A PlantUML marker changed in the front matter applies only to the main document. Included files use the markers from your settings.
+- The front matter of an included Markdown file is not printed. This also affects a file that starts with a `---` line when the text up to the next `---` line looks like front matter, such as `Note: this is a draft`. To print that text, put a blank line before the first `---`.
 
 <a id="includes-and-raw-html"></a>
 
@@ -148,6 +152,38 @@ These limits apply to a document that includes at least one file, unless `markdo
 - The `loading` attribute is removed, so images load at once.
 
 If a document that includes files comes from someone else, use Mermaid 13 or later (see [Mermaid version](features.md#mermaid-version)).
+
+<a id="front-matter-ignored"></a>
+
+## Why are my front matter settings ignored?
+
+When a setting in the [front matter](usage.md#front-matter-keys) cannot be used, only that setting is ignored, and the export continues. After a manual export, a notification says `Some settings in the front matter were ignored`. Click **Show Details** to see the settings and the reasons. With Auto convert, look at the **Markdown PDF** output channel. For example:
+
+```text
+Front matter: 'markdown-pdf.scale' was ignored: expected a number from 0.1 to 2.
+```
+
+| Reason in the log | What to do |
+| --- | --- |
+| `expected ...` | Write a value of the kind that the message names. For example, write `true`, not `yes` or `"true"`. |
+| `expected nested keys.` | Write the names below the key. For example, write `margin.top: 2cm`, not `margin: 2cm`. |
+| `the value of each macro has to be text.` | Put the value of the macro in quotation marks. |
+| `set both width and height.` | Add the missing one, or use `format`. |
+| `Markdown PDF has no such setting.` | Check the spelling in the [option list](options.md#list). |
+| `write it under "markdown-pdf:", without the prefix.` | Write `format: A5` on an indented line below `markdown-pdf:`, not `markdown-pdf.format: A5`. |
+| `it cannot be set in front matter.` | Set it in your VS Code settings. |
+| `front matter can only turn it off.` | To turn it on, use your VS Code settings. |
+| `it works in front matter only when markdown-pdf.sanitize is "gfm-allow-style" or "none".` | See "Stylesheets" in [Set options per document with front matter](usage.md#front-matter-keys). |
+
+**No message appears, but the setting has no effect.** Check the following:
+
+- The setting is on an indented line below `markdown-pdf:`. Other tools also use names such as `format`, so a setting written directly in the front matter is not reported. Only [six settings](usage.md#front-matter-keys), such as `breaks`, work there.
+- The front matter starts on the first line of the file, and is between two lines that contain only `---`.
+- For a header or footer, `displayHeaderFooter` is `true`. A value in the front matter takes priority over your VS Code settings.
+
+When at least one setting was taken from the front matter, the log of the export has a line such as `Front matter settings: orientation, margin.top`. If there is no such line, none were taken. When you choose a paper size, `width` and `height` can be in this line although you did not write them.
+
+**`The front matter could not be read as YAML. The file was not generated.`** The front matter has a mistake in its YAML, so the export stops. Click **Show Details** to see the line with the mistake. Common causes are HTML written [without `>-` or quotation marks](headers-footers.md#header-footer-per-document) and tabs used for indentation. Indent with spaces.
 
 <a id="how-do-i-troubleshoot-a-failed-export"></a>
 
