@@ -50,15 +50,18 @@ PDF レイアウト調整のために Markdown 本文内で `<style>` を使っ�
 
 - CSS は `@import url(...)`, `background: url(...)`, 属性セレクタ + `url(...)` 等によって外部送信が可能です。信頼できる CSS ファイルのみを指定してください。
 - `markdown-pdf.stylesRelativePathFile: true` の場合、スタイルシートのパスは開いた Markdown ファイルからの相対として解決されます。信頼できない場所にある Markdown を開くと、隣接する悪意ある `.css` を読み込む可能性があります。
+- `"gfm-allow-style"` と `"none"` では、文書が使うスタイルシートを[フロントマター](usage.md#front-matter-keys)で指定することもできます。
 
 **サニタイズの適用範囲**
 
 サニタイズ対象:
 - Markdown 本文内に書かれた Raw HTML（markdown-it の `html_block` / `html_inline` として処理されるもの）
 - Include 機能（`:[label](path.md)`）でインクルードされたファイルの内容（同じレンダラを通るため自動的に適用されます）
+- [フロントマターに書いたヘッダーとフッターのテンプレート](headers-footers.md#header-footer-per-document)。`"gfm"` でも `<style>` は残ります
 
 サニタイズ対象外:
 - `markdown-pdf.styles` で指定された外部 CSS（意図的に対象外。ユーザー設定による明示指定が信頼境界）
+- VS Code の設定に書いたヘッダーとフッターのテンプレート
 - 拡張内蔵の CSS およびテンプレート HTML
 - 拡張自身が生成する HTML（mermaid、highlight.js、emoji、PlantUML の出力）。Mermaid の図のソースや `:::` の後ろの名前など、本文から取り込む文字はエスケープされ、ブラウザが HTML として読むことはありません。図のラベルの中の HTML は、Mermaid が独自の規則で処理します
 
@@ -135,6 +138,7 @@ Include したファイルは1つずつ独立して解釈されるようにな�
 - 複数の段落があるファイルを文の途中に Include すると、1つの段落になります。
 - Include したファイルの中のコードは、Include の記法が含まれていても、書いたとおりに表示されます。
 - front matter で変えた PlantUML の記号は、本体の文書だけで使われます。Include したファイルでは、設定の記号が使われます。
+- Include した Markdown ファイルのフロントマターは出力されません。`---` の行で始まるファイルも、次の `---` の行までが `注意: この章は下書きです。` のようにフロントマターに見える場合は、同じ扱いになります。その部分を出力するには、最初の `---` の前に空行を入れてください。
 
 <a id="includes-and-raw-html"></a>
 
@@ -148,6 +152,37 @@ Include したファイルは1つずつ独立して解釈されるようにな�
 - `loading` 属性は取り除かれ、画像はすぐに読み込まれます。
 
 他者が作成した、ファイルを Include する文書を扱う場合は、Mermaid 13 以降を使ってください([Mermaid のバージョン](features.md#mermaid-version) を参照)。
+
+<a id="front-matter-ignored"></a>
+
+## フロントマターの設定が効かないのはなぜ？
+
+[フロントマター](usage.md#front-matter-keys) に使えない設定があると、その設定だけが無視され、エクスポートは続行されます。手動エクスポートでは、`Some settings in the front matter were ignored` という通知が表示されます。**Show Details** を押すと、無視された設定と理由を確認できます。自動変換の場合は、**Markdown PDF** 出力チャネルを確認してください。ログの例:
+
+```text
+Front matter: 'markdown-pdf.scale' was ignored: expected a number from 0.1 to 2.
+```
+
+| ログの理由 | 対処 |
+| --- | --- |
+| `expected ...` | メッセージが示す種類の値を書いてください。たとえば、`yes` や `"true"` ではなく `true` と書きます。 |
+| `expected nested keys.` | そのキーの下の名前まで書いてください。たとえば、`margin: 2cm` ではなく `margin.top: 2cm` と書きます。 |
+| `the value of each macro has to be text.` | マクロの値を引用符で囲んでください。 |
+| `set both width and height.` | 足りないほうを追加するか、`format` を使ってください。 |
+| `Markdown PDF has no such setting.` | つづりを[オプションの一覧](options.md#list)で確認してください。 |
+| `write it under "markdown-pdf:", without the prefix.` | `markdown-pdf.format: A5` ではなく、`markdown-pdf:` の下の行に、字下げして `format: A5` と書いてください。 |
+| `it cannot be set in front matter.` | VS Code の設定で指定してください。 |
+| `front matter can only turn it off.` | 有効にするには、VS Code の設定を使ってください。 |
+| `it works in front matter only when markdown-pdf.sanitize is "gfm-allow-style" or "none".` | [フロントマターで文書ごとに設定する](usage.md#front-matter-keys) の「スタイルシート」を参照してください。 |
+
+**メッセージは出ないのに、設定が効かない**: 次の点を確認してください。
+
+- 設定を、`markdown-pdf:` の下の行に、字下げして書いていること。`format` のような名前はほかのツールも使うため、フロントマターに直接書いた設定は報告されません。直接書いて使えるのは、`breaks` など [6つの設定](usage.md#front-matter-keys) だけです。
+- フロントマターがファイルの1行目から始まり、`---` だけの行で前後を囲んでいること。
+
+各エクスポートのログには、フロントマターから読み込んだ設定も、`Front matter settings: orientation, margin.top` のように1行で記録されます。用紙の大きさを指定した場合は、書いていない `width` と `height` がこの行に入ることがあります。
+
+**`The front matter could not be read as YAML. The file was not generated.`** フロントマターの YAML に間違いがあるため、エクスポートは中止されます。**Show Details** を押すと、間違いのある行を確認できます。よくある原因は、HTML を [`>-` なしで](headers-footers.md#header-footer-per-document)書いたことと、字下げにタブを使ったことです。字下げには空白を使ってください。
 
 <a id="how-do-i-troubleshoot-a-failed-export"></a>
 

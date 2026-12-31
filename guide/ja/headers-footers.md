@@ -128,3 +128,30 @@ base64 -w 0 logo.png
 ![ロゴ画像の下に線を引いたヘッダー](../images/header-border.png)
 
 **1ページ目だけヘッダー・フッターを消す**: これはできません。Chromium はテンプレートを全ページに印刷し、現行の Chrome では `@page :first` でも消せません。ヘッダー・フッターの無い表紙が必要な場合は、表紙だけを `"markdown-pdf.displayHeaderFooter": false` で別にエクスポートし、他のツールで PDF を結合してください。
+
+<a id="header-footer-per-document"></a>
+
+## 文書ごとにヘッダーやフッターを変える
+
+文書のフロントマターで、`markdown-pdf:` の下にテンプレートを書きます。次の例では、題名を左に、日付を右に印刷し、フッターを消します。
+
+```yaml
+---
+markdown-pdf:
+  headerTemplate: >-
+    <div style="font-size: 9px; margin-left: 1cm;">Project report</div>
+    <div style="font-size: 9px; margin-left: auto; margin-right: 1cm;">%%LOCAL-DATE%%</div>
+  footerTemplate: ""
+---
+```
+
+VS Code の設定で `markdown-pdf.displayHeaderFooter` を `false` にしている場合は、`displayHeaderFooter: true` も書いてください。ほかの設定や、フロントマターの書き方は、[フロントマターで文書ごとに設定する](usage.md#front-matter-keys) を参照してください。
+
+**HTML には `>-` を使う**: コロンの後に `>-` と書き、次の行から、上の例のように字下げして HTML を書きます。こうすると、HTML にどの文字でも使えます。`>-` を使わず、値を引用符でも囲まない場合、YAML は一部の文字を特別な意味に解釈します。
+
+- `font-size: 9px` のようにコロンの後に空白があるか、値の先頭に `%` があると、エラーになり、ファイルは作られません。
+- 空白の後に `#` があると、そこから後ろがコメントとみなされます。メッセージは出ず、その行の残りが消えます。
+
+**取り除かれる HTML**: フロントマターに書いたテンプレートは、`markdown-pdf.sanitize` が `"none"` の場合を除き、本文の HTML と同じようにサニタイズされます。たとえば、`<script>`、`onclick`、`javascript:` のリンクは取り除かれます。`<style>` は、ヘッダーとフッターの中にしか効かないため、残ります。取り除いたものがあれば、通知で報告されます。VS Code の設定に書いたテンプレートは変わりません。[Raw HTML がエスケープ／除去されるのはなぜ？](troubleshooting.md#why-is-my-raw-html-being-escaped-or-removed) を参照してください。
+
+**ファイルのフルパス**: `<span class='url'></span>` は、Markdown ファイルのフルパスを印刷します。フルパスには、ユーザー名が含まれることがあります。他者が作成した文書をエクスポートしたときは、PDF を人に渡す前に、ヘッダーとフッターを確認してください。

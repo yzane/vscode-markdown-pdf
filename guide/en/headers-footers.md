@@ -128,3 +128,30 @@ Output:
 ![Header with a line under the logo image](../images/header-border.png)
 
 **No header or footer on the first page only.** This is not possible. Chromium prints the templates on every page, and `@page :first` does not remove them in current Chrome. To get a cover page without them, export the cover separately with `"markdown-pdf.displayHeaderFooter": false` and merge the PDFs with another tool.
+
+<a id="header-footer-per-document"></a>
+
+## Change the header or footer for one document
+
+Write the templates under `markdown-pdf:` in the front matter of the document. This example prints a title on the left and the date on the right, and hides the footer:
+
+```yaml
+---
+markdown-pdf:
+  headerTemplate: >-
+    <div style="font-size: 9px; margin-left: 1cm;">Project report</div>
+    <div style="font-size: 9px; margin-left: auto; margin-right: 1cm;">%%LOCAL-DATE%%</div>
+  footerTemplate: ""
+---
+```
+
+If `markdown-pdf.displayHeaderFooter` is `false` in your VS Code settings, add `displayHeaderFooter: true` as well. For the other settings and the rules for front matter, see [Set options per document with front matter](usage.md#front-matter-keys).
+
+**Use `>-` for HTML.** Put `>-` after the colon, and write the HTML on the next lines, indented as above. You can then use any characters in the HTML. Without `>-` or quotation marks around the value, YAML gives some characters a special meaning:
+
+- A colon followed by a space, as in `font-size: 9px`, or a `%` at the start of the value is an error, and no file is created.
+- A space followed by `#` starts a comment. The rest of the line disappears without a message.
+
+**HTML that is removed.** Templates in the front matter are sanitized like HTML in the document, unless `markdown-pdf.sanitize` is `"none"`. For example, `<script>`, `onclick` and `javascript:` links are removed. A `<style>` block is kept, because it only affects the header and footer. A notification tells you when something was removed. Templates in your VS Code settings are not changed. See [Why is my raw HTML being escaped or removed?](troubleshooting.md#why-is-my-raw-html-being-escaped-or-removed).
+
+**The full path of the file.** `<span class='url'></span>` prints the full path of the Markdown file, which can contain your user name. When you export a document from someone else, check its header and footer before you share the PDF.

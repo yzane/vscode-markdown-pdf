@@ -70,9 +70,67 @@ Markdown PDF settings start with `markdown-pdf.`. See [Options](options.md) for 
 
 ## Set options per document with front matter
 
-YAML front matter at the top of a Markdown file overrides settings for that document only. The settings that can be used in front matter are marked with ✓ in the "Front matter" column of the [option list](options.md#list).
+To change settings for one document only, write them under `markdown-pdf:` in YAML front matter at the top of the Markdown file:
 
-The key is the setting name without the `markdown-pdf.` prefix. A name that contains a `.`, such as `math.enabled`, is written as nested keys:
+``` yaml
+---
+markdown-pdf:
+  format: A5
+  orientation: landscape
+  margin:
+    top: 2cm
+  headerTemplate: ""
+---
+```
+
+This document is exported on A5 paper in landscape orientation, with a top margin of 2 cm and without a header. Everything else follows your VS Code settings.
+
+The key is the setting name without the `markdown-pdf.` prefix. A name that contains a `.`, such as `margin.top`, is written as nested keys as above, or on one line as `margin.top: 2cm`.
+
+**Which settings can be used**
+
+The "Front matter" column of the [option list](options.md#list) shows this:
+
+| Mark | Meaning |
+|---|---|
+| ✓ | Can be used |
+| ✓ (only false) | Can only be turned off, with `false`. A document cannot give itself permission to read files on your computer |
+| ✓ (depends on sanitize) | Can be used only when [markdown-pdf.sanitize](options.md#markdown-pdfsanitize) in your VS Code settings is `"gfm-allow-style"` or `"none"`. See "Stylesheets" below |
+| (empty) | Cannot be used. These settings are about your computer and VS Code, not about one document. For example, a document you receive should not be able to run a program or choose where files are written |
+
+Set all other settings in settings.json. To use different values for one project, put them in that folder's workspace settings (`.vscode/settings.json`).
+
+**Which value is used**
+
+A setting under `markdown-pdf:` takes priority over the same setting in VS Code. Each setting is decided separately: if you write only `margin.top`, the other margins come from your VS Code settings.
+
+**Empty values**
+
+- `headerTemplate:` with nothing after the colon is the same as not writing it. Your VS Code setting is used.
+- `headerTemplate: ""` hides the header, as in the VS Code settings.
+- `""` also cancels a value from your VS Code settings: `pageRanges: ""` prints all pages, and `width: ""` turns off both `width` and `height`.
+
+**Paper size**
+
+Write `format`, or both `width` and `height`. A `width` without a `height`, or the other way round, is ignored. If you write `format`, a `width` and `height` in your VS Code settings are not used.
+
+**Stylesheets**
+
+`styles` and `stylesRelativePathFile` depend on `markdown-pdf.sanitize`, because with the default `"gfm"` a document cannot bring its own CSS. `styles` is a list of `https://` or `http://` URLs, or paths that end with `.css`. Paths on another computer, such as `\\server\share\report.css`, cannot be used. The list replaces the one in your VS Code settings:
+
+``` yaml
+---
+markdown-pdf:
+  styles:
+    - css/report.css
+---
+```
+
+Relative paths work as in the setting. See [Paths in markdown-pdf.styles](styling.md#styles-path).
+
+**Settings that also work without `markdown-pdf:`**
+
+`breaks`, `emoji`, `plantumlOpenMarker`, `plantumlCloseMarker`, `math.enabled` and `math.katex.macros` can also be written directly in the front matter. In that case, write `math` as nested keys:
 
 ``` yaml
 ---
@@ -85,7 +143,11 @@ math:
 ---
 ```
 
-Settings without a ✓ are ignored in front matter: set them in settings.json. To use different values for one project, put them in that folder's workspace settings (`.vscode/settings.json`).
+If a setting is in both places, the one under `markdown-pdf:` is used. Macros from both places are combined.
+
+**When a setting is ignored**
+
+A setting that cannot be used, or a value that is not accepted, is ignored, and the export continues. A notification appears; click **Show Details** to see which settings were ignored and why. See [Why are my front matter settings ignored?](troubleshooting.md#front-matter-ignored).
 
 <a id="auto-guess-encoding"></a>
 

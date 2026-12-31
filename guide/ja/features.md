@@ -143,6 +143,8 @@ See also: [markdown-pdf.styles](options.md#markdown-pdfstyles)
 - HTML ブロックの中: Include の前後に空行を入れてください。
 - コード、数式、PlantUML の図、HTML のタグとコメント、リンクや画像の URL の中では展開されません。
 
+**フロントマター**: Include した Markdown ファイルの先頭にあるフロントマターは出力されず、そこに書いた設定も使われません。使われるのは、エクスポートする文書のフロントマターだけです。
+
 **上限**(1回のエクスポートあたり): Include は 1,000 回まで、差し込むファイルの合計は 10 MB まで、Include の入れ子は 20 段までです。超えた Include はエラーを表示し、エクスポートは継続されます。
 
 ファイルが取り込まれない場合は [ファイルが Include されないのはなぜ？](troubleshooting.md#include-outside-folders) を参照してください。

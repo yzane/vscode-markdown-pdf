@@ -45,7 +45,7 @@
   - `removeFrontMatter(text: string): string | null` — 取り除いた残りを返す。フロントマターがなければ `null`。
 - `src/include-access.ts`: 成功した `IncludeResult` に `readonly frontMatterRemoved?: true` を加える。取り除いたときだけ付ける(ほかの結果の形は変えない)。
 
-- [ ] **Step 1(RED):** `test/unit/front-matter.test.ts`。`removeFrontMatter` の期待値:
+- [x] **Step 1(RED):** `test/unit/front-matter.test.ts`。`removeFrontMatter` の期待値:
 
   | 入力 | 期待 |
   | --- | --- |
@@ -59,11 +59,11 @@
   | `'---\n---\nbody'` | `null` |
   | `'---\n\n---\nbody'` | `null` |
 
-- [ ] **Step 2(RED):** `include-access.test.ts` に追加: `ws/b/fm.md`(`---\ntitle: t\n---\ntext`)の `text` が `'text'` で `frontMatterRemoved` が `true`。同じ中身の `fm.txt` と `fm.html` は中身がそのままで、`frontMatterRemoved` がない。2回目の read(キャッシュ)でも同じ結果。
-- [ ] **Step 3(RED):** `markdown-it-include.test.ts` に追加: フロントマターのある `c.md` を、行全体の `:[c](c.md)` と文の途中の `see :[c](c.md)` で include し、HTML に `title:` と `<hr>` が出ないこと。`onWarning` に `{ kind: 'note', message: "The front matter of 'c.md' was left out." }` が届くこと。
-- [ ] **Step 4:** `npm run test:unit` で、追加した分だけが失敗することを確かめる。
-- [ ] **Step 5:** 実装する。拡張子の判定は `INCLUDABLE_EXTENSIONS` を Markdown の 9 種とそれ以外に分け、`realPath` の拡張子で調べる。大きさの上限(`bytes`)は、今と同じく元のファイルの大きさで数える。通知の `target` は `shortenTarget()` を通す。
-- [ ] **Step 6:** `npm run test:unit` と `npm run check` が成功することを確かめ、`feat: leave out the front matter of included files` でコミットする。
+- [x] **Step 2(RED):** `include-access.test.ts` に追加: `ws/b/fm.md`(`---\ntitle: t\n---\ntext`)の `text` が `'text'` で `frontMatterRemoved` が `true`。同じ中身の `fm.txt` と `fm.html` は中身がそのままで、`frontMatterRemoved` がない。2回目の read(キャッシュ)でも同じ結果。
+- [x] **Step 3(RED):** `markdown-it-include.test.ts` に追加: フロントマターのある `c.md` を、行全体の `:[c](c.md)` と文の途中の `see :[c](c.md)` で include し、HTML に `title:` と `<hr>` が出ないこと。`onWarning` に `{ kind: 'note', message: "The front matter of 'c.md' was left out." }` が届くこと。
+- [x] **Step 4:** `npm run test:unit` で、追加した分だけが失敗することを確かめる。
+- [x] **Step 5:** 実装する。拡張子の判定は `INCLUDABLE_EXTENSIONS` を Markdown の 9 種とそれ以外に分け、`realPath` の拡張子で調べる。大きさの上限(`bytes`)は、今と同じく元のファイルの大きさで数える。通知の `target` は `shortenTarget()` を通す。
+- [x] **Step 6:** `npm run test:unit` と `npm run check` が成功することを確かめ、`feat: leave out the front matter of included files` でコミットする。
 
 ---
 
@@ -136,7 +136,7 @@ export function buildFrontMatterReport(problems: readonly FrontMatterProblem[]):
 - 値の決め方: 長さは、前後の空白を除いた文字列が `/^(?:\d+(?:\.\d+)?|\.\d+)\s*(?:mm|cm|in|px)?$/i` に合うもの。値は、空白を除いた文字列にする(除かないと Puppeteer がエラーにする)。数は `String()` してから同じ規則で調べ、値は文字列にする。`width` と `height` は、さらに数の部分が 0 より大きいこと。`scale`、`quality`、`clip.*` は `Number.isFinite` で調べる。`pageRanges` は文字列か有限の数だけを受け付け、`String()` してから `,` で分け、各要素が `n`、`a-b`(a ≤ b)、`a-`、`-b`(どれも 1 以上で9桁まで)のどれかであること。`styles` の各要素は、`new URL()` で読めて `http:` か `https:` のものか、`.css` で終わり(大文字と小文字は区別しない)、`/^[\\/]{2}/` に合わず、ドライブ名(`/^[a-z]:[\\/]/i`)以外のスキーム(`/^[a-z][a-z0-9+.-]*:/i`)で始まらないもの。`""` を受け付けるのは、`width`、`height`、`margin.*`、`pageRanges`、`clip.*`、`highlightStyle`、2つのテンプレート。
 - OFF_ONLY(`markdown-it-include.enable`、`embedImages`): `false` は値にする。`true` は `OFF_ONLY` の問題にする。
 
-- [ ] **Step 1(RED):** `front-matter-settings.test.ts`。`parseFrontMatter()` を通した YAML を入力にする補助関数 `read(yaml, options?)` を使う(既定: `sanitizeMode: 'gfm'`、`highlightStyles` は `package.json` の enum)。
+- [x] **Step 1(RED):** `front-matter-settings.test.ts`。`parseFrontMatter()` を通した YAML を入力にする補助関数 `read(yaml, options?)` を使う(既定: `sanitizeMode: 'gfm'`、`highlightStyles` は `package.json` の enum)。
 
   - `package.json` の `contributes.configuration.properties` の名前(46)と、2つの一覧の和が一致し、重なりがない。`format` と `orientation` の選択肢も `package.json` と一致する。
   - 受け付ける値(値の表):
@@ -164,10 +164,10 @@ export function buildFrontMatterReport(problems: readonly FrontMatterProblem[]):
   - テンプレート: `<script>1</script>` も `>-` で書いた HTML も、書かれたままの値になる。
   - 壊れない: CRLF の文書、`__proto__: {breaks: true}`、`&a {margin: *a}`、同じ別名を何重にも重ねた YAML(1 秒以内)。`Object.prototype` の名前(`constructor: 1`)は `UNKNOWN`。渡した `data` が変わらない(`structuredClone` と比べる)。
 
-- [ ] **Step 2(RED):** `notification-text.test.ts` に追加: 問題がなければ `{ toast: null, warnLines: [] }`。2件なら `toast` が `Some settings in the front matter were ignored (2).`、`warnLines` が `Front matter: 'markdown-pdf.scale' was ignored: expected a number from 0.1 to 2.` の形。改行と U+2028 を含むキーが1行になる。`[x](command:y)` を含むキーでも `toast` が変わらない。101 件で 100 行と `Front matter: 1 more not shown.`。
-- [ ] **Step 3:** `npm run test:unit` で、追加した分だけが失敗することを確かめる。
-- [ ] **Step 4:** 実装する。`notification-text.ts` の 100 行の制限は、上限の数と「残りは件数だけ」の処理だけを include と共通の関数にする。include の重複の除去は、今の場所に残す(既存の文と動作は変えない)。フロントマターの問題は重複を除かない。`front-matter-settings.ts` が 400 行を超えそうなら、値の検証を `src/front-matter-values.ts` に分ける。
-- [ ] **Step 5:** `npm run test:unit` と `npm run check` が成功し、新しいファイルの行・分岐カバレッジが 80% 以上であることを確かめる(`npx tsx --test --experimental-test-coverage test/unit/front-matter-settings.test.ts`)。`feat: check the settings written in front matter` でコミットする。
+- [x] **Step 2(RED):** `notification-text.test.ts` に追加: 問題がなければ `{ toast: null, warnLines: [] }`。2件なら `toast` が `Some settings in the front matter were ignored (2).`、`warnLines` が `Front matter: 'markdown-pdf.scale' was ignored: expected a number from 0.1 to 2.` の形。改行と U+2028 を含むキーが1行になる。`[x](command:y)` を含むキーでも `toast` が変わらない。101 件で 100 行と `Front matter: 1 more not shown.`。
+- [x] **Step 3:** `npm run test:unit` で、追加した分だけが失敗することを確かめる。
+- [x] **Step 4:** 実装する。`notification-text.ts` の 100 行の制限は、上限の数と「残りは件数だけ」の処理だけを include と共通の関数にする。include の重複の除去は、今の場所に残す(既存の文と動作は変えない)。フロントマターの問題は重複を除かない。`front-matter-settings.ts` が 400 行を超えそうなら、値の検証を `src/front-matter-values.ts` に分ける。
+- [x] **Step 5:** `npm run test:unit` と `npm run check` が成功し、新しいファイルの行・分岐カバレッジが 80% 以上であることを確かめる(`npx tsx --test --experimental-test-coverage test/unit/front-matter-settings.test.ts`)。`feat: check the settings written in front matter` でコミットする。
 
 ---
 
@@ -191,7 +191,7 @@ interface DocumentSettings {
 function readDocumentSettings(text: string, uri: vscode.Uri): DocumentSettings;
 ```
 
-- [ ] **Step 1(RED):** fixture を追加し、`HTML_FEATURES` に `{ name: 'frontmatter-settings' }` を加える。
+- [x] **Step 1(RED):** fixture を追加し、`HTML_FEATURES` に `{ name: 'frontmatter-settings' }` を加える。
 
   ````markdown
   ---
@@ -219,16 +219,16 @@ function readDocumentSettings(text: string, uri: vscode.Uri): DocumentSettings;
 
   次の3つは、fixture を使わず、テストの中で一時ファイルを作って書き出し、HTML の内容を個別に調べる: `highlight: false` で `.hljs-` の CSS の規則が出ない(フロントマターがないときは出ることも確かめる。設定と同じく、本文の `hljs-` のクラスは残る)。`markdown-pdf: {plantumlOpenMarker: "#", plantumlCloseMarker: "%%"}` の文書が、`# secret` を含むファイルを include しても、その文が見出しのままで `/svg/` の画像にならず、同じ記号で文書に書いた図は `/svg/` の画像になる。`styles` に、`.css` という名前のシンボリックリンク(先は `.txt`)を `stylesInline: true` と `sanitize: none` で指定すると、中身が HTML に入らない(リンクを作れない Windows の環境では、このテストを飛ばす。判定そのものは `utils.test.ts` で調べる)。
 
-- [ ] **Step 2(RED):** `Error Handling Tests` に追加: `---\nheaderTemplate: <div style="font-size: 9px">\n---\n` の文書を `extension.markdown-pdf.all` で書き出すと、例外が出ず、4つの出力ファイルがどれもできない。`vscode.window.showErrorMessage` を差し替えて数え、`The front matter could not be read as YAML. The file was not generated.` を含む通知が1回だけ出る。
-- [ ] **Step 3:** 実装する。
+- [x] **Step 2(RED):** `Error Handling Tests` に追加: `---\nheaderTemplate: <div style="font-size: 9px">\n---\n` の文書を `extension.markdown-pdf.all` で書き出すと、例外が出ず、4つの出力ファイルがどれもできない。`vscode.window.showErrorMessage` を差し替えて数え、`The front matter could not be read as YAML. The file was not generated.` を含む通知が1回だけ出る。
+- [x] **Step 3:** 実装する。
   - `readDocumentSettings` を、`markdownPdf()` のループの中で `editor.document.getText()` の直後に呼ぶ。`try` で囲むのは `parseFrontMatter()` だけにし、その例外は `reportError({ operation: 'The front matter could not be read as YAML. The file was not generated.', where: 'readDocumentSettings()', error })` にし、残りの形式も書き出さずに終わる。それまでに集めた警告の通知は出す。
   - `highlightStyles` は `extensionContext.extension.packageJSON` の `markdown-pdf.highlightStyle` の `enum` から取る。なければ空の配列。
   - `buildStartDiagnostics` のログの後に、`values` が空でなければ `Front matter settings: ` と、名前を `, ` でつないだ1行を `logInfo` する。
   - `convertMarkdownToHtml` は `text` の代わりに `DocumentSettings` を受け取る。`breaks`、`emoji`、`embedImages`、`markdown-it-include.enable`、PlantUML の記号(`document` の側だけ)、`math.enabled` を `read` で読む。マクロは設定のものに `frontMatter.values.get('math.katex.macros')` を重ねる。`getFrontMatterBoolean`、`getFrontMatterString`、`getFrontMatterRecord` は消す。`included` の側の記号と、`sanitize`、`additionalFolders`、`plantumlServer`、`mermaidServer` は `getConfiguration` のまま。
   - `makeHtml`、`readStyles`、`fixHref` に `read` を渡し、`includeDefaultStyles`、`highlight`、`highlightStyle`、`styles`、`stylesInline`、`stylesRelativePathFile` を読む。`BuildStyleTagsOptions` に `requireCssFile?: boolean` を加え、フロントマターに `styles`、`stylesRelativePathFile`、`stylesInline` のどれかがあるときだけ `true` にする。`true` なら、`inlineLocalStylesheet()` は `fs.realpathSync()` の結果が `.css` で終わらないファイルを読まず、警告をログに残して `null` を返す。
   - `notifyFrontMatter(problems, isOnSave)` を、`notifyEmbedWarnings` と同じ形で加える。1回の実行で、最後の形式のものを1度だけ使う。
-- [ ] **Step 4:** `npm run check`、`npm run build`、`npm run test:integration` を実行する。新しい期待値を Step 1 の観点で確かめて保存し、もう一度実行してすべて成功することを確かめる。`npm run test:unit` も成功する。
-- [ ] **Step 5:** `feat: apply front matter settings to the conversion and the styles` でコミットする。
+- [x] **Step 4:** `npm run check`、`npm run build`、`npm run test:integration` を実行する。新しい期待値を Step 1 の観点で確かめて保存し、もう一度実行してすべて成功することを確かめる。`npm run test:unit` も成功する。
+- [x] **Step 5:** `feat: apply front matter settings to the conversion and the styles` でコミットする。
 
 ---
 
@@ -255,22 +255,22 @@ export function createTemplateSanitizer(frontMatter: FrontMatterSettings, mode: 
 export function buildPdfOptions(config: PdfConfig, sanitizeTemplate?: (key: 'headerTemplate' | 'footerTemplate', html: string) => string): Record<string, unknown>;
 ```
 
-- [ ] **Step 1(RED):** `output-config.test.ts`。`read` は `Record<string, unknown>` を引く偽物。
+- [x] **Step 1(RED):** `output-config.test.ts`。`read` は `Record<string, unknown>` を引く偽物。
   - `package.json` の既定値を渡すと、`buildPdfOptions(readPdfConfig(...))` が今と同じ値になる(`format: 'A4'`、`width: ''`、余白の4つ、`landscape: false`、`scale: 1`)。`buildImageOptions(readImageConfig(...))` は `fullPage: true` で、`quality` が JPEG では 100、PNG では `undefined`。
   - `clip` が `{x: 0, y: 0, width: 100, height: 50}` なら、その範囲になる。`x` が `''`、`null`、`undefined` のどれかなら `fullPage: true`。`width: 0` は、今と同じく `fullPage: true`。
   - `quality` の `0` は 0、`''`、`null`、`undefined` は 100(JPEG)。
   - `headerTemplate` が `''` なら、`buildPdfOptions` の結果が `<div></div>`。
   - `createTemplateSanitizer` を `buildPdfOptions` に渡した結果: `<script>1</script>` は `<div></div>`。`<style>.a{}</style><a href="javascript:1">x</a>` は `<style>` が残り、`href` が消え、`getReport().strippedAttributes` が `['href(javascript:)']`。`<a href="%%LOCAL-DATE:javascript%%:1">x</a>` は `href` が消える。`none` と、設定から来たテンプレートはそのまま。`package.json` の既定の2つのテンプレートは内容が変わらない。
-- [ ] **Step 2(RED):** 結合テストに追加(PDF は `latin1` で読み、`/MediaBox \[[^\]]*\]/` の4つの数を取り出して、±1 の差まで許して比べる):
+- [x] **Step 2(RED):** 結合テストに追加(PDF は `latin1` で読み、`/MediaBox \[[^\]]*\]/` の4つの数を取り出して、±1 の差まで許して比べる):
   - `markdown-pdf: {format: A5, orientation: landscape}` の PDF が 596 × 420。
   - VS Code の設定を `width: 10cm`、`height: 20cm` にして(終わったら戻す)、`markdown-pdf: {format: A5}` の PDF が 420 × 596。
   - `markdown-pdf: {footerTemplate: "<script></script>"}` の文書を `extension.markdown-pdf.all` で書き出すと、`showWarningMessage` に `removed <script>` を含む通知が1回出る。
-- [ ] **Step 3:** 実装する。
+- [x] **Step 3:** 実装する。
   - `exportPdf` に `DocumentSettings` を渡す。PDF は `readPdfConfig(settings.readForResource, …)`、画像は `readImageConfig(settings.read, …)`。`createTemplateSanitizer` は PDF のときだけ作り、`sanitizeRawHtml(html, 'gfm-allow-style', { removeWithContent: true })` を使う。`exportPdf` は、PDF に実際に使ったテンプレートの報告を返す。
   - `markdownPdf()` で、PDF を書き出したときの報告を取っておき、最後に本文の報告に足してから `notifySanitize` に渡す。元の報告は書き換えず、新しいものを作る。
-- [ ] **Step 4:** `npm run check`、`npm run build`、`npm run test:unit`、`npm run test:integration` が成功することを確かめる。
-- [ ] **Step 5:** 実機(Chrome)で、`headerTemplate` を変えた PDF、`headerTemplate: ""` の PDF、`pageRanges`、`margin`、JPEG の `clip` と `quality` を書き出して目で確かめる。`tmp/` に置き、コミットしない。
-- [ ] **Step 6:** 3つのコミットに分ける: `refactor: move the PDF and image options out of extension.ts`(動作は同じ)、`fix: accept 0 for the position of the clip area and for the quality`(テストと一緒に)、`feat: apply front matter settings to PDF and images`。実装もこの順に進める。
+- [x] **Step 4:** `npm run check`、`npm run build`、`npm run test:unit`、`npm run test:integration` が成功することを確かめる。
+- [x] **Step 5:** 実機(Chrome)で、`headerTemplate` を変えた PDF、`headerTemplate: ""` の PDF、`pageRanges`、`margin`、JPEG の `clip` と `quality` を書き出して目で確かめる。`tmp/` に置き、コミットしない。
+- [x] **Step 6:** 3つのコミットに分ける: `refactor: move the PDF and image options out of extension.ts`(動作は同じ)、`fix: accept 0 for the position of the clip area and for the quality`(テストと一緒に)、`feat: apply front matter settings to PDF and images`。実装もこの順に進める。
 
 ---
 
@@ -278,10 +278,10 @@ export function buildPdfOptions(config: PdfConfig, sanitizeTemplate?: (key: 'hea
 
 **Files:** Modify `guide/{en,ja}/usage.md`、`options.md`、`headers-footers.md`、`features.md`、`troubleshooting.md`、`migration.md`、`README.md`、`README.ja.md`、`CHANGELOG.md`、`test/fixtures/guide-published-anchors.txt`、`docs/pr-triage-wave1.md`、`docs/issue-triage-wave2.md`
 
-- [ ] **Step 1:** `usage.md` の `#front-matter-keys` を書き直す。`markdown-pdf:` の下に書く例(`format`、`orientation`、`margin`、`headerTemplate: ""`)、`margin.top:` の書き方、優先順位、値なしと `""` の違い、`width` と `height` は両方書くこと、`styles` の条件、直接書いても働く6つのキー、無視されたときは通知の **Show Details** で調べること。
-- [ ] **Step 2:** `options.md` の一覧の「Front matter」の列を、spec の判断 2 に合わせる(`✓`、`✓ (only false)`、`✓ (depends on sanitize)`、空)。列の文言は英日とも英語。`width` と `height` の説明に、両方を指定することを加える。数式の節の YAML の例は、そのまま残す。
-- [ ] **Step 3:** `headers-footers.md` に、新しい節 `<a id="header-footer-per-document"></a>` を加える。`>-` を使った YAML の例。引用符も `>-` も使わないと、`: ` と先頭の `%` でエラーになり、` #` から後ろが消えること。サニタイズされること。`url` クラスはフルパスを印刷すること。
-- [ ] **Step 4:** `features.md` の Include に、Markdown のファイルのフロントマターは出力されず、設定としても使われないこと。`troubleshooting.md` に `<a id="front-matter-ignored"></a>` の節(無視される場合の一覧、`Front matter settings:` のログ、YAML のエラー)と、`#include-output-changes` に「区切り線で始まるファイル」の1行。`migration.md` の「一部のキーだけ」の文を今の内容に直す。新しい2つのアンカーを `guide-published-anchors.txt` に追加する。
-- [ ] **Step 5:** `CHANGELOG.md`: Breaking Changes に include したファイルのフロントマター、Changes に `markdown-pdf:`(#82、#147、#173、#376 のリンク)、Fixes に `clip` と `quality`。`README`(英日)の「Customizing the look」に「Per-document settings」の短い紹介と YAML の例とリンク、Breaking Changes の `X.Y.Z` に1行。
-- [ ] **Step 6:** `docs/pr-triage-wave1.md` の B-6 と進捗の行(#376)、`docs/issue-triage-wave2.md` の #82、#147、#173、#131 の返信案を、英語と和訳で更新する。リリース後に投稿するものは、そう書く。
-- [ ] **Step 7:** `npm run test:unit`(ガイドのリンクと構成のテストを含む)が成功することを確かめ、`docs: describe front matter settings` でコミットする。spec とこの plan の進捗を更新する。
+- [x] **Step 1:** `usage.md` の `#front-matter-keys` を書き直す。`markdown-pdf:` の下に書く例(`format`、`orientation`、`margin`、`headerTemplate: ""`)、`margin.top:` の書き方、優先順位、値なしと `""` の違い、`width` と `height` は両方書くこと、`styles` の条件、直接書いても働く6つのキー、無視されたときは通知の **Show Details** で調べること。
+- [x] **Step 2:** `options.md` の一覧の「Front matter」の列を、spec の判断 2 に合わせる(`✓`、`✓ (only false)`、`✓ (depends on sanitize)`、空)。列の文言は英日とも英語。`width` と `height` の説明に、両方を指定することを加える。数式の節の YAML の例は、そのまま残す。
+- [x] **Step 3:** `headers-footers.md` に、新しい節 `<a id="header-footer-per-document"></a>` を加える。`>-` を使った YAML の例。引用符も `>-` も使わないと、`: ` と先頭の `%` でエラーになり、` #` から後ろが消えること。サニタイズされること。`url` クラスはフルパスを印刷すること。
+- [x] **Step 4:** `features.md` の Include に、Markdown のファイルのフロントマターは出力されず、設定としても使われないこと。`troubleshooting.md` に `<a id="front-matter-ignored"></a>` の節(無視される場合の一覧、`Front matter settings:` のログ、YAML のエラー)と、`#include-output-changes` に「区切り線で始まるファイル」の1行。`migration.md` の「一部のキーだけ」の文を今の内容に直す。新しい2つのアンカーを `guide-published-anchors.txt` に追加する。
+- [x] **Step 5:** `CHANGELOG.md`: Breaking Changes に include したファイルのフロントマター、Changes に `markdown-pdf:`(#82、#147、#173、#376 のリンク)、Fixes に `clip` と `quality`。`README`(英日)の「Customizing the look」に「Per-document settings」の短い紹介と YAML の例とリンク、Breaking Changes の `X.Y.Z` に1行。
+- [x] **Step 6:** `docs/pr-triage-wave1.md` の B-6 と進捗の行(#376)、`docs/issue-triage-wave2.md` の #82、#147、#173、#131 の返信案を、英語と和訳で更新する。リリース後に投稿するものは、そう書く。
+- [x] **Step 7:** `npm run test:unit`(ガイドのリンクと構成のテストを含む)が成功することを確かめ、`docs: describe front matter settings` でコミットする。spec とこの plan の進捗を更新する。
