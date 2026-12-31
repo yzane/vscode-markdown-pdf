@@ -57,7 +57,7 @@ function removeOldBuilds(cacheDir: string, platform: PB.BrowserPlatform, keepBui
 function removeStaleDownloads(cacheDir: string, now?: number): Promise<void>; // never rejects
 ```
 
-- [ ] **Step 1: 失敗するテストを書く**
+- [x] **Step 1: 失敗するテストを書く**
 
 共通の準備: `fs.mkdtempSync()` の保存先(中は空)、platform は `linux`、版は `131.0.6778.85`。`PB.install` を `Object.defineProperty` で置き換え、`PB.computeExecutablePath({ cacheDir: opts.cacheDir, … })` の場所に内容 `new` のファイルを作る。
 
@@ -80,8 +80,8 @@ function removeStaleDownloads(cacheDir: string, now?: number): Promise<void>; //
 | `removeOldBuilds` で `rename` が `EPERM` | そのフォルダの中身がすべて残り、失敗しない |
 | `removeStaleDownloads` | 25 時間前の `.download-abc123` を消す。1時間前のものと、25 時間前の `downloads` は残す。保存先がなくても失敗しない |
 
-- [ ] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/chromium-download.test.ts` → モジュールが見つからず FAIL
-- [ ] **Step 3: 実装する**
+- [x] **Step 2: 失敗を確認する** — `npx tsx --test test/unit/chromium-download.test.ts` → モジュールが見つからず FAIL
+- [x] **Step 3: 実装する**
 
   - フォルダ名は、`<platform>-` で始まり、残りが `^\d+\.\d+\.\d+\.\d+$` に合うものだけを版とみなす。実行ファイルのパスは `PB.computeExecutablePath()` で求める。
   - `downloadChromium` は、最初に `<cacheDir>` を `fs.mkdirSync(cacheDir, { recursive: true })` で作る(空文字はここで失敗する)。次に `chromium/chrome/` を作る。
@@ -90,8 +90,8 @@ function removeStaleDownloads(cacheDir: string, now?: number): Promise<void>; //
   - 古い版を消すときは、重ならない名前の一時フォルダの中へ `rename` してから消す。`rename` に失敗したら、警告をログに書いて残す。
   - 消すときは `fs.promises.rm()` を使い、拡張のほかの処理を止めない。
 
-- [ ] **Step 4: 成功を確認する** — 同じコマンドで PASS、`npm run check` でエラーなし
-- [ ] **Step 5: コミット** — `fix: download the browser to a temporary folder and move it into place`
+- [x] **Step 4: 成功を確認する** — 同じコマンドで PASS、`npm run check` でエラーなし
+- [x] **Step 5: コミット** — `fix: download the browser to a temporary folder and move it into place`
 
 ---
 

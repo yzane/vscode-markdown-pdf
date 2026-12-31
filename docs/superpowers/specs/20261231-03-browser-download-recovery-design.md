@@ -7,7 +7,7 @@
 - [x] 原因の特定と再現(2026-12-31)
 - [x] 実装 plan の作成([20261231-03-browser-download-recovery.md](../plans/20261231-03-browser-download-recovery.md)、2026-12-31)
 - [x] spec と plan のレビューと反映(Fable 5.2 / Codex、2026-12-31)
-- [ ] ユーザーの承認
+- [x] ユーザーの承認(2026-12-31)
 - [ ] 実装・テスト・CHANGELOG・ガイド
 - [ ] マージ前レビュー(Fable 5.2 / Codex)
 - [ ] `develop` へマージ
