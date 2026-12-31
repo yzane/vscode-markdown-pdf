@@ -430,17 +430,17 @@ export function buildStyleTags(options: BuildStyleTagsOptions): string {
   return style;
 }
 
-interface PdfConfig {
+export interface PdfConfig {
   path: string;
   width: string;
   height: string;
   format: string;
   orientation: string;
-  scale: number;
-  displayHeaderFooter: boolean;
+  scale: number | undefined;
+  displayHeaderFooter: boolean | undefined;
   headerTemplate: string;
   footerTemplate: string;
-  printBackground: boolean;
+  printBackground: boolean | undefined;
   pageRanges: string;
   margin: { top: string; right: string; bottom: string; left: string };
 }
@@ -475,12 +475,12 @@ export function buildPdfOptions(config: PdfConfig): Record<string, unknown> {
   };
 }
 
-interface ImageConfig {
+export interface ImageConfig {
   path: string;
   type: string;
   quality: number;
   clip: { x: number | null; y: number | null; width: number | null; height: number | null };
-  omitBackground: boolean;
+  omitBackground: boolean | undefined;
 }
 
 /** Builds the options object passed to Puppeteer's page.screenshot() call. */

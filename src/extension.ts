@@ -32,6 +32,8 @@ import { installPlantuml } from './markdown-it-plantuml-markers';
 import { parseFrontMatter } from './front-matter';
 import { readFrontMatterSettings } from './front-matter-settings';
 import type { FrontMatterProblem, FrontMatterSettings } from './front-matter-settings';
+import { readImageConfig, readPdfConfig } from './output-config';
+import type { SettingReader } from './output-config';
 import { buildFrontMatterReport, buildIncludeReport, escapeNotificationText } from './notification-text';
 import puppeteer from 'puppeteer-core';
 
@@ -39,9 +41,6 @@ const EXTENSION_ROOT = path.join(__dirname, '..');
 let INSTALL_CHECK = false;
 let extensionContext: vscode.ExtensionContext | null = null;
 const CLOSE_BROWSER_TIMEOUT_MS = 5000;
-
-/** Reads a setting: the value from the front matter if there is one, otherwise the VS Code setting. */
-type SettingReader = <T>(key: string) => T | undefined;
 
 interface DocumentSettings {
   /** The document without its front matter. */
@@ -706,44 +705,16 @@ function exportPdf(
         // generate pdf
         // https://github.com/GoogleChrome/puppeteer/blob/master/docs/api.md#pagepdfoptions
         if (type == 'pdf') {
-          const pdfConfig = {
-            path: exportFilename as string,
-            width: vscode.workspace.getConfiguration('markdown-pdf', uri)['width'] || '',
-            height: vscode.workspace.getConfiguration('markdown-pdf', uri)['height'] || '',
-            format: vscode.workspace.getConfiguration('markdown-pdf', uri)['format'] || 'A4',
-            orientation: vscode.workspace.getConfiguration('markdown-pdf', uri)['orientation'] || '',
-            scale: vscode.workspace.getConfiguration('markdown-pdf', uri)['scale'],
-            displayHeaderFooter: vscode.workspace.getConfiguration('markdown-pdf', uri)['displayHeaderFooter'],
-            headerTemplate: vscode.workspace.getConfiguration('markdown-pdf', uri)['headerTemplate'] || '',
-            footerTemplate: vscode.workspace.getConfiguration('markdown-pdf', uri)['footerTemplate'] || '',
-            printBackground: vscode.workspace.getConfiguration('markdown-pdf', uri)['printBackground'],
-            pageRanges: vscode.workspace.getConfiguration('markdown-pdf', uri)['pageRanges'] || '',
-            margin: {
-              top: vscode.workspace.getConfiguration('markdown-pdf', uri)['margin']['top'] || '',
-              right: vscode.workspace.getConfiguration('markdown-pdf', uri)['margin']['right'] || '',
-              bottom: vscode.workspace.getConfiguration('markdown-pdf', uri)['margin']['bottom'] || '',
-              left: vscode.workspace.getConfiguration('markdown-pdf', uri)['margin']['left'] || ''
-            },
-          };
-          const pdfOptions = utils.buildPdfOptions(pdfConfig);
+          const read = createSettingReader(new Map(), vscode.workspace.getConfiguration('markdown-pdf', uri));
+          const pdfOptions = utils.buildPdfOptions(readPdfConfig(read, exportFilename));
           await page.pdf(pdfOptions);
         }
 
         // generate png and jpeg
         // https://github.com/GoogleChrome/puppeteer/blob/master/docs/api.md#pagescreenshotoptions
         if (type == 'png' || type == 'jpeg') {
-          const imageOptions = utils.buildImageOptions({
-            path: exportFilename as string,
-            type: type,
-            quality: vscode.workspace.getConfiguration('markdown-pdf')['quality'] || 100,
-            clip: {
-              x: vscode.workspace.getConfiguration('markdown-pdf')['clip']['x'] || null,
-              y: vscode.workspace.getConfiguration('markdown-pdf')['clip']['y'] || null,
-              width: vscode.workspace.getConfiguration('markdown-pdf')['clip']['width'] || null,
-              height: vscode.workspace.getConfiguration('markdown-pdf')['clip']['height'] || null,
-            },
-            omitBackground: vscode.workspace.getConfiguration('markdown-pdf')['omitBackground'],
-          });
+          const read = createSettingReader(new Map(), vscode.workspace.getConfiguration('markdown-pdf'));
+          const imageOptions = utils.buildImageOptions(readImageConfig(read, exportFilename, type));
           await page.screenshot(imageOptions);
         }
 
