@@ -15,6 +15,7 @@
 * Add `markdown-pdf.embedImages` option (default: `false`) to embed local images in the exported HTML file instead of linking to them, so that the images are still shown when the file is moved or sent to someone [#236](https://github.com/yzane/vscode-markdown-pdf/issues/236)
 * Add `%%LOCAL-DATE%%`, `%%LOCAL-TIME%%` and `%%LOCAL-DATETIME%%` to `markdown-pdf.headerTemplate` and `markdown-pdf.footerTemplate` to print the date and time in your time zone. The date and the time can also be printed in the format you want, such as `%%LOCAL-DATE:DD/MM/YYYY%%` and `%%LOCAL-TIME:hh:mm%%` [#74](https://github.com/yzane/vscode-markdown-pdf/issues/74) [#95](https://github.com/yzane/vscode-markdown-pdf/issues/95) [#210](https://github.com/yzane/vscode-markdown-pdf/issues/210)
 * Add support for footnotes (`[^1]` in the text and `[^1]: note` on its own line), as on GitHub. The notes are listed at the end of the document. Previously, `[^1]` was printed as text or became a link. A line that starts with `[^label]:` is now a note, and is not printed when nothing refers to it; to print it as text, write `\[^label]:`. See [Footnotes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/features.md#footnotes) [#131](https://github.com/yzane/vscode-markdown-pdf/issues/131) [#229](https://github.com/yzane/vscode-markdown-pdf/issues/229) [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250)
+* Full-width spaces and no-break spaces at the start and end of a paragraph or a heading are now kept in the output, such as the indent at the start of a Japanese paragraph. Previously, they were removed
 * Slim the README down to an overview and move the detailed documentation into the new user guide (`guide/`), available in English and Japanese
 
 ### Fixes
@@ -41,6 +42,8 @@
 * Fix: export failed when the name of a parent folder contained the extension of the document (e.g. `notes.md/test.md`) or when the document had no extension. In these cases, HTML export to the folder of the document set in `markdown-pdf.outputDirectory` overwrote the document itself [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226)
 * Fix: a document that has the same name as its output file (e.g. an `.html` file opened in the Markdown language mode and exported to HTML) was overwritten. The export now stops with an error
 * Fix: the link to the list of styles in the description of the `markdown-pdf.highlightStyle` setting was broken
+* Fix: when a list item contained an HTML comment with a blank line in it, the rest of the document was missing from the output
+* Security: update bundled packages that have published security advisories (`js-yaml`, `markdown-it`, `linkify-it`, `ws`, `ip-address`, `basic-ftp`, `semver`)
 
 ## 2.2.0 (2026/07/28)
 

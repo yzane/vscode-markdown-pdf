@@ -27,6 +27,7 @@ import type { IncludeReader } from './include-access';
 import { markdownItInclude } from './markdown-it-include';
 import { installIncludeGuard } from './markdown-it-include-guard';
 import { installFootnotes } from './markdown-it-footnotes';
+import { markdownItReferenceLimit } from './markdown-it-reference-limit';
 import type { IncludeWarning } from './markdown-it-include';
 import { installPlantuml } from './markdown-it-plantuml-markers';
 import { buildIncludeReport, escapeNotificationText } from './notification-text';
@@ -380,6 +381,9 @@ function convertMarkdownToHtml(
       // markdown-it-container
       // https://github.com/markdown-it/markdown-it-container
       md.use(markdownItContainer, '', utils.buildContainerRenderer());
+
+      // The include plugin replaces the same rule and sets the same limit.
+      md.use(markdownItReferenceLimit);
 
       // Include markdown fragment files with :[alt-text](relative-path-to-file.md) syntax
       // https://talk.commonmark.org/t/transclusion-or-including-sub-documents-for-reuse/270/13
