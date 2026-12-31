@@ -13,7 +13,7 @@ import type { IncludeLimits, IncludeReader, IncludeResult } from '../../src/incl
 
 const isWindows = process.platform === 'win32';
 
-const HINT = 'To allow another folder, add it to markdown-pdf.markdown-it-include.additionalFolders in your user settings.';
+const HINT = 'To allow another folder, add it to markdown-pdf.markdown-it-include.additionalFolders in your user or remote settings.';
 
 function outsideMessage(target: string): string {
   return `'${target}' is outside the folders that files can be included from.`;

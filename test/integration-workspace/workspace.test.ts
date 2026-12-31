@@ -192,3 +192,37 @@ suite('Invalid Image Path Tests', () => {
     });
   }
 });
+
+suite('Workspace Stylesheet Tests', () => {
+  test('should apply stylesRelativePathFile of the front matter to markdown-pdf.styles only', async function () {
+    this.timeout(60000);
+
+    const sourcePath = path.join(WORKSPACE_DIR, 'docs', 'styles-front-matter.md');
+    const htmlPath = path.join(WORKSPACE_DIR, 'docs', 'styles-front-matter.html');
+    const settings = [
+      { section: 'markdown', key: 'styles', value: ['preview.css'] },
+      { section: 'markdown-pdf', key: 'styles', value: ['export.css'] },
+      { section: 'markdown-pdf', key: 'sanitize', value: 'gfm-allow-style' },
+    ];
+    const update = (section: string, key: string, value: unknown) =>
+      vscode.workspace.getConfiguration(section).update(key, value, vscode.ConfigurationTarget.Global);
+    fs.writeFileSync(sourcePath, '---\nmarkdown-pdf:\n  stylesRelativePathFile: true\n---\nbody\n', 'utf-8');
+    try {
+      for (const { section, key, value } of settings) {
+        await update(section, key, value);
+      }
+      await exportDocument('styles-front-matter', 'html');
+
+      const html = await readWhenComplete(htmlPath);
+      const hrefs = [...html.matchAll(/<link rel="stylesheet" href="([^"]*)"/g)].map((match) => match[1]);
+      assert.deepStrictEqual(hrefs.map((href) => path.relative(WORKSPACE_DIR, href.replace('file://', '')).replace(/\\/g, '/')),
+        ['preview.css', 'docs/export.css']);
+    } finally {
+      for (const { section, key } of settings) {
+        await update(section, key, undefined);
+      }
+      fs.rmSync(sourcePath, { force: true });
+      fs.rmSync(htmlPath, { force: true });
+    }
+  });
+});

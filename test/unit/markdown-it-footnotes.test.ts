@@ -164,6 +164,11 @@ describe('footnotes', () => {
     });
   }
 
+  it('keeps the text after display math at the start of a note', () => {
+    const html = render('A[^1]\n\n[^1]: \\[x\\] where x is the value.', { mathBrackets: true });
+    assert.ok(notes(html)[0]?.includes('where x is the value.'), html);
+  });
+
   it('reads a reference in a task item', () => {
     const html = render('- [ ] task[^1]\n\n[^1]: one');
     assert.ok(html.includes('type="checkbox"'), html);

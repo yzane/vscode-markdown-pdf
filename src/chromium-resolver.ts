@@ -236,7 +236,8 @@ function extractStableVersion(json: unknown): string | null {
 export async function ensureChromiumDownloaded(
   cacheDir: string,
   buildId: string,
-  onProgress?: (downloadedBytes: number, totalBytes: number) => void
+  onProgress?: (downloadedBytes: number, totalBytes: number) => void,
+  beforeDownload?: () => void
 ): Promise<string> {
   // Why: an empty path would make the cleanup below work in the current folder.
   if (!cacheDir) {
@@ -254,6 +255,7 @@ export async function ensureChromiumDownloaded(
     return existing;
   }
 
+  beforeDownload?.();
   const executablePath = await downloadChromium(cacheDir, platform, buildId, onProgress);
   await removeOldBuilds(cacheDir, platform, buildId);
   return executablePath;
@@ -281,6 +283,8 @@ function findBestCachedChromium(cacheDir: string): string | null {
 export interface ResolveChromiumPathOptions {
   autoDownload?: boolean;
   onProgress?: (downloadedBytes: number, totalBytes: number) => void;
+  /** Called right before a download starts. Not called when a browser is already there. */
+  beforeDownload?: () => void;
 }
 
 /** Resolves a usable Chromium path: user setting → system → (auto)download or cached. */
@@ -291,6 +295,7 @@ export async function resolveChromiumPath(
 ): Promise<ChromiumResolution> {
   const autoDownload = options?.autoDownload !== false;
   const onProgress = options?.onProgress;
+  const beforeDownload = options?.beforeDownload;
 
   // A download failure is 'network' if either this error or the earlier
   // latest-version fetch looked like a network/proxy problem; else 'download-failed'.
@@ -324,7 +329,7 @@ export async function resolveChromiumPath(
     }
 
     try {
-      const latestPath = await ensureChromiumDownloaded(cacheDir, latestBuildId, onProgress);
+      const latestPath = await ensureChromiumDownloaded(cacheDir, latestBuildId, onProgress, beforeDownload);
       return { ok: true, path: latestPath, source: 'latest' };
     } catch (error) {
       logError('Failed to download latest Chromium: ' + (error && (error as Error).message ? (error as Error).message : error));
@@ -348,7 +353,7 @@ export async function resolveChromiumPath(
   const fallbackBuildId = getExpectedBuildId();
   logWarn('Falling back to bundled Chromium build: ' + fallbackBuildId);
   try {
-    const bundled = await ensureChromiumDownloaded(cacheDir, fallbackBuildId, onProgress);
+    const bundled = await ensureChromiumDownloaded(cacheDir, fallbackBuildId, onProgress, beforeDownload);
     return { ok: true, path: bundled, source: 'bundled-fallback' };
   } catch (error) {
     logError('All Chromium acquisition attempts failed: ' + (error && (error as Error).message ? (error as Error).message : error));

@@ -47,7 +47,7 @@ const INCLUDABLE_EXTENSIONS: ReadonlySet<string> = new Set([
 const EXTENSION_SEARCH_LENGTH = 32;
 
 const OUTSIDE_HINT =
-  'To allow another folder, add it to markdown-pdf.markdown-it-include.additionalFolders in your user settings.';
+  'To allow another folder, add it to markdown-pdf.markdown-it-include.additionalFolders in your user or remote settings.';
 
 // The messages quote the target as written, never a resolved path, because they
 // appear in the exported file.

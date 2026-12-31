@@ -1539,6 +1539,30 @@ suite('Explorer Selection Tests', () => {
     assert.deepStrictEqual(shown.errors, []);
   });
 
+  test('should export the same text to every type when the document is edited during the export', async function () {
+    this.timeout(60000);
+    writeSource('c.md', '# Document C\n');
+    await vscode.window.showTextDocument(uriOf('c.md'), { preview: false });
+    const config = vscode.workspace.getConfiguration('markdown-pdf');
+    await config.update('type', ['pdf', 'html'], vscode.ConfigurationTarget.Global);
+    try {
+      const exporting = vscode.commands.executeCommand('extension.markdown-pdf.settings', uriOf('c.md'), [uriOf('c.md')]);
+      const tmpHtml = uriOf('c_tmp.html').fsPath;
+      while (!fs.existsSync(tmpHtml)) {
+        await new Promise<void>((resolve) => setTimeout(resolve, 5));
+      }
+      const edit = new vscode.WorkspaceEdit();
+      edit.insert(uriOf('c.md'), new vscode.Position(0, 0), '# Later heading\n\n');
+      assert.ok(await vscode.workspace.applyEdit(edit));
+      assert.ok(!isExported('c.html'), 'the edit should come before the HTML export');
+      await exporting;
+
+      assert.ok(!(await readExported('c.html', 'Document C')).includes('Later heading'));
+    } finally {
+      await config.update('type', undefined, vscode.ConfigurationTarget.Global);
+    }
+  });
+
   test('should export unsaved changes of a selected file', async function () {
     this.timeout(30000);
     writeSource('c.md', '# Document C\n');

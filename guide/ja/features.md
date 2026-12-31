@@ -86,6 +86,7 @@ Markdown PDF supports footnotes[^1] with any label[^details].
 - インライン形式の `^[note]` には対応していません。
 - PDF では、注は各ページの下ではなく、文書の末尾にまとまります。
 - [Include](#include) した各ファイルは独自のラベルを持つので、複数のファイルで `[^1]` を使えます。あるラベルの注がファイルに無い場合は、そのファイルが Include するファイルから注を取ります。そこにも無い場合は、そのファイルを Include するファイルと、そこで Include されるほかのファイルから取ります。
+  - 注を含むファイルは、単独の行で Include してください。同じ行にほかの文字があるときや、表のセルの中で Include したときは、注は文字として出力されます。
 
 脚注の見た目を変えるには、[markdown-pdf.styles](options.md#markdown-pdfstyles) でクラス `footnote-ref`（本文中の番号）、`footnotes`（一覧）、`footnotes-sep`（一覧の上の線）、`footnote-backref`（本文へ戻るリンク）を使います。
 

@@ -47,7 +47,7 @@
 ||[markdown-pdf.plantumlCloseMarker](#markdown-pdfplantumlclosemarker)| |✓|
 ||[markdown-pdf.plantumlServer](#markdown-pdfplantumlserver)| | |
 |[markdown-it-include options](#markdown-it-include-options)|[markdown-pdf.markdown-it-include.enable](#markdown-pdfmarkdown-it-includeenable)| |✓ (only false)|
-||[markdown-pdf.markdown-it-include.additionalFolders](#markdown-pdfmarkdown-it-includeadditionalfolders)| | |
+||[markdown-pdf.markdown-it-include.additionalFolders](#markdown-pdfmarkdown-it-includeadditionalfolders)|machine| |
 |[mermaid options](#mermaid-options)|[markdown-pdf.mermaidServer](#markdown-pdfmermaidserver)| | |
 |[math options](#math-options)|[markdown-pdf.math.enabled](#markdown-pdfmathenabled)| |✓|
 ||[markdown-pdf.math.katex.macros](#markdown-pdfmathkatexmacros)| |✓|
@@ -75,7 +75,9 @@
   - To apply the settings, you need to restart Visual Studio Code
 
 #### `markdown-pdf.convertOnSaveExclude`
-  - Excluded file name of convertOnSave option
+  - Files that `markdown-pdf.convertOnSave` does not export, as a list of regular expressions
+  - They are matched against the file name only, not the folder
+  - All `\` need to be written as `\\`
 
 ```javascript
 "markdown-pdf.convertOnSaveExclude": [
@@ -83,7 +85,7 @@
   "work.md$",
   "work|test",
   "[0-9][0-9][0-9][0-9]-work",
-  "work\\test"  // All '\' need to be written as '\\' (Windows)
+  "\\.draft\\.md$"
 ],
 ```
 
@@ -211,7 +213,7 @@
 ### Common Options
 
 #### `markdown-pdf.scale`
-  - Scale of the page rendering
+  - Scale of the page rendering. Applies to PDF output only
   - number. Default: 1
 
 ```javascript
@@ -423,7 +425,7 @@
 #### `markdown-pdf.math.enabled`
   - Enable math rendering via KaTeX for `$…$`, `$$…$$`, `\(…\)`, `\[…\]`, and ` ```math ` fenced code blocks.
   - Matches the behavior of VS Code's built-in Markdown preview.
-  - Set to `false` to keep the raw `$`, `\(`, `\[`, and ` ```math ` text (use this if your document contains `$X$`-style placeholders that should not be parsed as math).
+  - Set to `false` to turn math off. ` ```math ` is then an ordinary code block, and everything else follows the usual Markdown rules: `$` is printed as it is, and `\(` and `\[` are printed as `(` and `[` (use this if your document contains `$X$`-style placeholders that should not be parsed as math).
   - To disable math in a single document only, escape the `$` as `\$` at the call site, or override this setting via YAML front matter:
 
     ```yaml
