@@ -11,14 +11,14 @@
 
 **基準:** リリース版 **v2.2.0**(`master` = `37bee5a`)と、ローカルの `develop`(`c469f21`)。以下の「実測」は、両方のソースを Windows 11 / Chrome 159 で動かした結果である。
 
-**未クローズの14件の内訳:** 返信付きでクローズ **2** / 要判断 **1** / 残すバックログ **9** / 修正済み・リリース待ち **2**。即クローズ(A)と解消見込み(D)に当たるものはない。クローズ済みの2件([#443](https://github.com/yzane/vscode-markdown-pdf/issues/443) [#467](https://github.com/yzane/vscode-markdown-pdf/issues/467))は対応不要。
+**未クローズの14件の内訳:** 返信付きでクローズ **2** / 要判断 **1** / 残すバックログ **8** / 修正済み・リリース待ち **3**。即クローズ(A)と解消見込み(D)に当たるものはない。クローズ済みの2件([#443](https://github.com/yzane/vscode-markdown-pdf/issues/443) [#467](https://github.com/yzane/vscode-markdown-pdf/issues/467))は対応不要。
 
 | 区分 | 件数 | issue |
 |---|---|---|
 | **B. 返信付きでクローズ** | 2 | [#447](https://github.com/yzane/vscode-markdown-pdf/issues/447) [#460](https://github.com/yzane/vscode-markdown-pdf/issues/460) |
 | **C. 要判断** | 1 | [#468](https://github.com/yzane/vscode-markdown-pdf/issues/468) |
-| **E. 残すバックログ** | 9 | [#445](https://github.com/yzane/vscode-markdown-pdf/issues/445) [#456](https://github.com/yzane/vscode-markdown-pdf/issues/456) [#442](https://github.com/yzane/vscode-markdown-pdf/issues/442) [#471](https://github.com/yzane/vscode-markdown-pdf/issues/471) [#455](https://github.com/yzane/vscode-markdown-pdf/issues/455) [#446](https://github.com/yzane/vscode-markdown-pdf/issues/446) [#472](https://github.com/yzane/vscode-markdown-pdf/issues/472) [#448](https://github.com/yzane/vscode-markdown-pdf/issues/448) [#461](https://github.com/yzane/vscode-markdown-pdf/issues/461) |
-| **F. 修正済み・リリース待ち** | 2 | [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473) [#451](https://github.com/yzane/vscode-markdown-pdf/issues/451) |
+| **E. 残すバックログ** | 8 | [#456](https://github.com/yzane/vscode-markdown-pdf/issues/456) [#442](https://github.com/yzane/vscode-markdown-pdf/issues/442) [#471](https://github.com/yzane/vscode-markdown-pdf/issues/471) [#455](https://github.com/yzane/vscode-markdown-pdf/issues/455) [#446](https://github.com/yzane/vscode-markdown-pdf/issues/446) [#472](https://github.com/yzane/vscode-markdown-pdf/issues/472) [#448](https://github.com/yzane/vscode-markdown-pdf/issues/448) [#461](https://github.com/yzane/vscode-markdown-pdf/issues/461) |
+| **F. 修正済み・リリース待ち** | 3 | [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473) [#451](https://github.com/yzane/vscode-markdown-pdf/issues/451) [#445](https://github.com/yzane/vscode-markdown-pdf/issues/445) |
 
 open issue 134件は、これで Wave 1〜3 のどれかにすべて載った(記録漏れなし)。
 
@@ -36,12 +36,13 @@ open issue 134件は、これで Wave 1〜3 のどれかにすべて載った(�
 
 - [ ] [#468](https://github.com/yzane/vscode-markdown-pdf/issues/468) — プレビュー画面を採用するかは保留のまま、open で残す(2026-12-31 決定。[#469](pr-triage-wave2.md) も同じ)
 
-### フェーズ3: リリース後(F・2件)
+### フェーズ3: リリース後(F・3件)
 
 - [ ] [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473) — クローズ(返信は 2026-12-30 投稿済み)
 - [ ] [#451](https://github.com/yzane/vscode-markdown-pdf/issues/451) — 返信してクローズ(文面は Wave 2 の [F-1](issue-triage-wave2.md#sec-f))
+- [ ] [#445](https://github.com/yzane/vscode-markdown-pdf/issues/445) — 返信してクローズ(文面は下の [F](#sec-445))
 
-### 対応不要(E・9件)
+### 対応不要(E・8件)
 
 バックログとして open のまま残す。実装の順番は末尾の「次に着手する候補」を参照。
 
@@ -95,13 +96,12 @@ To answer the question above: there is currently no setting that adds an outline
 
 ---
 
-## E. 残すバックログ(9件)
+## E. 残すバックログ(8件)
 
-### E-1. 現存バグ(2件)
+### E-1. 現存バグ(1件)
 
 | # | 内容と検証 | 対応案 |
 |---|---|---|
-| [#445](https://github.com/yzane/vscode-markdown-pdf/issues/445) | **ブラウザのダウンロードが途中で止まると、その後も失敗が続く。** v2.2.0 と `develop` の両方で再現した。フォルダだけあって実行ファイルがない状態を作ると、報告と同じ `The browser folder ... exists but the executable ... is missing` で失敗する。`autoDownload` が `false` のときは、存在しない実行ファイルを「見つかった」として返す。インストール済みのブラウザがなく、同じ版を取りに行く間は失敗が続く(Chrome の新しい版が出て別のフォルダになるか、フォルダを手で消すと直る) | [chromium-resolver.ts](../src/chromium-resolver.ts) で、実行ファイルがない版のフォルダを消してからダウンロードし直す。キャッシュを探すときは、実行ファイルがあるかも確かめ、なければ古い版を使う。別の VS Code がダウンロードしている最中のフォルダは消さない。9/23 のコメント(Linux で `/usr/bin/chromium-browser` が見つからない)は、自動ダウンロードを切った環境で指定のパスがないという別の話 |
 | [#456](https://github.com/yzane/vscode-markdown-pdf/issues/456) | **Markdown プレビューを開いたまま書き出すと `No active Editor!` で止まる。** コードで確認した。`develop` も同じで、コマンドは一覧に出るのに実行すると止まる。本文に戻れば書き出せる(10/6 のコメントも同じ回避策)。VS Code を起動しての再現はしていない | PR [#458](https://github.com/yzane/vscode-markdown-pdf/pull/458) がある。そのままでは別の文書を書き出すことがあるため、プレビューの文書を特定する処理を足して取り込む([PR の棚卸し](pr-triage-wave2.md)の B-1) |
 
 ### E-2. 実装候補(5件)
@@ -128,10 +128,30 @@ To answer the question above: there is currently no setting that adds an outline
 
 ---
 
-## F. 修正済み・リリース待ち(2件)
+## F. 修正済み・リリース待ち(3件)
 
 - [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473) — Windows の Edge が `Code: 0` で起動しない。`develop` で修正済み。返信は 2026-12-30 に投稿済みで、リリース後にクローズする。起票者が予告した PR は出ていない。
 - [#451](https://github.com/yzane/vscode-markdown-pdf/issues/451) — [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473) と症状が一致し、同じ原因の可能性が高いが、環境変数の情報がなく確定はできない。リリース後に返信してクローズする。どちらも経緯と返信案は Wave 2 の [F-1](issue-triage-wave2.md#sec-f) にある。
+
+<a id="sec-445"></a>
+
+#### [#445](https://github.com/yzane/vscode-markdown-pdf/issues/445) — ブラウザのダウンロードが途中で止まると、その後も失敗が続く(2026-12-31 に E-1 から移動)
+
+> 検証: v2.2.0 と修正前の `develop` で再現した。フォルダだけあって実行ファイルがないと、報告と同じ `The browser folder ... exists but the executable ... is missing` で失敗する。実行ファイルがあるかを確かめるだけでは直りきらない。展開の途中で止まっても `chrome.exe` は先にできていることと、最初のダウンロード中に書き出すだけでも壊れることを、実物の Chrome で確かめた。
+>
+> 対応: `develop` で修正済み・未リリース。一時フォルダにダウンロードし、完成したものだけを新しい保存先に移す([設計](superpowers/specs/20261231-03-browser-download-recovery-design.md))。9/23 のコメント(Linux で `/usr/bin/chromium-browser` が見つからない)は、自動ダウンロードを切った環境で指定のパスにブラウザがないという別の話なので、返信の最後で触れる。
+>
+> リリース後に投稿し、`X.Y.Z` をリリースした版の番号に置き換える。
+
+````markdown
+Thank you for the detailed report. This is fixed in X.Y.Z.
+
+The browser is now downloaded to a temporary folder and used only after the download has finished. If the download is interrupted, Markdown PDF downloads the browser again at the next export, so you no longer need to delete anything by hand. An incomplete browser left by an earlier version is replaced in the same way.
+
+The log in the comment of September 23 shows a different case: automatic download is turned off, and there is no browser at the path set in `markdown-pdf.executablePath`. In that case, set the path of an installed browser, or set `markdown-pdf.chromium.autoDownload` to `true`.
+````
+
+和訳(確認用): 「詳しいご報告ありがとうございます。X.Y.Z で修正しました。ブラウザを一時フォルダにダウンロードし、完了してから使うようにしました。ダウンロードが中断しても、次の書き出しでダウンロードし直すので、手で消す必要はありません。以前の版が残した不完全なブラウザも、同じように置き換わります。9月23日のコメントのログは別のケースで、自動ダウンロードが無効になっていて、`markdown-pdf.executablePath` で指定した場所にブラウザがありません。その場合は、インストール済みのブラウザのパスを指定するか、`markdown-pdf.chromium.autoDownload` を `true` にしてください。」
 
 ## クローズ済み(2件・対応不要)
 
@@ -175,7 +195,7 @@ To answer the question above: there is currently no setting that adds an outline
 
 | 順 | 内容 | 理由 | 大きさ |
 |---|---|---|---|
-| 1 | [#445](https://github.com/yzane/vscode-markdown-pdf/issues/445) 途中で止まったダウンロードからの復旧 | 再現済みのバグ。インストール済みのブラウザがない環境では、PDF を作れない状態が続く | 小 |
+| 1 | [#445](https://github.com/yzane/vscode-markdown-pdf/issues/445) 途中で止まったダウンロードからの復旧 | **`develop` で修正済み・未リリース(2026-12-31、[F](#sec-445))。** 再現済みのバグ。インストール済みのブラウザがない環境では、PDF を作れない状態が続く | 小 |
 | 2 | 本体の依存パッケージの更新([#457](https://github.com/yzane/vscode-markdown-pdf/pull/457) [#466](https://github.com/yzane/vscode-markdown-pdf/pull/466) [#470](https://github.com/yzane/vscode-markdown-pdf/pull/470) の3つと、linkify-it、ws、basic-ftp、semver) | 公開済みの脆弱性情報があり、リリース前に済ませたい。`npm audit` の指摘が14件から7件に減ることを、ロックファイルの写しで確認した。残る7件は別に検討する。開発用の [#452](https://github.com/yzane/vscode-markdown-pdf/pull/452) は配布物に影響しないため、急がない | 小(出力の確認が必要) |
 | 3 | [#456](https://github.com/yzane/vscode-markdown-pdf/issues/456) プレビューからの書き出し(PR [#458](https://github.com/yzane/vscode-markdown-pdf/pull/458)) | v2.2.0 のバグ。PR を土台にできるが、プレビューの文書を特定する処理を足す必要がある | 小〜中(特定の方法しだい) |
 | 4 | [#109](https://github.com/yzane/vscode-markdown-pdf/issues/109) PDF のしおり(PR [#454](https://github.com/yzane/vscode-markdown-pdf/pull/454)) | 👍13。同じ要望が5件、PR が2件ある。ブラウザがしおりを作れることは確認済みで、書き出しコマンドを通した確認はこれから | 小 |
