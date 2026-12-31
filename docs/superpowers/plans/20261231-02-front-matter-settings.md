@@ -217,7 +217,7 @@ function readDocumentSettings(text: string, uri: vscode.Uri): DocumentSettings;
 
   期待する HTML のファイルは、実装の前に手で作らない。Step 4 で、`Visual Inspection Tests` と同じように fixture を書き出して `tmp/` に置き、次の観点で確かめてから `expected/` に保存する: `<br>` がある。`:smile:` と `$x$` がそのまま。include したファイルの本文がなく、`:<a href="include-target.md">c</a>` が残る。`markdown.css` と `markdown-pdf.css` の中身がなく、`github.css` の中身がある。`title` が本文に出ない。
 
-  次の3つは、fixture を使わず、テストの中で一時ファイルを作って書き出し、HTML の内容を個別に調べる: `highlight: false` で `hljs-` のクラスが出ない。`markdown-pdf: {plantumlOpenMarker: "#", plantumlCloseMarker: "%%"}` の文書が、`# secret` を含むファイルを include しても、その文が見出しのままで `/svg/` の画像にならず、同じ記号で文書に書いた図は `/svg/` の画像になる。`styles` に、`.css` という名前のシンボリックリンク(先は `.txt`)を `stylesInline: true` と `sanitize: none` で指定すると、中身が HTML に入らない(リンクを作れない Windows の環境では、このテストを飛ばす。判定そのものは `utils.test.ts` で調べる)。
+  次の3つは、fixture を使わず、テストの中で一時ファイルを作って書き出し、HTML の内容を個別に調べる: `highlight: false` で `.hljs-` の CSS の規則が出ない(フロントマターがないときは出ることも確かめる。設定と同じく、本文の `hljs-` のクラスは残る)。`markdown-pdf: {plantumlOpenMarker: "#", plantumlCloseMarker: "%%"}` の文書が、`# secret` を含むファイルを include しても、その文が見出しのままで `/svg/` の画像にならず、同じ記号で文書に書いた図は `/svg/` の画像になる。`styles` に、`.css` という名前のシンボリックリンク(先は `.txt`)を `stylesInline: true` と `sanitize: none` で指定すると、中身が HTML に入らない(リンクを作れない Windows の環境では、このテストを飛ばす。判定そのものは `utils.test.ts` で調べる)。
 
 - [ ] **Step 2(RED):** `Error Handling Tests` に追加: `---\nheaderTemplate: <div style="font-size: 9px">\n---\n` の文書を `extension.markdown-pdf.all` で書き出すと、例外が出ず、4つの出力ファイルがどれもできない。`vscode.window.showErrorMessage` を差し替えて数え、`The front matter could not be read as YAML. The file was not generated.` を含む通知が1回だけ出る。
 - [ ] **Step 3:** 実装する。

@@ -82,6 +82,16 @@ export function transformTemplate(templateText: string, now: Date = new Date()):
   return replaceLocalDateTimes(templateText, now);
 }
 
+/** Removes the "file://" that resolveHref() puts before a path. */
+function removeFileScheme(filename: string): string {
+  if (filename.indexOf('file://') !== 0) {
+    return filename;
+  }
+  return process.platform === 'win32'
+    ? filename.replace(/^file:\/\/\//, '').replace(/^file:\/\//, '')
+    : filename.replace(/^file:\/\//, '');
+}
+
 /**
  * Reads a file synchronously, stripping file:// URI prefixes beforehand.
  * Returns '' on any I/O failure; warnings are logged via logWarn (not-found vs read-error) and errors are never re-thrown.
@@ -93,14 +103,7 @@ export function readFile(filename: string, encode?: BufferEncoding | null): stri
   if (!encode && encode !== null) {
     encode = 'utf-8';
   }
-  if (filename.indexOf('file://') === 0) {
-    if (process.platform === 'win32') {
-      filename = filename.replace(/^file:\/\/\//, '')
-        .replace(/^file:\/\//, '');
-    } else {
-      filename = filename.replace(/^file:\/\//, '');
-    }
-  }
+  filename = removeFileScheme(filename);
   try {
     return fs.readFileSync(filename, encode);
   } catch (error: unknown) {
@@ -310,6 +313,8 @@ interface BuildStyleTagsOptions {
   markdownStyles: string[] | string;
   markdownPdfStyles: string[] | string;
   stylesInline?: boolean;
+  /** Embeds only files whose real name, after following links, ends with .css. */
+  requireCssFile?: boolean;
   baseDir: string;
   onMissingHighlightStyle?: (requestedStyle: string, resolvedStyle: string) => void;
   resolveHrefFn: (href: string) => string;
@@ -328,14 +333,31 @@ export function escapeHtmlAttribute(value: string): string {
     .replace(/>/g, '&gt;');
 }
 
+/** Checks the name of the file that the href leads to after following links. Logs why it cannot be used. */
+function leadsToCssFile(href: string): boolean {
+  try {
+    if (/\.css$/i.test(fs.realpathSync(removeFileScheme(href)))) {
+      return true;
+    }
+    logWarn(`Stylesheet not inlined because the name of the linked file does not end with ".css", using a link instead: ${href}`);
+  } catch (error) {
+    logWarn(`Stylesheet not inlined because its path could not be resolved, using a link instead: ${href}`, formatError(error));
+  }
+  return false;
+}
+
 /**
  * Embeds a stylesheet given as a resolved href from resolveHref() in a <style> tag.
  * Returns '' when the file is empty, and null when the stylesheet has to stay a
- * <link>: it is not a readable local UTF-8 file, or its content would close the
- * <style> tag early and inject the rest into the document as HTML.
+ * <link>: it is not a readable local UTF-8 file, it is not a .css file although
+ * requireCssFile is set, or its content would close the <style> tag early and
+ * inject the rest into the document as HTML.
  */
-function inlineLocalStylesheet(href: string): string | null {
+function inlineLocalStylesheet(href: string, requireCssFile: boolean): string | null {
   if (!href.startsWith('file://')) {
+    return null;
+  }
+  if (requireCssFile && !leadsToCssFile(href)) {
     return null;
   }
   const content = readFile(href, null);
@@ -400,7 +422,7 @@ export function buildStyleTags(options: BuildStyleTagsOptions): string {
     for (let i = 0; i < options.markdownPdfStyles.length; i++) {
       const markdownPdfHref = options.resolveHrefFn(options.markdownPdfStyles[i]);
       // Settings are not type-checked, so a string such as "false" must not enable inlining.
-      const inlined = options.stylesInline === true ? inlineLocalStylesheet(markdownPdfHref) : null;
+      const inlined = options.stylesInline === true ? inlineLocalStylesheet(markdownPdfHref, options.requireCssFile === true) : null;
       style += inlined ?? '<link rel="stylesheet" href="' + escapeHtmlAttribute(markdownPdfHref) + '" type="text/css">';
     }
   }

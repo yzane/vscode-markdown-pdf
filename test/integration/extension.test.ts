@@ -80,6 +80,7 @@ const HTML_FEATURES: HtmlFeature[] = [
   { name: 'math-disabled' },
   { name: 'page-break' },
   { name: 'footnotes' },
+  { name: 'frontmatter-settings' },
 ];
 
 suite('Integration HTML Snapshot Tests', () => {
@@ -202,6 +203,33 @@ suite('Error Handling Tests', () => {
       );
     } finally {
       safeDelete(generatedHtmlPath);
+    }
+  });
+
+  test('should report one error and write no file when the front matter is not valid YAML', async function () {
+    this.timeout(60000);
+
+    // Generated and removed by the test. The base name must not match a fixture.
+    const mdPath = path.resolve(FIXTURES_DIR, '_front-matter-error.md');
+    const outputPaths = ['html', 'pdf', 'png', 'jpeg'].map((type) => path.resolve(FIXTURES_DIR, '_front-matter-error.' + type));
+    const originalShowError = vscode.window.showErrorMessage;
+    const errors: string[] = [];
+    outputPaths.forEach((file) => fs.rmSync(file, { force: true }));
+
+    try {
+      fs.writeFileSync(mdPath, '---\nheaderTemplate: <div style="font-size: 9px">\n---\n', 'utf-8');
+      (vscode.window as { showErrorMessage: unknown }).showErrorMessage = async (message: string) => {
+        errors.push(message);
+        return undefined;
+      };
+
+      await assert.doesNotReject(() => executeMarkdownPdfCommand(mdPath, 'extension.markdown-pdf.all'));
+
+      assert.deepStrictEqual(errors, ['ERROR: The front matter could not be read as YAML. The file was not generated.']);
+      assert.deepStrictEqual(outputPaths.filter((file) => fs.existsSync(file)), []);
+    } finally {
+      (vscode.window as { showErrorMessage: unknown }).showErrorMessage = originalShowError;
+      [mdPath, ...outputPaths].forEach(safeDelete);
     }
   });
 
@@ -679,6 +707,78 @@ suite('Include Guard Tests', () => {
     assert.ok(!html.includes('Included text.'));
     assert.ok([CONTAINER, BASE, FENCE].every((text) => html.includes(text)));
     assert.ok(!html.includes(SECURE));
+  });
+});
+
+suite('Front Matter Settings Tests', () => {
+  let tempDir: string;
+
+  setup(function () {
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'markdown-pdf-front-matter-'));
+  });
+
+  teardown(function () {
+    // On Windows, the file watcher of VS Code can still hold the folder for a moment.
+    fs.rmSync(tempDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  });
+
+  async function exportHtml(name: string, source: string): Promise<string> {
+    const htmlPath = path.join(tempDir, name + '.html');
+    fs.writeFileSync(path.join(tempDir, name + '.md'), source, 'utf-8');
+    await executeMarkdownPdfCommand(path.join(tempDir, name + '.md'), 'extension.markdown-pdf.html');
+    await waitForFile(htmlPath);
+    return readFileUntilContains(htmlPath, '</html>');
+  }
+
+  test('should leave out the highlight style sheet when highlight is false', async function () {
+    this.timeout(60000);
+    const body = '```js\nconst a = 1;\n```\n';
+    // A rule, not a class: the setting only decides about the style sheet.
+    const rule = /\.hljs-/;
+    assert.ok(rule.test(await exportHtml('default', body)), 'the style sheet should be there by default');
+    const html = await exportHtml('off', '---\nmarkdown-pdf:\n  highlight: false\n---\n' + body);
+    assert.ok(!rule.test(html), 'the style sheet should be left out');
+  });
+
+  test('should use the PlantUML markers in the document but not in the files it includes', async function () {
+    this.timeout(60000);
+    fs.writeFileSync(path.join(tempDir, 'part.md'), '# secret\n', 'utf-8');
+    const html = await exportHtml('main', [
+      '---',
+      'markdown-pdf: {plantumlOpenMarker: "#", plantumlCloseMarker: "%%"}',
+      '---',
+      ':[a](part.md)',
+      '',
+      '#',
+      'Bob -> Alice : hello',
+      '%%',
+      '',
+    ].join('\n'));
+    assert.match(html, /<h1[^>]*>secret<\/h1>/);
+    assert.strictEqual((html.match(/<img[^>]*\/svg\//g) ?? []).length, 1, 'only the diagram of the document should be an image');
+  });
+
+  test('should not embed a file that only a link names .css', async function () {
+    this.timeout(60000);
+    fs.writeFileSync(path.join(tempDir, 'real.css'), 'h1 { color: rgb(1, 2, 3); }', 'utf-8');
+    fs.writeFileSync(path.join(tempDir, 'secret.txt'), 'SECRET TEXT', 'utf-8');
+    try {
+      fs.symlinkSync(path.join(tempDir, 'secret.txt'), path.join(tempDir, 'link.css'));
+    } catch {
+      this.skip(); // Windows can refuse to create symbolic links.
+    }
+
+    const config = vscode.workspace.getConfiguration('markdown-pdf');
+    const originalValue = config.inspect('sanitize')?.globalValue;
+    try {
+      await config.update('sanitize', 'none', vscode.ConfigurationTarget.Global);
+      const html = await exportHtml('main', '---\nmarkdown-pdf:\n  styles: [real.css, link.css]\n  stylesInline: true\n---\nbody\n');
+      assert.ok(html.includes('<style>\nh1 { color: rgb(1, 2, 3); }\n</style>'), 'a real style sheet should be embedded');
+      assert.ok(!html.includes('SECRET TEXT'));
+      assert.strictEqual(extractStylesheetHrefs(html).length, 1, 'the link should stay a link');
+    } finally {
+      await config.update('sanitize', originalValue, vscode.ConfigurationTarget.Global);
+    }
   });
 });
 

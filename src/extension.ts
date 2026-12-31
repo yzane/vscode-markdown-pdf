@@ -29,13 +29,28 @@ import { installIncludeGuard } from './markdown-it-include-guard';
 import { installFootnotes } from './markdown-it-footnotes';
 import type { IncludeWarning } from './markdown-it-include';
 import { installPlantuml } from './markdown-it-plantuml-markers';
-import { buildIncludeReport, escapeNotificationText } from './notification-text';
+import { parseFrontMatter } from './front-matter';
+import { readFrontMatterSettings } from './front-matter-settings';
+import type { FrontMatterProblem, FrontMatterSettings } from './front-matter-settings';
+import { buildFrontMatterReport, buildIncludeReport, escapeNotificationText } from './notification-text';
 import puppeteer from 'puppeteer-core';
 
 const EXTENSION_ROOT = path.join(__dirname, '..');
 let INSTALL_CHECK = false;
 let extensionContext: vscode.ExtensionContext | null = null;
 const CLOSE_BROWSER_TIMEOUT_MS = 5000;
+
+/** Reads a setting: the value from the front matter if there is one, otherwise the VS Code setting. */
+type SettingReader = <T>(key: string) => T | undefined;
+
+interface DocumentSettings {
+  /** The document without its front matter. */
+  readonly content: string;
+  readonly frontMatter: FrontMatterSettings;
+  readonly read: SettingReader;
+  /** Like read, but takes the VS Code setting of the folder that holds the document. */
+  readonly readForResource: SettingReader;
+}
 
 function getExtensionCacheDir(): string {
   if (!extensionContext) {
@@ -176,13 +191,19 @@ async function markdownPdf(option_type: string, isOnSave = false): Promise<void>
       let sanitizeReport: utils.SanitizeReport = { removedElements: [], strippedAttributes: [] };
       let embedWarnings: readonly string[] = [];
       let includeWarnings: readonly IncludeWarning[] = [];
+      let frontMatterProblems: readonly FrontMatterProblem[] = [];
       const env = collectEnvironment();
       const homeDir = os.homedir();
       for (let i = 0; i < types.length; i++) {
         const type = types[i];
         if (types_format.indexOf(type) >= 0) {
           filename = buildExportFilename(mdfilename, type);
-          const text = editor.document.getText();
+          const settings = readDocumentSettings(editor.document.getText(), uri);
+          if (!settings) {
+            // Already reported. The other types would fail in the same way.
+            break;
+          }
+          frontMatterProblems = settings.frontMatter.problems;
           const ctx: diagnostics.ConvertContext = {
             sourceFile: mdfilename,
             outputType: type,
@@ -192,7 +213,10 @@ async function markdownPdf(option_type: string, isOnSave = false): Promise<void>
             sanitize: sanitizeMode,
           };
           logger.logInfo(diagnostics.buildStartDiagnostics(env, ctx, homeDir));
-          const converted = convertMarkdownToHtml(mdfilename, type, text, uri, ctx, homeDir);
+          if (settings.frontMatter.values.size > 0) {
+            logger.logInfo('Front matter settings: ' + [...settings.frontMatter.values.keys()].join(', '));
+          }
+          const converted = convertMarkdownToHtml(mdfilename, type, settings, uri, ctx, homeDir);
           if (!converted) {
             // convertMarkdownToHtml already logged the failure and showed an error toast.
             // Skip this type instead of exporting a file with garbage content: makeHtml()
@@ -205,7 +229,7 @@ async function markdownPdf(option_type: string, isOnSave = false): Promise<void>
           includeWarnings = converted.includeWarnings;
           // Only the html export produces these, so collect them across export types.
           embedWarnings = [...embedWarnings, ...converted.embedWarnings];
-          const html = makeHtml(converted.html, converted.lockDiagramStyles, uri, ctx, homeDir);
+          const html = makeHtml(converted.html, converted.lockDiagramStyles, settings, uri, ctx, homeDir);
           if (html === undefined) {
             // makeHtml already logged the failure and showed an error toast. Skip this type.
             continue;
@@ -220,6 +244,7 @@ async function markdownPdf(option_type: string, isOnSave = false): Promise<void>
       notifySanitize(sanitizeReport, sanitizeMode, isOnSave);
       notifyEmbedWarnings(embedWarnings, isOnSave);
       notifyIncludeWarnings(includeWarnings, isOnSave);
+      notifyFrontMatter(frontMatterProblems, isOnSave);
     } else {
       reportError({ operation: 'Unsupported output format. Supported: html, pdf, png, jpeg.', where: 'markdownPdf()', context: 'type guard #3 (empty types)' });
       return;
@@ -255,22 +280,37 @@ function isMarkdownPdfOnSaveExclude(): boolean | undefined {
   }
 }
 
-function getFrontMatterBoolean(data: Record<string, unknown>, key: string): boolean | null | undefined {
-  const value = data[key];
-  return typeof value === 'boolean' || value === null ? value : undefined;
+/** Lists the values that package.json allows for markdown-pdf.highlightStyle. */
+function getHighlightStyles(): readonly string[] {
+  const properties = extensionContext?.extension.packageJSON.contributes?.configuration?.properties;
+  const choices = properties?.['markdown-pdf.highlightStyle']?.enum;
+  return Array.isArray(choices) ? choices : [];
 }
 
-function getFrontMatterString(data: Record<string, unknown>, key: string): string | undefined {
-  const value = data[key];
-  return typeof value === 'string' ? value : undefined;
+function createSettingReader(values: ReadonlyMap<string, unknown>, config: vscode.WorkspaceConfiguration): SettingReader {
+  return <T>(key: string) => (values.has(key) ? values.get(key) as T : config.get<T>(key));
 }
 
-function getFrontMatterRecord(data: Record<string, unknown>, key: string): Record<string, unknown> | undefined {
-  const value = data[key];
-  if (value && typeof value === 'object' && !Array.isArray(value)) {
-    return value as Record<string, unknown>;
+/** Splits off the front matter and checks its settings. Reports invalid YAML and returns undefined. */
+function readDocumentSettings(text: string, uri: vscode.Uri): DocumentSettings | undefined {
+  let parsed: ReturnType<typeof parseFrontMatter>;
+  try {
+    parsed = parseFrontMatter(text);
+  } catch (error) {
+    reportError({ operation: 'The front matter could not be read as YAML. The file was not generated.', where: 'readDocumentSettings()', error });
+    return undefined;
   }
-  return undefined;
+  const config = vscode.workspace.getConfiguration('markdown-pdf');
+  const frontMatter = readFrontMatterSettings(parsed.data, {
+    sanitizeMode: (config['sanitize'] || 'gfm') as utils.SanitizeMode,
+    highlightStyles: getHighlightStyles(),
+  });
+  return {
+    content: parsed.content,
+    frontMatter,
+    read: createSettingReader(frontMatter.values, config),
+    readForResource: createSettingReader(frontMatter.values, vscode.workspace.getConfiguration('markdown-pdf', uri)),
+  };
 }
 
 /** Lets a document include files from its workspace folder and from the folders in the user's setting. */
@@ -297,7 +337,7 @@ function createDocumentIncludeReader(filename: string, uri: vscode.Uri, homeDir:
 function convertMarkdownToHtml(
   filename: string,
   type: string,
-  text: string,
+  settings: DocumentSettings,
   uri: vscode.Uri,
   ctx: diagnostics.ConvertContext,
   homeDir: string
@@ -308,16 +348,13 @@ function convertMarkdownToHtml(
   includeWarnings: readonly IncludeWarning[];
   lockDiagramStyles: boolean;
 } | undefined {
-  const matterParts = utils.parseFrontMatter(text);
+  const { read } = settings;
   let statusbarmessage: vscode.Disposable | undefined;
 
   try {
     try {
       statusbarmessage = vscode.window.setStatusBarMessage('$(markdown) Converting (convertMarkdownToHtml) ...');
-      const breaks = utils.setBooleanValue(
-        getFrontMatterBoolean(matterParts.data, 'breaks'),
-        vscode.workspace.getConfiguration('markdown-pdf')['breaks'],
-      );
+      const breaks = read<boolean>('breaks');
       const md = markdownIt(utils.buildMarkdownItOptions({
         breaks: breaks,
         hljs: hljs,
@@ -325,7 +362,7 @@ function convertMarkdownToHtml(
       }) as markdownIt.Options);
 
       // Settings are not type-checked, so a string such as "false" must not enable embedding.
-      const embedImages = type === 'html' && vscode.workspace.getConfiguration('markdown-pdf')['embedImages'] === true;
+      const embedImages = type === 'html' && read('embedImages') === true;
       const imageEmbedder = embedImages ? createImageEmbedder(filename) : undefined;
 
       // convert the img src of the markdown
@@ -353,10 +390,7 @@ function convertMarkdownToHtml(
       md.use(markdownItCheckbox);
 
       // emoji
-      const emoji_f = utils.setBooleanValue(
-        getFrontMatterBoolean(matterParts.data, 'emoji'),
-        vscode.workspace.getConfiguration('markdown-pdf')['emoji'],
-      );
+      const emoji_f = read<boolean>('emoji');
       if (emoji_f) {
         const emojies_defs = JSON.parse(utils.readFile(path.join(EXTENSION_ROOT, 'data', 'emoji.json')) as string);
         const emojiOptions = {
@@ -385,7 +419,7 @@ function convertMarkdownToHtml(
       // https://talk.commonmark.org/t/transclusion-or-including-sub-documents-for-reuse/270/13
       const includeWarnings: IncludeWarning[] = [];
       const onIncludeWarning = function (warning: IncludeWarning) { includeWarnings.push(warning); };
-      const includeState = vscode.workspace.getConfiguration('markdown-pdf')['markdown-it-include']['enable']
+      const includeState = read<boolean>('markdown-it-include.enable')
         ? markdownItInclude(md, {
           reader: createDocumentIncludeReader(filename, uri, homeDir),
           onWarning: onIncludeWarning,
@@ -409,8 +443,8 @@ function convertMarkdownToHtml(
       };
       const plantumlOptions = utils.buildPlantumlOptions({
         ...plantumlSettings,
-        frontmatterOpenMarker: getFrontMatterString(matterParts.data, 'plantumlOpenMarker'),
-        frontmatterCloseMarker: getFrontMatterString(matterParts.data, 'plantumlCloseMarker'),
+        frontmatterOpenMarker: read('plantumlOpenMarker'),
+        frontmatterCloseMarker: read('plantumlCloseMarker'),
       });
       installPlantuml(md, {
         document: plantumlOptions,
@@ -425,23 +459,13 @@ function convertMarkdownToHtml(
 
       // Math rendering via KaTeX
       // https://github.com/microsoft/vscode-markdown-it-katex (same plugin as VS Code's built-in Markdown Math)
-      const mathFrontmatter = getFrontMatterRecord(matterParts.data, 'math') || {};
-      const mathFrontmatterKatex = getFrontMatterRecord(mathFrontmatter, 'katex') || {};
-      const mathSettings = vscode.workspace.getConfiguration('markdown-pdf').get<{ enabled?: boolean; katex?: { macros?: Record<string, string> } }>('math') || {};
-      const mathEnabled = utils.setBooleanValue(
-        typeof mathFrontmatter['enabled'] === 'boolean' ? (mathFrontmatter['enabled'] as boolean) : undefined,
-        mathSettings.enabled,
-      ) ?? true;
-      const mathMacrosFrontmatter = getFrontMatterRecord(mathFrontmatterKatex, 'macros');
-      const mathMacrosSettings = (mathSettings.katex && mathSettings.katex.macros) || {};
+      const mathEnabled = read<boolean>('math.enabled') ?? true;
+      // The front matter adds macros to those of the settings and does not replace them.
+      const mathMacrosSettings = vscode.workspace.getConfiguration('markdown-pdf').get<object>('math.katex.macros') || {};
+      const mathMacrosFrontmatter = settings.frontMatter.values.get('math.katex.macros') || {};
       const mathMacros: Record<string, string> = {};
-      for (const [k, v] of Object.entries(mathMacrosSettings)) {
+      for (const [k, v] of [...Object.entries(mathMacrosSettings), ...Object.entries(mathMacrosFrontmatter)]) {
         if (typeof v === 'string') { mathMacros[k] = v; }
-      }
-      if (mathMacrosFrontmatter) {
-        for (const [k, v] of Object.entries(mathMacrosFrontmatter)) {
-          if (typeof v === 'string') { mathMacros[k] = v; }
-        }
       }
       if (mathEnabled) {
         md.use(markdownItKatex, { enableBareBlocks: true, enableMathBlockInHtml: false });
@@ -475,7 +499,7 @@ function convertMarkdownToHtml(
       };
 
       statusbarmessage.dispose();
-      const html = md.render(matterParts.content);
+      const html = md.render(settings.content);
 
       return {
         html: html,
@@ -506,6 +530,7 @@ function convertMarkdownToHtml(
 function makeHtml(
   data: string | undefined,
   lockDiagramStyles: boolean,
+  settings: DocumentSettings,
   uri: vscode.Uri,
   ctx: diagnostics.ConvertContext,
   homeDir: string
@@ -513,7 +538,7 @@ function makeHtml(
   try {
     // read styles
     let style = '';
-    style += readStyles(uri, data);
+    style += readStyles(uri, data, settings);
 
     // get title
     const title = path.basename(uri.fsPath);
@@ -788,14 +813,14 @@ function mkdir(dirPath: string): void {
   fs.mkdirSync(dirPath, { recursive: true });
 }
 
-function readStyles(uri: vscode.Uri, htmlBody: string | undefined): string | undefined {
+function readStyles(uri: vscode.Uri, htmlBody: string | undefined, { read, frontMatter }: DocumentSettings): string | undefined {
   try {
-    const includeDefaultStyles = vscode.workspace.getConfiguration('markdown-pdf')['includeDefaultStyles'];
-    const highlightStyle = vscode.workspace.getConfiguration('markdown-pdf')['highlightStyle'] || '';
-    const highlight = vscode.workspace.getConfiguration('markdown-pdf')['highlight'];
+    const includeDefaultStyles = read<boolean>('includeDefaultStyles') ?? false;
+    const highlightStyle = read<string>('highlightStyle') || '';
+    const highlight = read<boolean>('highlight') ?? false;
     const markdownStyles = vscode.workspace.getConfiguration('markdown')['styles'] || [];
-    const markdownPdfStyles = vscode.workspace.getConfiguration('markdown-pdf')['styles'] || '';
-    const stylesInline = vscode.workspace.getConfiguration('markdown-pdf')['stylesInline'];
+    const markdownPdfStyles = read<string[]>('styles') || '';
+    const stylesInline = read<boolean>('stylesInline');
 
     let style = utils.buildStyleTags({
       includeDefaultStyles: includeDefaultStyles,
@@ -804,6 +829,8 @@ function readStyles(uri: vscode.Uri, htmlBody: string | undefined): string | und
       markdownStyles: markdownStyles,
       markdownPdfStyles: markdownPdfStyles,
       stylesInline: stylesInline,
+      // The document may come with a link named .css that leads to another file.
+      requireCssFile: ['styles', 'stylesRelativePathFile'].some((key) => frontMatter.values.has(key)),
       baseDir: EXTENSION_ROOT,
       onMissingHighlightStyle: function (requestedStyle: string, resolvedStyle: string) {
         vscode.window.showWarningMessage(
@@ -813,7 +840,7 @@ function readStyles(uri: vscode.Uri, htmlBody: string | undefined): string | und
         );
       },
       resolveHrefFn: function (href: string) {
-        return fixHref(uri, href) || '';
+        return fixHref(uri, href, read) || '';
       },
     }) || '';
 
@@ -831,7 +858,7 @@ function readStyles(uri: vscode.Uri, htmlBody: string | undefined): string | und
 }
 
 /*
- * Resolves a stylesheet href from the settings via utils.resolveHref().
+ * Resolves a stylesheet href from the settings or the front matter via utils.resolveHref().
  * URLs (http/https/data) are kept as written. Local paths become file://
  * URLs: absolute paths and paths starting with ~ point to that location,
  * relative paths are resolved against the workspace folder or the Markdown
@@ -842,13 +869,13 @@ function readStyles(uri: vscode.Uri, htmlBody: string | undefined): string | und
  * VS Code itself now returns http:, https: and file: values unchanged and
  * escapes the attribute value.
  */
-function fixHref(resource: vscode.Uri, href: string): string | undefined {
+function fixHref(resource: vscode.Uri, href: string, read: SettingReader): string | undefined {
   try {
     if (!href) {
       return href;
     }
 
-    const stylesRelativePathFile = vscode.workspace.getConfiguration('markdown-pdf')['stylesRelativePathFile'];
+    const stylesRelativePathFile = read<boolean>('stylesRelativePathFile');
     const root = vscode.workspace.getWorkspaceFolder(resource);
     return utils.resolveHref(href, resource.fsPath, stylesRelativePathFile, root ? root.uri.fsPath : undefined) ?? undefined;
   } catch (error) {
@@ -1057,6 +1084,20 @@ function notifyIncludeWarnings(warnings: readonly IncludeWarning[], isOnSave: bo
   const report = buildIncludeReport(warnings, os.homedir());
   report.warnLines.forEach(function (line) { logger.logWarn(line); });
   report.infoLines.forEach(function (line) { logger.logInfo(line); });
+  // Toast only on explicit/manual export to avoid spamming on convertOnSave.
+  if (report.toast !== null && !isOnSave) {
+    vscode.window.showWarningMessage(report.toast, SHOW_DETAILS_ACTION).then(function (selection) {
+      if (selection === SHOW_DETAILS_ACTION) {
+        logger.showLog();
+      }
+    });
+  }
+}
+
+/** Reports front matter settings that were ignored, so that a spelling mistake does not go unnoticed. */
+function notifyFrontMatter(problems: readonly FrontMatterProblem[], isOnSave: boolean): void {
+  const report = buildFrontMatterReport(problems);
+  report.warnLines.forEach(function (line) { logger.logWarn(line); });
   // Toast only on explicit/manual export to avoid spamming on convertOnSave.
   if (report.toast !== null && !isOnSave) {
     vscode.window.showWarningMessage(report.toast, SHOW_DETAILS_ACTION).then(function (selection) {

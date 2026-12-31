@@ -1052,6 +1052,65 @@ describe('utils', function () {
       }
     });
 
+    describe('with requireCssFile', function () {
+      const os = require('os');
+      let dir: string;
+      let warnings: string[];
+
+      before(function () {
+        dir = fs.mkdtempSync(path.join(os.tmpdir(), 'styles-css-file-'));
+        fs.writeFileSync(path.join(dir, 'a.css'), 'h1 { color: red; }');
+      });
+
+      after(function () {
+        fs.rmSync(dir, { recursive: true, force: true });
+      });
+
+      /** Builds the tag for a style sheet. With realName, the path is a link to that file. */
+      function build(name: string, requireCssFile: boolean | undefined, realName?: string): string {
+        warnings = [];
+        logger.setLogSink({ info() {}, warn: (message: string) => { warnings.push(message); }, error() {}, show() {} });
+        const realpath = realName ? mock.method(fs, 'realpathSync', () => path.join(dir, realName)) : undefined;
+        try {
+          return utils.buildStyleTags({
+            includeDefaultStyles: false,
+            highlight: false,
+            highlightStyle: '',
+            markdownStyles: [],
+            markdownPdfStyles: [name],
+            stylesInline: true,
+            requireCssFile,
+            baseDir,
+            resolveHrefFn: (href: string) => utils.resolveHref(href, path.join(dir, 'main.md'), true, undefined) || '',
+          });
+        } finally {
+          realpath?.mock.restore();
+          logger.setLogSink(undefined);
+        }
+      }
+
+      it('should embed a file whose real name ends with .css', function () {
+        assert.strictEqual(build('a.css', true), '\n<style>\nh1 { color: red; }\n</style>\n');
+        assert.deepStrictEqual(warnings, []);
+      });
+
+      it('should keep a link tag and warn when the path leads to another kind of file', function () {
+        const result = build('a.css', true, 'secret.txt');
+        assert.ok(result.startsWith('<link rel="stylesheet" href="file://'), result);
+        assert.strictEqual(warnings.length, 1);
+        assert.match(warnings[0], /does not end with "\.css"/);
+      });
+
+      it('should keep a link tag and warn when the file does not exist', function () {
+        assert.ok(build('missing.css', true).startsWith('<link rel="stylesheet" href="file://'));
+        assert.strictEqual(warnings.length, 1);
+      });
+
+      it('should not look at the real name when it is not set', function () {
+        assert.strictEqual(build('a.css', undefined, 'secret.txt'), '\n<style>\nh1 { color: red; }\n</style>\n');
+      });
+    });
+
     it('should skip markdownPdfStyles when value is a string instead of array', function () {
       const result = utils.buildStyleTags({
         includeDefaultStyles: false,
