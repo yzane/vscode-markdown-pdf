@@ -2729,14 +2729,16 @@ pre:has(.mermaid) {
 }
 ```
 
-I tried this with both of your files in version 2.3.0, and there was no empty page.
+In the file with the table, also put the diagram after the table. Inside the table, the cell for the diagram stays empty on the first page.
+
+I tried this with both of your files in version 2.3.0, and there was no empty page before the diagram.
 
 If you want the drawing to start right below the heading, split it into smaller diagrams that fit in the space left on the page.
 
 I am closing this issue as answered.
 ````
 
-和訳(確認用): 「ファイルの提供をありがとうございます。PDF を作るブラウザは、図を1枚の画像として扱います。ページの残りに収まらないと、次のページへ送ります。そのため、1ページより高い図を見出しのすぐ下から始めることはできません。次のページの先頭から始まり、後のページへ続きます。その前に入る余分な空白のページは、次の方法で防げます。(1) Markdown ファイルから `page-break-inside: avoid` を外します。この指定は、見出しも新しいページへ送ってしまいます。(2) CSS ファイルに次の規則を書き、そのファイルを `markdown-pdf.styles` に指定します(例を掲載)。2つのファイルの両方を 2.3.0 で試し、空白のページは出ませんでした。見出しのすぐ下から図を始めたい場合は、ページの残りに収まる小さな図に分けてください。回答済みとしてクローズします。」
+和訳(確認用): 「ファイルの提供をありがとうございます。PDF を作るブラウザは、図を1枚の画像として扱います。ページの残りに収まらないと、次のページへ送ります。そのため、1ページより高い図を見出しのすぐ下から始めることはできません。次のページの先頭から始まり、後のページへ続きます。その前に入る余分な空白のページは、次の方法で防げます。(1) Markdown ファイルから `page-break-inside: avoid` を外します。この指定は、見出しも新しいページへ送ってしまいます。(2) CSS ファイルに次の規則を書き、そのファイルを `markdown-pdf.styles` に指定します(例を掲載)。表を使ったファイルでは、図を表の後に移すことも必要です。表の中に置いたままだと、最初のページで図の欄が空白になります。2つのファイルの両方を 2.3.0 で試し、図の前に空白のページは出ませんでした。見出しのすぐ下から図を始めたい場合は、ページの残りに収まる小さな図に分けてください。回答済みとしてクローズします。」
 
 <a id="g-248"></a>
 #### [#248](https://github.com/yzane/vscode-markdown-pdf/issues/248)(クローズ)
