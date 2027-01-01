@@ -2734,12 +2734,12 @@ I tried this with your file in version 2.3.0, without any extra CSS. I used eigh
 - `Set 88-READ-VALIDSRT-FILE-FLAG = ON`
 - `Set 88-NOT-EQUAL-TRANS-FLAG = ON`
 
-The first diagram starts right below the heading, next to the text, and each of the others is on its own page.
+The first diagram starts right below the heading, next to the text, and each of the others is on its own page. The diagrams are longer than the text, so the last four pages show only diagrams.
 
 I am closing this issue as answered.
 ````
 
-和訳(確認用): 「ファイルの提供をありがとうございます。PDF を作るブラウザは、図を1枚の画像として扱い、ページの残りに収まらないと次のページへ送ります。空白はこのためにできます。図の文字が小さいのも同じ理由です。図全体が列の幅に合わせて縮められ、いただいた図は下へ行くほど右にずれるので、全体の幅が広くなっています。図をいくつかに分けると、両方とも解決します。図ごとに列の幅に合わせられるので大きくなり、表の中で文章の横に並んだままになります。(1) 図を、それぞれ1ページより短い `mermaid` ブロックに分けます。最初の図は、見出しの下の残りに収まる大きさにします。`%%{init: ...}%%` と `classDef` の行は、すべてのブロックに書きます。(2) 2つある `width: 50%` を、文章の列は `width: 35%`、図の列は `width: 65%` に変えます。(3) `page-break-inside: avoid` をすべて外します。(4) 図の後の `</td>`、`</tr>`、`</table>` は字下げせずに書きます。字下げすると、コードとして印刷されます。いただいたファイルを使い、追加の CSS なしで、2.3.0 で試しました。8つに分け、2つ目からは次の箱で始めました(一覧を掲載)。最初の図は見出しのすぐ下、文章の横から始まり、残りの図は1ページに1つずつ入ります。回答済みとしてクローズします。」
+和訳(確認用): 「ファイルの提供をありがとうございます。PDF を作るブラウザは、図を1枚の画像として扱い、ページの残りに収まらないと次のページへ送ります。空白はこのためにできます。図の文字が小さいのも同じ理由です。図全体が列の幅に合わせて縮められ、いただいた図は下へ行くほど右にずれるので、全体の幅が広くなっています。図をいくつかに分けると、両方とも解決します。図ごとに列の幅に合わせられるので大きくなり、表の中で文章の横に並んだままになります。(1) 図を、それぞれ1ページより短い `mermaid` ブロックに分けます。最初の図は、見出しの下の残りに収まる大きさにします。`%%{init: ...}%%` と `classDef` の行は、すべてのブロックに書きます。(2) 2つある `width: 50%` を、文章の列は `width: 35%`、図の列は `width: 65%` に変えます。(3) `page-break-inside: avoid` をすべて外します。(4) 図の後の `</td>`、`</tr>`、`</table>` は字下げせずに書きます。字下げすると、コードとして印刷されます。いただいたファイルを使い、追加の CSS なしで、2.3.0 で試しました。8つに分け、2つ目からは次の箱で始めました(一覧を掲載)。最初の図は見出しのすぐ下、文章の横から始まり、残りの図は1ページに1つずつ入ります。図のほうが文章より長いので、最後の4ページは図だけになります。回答済みとしてクローズします。」
 
 <a id="g-248"></a>
 #### [#248](https://github.com/yzane/vscode-markdown-pdf/issues/248)(クローズ)
