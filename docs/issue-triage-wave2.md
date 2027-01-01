@@ -189,7 +189,7 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 - [x] [#377](https://github.com/yzane/vscode-markdown-pdf/issues/377) (返信文: [G 節](#g-377)) (2027-01-01 返信・クローズ確認済み)
 - [x] [#407](https://github.com/yzane/vscode-markdown-pdf/issues/407) (返信文: [G 節](#g-407)) (2027-01-01 返信・クローズ確認済み)
 - [x] [#256](https://github.com/yzane/vscode-markdown-pdf/issues/256) (返信文: [G 節](#g-256)) (2027-01-01 返信・クローズ確認済み)
-- [ ] [#257](https://github.com/yzane/vscode-markdown-pdf/issues/257) (返信文: [G 節](#g-257))
+- [x] [#257](https://github.com/yzane/vscode-markdown-pdf/issues/257) (返信文: [G 節](#g-257)) (2027-01-02 返信・クローズ確認済み)
 - [x] [#159](https://github.com/yzane/vscode-markdown-pdf/issues/159) (返信文: [G 節](#g-159)) (2027-01-01 返信・クローズ確認済み)
 - [x] [#278](https://github.com/yzane/vscode-markdown-pdf/issues/278)(2026-12-13 クローズ確認済み)
 - [x] [#32](https://github.com/yzane/vscode-markdown-pdf/issues/32) (返信文: [G 節](#g-32)) (2027-01-01 返信・クローズ確認済み)
