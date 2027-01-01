@@ -2949,7 +2949,7 @@ Only a new file that has never been saved cannot be exported. If that is what yo
 和訳(確認用): 「一度でも保存したファイルなら、保存していない変更も書き出しに反映されます。書き出すたびに保存し直す必要はありません。書き出せないのは、一度も保存していない新しいファイルだけです。それが必要な場合は、どのように使いたいかを教えていただけますか。たとえば、貼り付けた文章を、Markdown ファイルを残さずに PDF にしたいのでしょうか。」
 
 <a id="g-263"></a>
-#### [#263](https://github.com/yzane/vscode-markdown-pdf/issues/263)(open のまま)
+#### [#263](https://github.com/yzane/vscode-markdown-pdf/issues/263)(クローズ)
 
 求められていること: 見出しに `{#sd-1}` と書いて ID を指定したい
 
@@ -2964,10 +2964,10 @@ The `{#sd-1}` syntax is not supported. For now, you can put an anchor right befo
 
 See [Link to a heading with an ID of your choice](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/features.md#custom-heading-id).
 
-I am leaving this issue open as a request for the `{#id}` syntax.
+I am closing this issue because the anchor above lets you link to the heading with your own ID.
 ````
 
-和訳(確認用): 「`{#sd-1}` の記法には対応していません。今のところは、見出しの直前にアンカーを置くと、`#sd-1` でリンクできます(例を掲載)。`{#id}` 記法の要望として、この issue は open のままにします。」
+和訳(確認用): 「`{#sd-1}` の記法には対応していません。今のところは、見出しの直前にアンカーを置くと、`#sd-1` でリンクできます(例を掲載)。上のアンカーを使えば、決めた ID で見出しにリンクできるので、この issue はクローズします。」
 
 <a id="g-103"></a>
 #### [#103](https://github.com/yzane/vscode-markdown-pdf/issues/103)(open のまま)
