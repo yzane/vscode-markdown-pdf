@@ -2941,12 +2941,12 @@ I am leaving this issue open as a request for virtual workspace support.
 求められていること: 保存しなくても PDF に変換できるようにしてほしい(本文なし)
 
 ````markdown
-Unsaved changes are already included in the export, as long as the file has been saved once. Only a new file that has never been saved cannot be exported. See "Save the file to a local folder first" in [Usage tips](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/usage.md#usage-tips).
+Unsaved changes are already included in the export, as long as the file has been saved once. You do not need to save the file again before each export.
 
-I am leaving this issue open as a request to export files that have never been saved.
+Only a new file that has never been saved cannot be exported. If that is what you need, could you tell me how you would use it? For example, do you want to turn pasted text into a PDF without keeping a Markdown file?
 ````
 
-和訳(確認用): 「一度でも保存したファイルなら、保存していない変更も書き出しに反映されます。書き出せないのは、一度も保存していない新しいファイルだけです。一度も保存していないファイルを書き出す要望として、この issue は open のままにします。」
+和訳(確認用): 「一度でも保存したファイルなら、保存していない変更も書き出しに反映されます。書き出すたびに保存し直す必要はありません。書き出せないのは、一度も保存していない新しいファイルだけです。それが必要な場合は、どのように使いたいかを教えていただけますか。たとえば、貼り付けた文章を、Markdown ファイルを残さずに PDF にしたいのでしょうか。」
 
 <a id="g-263"></a>
 #### [#263](https://github.com/yzane/vscode-markdown-pdf/issues/263)(open のまま)
