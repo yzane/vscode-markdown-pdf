@@ -2715,30 +2715,45 @@ See [Page Break](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/
 求められていること: 1ページより大きい Mermaid の図の前に、空白のページができる
 
 ````markdown
-Thank you for the files. The browser that creates the PDF treats a diagram as one image. When it does not fit in the space left on the page, the browser moves it to the next page. So a diagram taller than one page cannot start right below the heading. It starts at the top of the next page and continues on the following pages.
+Thank you for the files. The browser that creates the PDF treats a diagram as one image, and moves it to the next page when it does not fit in the space left on the page. That is where the blank area comes from.
 
-The extra empty page before it can be avoided:
+You can keep the diagram next to the text, as in your file with the table, and make both start right below the heading:
 
-1. Remove `page-break-inside: avoid` from your Markdown file. It also moves the heading to a new page.
-2. Add this to your CSS file and set the file in `markdown-pdf.styles`:
+1. Remove every `page-break-inside: avoid` from your Markdown file.
+2. Write the `</td>`, `</tr>` and `</table>` after the diagram without indentation. Otherwise they are printed as code.
+3. Add this to your CSS file and set the file in `markdown-pdf.styles`:
 
 ```css
+/* Diagram in a table cell: start next to the text */
+td pre:has(.mermaid) {
+  overflow: visible;
+  padding: 0;
+  border: 0;
+}
+td .mermaid {
+  position: relative;
+}
+td .mermaid svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* Diagram outside a table: no empty page before it */
 pre:has(.mermaid) {
   padding-top: 0;
   border-top: 0;
 }
 ```
 
-In the file with the table, also put the diagram after the table. Inside the table, the cell for the diagram stays empty on the first page.
+I tried this with your files in version 2.3.0. With the table, the diagram starts next to the text and continues on the following pages. This works when the text is at least as long as the diagram. If the diagram is longer, it overlaps what comes after the table.
 
-I tried this with both of your files in version 2.3.0, and there was no empty page before the diagram.
-
-If you want the drawing to start right below the heading, split it into smaller diagrams that fit in the space left on the page.
+Without the table, the diagram starts at the top of the page after the heading, and there is no empty page before it.
 
 I am closing this issue as answered.
 ````
 
-和訳(確認用): 「ファイルの提供をありがとうございます。PDF を作るブラウザは、図を1枚の画像として扱います。ページの残りに収まらないと、次のページへ送ります。そのため、1ページより高い図を見出しのすぐ下から始めることはできません。次のページの先頭から始まり、後のページへ続きます。その前に入る余分な空白のページは、次の方法で防げます。(1) Markdown ファイルから `page-break-inside: avoid` を外します。この指定は、見出しも新しいページへ送ってしまいます。(2) CSS ファイルに次の規則を書き、そのファイルを `markdown-pdf.styles` に指定します(例を掲載)。表を使ったファイルでは、図を表の後に移すことも必要です。表の中に置いたままだと、最初のページで図の欄が空白になります。2つのファイルの両方を 2.3.0 で試し、図の前に空白のページは出ませんでした。見出しのすぐ下から図を始めたい場合は、ページの残りに収まる小さな図に分けてください。回答済みとしてクローズします。」
+和訳(確認用): 「ファイルの提供をありがとうございます。PDF を作るブラウザは、図を1枚の画像として扱い、ページの残りに収まらないと次のページへ送ります。空白はこのためにできます。表を使ったファイルのように図を文章の横に置いたまま、両方を見出しのすぐ下から始めることができます。(1) Markdown ファイルから `page-break-inside: avoid` をすべて外します。(2) 図の後の `</td>`、`</tr>`、`</table>` は字下げせずに書きます。字下げすると、コードとして印刷されます。(3) CSS ファイルに次の規則を書き、そのファイルを `markdown-pdf.styles` に指定します(例を掲載)。いただいたファイルを使って 2.3.0 で試しました。表ありでは、図が文章の横から始まり、後のページへ続きます。これは、文章が図と同じかそれより長い場合に使えます。図のほうが長いと、表の後の内容に重なります。表なしでは、図は見出しの次のページの先頭から始まり、その前に空白のページは出ません。回答済みとしてクローズします。」
 
 <a id="g-248"></a>
 #### [#248](https://github.com/yzane/vscode-markdown-pdf/issues/248)(クローズ)
