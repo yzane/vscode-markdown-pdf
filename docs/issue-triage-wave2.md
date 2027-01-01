@@ -2893,12 +2893,21 @@ I am closing this issue because this is how markdown-it is designed.
 ````markdown
 This is not possible at the moment. Chromium prints the header and footer on every page, and the `@page :first` rule shared above does not remove them in current Chrome.
 
-For now, export the cover page separately with `"markdown-pdf.displayHeaderFooter": false`, and merge the PDFs with another tool. See [Header and footer recipes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/headers-footers.md#header-footer-recipes).
+For now, keep the cover page in its own Markdown file, and turn off the header and footer in its front matter:
+
+```yaml
+---
+markdown-pdf:
+  displayHeaderFooter: false
+---
+```
+
+Export both files, and merge the PDFs with another tool. See [Set options per document with front matter](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/usage.md#front-matter-keys).
 
 I am leaving this issue open as a feature request.
 ````
 
-和訳(確認用): 「現時点ではできません。Chromium はヘッダ・フッタを全ページに印刷します。上で共有された `@page :first` の方法も、現在の Chrome では効きません。今のところは、表紙だけを `"markdown-pdf.displayHeaderFooter": false` で別に書き出し、ほかのツールで PDF を結合してください。機能の要望として、この issue は open のままにします。」
+和訳(確認用): 「現時点ではできません。Chromium はヘッダ・フッタを全ページに印刷します。上で共有された `@page :first` の方法も、現在の Chrome では効きません。今のところは、表紙だけを別の Markdown ファイルにして、その front matter でヘッダ・フッタを消してください(例を掲載)。両方のファイルを書き出し、ほかのツールで PDF を結合します。機能の要望として、この issue は open のままにします。」
 
 <a id="g-431"></a>
 #### [#431](https://github.com/yzane/vscode-markdown-pdf/issues/431)(open のまま)
