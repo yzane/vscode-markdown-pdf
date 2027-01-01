@@ -282,7 +282,7 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 - [x] [#169](https://github.com/yzane/vscode-markdown-pdf/issues/169) — PDF 用画像パス変換でフラグメント消失を確認、E-4 に修正検討対象として記録、返信せず open 維持 (2026-12-27 確認済み)
 - [ ] [#368](https://github.com/yzane/vscode-markdown-pdf/issues/368) — #338 とは別文面 **【クローズ前に対応要】** 統合先 #99 は「個別ファイルの一括出力」で結合 PDF を含まないため、#99 に結合版の要望を一言残してからクローズ(残さないなら open 維持) (返信文: [G 節](#g-368))
 - [x] [#338](https://github.com/yzane/vscode-markdown-pdf/issues/338) — Markdown/HTML の取り込み対応を確認、CSV 等の拡張要望を E-6 に記録、返信せず open 維持 (2026-12-27 確認済み)。※2026-12-30: `bugfix/include-file-access` で CSV は include の対象外になったため、返信案を修正
-- [ ] [#438](https://github.com/yzane/vscode-markdown-pdf/issues/438) — 2027-01-02 対応案(未試作): `outputDirectory`(絶対パス・`~`・開いているフォルダからの相対パス)で保存先が決まればそこへ保存し、決まらなければ画面でたずねる。課題は `Untitled-1` の名前が使い回されることによる上書きと、相対パスの画像・include の基準。#431 の仮想ワークスペースにも使える (返信文: [G 節](#g-438))
+- [ ] [#438](https://github.com/yzane/vscode-markdown-pdf/issues/438) — 2027-01-02 対応案(未試作): `outputDirectory`(絶対パス・`~`・開いているフォルダからの相対パス)で保存先が決まればそこへ保存し、決まらなければ画面でたずねる。課題は `Untitled-1` の名前が使い回されることによる上書きと、相対パスの画像・include の基準。#431 の仮想ワークスペースにも使える (返信文: [G 節](#g-438)) **保留**(2027-01-02。使いたい理由が不明。理由をたずねる文面を用意済み)
 - [x] [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) — front matter の設定を実装済み(2026-12-31、`feature/front-matter-settings`)。返信案を差し替え、リリース後に返信+クローズ (2027-01-01 返信・クローズ確認済み)
 - [x] [#131](https://github.com/yzane/vscode-markdown-pdf/issues/131) — 脚注と front matter の設定を実装済み(2026-12-31)。返信案を差し替え、リリース後に返信+クローズ (2027-01-01 返信・クローズ確認済み)
 - [x] [#115](https://github.com/yzane/vscode-markdown-pdf/issues/115) — C# 補間部分の既定 CSS 不足を確認、修正対象として E-1 に記録、返信せず open 維持 (2026-12-27 確認済み)
