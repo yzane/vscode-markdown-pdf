@@ -273,7 +273,7 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 - [x] [#181](https://github.com/yzane/vscode-markdown-pdf/issues/181) — include 誤検出を再現、修正対象として E-1 に記録、返信せず open 維持 (2026-12-27 確認済み)
 - [ ] [#372](https://github.com/yzane/vscode-markdown-pdf/issues/372) — 返信は #213 と共通(PR #427 マージ待ち)
 - [ ] [#213](https://github.com/yzane/vscode-markdown-pdf/issues/213) — 同上
-- [ ] [#103](https://github.com/yzane/vscode-markdown-pdf/issues/103) (返信文: [G 節](#g-103))
+- [ ] [#103](https://github.com/yzane/vscode-markdown-pdf/issues/103) (返信文: [G 節](#g-103)) **保留**(2027-01-02。先に `markdown-pdf.css` を直し、リリース後に返信してクローズする方針。(1) 既定の色 `#C9AE75`(白地でのコントラスト比 2.1)を濃くする。候補は `#A31515`(7.9)。(2) セレクタを `:where(:not(pre):not(.hljs)) > code` にして、利用者の `code { color }` で上書きできるようにする(動作は確認済み)。別件: `markdown.css` は 2020年3月の VS Code の写しで、今のプレビューと見出しや余白が違う。更新は全利用者の見た目が変わるため分けて検討する)
 - [x] [#123](https://github.com/yzane/vscode-markdown-pdf/issues/123) — #405 の修正で返信案を差し替え(2026-12-30)。リリース後に返信+クローズ([#405 の修正と返信案](#sec-405)) (2027-01-01 返信・クローズ確認済み)
 - [x] [#263](https://github.com/yzane/vscode-markdown-pdf/issues/263) (返信文: [G 節](#g-263)) (2027-01-02 返信・クローズ確認済み)
 - [x] [#370](https://github.com/yzane/vscode-markdown-pdf/issues/370) — 見出し内 checkbox 誤変換を再現、修正対象として E-1 に記録、返信せず open 維持 (2026-12-27 確認済み)
