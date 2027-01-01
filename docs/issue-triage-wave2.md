@@ -288,7 +288,7 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 - [x] [#115](https://github.com/yzane/vscode-markdown-pdf/issues/115) — C# 補間部分の既定 CSS 不足を確認、修正対象として E-1 に記録、返信せず open 維持 (2026-12-27 確認済み)
 - [x] [#248](https://github.com/yzane/vscode-markdown-pdf/issues/248) (返信文: [G 節](#g-248)) (2027-01-02 返信・クローズ確認済み)
 - [x] [#269](https://github.com/yzane/vscode-markdown-pdf/issues/269) — Web 対応の設計検討対象として E-6 に記録、返信せず open 維持 (2026-12-27 確認済み)
-- [ ] [#274](https://github.com/yzane/vscode-markdown-pdf/issues/274) (返信文: [G 節](#g-274))
+- [ ] [#274](https://github.com/yzane/vscode-markdown-pdf/issues/274) (返信文: [G 節](#g-274)) **保留**(2027-01-02。#103 と一緒に `markdown-pdf.css` を直し、リリース後に返信してクローズする方針。ガイドの CSS recipes にある `kbd` の指定を既定に加える(見た目は確認済み))
 - [x] [#441](https://github.com/yzane/vscode-markdown-pdf/issues/441) — プロキシ/CA のドキュメント課題 R11 と最新バージョン確認の改善検討を E-6 に記録、返信せず open 維持 (2026-12-27 確認済み)
 - [ ] [#145](https://github.com/yzane/vscode-markdown-pdf/issues/145) — 2026-12-13 に B-4 から移動。回避策なしのため機能要望として open 維持(返信のみ) (返信文: [G 節](#g-145)) **保留**(2027-01-02。2.3.0 のままでも、CSS の `@page` の `@top-left` などで1ページ目だけ消せることを確認。ただしファイル名と日付は自動で入らない。拡張機能がこの CSS を作る案は未試作。ガイド `headers-footers.md` の「This is not possible」は訂正が必要)
 
