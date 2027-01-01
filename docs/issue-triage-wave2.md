@@ -2715,9 +2715,9 @@ See [Page Break](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/
 求められていること: 1ページより大きい Mermaid の図の前に、空白のページができる
 
 ````markdown
-Thank you for the files. A diagram is not split across pages. When it does not fit in the space left on the page, it moves to the next page and leaves a blank area.
+Thank you for the files. When a diagram does not fit in the space left on the page, it moves to the next page and leaves a blank area. A diagram taller than one page is also cut at the page boundary.
 
-To keep it on the page with the heading, limit its height. Add this to your CSS file and set the file in `markdown-pdf.styles`. I tried it with your second file in version 2.3.0, and the blank page is gone:
+To keep it on one page with the heading, limit its height. Add this to your CSS file and set the file in `markdown-pdf.styles`:
 
 ```css
 .mermaid svg {
@@ -2725,15 +2725,17 @@ To keep it on the page with the heading, limit its height. Add this to your CSS 
 }
 ```
 
+`22cm` fits A4 with the default margins. With those settings in version 2.3.0, adding only this CSS removed the blank page from your second file, the one without the table.
+
 Two notes about your files:
 
 - The diagram is very tall, so its text becomes too small to read on one page. I recommend splitting it into several diagrams.
-- In the file with the table, blank pages remain. Put the diagram outside the table.
+- In the file with the table, this CSS alone is not enough. Put the diagram after the table instead of inside it, and remove the `page-break-inside: avoid` around them. The blank pages were then gone in my test.
 
 See [Keep blocks from splitting across pages](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/styling.md#avoid-page-splits). I am closing this issue as answered.
 ````
 
-和訳(確認用): 「ファイルの提供をありがとうございます。図はページをまたいで分割されません。ページの残りに収まらないと次のページへ送られ、空白が残ります。見出しと同じページに収めるには、図の高さを制限します。CSS ファイルに次の規則を書き、そのファイルを `markdown-pdf.styles` に指定してください(例を掲載)。2つ目のファイルを 2.3.0 で試し、空白のページがなくなることを確認しました。ファイルについて2点あります。(1) 図がとても縦に長いため、1ページに収めると文字が小さすぎて読めません。いくつかの図に分けることをおすすめします。(2) 表を使ったファイルでは、空白のページが残ります。図は表の外に置いてください。回答済みとしてクローズします。」
+和訳(確認用): 「ファイルの提供をありがとうございます。図がページの残りに収まらないと、次のページへ送られて空白が残ります。1ページより高い図は、ページの境目で切れることにもなります。見出しと同じ1ページに収めるには、図の高さを制限します。CSS ファイルに次の規則を書き、そのファイルを `markdown-pdf.styles` に指定してください(例を掲載)。`22cm` は A4・既定の余白に合う値です。2.3.0 のその設定で、表のない2つ目のファイルにこの CSS だけを加えたところ、空白のページがなくなりました。ファイルについて2点あります。(1) 図がとても縦に長いため、1ページに収めると文字が小さすぎて読めません。いくつかの図に分けることをおすすめします。(2) 表を使ったファイルでは、この CSS だけでは足りません。図を表の中ではなく表の後に置き、それらを囲む `page-break-inside: avoid` を外してください。手元の確認では、これで空白のページがなくなりました。回答済みとしてクローズします。」
 
 <a id="g-248"></a>
 #### [#248](https://github.com/yzane/vscode-markdown-pdf/issues/248)(クローズ)
