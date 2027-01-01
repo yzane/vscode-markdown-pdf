@@ -60,6 +60,8 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 
 > **README 追記の見直し(2026-12-13):** [#59](https://github.com/yzane/vscode-markdown-pdf/issues/59)/[#75](https://github.com/yzane/vscode-markdown-pdf/issues/75) と同じ方針(回避策は README に記載 → リンク付き返信 → 公開後にクローズ)を他の項目にも当てはめた候補一覧を [README 追記候補](#sec-readme) にまとめた。採否が決まるまで、候補に挙がっている issue は投稿前に一覧を確認すること。
 >
+> **2027-01-01 更新:** 2.3.0 でガイドが公開されたため、【README待ち】の39件を再開した(#372/#213 は PR #371 の方針待ち、#299 は open 維持のため対象外)。返信文と順番は [G. ガイド公開後の返信](#sec-g) を使う。31件は返信してクローズ、8件(#145 #431 #438 #263 #103 #274 #113 #368)は返信だけして open のままにする。
+>
 > **【README待ち】の印(2026-12-13 追加):** README を全面的に見直すこと(別ブランチ `feature/readme-restructure` で実施予定。詳細は別ファイルへ分離)が決まったため、返信が README(または分離先のガイド)へのリンクに依存する項目に **【README待ち: Rx】** を付けた(Rx は [README 追記候補](#sec-readme) の ID)。対象はフェーズ3・4 で33件(B-4: 9 / B-5: 17 / B-6: 3 / B-7: 2 / B-9: 1 / D-2: 1)、フェーズ5・6 で12件。**これらは README の見直しが公開され、リンク先のファイル名・見出しが確定してから、返信案をリンク付きに差し替えて処理する**(#59・#75 の専用返信のリンクも、その時点で張り替える)。**印の無い未チェック項目(フェーズ3: 29件、フェーズ4: 16件、計45件)は README と無関係で、今すぐ処理できる。** 次の対象を選ぶときは【README待ち】を飛ばして、最初の印なし未チェック項目に進む。
 
 <a id="phase-1"></a>
@@ -2212,6 +2214,730 @@ The fix for #473 is included in version 2.3.0, so updating the extension should 
 ````
 
 和訳(確認用): 「報告と回避方法の共有をありがとうございます。おそらく #473 と同じ問題です。Windows が互換レイヤー付きで VS Code を起動すると、Edge は環境変数 `__COMPAT_LAYER` を引き継いで自分を起動し直し、最初のプロセスは終了コード 0 で終わります。`Code: 0`、空の stderr、残った `msedge.exe` という症状と一致します。手元のテストでは同じ条件でも Chrome は正常に起動したので、Chrome for Testing で成功することも説明できます。起動済みの Edge が原因ではないと考えています。変換のたびに、新しい一時プロファイルでブラウザを起動しているためです。#473 の修正はバージョン 2.3.0 に含まれているので、拡張機能を更新すれば解決するはずです。この issue はクローズします。」
+
+---
+<a id="sec-g"></a>
+
+## G. ガイド公開後の返信(39件)
+
+[↑ 対応進捗に戻る](#対応進捗)
+
+> 【README待ち】の39件の返信文。2.3.0 でガイドが公開されたため、2027-01-01 に書き直した。**B〜E の各節にある同じ issue の返信案は使わず、この節の文面を使う。** 上から1件ずつユーザーに渡し、投稿とクローズはユーザーが行う。
+>
+> 2.3.0 と Chrome 159 の実エクスポートで確認した内容: CSS recipes の各例、ヘッダ・フッタの画像・配置・下線・リンク・日付、スタイルシートのパス(相対・`~`・絶対)、改ページ、図の高さの制限、`breaks`、include による結合、`.txt` の変換、`file:` リンク、Mermaid の文字付きノードとガントチャート、`@page :first` が効かないこと。リンク先のアンカーは、`master` を GitHub が描画した HTML にあることを確認した。
+
+### ヘッダ・フッタの画像
+
+#### [#59](https://github.com/yzane/vscode-markdown-pdf/issues/59)(クローズ)
+
+求められていること: ヘッダ・フッタに画像を入れても PDF に表示されない
+
+````markdown
+Thank you for the report, and thanks to everyone who shared the Base64 workaround.
+
+Chromium, which creates the PDF, does not load images from URLs or file paths in headers and footers. An image embedded in the template as Base64 text does work.
+
+The guide now shows how to convert an image and where to paste it: [Styles and images in PDF headers and footers](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/headers-footers.md#header-footer-styles-and-images).
+
+I am closing this issue because this is a limitation of Chromium.
+````
+
+和訳(確認用): 「報告と、Base64 を使う方法の共有をありがとうございます。PDF を作る Chromium は、ヘッダ・フッタの中では URL やファイルパスの画像を読み込みません。Base64 の文字列としてテンプレートに埋め込んだ画像は表示されます。画像の変換方法と貼り付ける場所をガイドに載せました。Chromium の制約のため、この issue はクローズします。」
+
+#### [#140](https://github.com/yzane/vscode-markdown-pdf/issues/140)(クローズ)
+
+求められていること: headerTemplate で小さい画像を使えるか、どう設定するか
+
+````markdown
+Yes, an image works in `markdown-pdf.headerTemplate` when you embed it as Base64 text. File paths and URLs do not work, because Chromium does not load them in headers and footers.
+
+The steps and an example setting are now in the guide: [Styles and images in PDF headers and footers](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/headers-footers.md#header-footer-styles-and-images).
+
+I am closing this issue as answered.
+````
+
+和訳(確認用): 「はい。画像を Base64 の文字列として埋め込めば、`markdown-pdf.headerTemplate` で使えます。ファイルパスと URL は、Chromium がヘッダ・フッタの中で読み込まないため使えません。手順と設定例をガイドに載せました。回答済みとしてクローズします。」
+
+#### [#191](https://github.com/yzane/vscode-markdown-pdf/issues/191)(クローズ)
+
+求められていること: ヘッダに http:// の画像を入れる例がほしい
+
+````markdown
+An image from an `http://` address cannot be used in a header or footer, because Chromium does not load it there. Download the image and embed it in the template as Base64 text instead.
+
+The steps and an example setting are now in the guide: [Styles and images in PDF headers and footers](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/headers-footers.md#header-footer-styles-and-images).
+
+I am closing this issue as answered.
+````
+
+和訳(確認用): 「`http://` の画像は、Chromium が読み込まないため、ヘッダ・フッタでは使えません。代わりに、画像をダウンロードし、Base64 の文字列としてテンプレートに埋め込んでください。手順と設定例をガイドに載せました。回答済みとしてクローズします。」
+
+### ヘッダ・フッタのスタイルとリンク
+
+#### [#75](https://github.com/yzane/vscode-markdown-pdf/issues/75)(クローズ)
+
+求められていること: スタイルシートの CSS がヘッダ・フッタに効かない。コメントでは、フォントと日付の形式も変えたいという声
+
+````markdown
+Stylesheets do not apply to headers and footers, because Chromium renders them separately from the document. Write the CSS in the template itself. For example, `font-family: sans-serif` in a `style` attribute changes the font. See [Styles and images in PDF headers and footers](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/headers-footers.md#header-footer-styles-and-images).
+
+The date format can be set since version 2.3.0. For example, `%%LOCAL-DATE:DD/MM/YYYY%%` prints `01/01/2027`. See [Header and footer recipes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/headers-footers.md#header-footer-recipes).
+
+I am closing this issue because the stylesheet part is a limitation of Chromium.
+````
+
+和訳(確認用): 「Chromium はヘッダ・フッタを本文とは別に描画するため、スタイルシートは適用されません。CSS はテンプレート自体に書いてください。たとえば `style` 属性に `font-family: sans-serif` と書くと、フォントが変わります。日付の形式は 2.3.0 から指定できます。たとえば `%%LOCAL-DATE:DD/MM/YYYY%%` は `01/01/2027` と表示されます。スタイルシートの件は Chromium の制約のため、この issue はクローズします。」
+
+#### [#208](https://github.com/yzane/vscode-markdown-pdf/issues/208)(クローズ)
+
+求められていること: ヘッダの左・中央・右に文字を並べたいが、崩れる
+
+````markdown
+This layout works when the outer `div` is a flex container with `width: 100%`:
+
+```html
+<div style="display: flex; width: 100%; padding: 0 1cm; box-sizing: border-box; font-size: 9px;">
+  <span style="flex: 1;">1</span>
+  <span style="flex: 1; text-align: center;">2</span>
+  <span style="flex: 1; text-align: right;">3</span>
+</div>
+```
+
+See [Header and footer recipes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/headers-footers.md#header-footer-recipes) for a complete `settings.json` example.
+
+I am closing this issue as answered.
+````
+
+和訳(確認用): 「外側の `div` を `width: 100%` の flex コンテナにすると、この配置になります(例を掲載)。`settings.json` の設定例はガイドにあります。回答済みとしてクローズします。」
+
+#### [#361](https://github.com/yzane/vscode-markdown-pdf/issues/361)(クローズ)
+
+求められていること: ヘッダの画像の下に線を引きたい
+
+````markdown
+`text-decoration: underline` does not draw a line under an image. Put a `border-bottom` on the outer `div` instead:
+
+```html
+<div style="margin: 0 1cm; width: calc(100% - 2cm); padding-bottom: 2px; border-bottom: 1px solid #000;">...</div>
+```
+
+See "A line under an image" in [Header and footer recipes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/headers-footers.md#header-footer-recipes) for a complete example.
+
+I am closing this issue as answered.
+````
+
+和訳(確認用): 「`text-decoration: underline` では、画像の下に線は引かれません。代わりに、外側の `div` に `border-bottom` を付けてください(例を掲載)。設定例の全体はガイドにあります。回答済みとしてクローズします。」
+
+#### [#171](https://github.com/yzane/vscode-markdown-pdf/issues/171)(クローズ)
+
+求められていること: ヘッダに「文書内の場所へ戻る」リンクを置きたい
+
+````markdown
+A link in a header or footer works only when it goes to a full URL, such as `https://example.com/`. A link to a place in the document, such as `#` or `#section`, does not work there, because Chromium does not turn it into a PDF link.
+
+This is now described in the guide: [Header and footer recipes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/headers-footers.md#header-footer-recipes).
+
+I am closing this issue because this is a limitation of Chromium.
+````
+
+和訳(確認用): 「ヘッダ・フッタのリンクは、`https://example.com/` のような完全な URL の場合だけ動作します。`#` や `#section` のような文書内へのリンクは、Chromium が PDF のリンクに変換しないため動作しません。この説明をガイドに載せました。Chromium の制約のため、この issue はクローズします。」
+
+### スタイルシートのパス
+
+#### [#126](https://github.com/yzane/vscode-markdown-pdf/issues/126)(クローズ)
+
+求められていること: 相対パスで指定した CSS が効かない
+
+````markdown
+This was fixed in version 1.4.2. I checked your settings with version 2.3.0, and a CSS file next to the Markdown file is now applied.
+
+If a relative path still does not work, note that by default it starts from the folder opened in VS Code, not from the folder of the Markdown file. To start from the Markdown file, set `"markdown-pdf.stylesRelativePathFile": true`. See [Paths in markdown-pdf.styles](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/styling.md#styles-path).
+
+I am closing this issue as completed.
+````
+
+和訳(確認用): 「これは 1.4.2 で修正済みです。同じ設定を 2.3.0 で確認し、Markdown ファイルの隣にある CSS が適用されました。まだ相対パスが効かない場合、既定では Markdown ファイルのフォルダではなく、VS Code で開いたフォルダが基準になる点にご注意ください。Markdown ファイルを基準にするには `"markdown-pdf.stylesRelativePathFile": true` を設定します。完了としてクローズします。」
+
+#### [#134](https://github.com/yzane/vscode-markdown-pdf/issues/134)(クローズ)
+
+求められていること: `markdown-pdf.styles` が「BAD uri lacks scheme」のエラーで効かない
+
+````markdown
+This error was fixed in version 1.4.2, and relative paths in `markdown-pdf.styles` work in version 2.3.0.
+
+For a stylesheet such as `docs/markdown.css`, next to the Markdown file, use one of these:
+
+- `"markdown-pdf.styles": ["docs/markdown.css"]`. By default, the path starts from the folder opened in VS Code.
+- `"markdown-pdf.styles": ["markdown.css"]` with `"markdown-pdf.stylesRelativePathFile": true`. The path then starts from the folder of the Markdown file.
+
+See [Paths in markdown-pdf.styles](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/styling.md#styles-path) for details. I am closing this issue as completed.
+````
+
+和訳(確認用): 「このエラーは 1.4.2 で修正済みで、2.3.0 では `markdown-pdf.styles` の相対パスが使えます。Markdown ファイルの隣にある `docs/markdown.css` なら、次のどちらかで指定します。(1) `["docs/markdown.css"]`。既定では、VS Code で開いたフォルダが基準です。(2) `["markdown.css"]` と `"markdown-pdf.stylesRelativePathFile": true`。この場合は Markdown ファイルのフォルダが基準です。完了としてクローズします。」
+
+#### [#133](https://github.com/yzane/vscode-markdown-pdf/issues/133)(クローズ)
+
+求められていること: `~/.vscode/github-markdown.css` を指定するとエラーになり、CSS が効かない
+
+````markdown
+This error was fixed in version 1.4.2, and a path that starts with `~`, such as `~/.vscode/github-markdown.css`, works in version 2.3.0. See [Paths in markdown-pdf.styles](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/styling.md#styles-path).
+
+If your file is the well-known github-markdown.css, it also needs a wrapper around the document. See "Using github-markdown.css" in [CSS recipes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/styling.md#css-recipes).
+
+I am closing this issue as completed.
+````
+
+和訳(確認用): 「このエラーは 1.4.2 で修正済みで、2.3.0 では `~/.vscode/github-markdown.css` のように `~` で始まるパスが使えます。お使いのファイルが、広く使われている github-markdown.css であれば、文書全体を囲む指定も必要です。「CSS recipes」の「Using github-markdown.css」をご覧ください。完了としてクローズします。」
+
+#### [#424](https://github.com/yzane/vscode-markdown-pdf/issues/424)(クローズ)
+
+求められていること: スタイルシートを絶対パスでも指定できるようにしてほしい
+
+````markdown
+Absolute paths are supported in `markdown-pdf.styles`. On Windows, write each `\` as `\\` in settings.json:
+
+```json
+{
+  "markdown-pdf.styles": ["C:\\Users\\<USERNAME>\\Documents\\markdown-pdf.css"]
+}
+```
+
+A path that starts with `~` (your home directory) also works. See [Paths in markdown-pdf.styles](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/styling.md#styles-path).
+
+I am closing this issue because the feature is already available.
+````
+
+和訳(確認用): 「`markdown-pdf.styles` は絶対パスに対応しています。Windows では、settings.json の中で `\` を `\\` と書きます(例を掲載)。`~`(ホームディレクトリ)で始まるパスも使えます。すでに使える機能のため、この issue はクローズします。」
+
+### 見た目の変更(CSS)
+
+#### [#132](https://github.com/yzane/vscode-markdown-pdf/issues/132)(クローズ)
+
+求められていること: オンラインの github-markdown.css を指定しても、プレビューと同じ見た目にならない。タスクリストと普通のリストも区別したい
+
+````markdown
+The stylesheet is loaded, but github-markdown.css styles only elements inside an element with the class `markdown-body`. Wrap the whole document in a container block:
+
+```markdown
+::: markdown-body
+# Title
+
+Your document.
+:::
+```
+
+To style only task lists, use the selector `li:has(> input[type="checkbox"])`.
+
+See "Using github-markdown.css" and "Checkboxes" in [CSS recipes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/styling.md#css-recipes). I am closing this issue as answered.
+````
+
+和訳(確認用): 「スタイルシートは読み込まれていますが、github-markdown.css は `markdown-body` クラスの要素の中だけに効きます。文書全体をコンテナで囲んでください(例を掲載)。タスクリストだけにスタイルを付けるには、`li:has(> input[type="checkbox"])` というセレクタを使います。回答済みとしてクローズします。」
+
+#### [#234](https://github.com/yzane/vscode-markdown-pdf/issues/234)(クローズ)
+
+求められていること: PDF のコードのフォントと文字サイズを変えられない
+
+````markdown
+You can change both in your own CSS file, set in `markdown-pdf.styles`. For code blocks:
+
+```css
+pre code {
+  font-family: "Courier New", monospace;
+  font-size: 12px;
+}
+```
+
+There is no need to edit the files in the extension folder. They are replaced when the extension is updated.
+
+See "Code font and size" in [CSS recipes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/styling.md#css-recipes), which also covers inline code. I am closing this issue as answered.
+````
+
+和訳(確認用): 「どちらも、`markdown-pdf.styles` に指定した自分の CSS ファイルで変更できます(コードブロックの例を掲載)。拡張機能のフォルダにあるファイルを編集する必要はありません。拡張機能の更新で置き換わります。インラインコードの指定もガイドにあります。回答済みとしてクローズします。」
+
+#### [#102](https://github.com/yzane/vscode-markdown-pdf/issues/102)(クローズ)
+
+求められていること: `markdown-pdf.styles` の CSS でコードの文字サイズを上書きできない
+
+````markdown
+This works in version 2.3.0 with these rules in the CSS file set in `markdown-pdf.styles`:
+
+```css
+/* Code blocks */
+pre code {
+  font-size: 10px;
+}
+
+/* Inline code */
+:not(pre):not(.hljs) > code {
+  font-size: 10px;
+}
+```
+
+Inline code needs the longer selector, because the built-in style uses it and a plain `code` rule cannot override it. See "Code font and size" in [CSS recipes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/styling.md#css-recipes).
+
+I am closing this issue as answered.
+````
+
+和訳(確認用): 「2.3.0 では、`markdown-pdf.styles` に指定した CSS ファイルに次の規則を書けば変更できます(例を掲載)。インラインコードには長いほうのセレクタが必要です。組み込みのスタイルがこのセレクタを使っていて、単なる `code` の規則では上書きできないためです。回答済みとしてクローズします。」
+
+#### [#300](https://github.com/yzane/vscode-markdown-pdf/issues/300)(クローズ)
+
+求められていること: PDF 全体の背景色を CSS で変えたい
+
+````markdown
+Add this to your CSS file and set the file in `markdown-pdf.styles`:
+
+```css
+@page {
+  background-color: #f5f0e6;
+}
+```
+
+It colors the whole page, including the margins. See "Background color of the whole page" in [CSS recipes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/styling.md#css-recipes).
+
+I am closing this issue as answered.
+````
+
+和訳(確認用): 「CSS ファイルに次の規則を書き、そのファイルを `markdown-pdf.styles` に指定してください(例を掲載)。余白も含めて、ページ全体に色が付きます。回答済みとしてクローズします。」
+
+#### [#297](https://github.com/yzane/vscode-markdown-pdf/issues/297)(クローズ)
+
+求められていること: ページの枠線を付けたい。HTML で囲んだ見出しが普通の文字になる
+
+````markdown
+You can now draw a border on every page with this CSS, without the `.page` wrapper:
+
+```css
+@page {
+  border: 2px solid #000;
+  padding: 5mm;
+}
+```
+
+See "Border on every page" in [CSS recipes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/styling.md#css-recipes).
+
+As for the heading shown as plain text, Markdown inside an HTML block needs a blank line before and after it. See [Tips for raw HTML](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/troubleshooting.md#raw-html-tips).
+
+I am closing this issue as answered.
+````
+
+和訳(確認用): 「今は、`.page` で囲まなくても、次の CSS で全ページに枠線を付けられます(例を掲載)。見出しが普通の文字になる件は、HTML ブロックの中の Markdown には前後に空行が必要なためです。回答済みとしてクローズします。」
+
+#### [#377](https://github.com/yzane/vscode-markdown-pdf/issues/377)(クローズ)
+
+求められていること: 見出しの行間が狭い。調整する方法がなければ機能として追加してほしい
+
+````markdown
+Yes, you can adjust it. Add this to your CSS file and set the file in `markdown-pdf.styles`:
+
+```css
+h2 {
+  line-height: 1.5;
+}
+```
+
+See "Heading line spacing" in [CSS recipes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/styling.md#css-recipes). I am closing this issue as answered.
+````
+
+和訳(確認用): 「はい、調整できます。CSS ファイルに次の規則を書き、そのファイルを `markdown-pdf.styles` に指定してください(例を掲載)。回答済みとしてクローズします。」
+
+#### [#129](https://github.com/yzane/vscode-markdown-pdf/issues/129)(クローズ)
+
+求められていること: 表に縦線が出ない
+
+````markdown
+The built-in style draws only horizontal lines, like VS Code's Markdown preview. To draw all cell borders, as on GitHub, add this to your CSS file and set the file in `markdown-pdf.styles`:
+
+```css
+table > thead > tr > th,
+table > tbody > tr > td,
+table > tbody > tr + tr > td {
+  border: 1px solid #d0d7de;
+}
+```
+
+See "Vertical lines in tables" in [CSS recipes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/styling.md#css-recipes). I am closing this issue as answered.
+````
+
+和訳(確認用): 「組み込みのスタイルは、VS Code の Markdown プレビューと同じく横線だけを引きます。GitHub のようにすべての罫線を引くには、CSS ファイルに次の規則を書き、そのファイルを `markdown-pdf.styles` に指定してください(例を掲載)。回答済みとしてクローズします。」
+
+#### [#32](https://github.com/yzane/vscode-markdown-pdf/issues/32)(クローズ)
+
+求められていること: チェックボックスに CSS が効かない。生成された HTML も見たい
+
+````markdown
+The browser draws checkboxes in its own style, so most CSS has no effect on them. Add `appearance: none` first:
+
+```css
+input[type="checkbox"] {
+  appearance: none;
+  width: 1em;
+  height: 1em;
+  border: 1px solid #555;
+}
+
+input[type="checkbox"]:checked {
+  background-color: #555;
+}
+```
+
+See "Checkboxes" in [CSS recipes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/styling.md#css-recipes). To see the generated HTML, run `Markdown PDF: Export (html)`.
+
+I am closing this issue as answered.
+````
+
+和訳(確認用): 「チェックボックスはブラウザが独自の見た目で描くため、ほとんどの CSS が効きません。先に `appearance: none` を指定してください(例を掲載)。生成された HTML は `Markdown PDF: Export (html)` で確認できます。回答済みとしてクローズします。」
+
+#### [#256](https://github.com/yzane/vscode-markdown-pdf/issues/256)(クローズ)
+
+求められていること: すべてのページに透かしや背景画像を入れられるか
+
+````markdown
+Yes. Put the text in a container block and give it `position: fixed` in your CSS. It is then printed on every page.
+
+The Markdown and CSS to copy are under "Watermark" in [CSS recipes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/styling.md#css-recipes).
+
+I am closing this issue as answered.
+````
+
+和訳(確認用): 「はい。文字をコンテナに入れ、CSS で `position: fixed` を指定すると、すべてのページに印刷されます。そのまま使える Markdown と CSS を、ガイドの「Watermark」に載せました。回答済みとしてクローズします。」
+
+#### [#159](https://github.com/yzane/vscode-markdown-pdf/issues/159)(クローズ)
+
+求められていること: 2段組の文書を PDF に出力したい
+
+````markdown
+Two columns work in PDF. Wrap the text in a container block:
+
+```markdown
+::: two-columns
+Text to show in two columns.
+:::
+```
+
+Then add this to your CSS file and set the file in `markdown-pdf.styles`:
+
+```css
+.two-columns {
+  column-count: 2;
+  column-gap: 2em;
+}
+```
+
+See "Two columns" in [CSS recipes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/styling.md#css-recipes). I am closing this issue as answered.
+````
+
+和訳(確認用): 「PDF でも2段組にできます。文章をコンテナで囲み、CSS ファイルに次の規則を書いて、そのファイルを `markdown-pdf.styles` に指定してください(例を掲載)。回答済みとしてクローズします。」
+
+### 改ページ
+
+#### [#407](https://github.com/yzane/vscode-markdown-pdf/issues/407)(クローズ)
+
+求められていること: 長い文書のページが変な位置で切れる。改ページの記号はあるか
+
+````markdown
+Yes. To start a new page, put this on a line of its own:
+
+```html
+<div class="page"></div>
+```
+
+To keep code blocks and tables from being split across pages, add this to your CSS file and set the file in `markdown-pdf.styles`:
+
+```css
+pre, table {
+  page-break-inside: avoid;
+}
+```
+
+See [Page Break](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/styling.md#page-break) and [Keep blocks from splitting across pages](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/styling.md#avoid-page-splits). I am closing this issue as answered.
+````
+
+和訳(確認用): 「あります。新しいページを始めるには、1行だけで次のように書きます(例を掲載)。コードブロックや表がページの境目で分かれないようにするには、CSS ファイルに次の規則を書き、そのファイルを `markdown-pdf.styles` に指定してください(例を掲載)。回答済みとしてクローズします。」
+
+#### [#430](https://github.com/yzane/vscode-markdown-pdf/issues/430)(クローズ)
+
+求められていること: 1ページより大きい Mermaid の図の前に、空白のページができる
+
+````markdown
+Thank you for the files. A diagram is not split across pages. When it does not fit in the space left on the page, it moves to the next page and leaves a blank area.
+
+To keep it on the page with the heading, limit its height. Add this to your CSS file and set the file in `markdown-pdf.styles`:
+
+```css
+.mermaid svg {
+  max-height: 22cm;
+}
+```
+
+Use a smaller value if it still moves to the next page. The whole diagram shrinks, so for a very tall one, splitting it into several diagrams is easier to read.
+
+See [Keep blocks from splitting across pages](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/styling.md#avoid-page-splits). I am closing this issue as answered.
+````
+
+和訳(確認用): 「ファイルの提供をありがとうございます。図はページをまたいで分割されません。ページの残りに収まらないと次のページへ送られ、空白が残ります。見出しと同じページに収めるには、図の高さを制限します。CSS ファイルに次の規則を書き、そのファイルを `markdown-pdf.styles` に指定してください(例を掲載)。それでも次のページへ送られる場合は、値を小さくしてください。図全体が縮むため、とても縦に長い図は、いくつかに分けるほうが読みやすくなります。回答済みとしてクローズします。」
+
+#### [#248](https://github.com/yzane/vscode-markdown-pdf/issues/248)(クローズ)
+
+求められていること: README の `<div class="page"/>` は正しくない HTML なので、`<div class="page"></div>` に直してほしい
+
+````markdown
+Thank you for the clear explanation. The README and the guide now use `<div class="page"></div>`. The guide also explains that the self-closing form causes the problem you found in HTML output. See [Page Break](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/styling.md#page-break).
+
+I am closing this issue as completed.
+````
+
+和訳(確認用): 「分かりやすい説明をありがとうございます。README とガイドの書き方を `<div class="page"></div>` に直しました。自己終了形式では、HTML 出力でご指摘の問題が起きることも、ガイドで説明しています。完了としてクローズします。」
+
+### 使い方
+
+#### [#96](https://github.com/yzane/vscode-markdown-pdf/issues/96)(クローズ)
+
+求められていること: 複数の Markdown ファイルから1つの PDF を作れるか
+
+````markdown
+Yes. Create a Markdown file that includes the other files, and export that file:
+
+```markdown
+:[Chapter 1](chapter1.md)
+
+:[Chapter 2](chapter2.md)
+```
+
+See "Combine several Markdown files into one PDF" in [Usage tips](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/usage.md#usage-tips). I am closing this issue as answered.
+````
+
+和訳(確認用): 「はい。ほかのファイルを取り込む Markdown ファイルを作り、そのファイルを書き出してください(例を掲載)。回答済みとしてクローズします。」
+
+#### [#98](https://github.com/yzane/vscode-markdown-pdf/issues/98)(クローズ)
+
+求められていること: `.txt` など `.md` 以外のファイルも変換したい
+
+````markdown
+Yes. The export commands work on any file whose language mode is Markdown. To treat `.txt` files as Markdown, add this to settings.json:
+
+```json
+{
+  "files.associations": {
+    "*.txt": "markdown"
+  }
+}
+```
+
+See "Export files that do not end in .md" in [Usage tips](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/usage.md#usage-tips). I am closing this issue as answered.
+````
+
+和訳(確認用): 「できます。書き出しのコマンドは、言語モードが Markdown のファイルなら使えます。`.txt` を Markdown として扱うには、settings.json に次の設定を追加してください(例を掲載)。回答済みとしてクローズします。」
+
+#### [#91](https://github.com/yzane/vscode-markdown-pdf/issues/91)(クローズ)
+
+求められていること: 「File name does not get!」と出て PDF を書き出せない
+
+````markdown
+This message appeared when the Markdown file was not found on the local disk, for example because it was in a virtual workspace, or had been moved or deleted. Since version 2.2.0, the message explains this.
+
+Save the file to a local folder, and export it from there. See "Save the file to a local folder first" in [Usage tips](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/usage.md#usage-tips).
+
+I am closing this issue as answered.
+````
+
+和訳(確認用): 「このメッセージは、Markdown ファイルがローカルディスクに見つからないときに出ていました。たとえば、仮想ワークスペースにある場合や、移動・削除された場合です。2.2.0 からは、メッセージでそのことを説明しています。ファイルをローカルのフォルダに保存し、そこから書き出してください。回答済みとしてクローズします。」
+
+#### [#257](https://github.com/yzane/vscode-markdown-pdf/issues/257)(クローズ)
+
+求められていること: Markdown で改行した箇所が、PDF では改行されない
+
+````markdown
+In Markdown, a single line break inside a paragraph is shown as a space. To keep every line break, set this in settings.json:
+
+```json
+{
+  "markdown-pdf.breaks": true
+}
+```
+
+To change it for one document only, write `breaks: true` in its front matter. See [Set options per document with front matter](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/usage.md#front-matter-keys).
+
+I am closing this issue as answered.
+````
+
+和訳(確認用): 「Markdown では、段落の中の1つの改行は空白として表示されます。改行をすべてそのまま反映するには、settings.json で次のように設定してください(例を掲載)。1つの文書だけで変えるには、front matter に `breaks: true` と書きます。回答済みとしてクローズします。」
+
+### 図とリンク
+
+#### [#289](https://github.com/yzane/vscode-markdown-pdf/issues/289)(クローズ)
+
+求められていること: Mermaid で文字付きのノードを使うと、PDF で構文エラーになる
+
+````markdown
+This works now. I exported your example with version 2.3.0, and both nodes and the arrow are drawn in the PDF.
+
+By default, the latest version of Mermaid is used. If you set a URL with a version number in `markdown-pdf.mermaidServer`, update that number. See [Mermaid version and supported diagrams](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/features.md#mermaid-version).
+
+I am closing this issue as completed.
+````
+
+和訳(確認用): 「現在は動作します。ご提示の例を 2.3.0 で書き出し、2つのノードと矢印が PDF に描画されることを確認しました。既定では最新の Mermaid が使われます。`markdown-pdf.mermaidServer` にバージョン番号入りの URL を設定している場合は、その番号を更新してください。完了としてクローズします。」
+
+#### [#273](https://github.com/yzane/vscode-markdown-pdf/issues/273)(クローズ)
+
+求められていること: flowchart.js の `flow` の図が変換されない。コメントでは、ガントチャートもエラーになるという報告
+
+````markdown
+Markdown PDF draws Mermaid and PlantUML diagrams only. The `flow` syntax comes from flowchart.js and is not supported. The same kind of chart can be written as a Mermaid `flowchart`.
+
+Mermaid Gantt charts, mentioned in the comment above, are drawn correctly in the PDF with version 2.3.0.
+
+See [Mermaid version and supported diagrams](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/features.md#mermaid-version). I am closing this issue because support for flowchart.js is out of scope for this extension.
+````
+
+和訳(確認用): 「Markdown PDF が描画する図は、Mermaid と PlantUML だけです。`flow` は flowchart.js の記法で、対応していません。同じような図は、Mermaid の `flowchart` で書けます。上のコメントにある Mermaid のガントチャートは、2.3.0 で PDF に正しく描画されます。flowchart.js への対応はこの拡張機能の対象外のため、この issue はクローズします。」
+
+#### [#93](https://github.com/yzane/vscode-markdown-pdf/issues/93)(クローズ)
+
+求められていること: `file://` のリンクが PDF でリンクにならない
+
+````markdown
+The Markdown parser used by this extension does not accept `file:` links in Markdown syntax, so they stay plain text. Write the link in HTML instead, and it becomes a link in the PDF:
+
+```html
+<a href="file:///C:/temp/sample.html">file</a>
+```
+
+Whether the link opens depends on the PDF viewer. See "Links to local files" in [Tips for raw HTML](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/troubleshooting.md#raw-html-tips).
+
+I am closing this issue because this is how the parser is designed.
+````
+
+和訳(確認用): 「この拡張機能が使う Markdown パーサーは、Markdown 記法の `file:` リンクを受け付けないため、普通の文字のまま残ります。代わりに HTML でリンクを書くと、PDF でもリンクになります(例を掲載)。リンクを開けるかどうかは PDF ビューアによります。パーサーの仕様のため、この issue はクローズします。」
+
+### 返信だけして open のまま残すもの
+
+#### [#145](https://github.com/yzane/vscode-markdown-pdf/issues/145)(open のまま)
+
+求められていること: 1ページ目だけヘッダ・フッタをなしにしたい
+
+````markdown
+This is not possible at the moment. Chromium prints the header and footer on every page, and the `@page :first` rule shared above does not remove them in current Chrome.
+
+For now, export the cover page separately with `"markdown-pdf.displayHeaderFooter": false`, and merge the PDFs with another tool. See [Header and footer recipes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/headers-footers.md#header-footer-recipes).
+
+I am leaving this issue open as a feature request.
+````
+
+和訳(確認用): 「現時点ではできません。Chromium はヘッダ・フッタを全ページに印刷します。上で共有された `@page :first` の方法も、現在の Chrome では効きません。今のところは、表紙だけを `"markdown-pdf.displayHeaderFooter": false` で別に書き出し、ほかのツールで PDF を結合してください。機能の要望として、この issue は open のままにします。」
+
+#### [#431](https://github.com/yzane/vscode-markdown-pdf/issues/431)(open のまま)
+
+求められていること: Azure DevOps の仮想ワークスペースのファイルを変換できない
+
+````markdown
+Thank you for the report. You are right: virtual workspaces, such as Azure Repos, are not supported, and this has not changed in version 2.3.0. The export needs a file on the local disk.
+
+Since version 2.2.0, the message says this instead of "File name does not get!".
+
+I am leaving this issue open as a request for virtual workspace support.
+````
+
+和訳(確認用): 「報告をありがとうございます。ご指摘のとおり、Azure Repos などの仮想ワークスペースには対応しておらず、2.3.0 でも変わっていません。書き出しには、ローカルディスク上のファイルが必要です。2.2.0 からは、「File name does not get!」の代わりに、そのことを伝えるメッセージが出ます。仮想ワークスペースへの対応の要望として、この issue は open のままにします。」
+
+#### [#438](https://github.com/yzane/vscode-markdown-pdf/issues/438)(open のまま)
+
+求められていること: 保存しなくても PDF に変換できるようにしてほしい(本文なし)
+
+````markdown
+Unsaved changes are already included in the export, as long as the file has been saved once. Only a new file that has never been saved cannot be exported. See "Save the file to a local folder first" in [Usage tips](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/usage.md#usage-tips).
+
+I am leaving this issue open as a request to export files that have never been saved.
+````
+
+和訳(確認用): 「一度でも保存したファイルなら、保存していない変更も書き出しに反映されます。書き出せないのは、一度も保存していない新しいファイルだけです。一度も保存していないファイルを書き出す要望として、この issue は open のままにします。」
+
+#### [#263](https://github.com/yzane/vscode-markdown-pdf/issues/263)(open のまま)
+
+求められていること: 見出しに `{#sd-1}` と書いて ID を指定したい
+
+````markdown
+The `{#sd-1}` syntax is not supported. For now, you can put an anchor right before the heading and link to it with `#sd-1`:
+
+```markdown
+<a id="sd-1"></a>
+
+## Sequence Diagram
+```
+
+See [Link to a heading with an ID of your choice](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/features.md#custom-heading-id).
+
+I am leaving this issue open as a request for the `{#id}` syntax.
+````
+
+和訳(確認用): 「`{#sd-1}` の記法には対応していません。今のところは、見出しの直前にアンカーを置くと、`#sd-1` でリンクできます(例を掲載)。`{#id}` 記法の要望として、この issue は open のままにします。」
+
+#### [#103](https://github.com/yzane/vscode-markdown-pdf/issues/103)(open のまま)
+
+求められていること: インラインコードの文字色が薄くて読みにくい
+
+````markdown
+The default color has not changed in version 2.3.0. You can change it without editing the extension's files. Add this to your CSS file and set the file in `markdown-pdf.styles`:
+
+```css
+:not(pre):not(.hljs) > code {
+  color: #A31515;
+}
+```
+
+See "Inline code color" in [CSS recipes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/styling.md#css-recipes).
+
+I am leaving this issue open for the default color itself.
+````
+
+和訳(確認用): 「既定の色は 2.3.0 でも変わっていません。拡張機能のファイルを編集しなくても、色を変更できます。CSS ファイルに次の規則を書き、そのファイルを `markdown-pdf.styles` に指定してください(例を掲載)。既定の色そのものについては、この issue を open のままにします。」
+
+#### [#274](https://github.com/yzane/vscode-markdown-pdf/issues/274)(open のまま)
+
+求められていること: `<kbd>` タグが、プレビューではキーの形になるのに、PDF と HTML では普通の文字になる
+
+````markdown
+The `<kbd>` tags are kept in the output, but the built-in style has no rule for them, so they look like plain text. For now, you can add a rule to your own CSS file and set the file in `markdown-pdf.styles`. The CSS to copy is under "Keyboard keys" in [CSS recipes](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/styling.md#css-recipes).
+
+I am leaving this issue open for a built-in style.
+````
+
+和訳(確認用): 「`<kbd>` タグは出力に残りますが、組み込みのスタイルに規則がないため、普通の文字に見えます。今のところは、自分の CSS ファイルに規則を書き、そのファイルを `markdown-pdf.styles` に指定してください。そのまま使える CSS を、ガイドの「Keyboard keys」に載せました。組み込みのスタイルについては、この issue を open のままにします。」
+
+#### [#113](https://github.com/yzane/vscode-markdown-pdf/issues/113)(open のまま)
+
+求められていること: Markdown PDF のコマンドがコマンドパレットに出てこない
+
+````markdown
+The export commands appear only while the active tab is a Markdown file, that is, when the language mode in the status bar is "Markdown". They do not appear while a preview opened to the side is active. See "The commands do not appear in the Command Palette" in [Usage tips](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/usage.md#usage-tips).
+
+In version 2.3.0, you can also right-click a Markdown file in the Explorer and export it from the **Markdown PDF** menu, without the Command Palette.
+
+I am leaving this issue open, because the latest report may have another cause.
+````
+
+和訳(確認用): 「書き出しのコマンドは、Markdown ファイルのタブがアクティブなとき、つまりステータスバーの言語モードが「Markdown」のときだけ表示されます。横に開いたプレビューがアクティブなときは表示されません。2.3.0 では、エクスプローラーで Markdown ファイルを右クリックし、**Markdown PDF** メニューから書き出すこともできます。最新の報告は別の原因の可能性があるため、この issue は open のままにします。」
+
+#### [#368](https://github.com/yzane/vscode-markdown-pdf/issues/368)(open のまま)
+
+求められていること: フォルダ内のすべての Markdown を1つの PDF に書き出したい
+
+````markdown
+There is no command yet that exports all the files in a folder to one PDF. For now, you can create a Markdown file that includes each file, and export that file:
+
+```markdown
+:[Chapter 1](chapter1.md)
+
+:[Chapter 2](chapter2.md)
+```
+
+See "Combine several Markdown files into one PDF" in [Usage tips](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/usage.md#usage-tips).
+
+I am leaving this issue open as a feature request.
+````
+
+和訳(確認用): 「フォルダ内のファイルをすべて1つの PDF に書き出すコマンドは、まだありません。今のところは、各ファイルを取り込む Markdown ファイルを作り、そのファイルを書き出してください(例を掲載)。機能の要望として、この issue は open のままにします。」
 
 ---
 ## 付録: 各 issue の依頼内容(日本語要約)
