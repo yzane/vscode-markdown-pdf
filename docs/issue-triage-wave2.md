@@ -269,7 +269,7 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 
 ### [フェーズ6: 要判断](#sec-c)(C・22件 — クローズは任意。方針決定後に返信)
 
-- [ ] [#431](https://github.com/yzane/vscode-markdown-pdf/issues/431) (返信文: [G 節](#g-431))
+- [ ] [#431](https://github.com/yzane/vscode-markdown-pdf/issues/431) (返信文: [G 節](#g-431)) **保留**(2027-01-02。対応の見込みあり・未試作。本文だけなら保存先をたずねる画面を足せば書き出せる。画像・CSS・include は読み込みを `workspace.fs` に置き換え、include の制限も作り直しが必要。デスクトップ版のみ)
 - [x] [#181](https://github.com/yzane/vscode-markdown-pdf/issues/181) — include 誤検出を再現、修正対象として E-1 に記録、返信せず open 維持 (2026-12-27 確認済み)
 - [ ] [#372](https://github.com/yzane/vscode-markdown-pdf/issues/372) — 返信は #213 と共通(PR #427 マージ待ち)
 - [ ] [#213](https://github.com/yzane/vscode-markdown-pdf/issues/213) — 同上
