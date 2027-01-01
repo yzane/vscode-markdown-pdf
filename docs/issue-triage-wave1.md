@@ -103,11 +103,11 @@ B-3 重複クローズ(1件):
 
 修正版のリリース後に、E 節の返信案を投稿してクローズする。
 
-- [ ] [#176](https://github.com/yzane/vscode-markdown-pdf/issues/176) — 専用返信を投稿してクローズ
-- [ ] [#195](https://github.com/yzane/vscode-markdown-pdf/issues/195) — 専用返信を投稿してクローズ
-- [ ] [#315](https://github.com/yzane/vscode-markdown-pdf/issues/315) — 専用返信を投稿してクローズ
-- [ ] [#397](https://github.com/yzane/vscode-markdown-pdf/issues/397) — 専用返信を投稿してクローズ(Mermaid 10.2 以降が必要なことも伝える)
-- [ ] [#414](https://github.com/yzane/vscode-markdown-pdf/issues/414) — 専用返信を投稿してクローズ
+- [x] [#176](https://github.com/yzane/vscode-markdown-pdf/issues/176) — 専用返信を投稿してクローズ (2027-01-01 返信・クローズ確認済み)
+- [x] [#195](https://github.com/yzane/vscode-markdown-pdf/issues/195) — 専用返信を投稿してクローズ (2027-01-01 返信・クローズ確認済み)
+- [x] [#315](https://github.com/yzane/vscode-markdown-pdf/issues/315) — 専用返信を投稿してクローズ (2027-01-01 返信・クローズ確認済み)
+- [x] [#397](https://github.com/yzane/vscode-markdown-pdf/issues/397) — 専用返信を投稿してクローズ(Mermaid 10.2 以降が必要なことも伝える) (2027-01-01 返信・クローズ確認済み)
+- [x] [#414](https://github.com/yzane/vscode-markdown-pdf/issues/414) — 専用返信を投稿してクローズ (2027-01-01 返信・クローズ確認済み)
 
 ---
 

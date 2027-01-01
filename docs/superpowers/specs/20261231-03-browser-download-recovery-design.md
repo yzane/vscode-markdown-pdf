@@ -12,7 +12,7 @@
 - [x] マージ前レビュー(Fable 5.2 / Codex、修正の再レビューは Codex で2回、2026-12-31)
 - [x] `develop` へマージ(2026-12-31 承認)
 - [x] 棚卸し文書([issue-triage-wave3.md](../../issue-triage-wave3.md#sec-445))に返信案を追加(2026-12-31)
-- [ ] リリース後に [#445](https://github.com/yzane/vscode-markdown-pdf/issues/445) へ返信してクローズ
+- [x] リリース後に [#445](https://github.com/yzane/vscode-markdown-pdf/issues/445) へ返信してクローズ(2027-01-01)
 
 ## 背景・目的
 
