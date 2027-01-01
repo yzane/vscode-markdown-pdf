@@ -286,7 +286,7 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 - [x] [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) — front matter の設定を実装済み(2026-12-31、`feature/front-matter-settings`)。返信案を差し替え、リリース後に返信+クローズ (2027-01-01 返信・クローズ確認済み)
 - [x] [#131](https://github.com/yzane/vscode-markdown-pdf/issues/131) — 脚注と front matter の設定を実装済み(2026-12-31)。返信案を差し替え、リリース後に返信+クローズ (2027-01-01 返信・クローズ確認済み)
 - [x] [#115](https://github.com/yzane/vscode-markdown-pdf/issues/115) — C# 補間部分の既定 CSS 不足を確認、修正対象として E-1 に記録、返信せず open 維持 (2026-12-27 確認済み)
-- [ ] [#248](https://github.com/yzane/vscode-markdown-pdf/issues/248) (返信文: [G 節](#g-248))
+- [x] [#248](https://github.com/yzane/vscode-markdown-pdf/issues/248) (返信文: [G 節](#g-248)) (2027-01-02 返信・クローズ確認済み)
 - [x] [#269](https://github.com/yzane/vscode-markdown-pdf/issues/269) — Web 対応の設計検討対象として E-6 に記録、返信せず open 維持 (2026-12-27 確認済み)
 - [ ] [#274](https://github.com/yzane/vscode-markdown-pdf/issues/274) (返信文: [G 節](#g-274))
 - [x] [#441](https://github.com/yzane/vscode-markdown-pdf/issues/441) — プロキシ/CA のドキュメント課題 R11 と最新バージョン確認の改善検討を E-6 に記録、返信せず open 維持 (2026-12-27 確認済み)
