@@ -2715,9 +2715,18 @@ See [Page Break](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/
 求められていること: 1ページより大きい Mermaid の図の前に、空白のページができる
 
 ````markdown
-Thank you for the files. When a diagram does not fit in the space left on the page, it moves to the next page and leaves a blank area. A diagram taller than one page is also cut at the page boundary.
+Thank you for the files. The browser that creates the PDF treats a diagram as one image. When it does not fit in the space left on the page, the browser moves it to the next page. So a diagram taller than one page cannot start right below the heading at full size. You can do one of the following.
 
-To keep it on one page with the heading, limit its height. Add this to your CSS file and set the file in `markdown-pdf.styles`:
+**Keep the diagram at full size.** It starts at the top of the page after the heading and continues on the following pages. To avoid an extra empty page before it, remove `<div style="page-break-inside: avoid;">` around the heading and the diagram, and add this to your CSS file set in `markdown-pdf.styles`:
+
+```css
+pre:has(.mermaid) {
+  padding-top: 0;
+  border-top: 0;
+}
+```
+
+**Fit the diagram on one page with the heading.** Keep the `<div>` and limit the height instead. `22cm` fits A4 with the default margins:
 
 ```css
 .mermaid svg {
@@ -2725,17 +2734,12 @@ To keep it on one page with the heading, limit its height. Add this to your CSS 
 }
 ```
 
-`22cm` fits A4 with the default margins. With those settings in version 2.3.0, adding only this CSS removed the blank page from your second file, the one without the table.
-
-Two notes about your files:
-
-- The diagram is very tall, so its text becomes too small to read on one page. I recommend splitting it into several diagrams.
-- In the file with the table, this CSS alone is not enough. Put the diagram after the table instead of inside it, and remove the `page-break-inside: avoid` around them. The blank pages were then gone in my test.
+I tried both with your second file in version 2.3.0. Your diagram is very tall, so its text becomes too small to read on one page. If you split it into several diagrams, the first one can start right below the heading when it fits there.
 
 See [Keep blocks from splitting across pages](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/styling.md#avoid-page-splits). I am closing this issue as answered.
 ````
 
-和訳(確認用): 「ファイルの提供をありがとうございます。図がページの残りに収まらないと、次のページへ送られて空白が残ります。1ページより高い図は、ページの境目で切れることにもなります。見出しと同じ1ページに収めるには、図の高さを制限します。CSS ファイルに次の規則を書き、そのファイルを `markdown-pdf.styles` に指定してください(例を掲載)。`22cm` は A4・既定の余白に合う値です。2.3.0 のその設定で、表のない2つ目のファイルにこの CSS だけを加えたところ、空白のページがなくなりました。ファイルについて2点あります。(1) 図がとても縦に長いため、1ページに収めると文字が小さすぎて読めません。いくつかの図に分けることをおすすめします。(2) 表を使ったファイルでは、この CSS だけでは足りません。図を表の中ではなく表の後に置き、それらを囲む `page-break-inside: avoid` を外してください。手元の確認では、これで空白のページがなくなりました。回答済みとしてクローズします。」
+和訳(確認用): 「ファイルの提供をありがとうございます。PDF を作るブラウザは、図を1枚の画像として扱います。ページの残りに収まらないと、次のページへ送ります。そのため、1ページより高い図を、元の大きさのまま見出しのすぐ下から始めることはできません。次のどちらかの方法があります。【元の大きさのまま出す】図は見出しの次のページの先頭から始まり、後のページへ続きます。その前に余分な空白のページが入らないようにするには、見出しと図を囲む `<div style="page-break-inside: avoid;">` を外し、`markdown-pdf.styles` に指定した CSS ファイルに次の規則を書いてください(例を掲載)。【見出しと同じ1ページに収める】`<div>` は残し、代わりに高さを制限します。`22cm` は A4・既定の余白に合う値です(例を掲載)。どちらも2つ目のファイルを使って 2.3.0 で試しました。この図はとても縦に長いため、1ページに収めると文字が小さすぎて読めません。いくつかの図に分ければ、最初の図は、残りに収まる大きさなら見出しのすぐ下から始まります。回答済みとしてクローズします。」
 
 <a id="g-248"></a>
 #### [#248](https://github.com/yzane/vscode-markdown-pdf/issues/248)(クローズ)
