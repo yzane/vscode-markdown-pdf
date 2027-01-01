@@ -165,7 +165,7 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 - [x] [#439](https://github.com/yzane/vscode-markdown-pdf/issues/439)(2026-12-13 クローズ確認済み)
 - [x] [#116](https://github.com/yzane/vscode-markdown-pdf/issues/116)(2026-12-13 クローズ確認済み)
 - [ ] [#273](https://github.com/yzane/vscode-markdown-pdf/issues/273) (返信文: [G 節](#g-273))
-- [ ] [#430](https://github.com/yzane/vscode-markdown-pdf/issues/430) (返信文: [G 節](#g-430))
+- [ ] [#430](https://github.com/yzane/vscode-markdown-pdf/issues/430) (返信文: [G 節](#g-430)) **後回し**(2027-01-01。文面は未確定。1枚の図のままでは枠の空白が埋まらず、図を8つに分ける案まで確認済み)
 - [ ] [#93](https://github.com/yzane/vscode-markdown-pdf/issues/93) — 2026-12-13 に D から移動。**【実機確認済み 2026-12-13】** 生 HTML リンクの回避策が PDF リンク注釈になることを確認。専用返信案あり (返信文: [G 節](#g-93))
 
 [B-5](#sec-b5) 使い方回答・既存機能で対応可能(25件・骨子表+共通の締め):
