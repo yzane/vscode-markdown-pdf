@@ -170,7 +170,7 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 
 [B-5](#sec-b5) 使い方回答・既存機能で対応可能(25件・骨子表+共通の締め):
 
-- [ ] [#96](https://github.com/yzane/vscode-markdown-pdf/issues/96) (返信文: [G 節](#g-96))
+- [x] [#96](https://github.com/yzane/vscode-markdown-pdf/issues/96) (返信文: [G 節](#g-96)) (2027-01-02 返信・クローズ確認済み)
 - [ ] [#98](https://github.com/yzane/vscode-markdown-pdf/issues/98) (返信文: [G 節](#g-98))
 - [x] [#130](https://github.com/yzane/vscode-markdown-pdf/issues/130)(2026-12-13 クローズ確認済み)
 - [x] [#201](https://github.com/yzane/vscode-markdown-pdf/issues/201)(2026-12-13 クローズ確認済み)
