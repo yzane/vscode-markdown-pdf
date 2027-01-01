@@ -82,12 +82,12 @@ dependabot(A-2。(a) は依存名を差し替え、(b) は共通):
 
 > 実装は spec/plan(`feature/pr-wave1-b-specs` の docs/superpowers/、B-1/B-3/B-7/B-8 分)に従う。クローズ返信は実装が次リリースに入る段階で投稿。
 
-- [ ] [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351)(B-2: include URL 除外)— 実装済み(2026-12-30、`bugfix/include-url-links`)→ 返信+クローズ(返信案は B-2)
-- [ ] [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267)(B-3: ヘッダー・フッターの日時の形式 `%%LOCAL-DATE%%` などで対応。#418 と共通)— 実装済み(2026-12-30、`feature/local-date`)→ 返信+クローズ(返信案は B-3)
-- [ ] [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418)(B-3: 実装は #267 と共通)— 実装済み(2026-12-30)→ 返信+クローズ(返信案は B-3)
+- [x] [#351](https://github.com/yzane/vscode-markdown-pdf/pull/351)(B-2: include URL 除外)— 実装済み(2026-12-30、`bugfix/include-url-links`)→ 返信+クローズ(返信案は B-2) (2027-01-01 返信・クローズ確認済み)
+- [x] [#267](https://github.com/yzane/vscode-markdown-pdf/pull/267)(B-3: ヘッダー・フッターの日時の形式 `%%LOCAL-DATE%%` などで対応。#418 と共通)— 実装済み(2026-12-30、`feature/local-date`)→ 返信+クローズ(返信案は B-3) (2027-01-01 返信・クローズ確認済み)
+- [x] [#418](https://github.com/yzane/vscode-markdown-pdf/pull/418)(B-3: 実装は #267 と共通)— 実装済み(2026-12-30)→ 返信+クローズ(返信案は B-3) (2027-01-01 返信・クローズ確認済み)
 - [x] [#286](https://github.com/yzane/vscode-markdown-pdf/pull/286)(B-4: Chromium 追加引数)— **不採用**(2026-12-30 決定。実装なし)→ 返信+クローズ(返信案は B-4) (2026-12-30 投稿・クローズ確認済み)
-- [ ] [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250)(B-5: footnote)— 実装済み、`develop` へマージ済み(2026-12-31、`feature/footnotes`)→ 返信+クローズ(返信案は B-5)
-- [ ] [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376)(B-6: front-matter ヘッダ/フッタ)— 実装済み(2026-12-31、`feature/front-matter-settings`。front matter で使える設定全般とまとめて対応)→ リリース後に返信+クローズ(返信案は B-6)
+- [x] [#250](https://github.com/yzane/vscode-markdown-pdf/pull/250)(B-5: footnote)— 実装済み、`develop` へマージ済み(2026-12-31、`feature/footnotes`)→ 返信+クローズ(返信案は B-5) (2027-01-01 返信・クローズ確認済み)
+- [x] [#376](https://github.com/yzane/vscode-markdown-pdf/pull/376)(B-6: front-matter ヘッダ/フッタ)— 実装済み(2026-12-31、`feature/front-matter-settings`。front matter で使える設定全般とまとめて対応)→ リリース後に返信+クローズ(返信案は B-6。投稿したのは短くした文面) (2027-01-01 返信・クローズ確認済み)
 - [x] [#358](https://github.com/yzane/vscode-markdown-pdf/pull/358)(B-7: embedImages・スコープ変更採用)— 実装済み(2026-12-29、`feature/embed-images`)→ Markdown の書き出しは採用しないことだけを伝えて返信+クローズ(返信案は B-7。HTML / PDF には触れない) (2026-12-29 投稿・クローズ確認済み)
 - [x] [#409](https://github.com/yzane/vscode-markdown-pdf/pull/409)(B-8: フォーマット別ハイライト)— **不採用**(2026-12-31 決定。既存の設定での書き方をガイドに追加)→ 返信+クローズ(返信案は B-8。[#398](https://github.com/yzane/vscode-markdown-pdf/issues/398) も返信・クローズ済み) (2026-12-31 投稿・クローズ確認済み)
 

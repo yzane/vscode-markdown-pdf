@@ -183,7 +183,7 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 - [x] [#316](https://github.com/yzane/vscode-markdown-pdf/issues/316)(2026-12-13 クローズ確認済み)
 - [x] [#240](https://github.com/yzane/vscode-markdown-pdf/issues/240)(2026-12-13 クローズ確認済み)
 - [ ] [#361](https://github.com/yzane/vscode-markdown-pdf/issues/361) **【README待ち: R5】**
-- [ ] [#331](https://github.com/yzane/vscode-markdown-pdf/issues/331) — #405 の修正で返信案を差し替え(2026-12-30)。リリース後に返信+クローズ([#405 の修正と返信案](#sec-405)) **【README待ち: R1】**
+- [x] [#331](https://github.com/yzane/vscode-markdown-pdf/issues/331) — #405 の修正で返信案を差し替え(2026-12-30)。リリース後に返信+クローズ([#405 の修正と返信案](#sec-405)) (2027-01-01 返信・クローズ確認済み)
 - [ ] [#377](https://github.com/yzane/vscode-markdown-pdf/issues/377) **【README待ち: R7】**
 - [ ] [#407](https://github.com/yzane/vscode-markdown-pdf/issues/407) **【README待ち: R4/R6】**
 - [ ] [#256](https://github.com/yzane/vscode-markdown-pdf/issues/256) **【README待ち: R7】**
@@ -196,7 +196,7 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 
 [B-6](#sec-b6) 重複統合クローズ(15件・共通テンプレ。→ は集約先):
 
-- [ ] [#385](https://github.com/yzane/vscode-markdown-pdf/issues/385) → [#405](https://github.com/yzane/vscode-markdown-pdf/issues/405) — 修正済み(2026-12-30)。リリース後に返信+クローズ([#405 の修正と返信案](#sec-405)) **【README待ち: R1】**
+- [x] [#385](https://github.com/yzane/vscode-markdown-pdf/issues/385) → [#405](https://github.com/yzane/vscode-markdown-pdf/issues/405) — 修正済み(2026-12-30)。リリース後に返信+クローズ([#405 の修正と返信案](#sec-405)) (2027-01-01 返信・クローズ確認済み)
 - [x] [#396](https://github.com/yzane/vscode-markdown-pdf/issues/396) → [#367](https://github.com/yzane/vscode-markdown-pdf/issues/367)(2026-12-14 #367 の重複としてクローズ確認済み)
 - [x] [#193](https://github.com/yzane/vscode-markdown-pdf/issues/193) → [#367](https://github.com/yzane/vscode-markdown-pdf/issues/367)(2026-12-14 #367 の重複としてクローズ確認済み)
 - [x] [#158](https://github.com/yzane/vscode-markdown-pdf/issues/158) → [#209](https://github.com/yzane/vscode-markdown-pdf/issues/209)(2026-12-14 #209 の重複としてクローズ確認済み)
@@ -209,8 +209,8 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 - [x] [#253](https://github.com/yzane/vscode-markdown-pdf/issues/253) → [#128](https://github.com/yzane/vscode-markdown-pdf/issues/128)(2026-12-15 #128 の重複としてクローズ確認済み)
 - [x] [#165](https://github.com/yzane/vscode-markdown-pdf/issues/165) → [#128](https://github.com/yzane/vscode-markdown-pdf/issues/128)(2026-12-15 #128 の重複としてクローズ確認済み)
 - [x] [#220](https://github.com/yzane/vscode-markdown-pdf/issues/220) → [#272](https://github.com/yzane/vscode-markdown-pdf/issues/272)(2026-12-15 #272 の重複としてクローズ確認済み)
-- [ ] [#82](https://github.com/yzane/vscode-markdown-pdf/issues/82) — 実装済み(2026-12-31、`feature/front-matter-settings`)。リリース後に返信+クローズ(専用返信案は B-6 の末尾)
-- [ ] [#147](https://github.com/yzane/vscode-markdown-pdf/issues/147) — 同上
+- [x] [#82](https://github.com/yzane/vscode-markdown-pdf/issues/82) — 実装済み(2026-12-31、`feature/front-matter-settings`)。リリース後に返信+クローズ(専用返信案は B-6 の末尾) (2027-01-01 返信・クローズ確認済み)
+- [x] [#147](https://github.com/yzane/vscode-markdown-pdf/issues/147) — 同上 (2027-01-01 返信・クローズ確認済み)
 
 [B-7](#sec-b7) 1.x で修正済み(3件):
 
@@ -260,7 +260,7 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 
 - [ ] [#113](https://github.com/yzane/vscode-markdown-pdf/issues/113) — 返信案あり(クローズしない) **【README待ち: R8】**
 - [x] [#135](https://github.com/yzane/vscode-markdown-pdf/issues/135) — 現行で数 MB 単位の増加は未再現、Noto Color Emoji で検証 (2026-12-27 クローズ確認済み)
-- [ ] [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) — 実機でパス誤生成を再現(2026-12-27)。`bugfix/output-files` で修正し、`develop` にマージ済み(2026-12-31)。リリース後に返信+クローズ([返信案](#sec-226))
+- [x] [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) — 実機でパス誤生成を再現(2026-12-27)。`bugfix/output-files` で修正し、`develop` にマージ済み(2026-12-31)。リリース後に返信+クローズ([返信案](#sec-226)) (2027-01-01 返信・クローズ確認済み)
 - [x] [#408](https://github.com/yzane/vscode-markdown-pdf/issues/408) — #226 への重複統合 (2026-12-27 クローズ確認済み)
 
 <a id="phase-6"></a>
@@ -272,7 +272,7 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 - [ ] [#372](https://github.com/yzane/vscode-markdown-pdf/issues/372) — 返信は #213 と共通(PR #427 マージ待ち)
 - [ ] [#213](https://github.com/yzane/vscode-markdown-pdf/issues/213) — 同上
 - [ ] [#103](https://github.com/yzane/vscode-markdown-pdf/issues/103) **【README待ち: R7】**
-- [ ] [#123](https://github.com/yzane/vscode-markdown-pdf/issues/123) — #405 の修正で返信案を差し替え(2026-12-30)。リリース後に返信+クローズ([#405 の修正と返信案](#sec-405)) **【README待ち: R1】**
+- [x] [#123](https://github.com/yzane/vscode-markdown-pdf/issues/123) — #405 の修正で返信案を差し替え(2026-12-30)。リリース後に返信+クローズ([#405 の修正と返信案](#sec-405)) (2027-01-01 返信・クローズ確認済み)
 - [ ] [#263](https://github.com/yzane/vscode-markdown-pdf/issues/263) **【README待ち: R15】**
 - [x] [#370](https://github.com/yzane/vscode-markdown-pdf/issues/370) — 見出し内 checkbox 誤変換を再現、修正対象として E-1 に記録、返信せず open 維持 (2026-12-27 確認済み)
 - [x] [#295](https://github.com/yzane/vscode-markdown-pdf/issues/295) — エスケープ誤変換を再現、修正対象として E-1 に記録、返信せず open 維持 (2026-12-27 確認済み)
@@ -281,8 +281,8 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 - [ ] [#368](https://github.com/yzane/vscode-markdown-pdf/issues/368) — #338 とは別文面 **【クローズ前に対応要】** 統合先 #99 は「個別ファイルの一括出力」で結合 PDF を含まないため、#99 に結合版の要望を一言残してからクローズ(残さないなら open 維持) **【README待ち: R8】**
 - [x] [#338](https://github.com/yzane/vscode-markdown-pdf/issues/338) — Markdown/HTML の取り込み対応を確認、CSV 等の拡張要望を E-6 に記録、返信せず open 維持 (2026-12-27 確認済み)。※2026-12-30: `bugfix/include-file-access` で CSV は include の対象外になったため、返信案を修正
 - [ ] [#438](https://github.com/yzane/vscode-markdown-pdf/issues/438) **【README待ち: R8】**
-- [ ] [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) — front matter の設定を実装済み(2026-12-31、`feature/front-matter-settings`)。返信案を差し替え、リリース後に返信+クローズ
-- [ ] [#131](https://github.com/yzane/vscode-markdown-pdf/issues/131) — 脚注と front matter の設定を実装済み(2026-12-31)。返信案を差し替え、リリース後に返信+クローズ
+- [x] [#173](https://github.com/yzane/vscode-markdown-pdf/issues/173) — front matter の設定を実装済み(2026-12-31、`feature/front-matter-settings`)。返信案を差し替え、リリース後に返信+クローズ (2027-01-01 返信・クローズ確認済み)
+- [x] [#131](https://github.com/yzane/vscode-markdown-pdf/issues/131) — 脚注と front matter の設定を実装済み(2026-12-31)。返信案を差し替え、リリース後に返信+クローズ (2027-01-01 返信・クローズ確認済み)
 - [x] [#115](https://github.com/yzane/vscode-markdown-pdf/issues/115) — C# 補間部分の既定 CSS 不足を確認、修正対象として E-1 に記録、返信せず open 維持 (2026-12-27 確認済み)
 - [ ] [#248](https://github.com/yzane/vscode-markdown-pdf/issues/248) **【README待ち: R4】**
 - [x] [#269](https://github.com/yzane/vscode-markdown-pdf/issues/269) — Web 対応の設計検討対象として E-6 に記録、返信せず open 維持 (2026-12-27 確認済み)
@@ -300,8 +300,8 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 
 ### [棚卸しの後に対応した issue](#sec-f)(F・208件には含めない)
 
-- [ ] [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473) — 2026-12-30 `bugfix/edge-compat-layer` で修正し、`develop` にマージ済み。返信は 2026-12-30 に投稿済み。リリース後にクローズ
-- [ ] [#451](https://github.com/yzane/vscode-markdown-pdf/issues/451) — #473 と同じ原因の可能性が高い。リリース後に返信してクローズ
+- [x] [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473) — 2026-12-30 `bugfix/edge-compat-layer` で修正し、`develop` にマージ済み。返信は 2026-12-30 に投稿済み。リリース後にクローズ (2027-01-01 クローズ確認済み)
+- [x] [#451](https://github.com/yzane/vscode-markdown-pdf/issues/451) — #473 と同じ原因の可能性が高い。リリース後に返信してクローズ (2027-01-01 返信・クローズ確認済み)
 
 ---
 
@@ -1861,6 +1861,7 @@ I'm closing this issue as this is a limitation of the supported Markdown syntax 
 - **2026-12-30 修正:** `bugfix/empty-header-footer` で修正し、`develop` にマージ済み。`buildPdfOptions`(`src/utils.ts`)が空文字列の代わりに `<div></div>` を渡すようにした。Chrome 159 で、ヘッダーだけ、フッターだけ、両方を空にした PDF を確認した。
 - **影響:** 出力が変わるのは、テンプレートを空文字列にしている場合だけ。`"<div></div>"` や空白1文字による従来の回避策は、これまでどおり使える。隠しても余白(`markdown-pdf.margin.*`)は変わらない。
 - **ガイド:** `headers-footers.md` と `options.md` の説明を空文字列に戻した。2.2.0 以前向けの回避策は、最新版に更新すれば済むため書かない(2026-12-30 決定)。
+- **2027-01-01:** 4件とも返信・クローズ確認済み。
 
 返信案(投稿とクローズはユーザーが行う。2.3.0 のリリース後に投稿する。ガイドへのリンクも `master` への反映後に有効になる):
 
@@ -1940,7 +1941,7 @@ Since this covers what the two options would do, I decided not to add them, and 
 | [#382](https://github.com/yzane/vscode-markdown-pdf/issues/382) | 生成 HTML の `<title>` を front matter で指定 | 同上(title 系でまとめて対応) |
 | [#261](https://github.com/yzane/vscode-markdown-pdf/issues/261) | PDF プロパティ(Title/Subject/Author/Keywords)。Chromium は `document.title`→`/Title` のみ(実機確認) | /Title は title 系対応で改善。他フィールドは pdf-lib 等の後処理が必要=設計判断 |
 | [#108](https://github.com/yzane/vscode-markdown-pdf/issues/108) | 定義リスト(markdown-it-deflist) | 公式プラグイン追加のみ |
-| [#229](https://github.com/yzane/vscode-markdown-pdf/issues/229) | 脚注(markdown-it-footnote)。[#131](https://github.com/yzane/vscode-markdown-pdf/issues/131) の脚注分の集約先 | 公式プラグイン追加のみ |
+| [#229](https://github.com/yzane/vscode-markdown-pdf/issues/229) | 脚注(markdown-it-footnote)。[#131](https://github.com/yzane/vscode-markdown-pdf/issues/131) の脚注分の集約先 | 公式プラグイン追加のみ。2.3.0 で対応し、2027-01-01 に返信・クローズ確認済み |
 | [#364](https://github.com/yzane/vscode-markdown-pdf/issues/364) / [#406](https://github.com/yzane/vscode-markdown-pdf/issues/406) | GitHub アラート記法(`> [!NOTE]`)。完全に同一要望のため 1 本に統合推奨(賛同コメントあり・需要高)。[#369](https://github.com/yzane/vscode-markdown-pdf/issues/369)(D)は同じ話題として集約済み。#403 は別記法と確認。※2026-12-12: #364 は 2026-11-12 に起票者自身が not planned でクローズ済み → 追跡先は open の #406 のみ。実装提案 PR [#459](https://github.com/yzane/vscode-markdown-pdf/pull/459) が open | markdown-it-github-alerts 等で実装可能 |
 
 ### E-3. リンク/パス変換系(4件)
@@ -1958,7 +1959,7 @@ Since this covers what the two options would do, I decided not to add them, and 
 - **[#303](https://github.com/yzane/vscode-markdown-pdf/issues/303)** — markdown-it-imsize 対応([#390](https://github.com/yzane/vscode-markdown-pdf/issues/390) と統合)。
 - **[#236](https://github.com/yzane/vscode-markdown-pdf/issues/236)** — HTML 出力の画像 base64 埋め込みオプション。フォントは既に data URI 埋め込み実装があり技術的下地あり。[#427](https://github.com/yzane/vscode-markdown-pdf/pull/427)(stylesInline)と合わせ「自己完結 HTML」路線で設計可。
 
-  **2026-12-29 実装:** `feature/embed-images` で `markdown-pdf.embedImages` を実装した。返信案(2.3.0 のリリース後に、文面の承認を得てから返信とクローズを一度に行う):
+  **2026-12-29 実装:** `feature/embed-images` で `markdown-pdf.embedImages` を実装した(2027-01-01 返信・クローズ確認済み)。返信案(2.3.0 のリリース後に、文面の承認を得てから返信とクローズを一度に行う):
 
   ````markdown
   Thank you for the suggestion. This is available in version 2.3.0.

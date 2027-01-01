@@ -38,11 +38,11 @@ open issue 134件は、これで Wave 1〜3 のどれかにすべて載った(�
 
 ### フェーズ3: リリース後(F・4件)
 
-- [ ] [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473) — クローズ(返信は 2026-12-30 投稿済み)
-- [ ] [#451](https://github.com/yzane/vscode-markdown-pdf/issues/451) — 返信してクローズ(文面は Wave 2 の [F-1](issue-triage-wave2.md#sec-f))
-- [ ] [#445](https://github.com/yzane/vscode-markdown-pdf/issues/445) — 返信してクローズ(文面は下の [F](#sec-445))
-- [ ] [#456](https://github.com/yzane/vscode-markdown-pdf/issues/456) — 返信してクローズ(文面は下の [F](#sec-456))
-- [ ] [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90)(以前からの issue) — 返信してクローズ(文面は下の[メモ](#sec-90))
+- [x] [#473](https://github.com/yzane/vscode-markdown-pdf/issues/473) — クローズ(返信は 2026-12-30 投稿済み) (2027-01-01 クローズ確認済み)
+- [x] [#451](https://github.com/yzane/vscode-markdown-pdf/issues/451) — 返信してクローズ(文面は Wave 2 の [F-1](issue-triage-wave2.md#sec-f)) (2027-01-01 返信・クローズ確認済み)
+- [x] [#445](https://github.com/yzane/vscode-markdown-pdf/issues/445) — 返信してクローズ(文面は下の [F](#sec-445)) (2027-01-01 返信・クローズ確認済み)
+- [x] [#456](https://github.com/yzane/vscode-markdown-pdf/issues/456) — 返信してクローズ(文面は下の [F](#sec-456)) (2027-01-01 返信・クローズ確認済み)
+- [x] [#90](https://github.com/yzane/vscode-markdown-pdf/issues/90)(以前からの issue) — 返信してクローズ(文面は下の[メモ](#sec-90)) (2027-01-01 返信・クローズ確認済み)
 
 ### 対応不要(E・7件)
 

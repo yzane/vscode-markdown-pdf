@@ -20,8 +20,9 @@ open の PR 23件は、これで Wave 1 と Wave 2 のどちらかにすべて�
 
 > 対応を実行したらチェックを入れ、末尾に完了日を追記する。返信の投稿とクローズはユーザーが行う。分類は提案であり、採否はまだ決まっていない。
 
-- [ ] [#452](https://github.com/yzane/vscode-markdown-pdf/pull/452) [#457](https://github.com/yzane/vscode-markdown-pdf/pull/457) [#466](https://github.com/yzane/vscode-markdown-pdf/pull/466) [#470](https://github.com/yzane/vscode-markdown-pdf/pull/470) — 依存パッケージを `develop` でまとめて更新(A-1)。リリース後に閉じたかを確認
-- [ ] [#458](https://github.com/yzane/vscode-markdown-pdf/pull/458) — 別に実装した。リリース後に返信してクローズ(B-1)
+- [x] [#457](https://github.com/yzane/vscode-markdown-pdf/pull/457) [#466](https://github.com/yzane/vscode-markdown-pdf/pull/466) [#470](https://github.com/yzane/vscode-markdown-pdf/pull/470) — 依存パッケージを `develop` でまとめて更新(A-1)。2.3.0 のリリース後も自動では閉じなかったため、手動で閉じた(2027-01-01 クローズ確認済み)
+- [ ] [#452](https://github.com/yzane/vscode-markdown-pdf/pull/452) — 開発用の依存のみで、2.3.0 では更新していない。次に依存パッケージを更新するときに対応する(それまで open)
+- [x] [#458](https://github.com/yzane/vscode-markdown-pdf/pull/458) — 別に実装した。リリース後に返信してクローズ(B-1。投稿したのは短くした文面) (2027-01-01 返信・クローズ確認済み)
 - [ ] [#454](https://github.com/yzane/vscode-markdown-pdf/pull/454) — 取り込み(B-2)。[#453](https://github.com/yzane/vscode-markdown-pdf/pull/453) は、その後に返信してクローズ
 - [ ] [#459](https://github.com/yzane/vscode-markdown-pdf/pull/459) — 修正して取り込み(B-3)
 
