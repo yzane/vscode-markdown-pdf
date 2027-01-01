@@ -2870,7 +2870,7 @@ See [Mermaid version and supported diagrams](https://github.com/yzane/vscode-mar
 求められていること: `file://` のリンクが PDF でリンクにならない
 
 ````markdown
-The Markdown parser used by this extension does not accept `file:` links in Markdown syntax, so they stay plain text. Write the link in HTML instead, and it becomes a link in the PDF:
+This extension converts Markdown to HTML with a library called markdown-it. For security, markdown-it does not accept `file:` links in Markdown syntax, so they stay plain text. Write the link in HTML instead, and it becomes a link in the PDF:
 
 ```html
 <a href="file:///C:/temp/sample.html">file</a>
@@ -2878,10 +2878,10 @@ The Markdown parser used by this extension does not accept `file:` links in Mark
 
 Whether the link opens depends on the PDF viewer. See "Links to local files" in [Tips for raw HTML](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/troubleshooting.md#raw-html-tips).
 
-I am closing this issue because this is how the parser is designed.
+I am closing this issue because this is how markdown-it is designed.
 ````
 
-和訳(確認用): 「この拡張機能が使う Markdown パーサーは、Markdown 記法の `file:` リンクを受け付けないため、普通の文字のまま残ります。代わりに HTML でリンクを書くと、PDF でもリンクになります(例を掲載)。リンクを開けるかどうかは PDF ビューアによります。パーサーの仕様のため、この issue はクローズします。」
+和訳(確認用): 「この拡張機能は、markdown-it というライブラリで Markdown を HTML に変換します。markdown-it は、安全のために Markdown 記法の `file:` リンクを受け付けないので、普通の文字のまま残ります。代わりに HTML でリンクを書くと、PDF でもリンクになります(例を掲載)。リンクを開けるかどうかは PDF ビューアによります。markdown-it の仕様のため、この issue はクローズします。」
 
 ### 返信だけして open のまま残すもの
 
