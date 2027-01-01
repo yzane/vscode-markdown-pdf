@@ -260,7 +260,7 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 
 ### [フェーズ5: 継続報告への返信](#sec-e7)(E-7・3件 + #408 の重複整理 — 原則は返信のみ、#135 は検証結果を踏まえクローズ)
 
-- [ ] [#113](https://github.com/yzane/vscode-markdown-pdf/issues/113) — 返信案あり(クローズしない) (返信文: [G 節](#g-113))
+- [ ] [#113](https://github.com/yzane/vscode-markdown-pdf/issues/113) — 返信案あり(クローズしない) (返信文: [G 節](#g-113)) **保留**(2027-01-02。2018年の報告は VS Code 1.31 で直ったとのコメントあり。2026年7月の報告(Mac、VS Code 2.129.1)は原因不明。文面は用意済み)
 - [x] [#135](https://github.com/yzane/vscode-markdown-pdf/issues/135) — 現行で数 MB 単位の増加は未再現、Noto Color Emoji で検証 (2026-12-27 クローズ確認済み)
 - [x] [#226](https://github.com/yzane/vscode-markdown-pdf/issues/226) — 実機でパス誤生成を再現(2026-12-27)。`bugfix/output-files` で修正し、`develop` にマージ済み(2026-12-31)。リリース後に返信+クローズ([返信案](#sec-226)) (2027-01-01 返信・クローズ確認済み)
 - [x] [#408](https://github.com/yzane/vscode-markdown-pdf/issues/408) — #226 への重複統合 (2026-12-27 クローズ確認済み)
