@@ -2891,23 +2891,34 @@ I am closing this issue because this is how markdown-it is designed.
 求められていること: 1ページ目だけヘッダ・フッタをなしにしたい
 
 ````markdown
-This is not possible at the moment. Chromium prints the header and footer on every page, and the `@page :first` rule shared above does not remove them in current Chrome.
+This is possible with CSS instead of the header and footer settings. Chromium prints `markdown-pdf.headerTemplate` and `markdown-pdf.footerTemplate` on every page, and changing the margin with `@page :first`, as shared above, does not hide them in current Chrome.
 
-For now, keep the cover page in its own Markdown file, and turn off the header and footer in its front matter:
+1. Set `"markdown-pdf.displayHeaderFooter": false`.
+2. Write the header and footer in a CSS file, and add the file to `markdown-pdf.styles`:
 
-```yaml
----
-markdown-pdf:
-  displayHeaderFooter: false
----
+```css
+@page {
+  @top-left {
+    content: "My document";
+    font: 9px sans-serif;
+  }
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font: 9px sans-serif;
+  }
+}
+@page :first {
+  @top-left { content: none; }
+  @bottom-center { content: none; }
+}
 ```
 
-Export both files, and merge the PDFs with another tool. See [Set options per document with front matter](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/usage.md#front-matter-keys).
+I tried this with version 2.3.0: the first page has no header or footer, and the page number on the second page is 2. The text of the header has to be written in the CSS. The file name and the date cannot be filled in automatically, as they can in the templates.
 
-I am leaving this issue open as a feature request.
+I am leaving this issue open as a feature request for the header and footer settings.
 ````
 
-和訳(確認用): 「現時点ではできません。Chromium はヘッダ・フッタを全ページに印刷します。上で共有された `@page :first` の方法も、現在の Chrome では効きません。今のところは、表紙だけを別の Markdown ファイルにして、その front matter でヘッダ・フッタを消してください(例を掲載)。両方のファイルを書き出し、ほかのツールで PDF を結合します。機能の要望として、この issue は open のままにします。」
+和訳(確認用): 「ヘッダ・フッタの設定の代わりに、CSS を使えばできます。Chromium は `markdown-pdf.headerTemplate` と `markdown-pdf.footerTemplate` を全ページに印刷します。上で共有された `@page :first` で余白を変える方法でも、現在の Chrome では消えません。(1) `"markdown-pdf.displayHeaderFooter": false` を設定します。(2) CSS ファイルにヘッダとフッタを書き、そのファイルを `markdown-pdf.styles` に追加します(例を掲載)。2.3.0 で試したところ、1ページ目にはヘッダもフッタもなく、2ページ目のページ番号は2になりました。ヘッダの文字は CSS に直接書く必要があります。テンプレートと違い、ファイル名や日付を自動で入れることはできません。ヘッダ・フッタの設定への機能の要望として、この issue は open のままにします。」
 
 <a id="g-431"></a>
 #### [#431](https://github.com/yzane/vscode-markdown-pdf/issues/431)(open のまま)
