@@ -1,0 +1,4 @@
+{
+  "markdown-pdf.breaks": true,
+  "markdown-pdf.markdown-it-include.additionalFolders": ["~/"]
+}

@@ -1,5 +1,6 @@
-import { describe, it, before, after } from 'node:test';
+import { describe, it, before, after, mock } from 'node:test';
 import assert from 'assert';
+import fs from 'fs';
 import path from 'path';
 import * as utils from '../../src/utils';
 import * as logger from '../../src/logger';
@@ -143,6 +144,48 @@ describe('utils', function () {
 
     it('should handle empty string', function () {
       assert.strictEqual(utils.transformTemplate(''), '');
+    });
+  });
+
+  describe('local date and time placeholders', function () {
+    let originalTz: string;
+
+    before(function () {
+      // Deleting TZ does not bring the system time zone back, so remember its name.
+      originalTz = process.env.TZ ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+      process.env.TZ = 'Asia/Tokyo';
+      mock.timers.enable({ apis: ['Date'], now: new Date('2026-01-04T16:05:07Z') });
+    });
+
+    after(function () {
+      mock.timers.reset();
+      process.env.TZ = originalTz;
+    });
+
+    it('should keep ISO placeholders in UTC and replace LOCAL ones in local time', function () {
+      assert.strictEqual(
+        utils.transformTemplate('%%ISO-DATETIME%% %%LOCAL-DATETIME%%'),
+        '2026-01-04 16:05:07 2026-01-05 01:05:07'
+      );
+    });
+
+    it('should replace LOCAL placeholders in headerTemplate and footerTemplate', function () {
+      const result = utils.buildPdfOptions({
+        path: '/out/test.pdf',
+        width: '',
+        height: '',
+        format: 'A4',
+        orientation: '',
+        scale: 1,
+        displayHeaderFooter: true,
+        headerTemplate: '%%LOCAL-DATE:DD/MM/YYYY%%',
+        footerTemplate: '%%LOCAL-TIME:hh:mm%%',
+        printBackground: true,
+        pageRanges: '',
+        margin: { top: '', right: '', bottom: '', left: '' },
+      });
+      assert.strictEqual(result.headerTemplate, '05/01/2026');
+      assert.strictEqual(result.footerTemplate, '01:05');
     });
   });
 
@@ -355,6 +398,26 @@ describe('utils', function () {
       assert.ok(result.indexOf('%23') !== -1, 'Expected %23 in result: ' + result);
     });
 
+    it('should keep a path as written when its percent-encoding is not valid', function () {
+      const inDocs = function (name: string) { return fileUri(path.resolve('/home/user')) + '/' + name; };
+      assert.strictEqual(utils.convertImgPath('img%FF.png', '/home/user/doc.md'), inDocs('img%FF.png'));
+      assert.strictEqual(utils.convertImgPath('my%20img%E3%81.png', '/home/user/doc.md'), inDocs('my%20img%E3%81.png'));
+      assert.strictEqual(utils.convertImgPath('50%.png', '/home/user/doc.md'), inDocs('50%.png'));
+      assert.strictEqual(utils.convertImgPath('/home/user/img%FF.png', '/other/doc.md'), inDocs('img%FF.png'));
+      assert.strictEqual(utils.convertImgPath('file:///home/user/img%FF.png', '/other/doc.md'), 'file:///home/user/img%FF.png');
+    });
+
+    it('should remove quotes and escape # when the percent-encoding is not valid', function () {
+      const result = utils.convertImgPath('"a\'b#c%FF.png"', '/home/user/doc.md');
+      assert.ok(result.endsWith('/ab%23c%FF.png'), result);
+    });
+
+    it('should return remote URLs unchanged when the percent-encoding is not valid UTF-8', function () {
+      for (const url of ['https://example.com/caf%E9.png', 'https://example.com/img.png?scale=50%', 'data:image/svg+xml,<svg width="50%"/>']) {
+        assert.strictEqual(utils.convertImgPath(url, '/home/user/doc.md'), url);
+      }
+    });
+
     it('should not crash when filename is empty string', function () {
       assert.doesNotThrow(function () {
         utils.convertImgPath('image.png', '');
@@ -423,6 +486,13 @@ describe('utils', function () {
       assert.strictEqual(
         utils.resolveHref('https://example.com/style.css', '/home/user/doc.md', false, '/workspace'),
         'https://example.com/style.css'
+      );
+    });
+
+    it('should keep "@" in a versioned CDN URL', function () {
+      assert.strictEqual(
+        utils.resolveHref('https://cdn.jsdelivr.net/npm/water.css@2/out/dark.css', '/home/user/doc.md', false, '/workspace'),
+        'https://cdn.jsdelivr.net/npm/water.css@2/out/dark.css'
       );
     });
 
@@ -640,8 +710,37 @@ describe('utils', function () {
     });
   });
 
+  describe('escapeHtmlAttribute', function () {
+    it('should escape characters that are special in an attribute value', function () {
+      assert.strictEqual(utils.escapeHtmlAttribute('a&b"c<d>e'), 'a&amp;b&quot;c&lt;d&gt;e');
+      assert.strictEqual(utils.escapeHtmlAttribute("it's"), 'it&#39;s');
+    });
+
+    it('should escape an ampersand that is already part of an entity', function () {
+      assert.strictEqual(utils.escapeHtmlAttribute('&amp;'), '&amp;amp;');
+    });
+
+    it('should leave an ordinary URL unchanged', function () {
+      assert.strictEqual(utils.escapeHtmlAttribute('https://example.com/x@2.css'), 'https://example.com/x@2.css');
+    });
+  });
+
   describe('buildStyleTags', function () {
     const baseDir = require('path').join(__dirname, '..', '..');
+
+    it('should escape href values of markdown.styles and markdown-pdf.styles', function () {
+      const result = utils.buildStyleTags({
+        includeDefaultStyles: true,
+        highlight: false,
+        highlightStyle: '',
+        markdownStyles: ['https://example.com/m.css?a=1&b=2'],
+        markdownPdfStyles: ['https://example.com/a"b.css'],
+        baseDir: baseDir,
+        resolveHrefFn: function (href: string) { return href; },
+      });
+      assert.ok(result.includes('<link rel="stylesheet" href="https://example.com/m.css?a=1&amp;b=2" type="text/css">'));
+      assert.ok(result.includes('<link rel="stylesheet" href="https://example.com/a&quot;b.css" type="text/css">'));
+    });
 
     it('should include default styles when includeDefaultStyles is true', function () {
       const result = utils.buildStyleTags({
@@ -823,6 +922,239 @@ describe('utils', function () {
         resolveHrefFn: function (href: string) { return 'file:///resolved/' + href; },
       });
       assert.ok(result.indexOf('file:///resolved/style.css') === -1, 'Expected no link tag for string markdownStyles');
+    });
+
+    it('should use link tags for markdownPdfStyles when stylesInline is false', function () {
+      const result = utils.buildStyleTags({
+        includeDefaultStyles: false,
+        highlight: false,
+        highlightStyle: '',
+        markdownStyles: [],
+        markdownPdfStyles: ['custom.css'],
+        stylesInline: false,
+        baseDir: baseDir,
+        resolveHrefFn: function (href: string) { return 'file:///resolved/' + href; },
+      });
+      assert.ok(result.indexOf('<link rel="stylesheet"') !== -1, 'Expected <link> tag');
+      assert.ok(result.indexOf('file:///resolved/custom.css') !== -1, 'Expected resolved href');
+    });
+
+    describe('with stylesInline', function () {
+      const fs = require('fs');
+      const os = require('os');
+      let workspaceDir: string;
+      let markdownFile: string;
+      let warnings: string[];
+
+      before(function () {
+        workspaceDir = fs.mkdtempSync(path.join(os.tmpdir(), 'styles-inline-'));
+        fs.mkdirSync(path.join(workspaceDir, 'docs'));
+        markdownFile = path.join(workspaceDir, 'docs', 'manual.md');
+        fs.writeFileSync(path.join(workspaceDir, 'a.css'), 'h1 { color: red; }');
+        fs.writeFileSync(path.join(workspaceDir, 'docs', 'a.css'), 'h1 { color: blue; }');
+        fs.writeFileSync(path.join(workspaceDir, 'bom.css'), '\uFEFFh1 { color: red; }');
+        fs.writeFileSync(path.join(workspaceDir, 'empty.css'), '');
+        fs.writeFileSync(path.join(workspaceDir, 'utf16.css'), Buffer.from('\uFEFFh1 { color: red; }', 'utf16le'));
+        // "\x96\xBE\x92\xA9" is a Japanese font name (Mincho) in Shift_JIS.
+        fs.writeFileSync(path.join(workspaceDir, 'shift-jis.css'), Buffer.from('@charset "Shift_JIS"; h1 { font-family: "\x96\xBE\x92\xA9"; }', 'latin1'));
+        fs.writeFileSync(path.join(workspaceDir, 'escape.css'), 'h1 { color: red; }</STYLE ><script>alert(1)</script>');
+      });
+
+      after(function () {
+        fs.rmSync(workspaceDir, { recursive: true, force: true });
+      });
+
+      // Resolves hrefs with the real resolveHref(), as extension.ts does.
+      function build(href: string | string[], stylesInline: unknown, stylesRelativePathFile = false): string {
+        warnings = [];
+        logger.setLogSink({ info() {}, warn: (message: string) => { warnings.push(message); }, error() {}, show() {} });
+        try {
+          return utils.buildStyleTags({
+            includeDefaultStyles: false,
+            highlight: false,
+            highlightStyle: '',
+            markdownStyles: [],
+            markdownPdfStyles: Array.isArray(href) ? href : [href],
+            stylesInline: stylesInline as boolean,
+            baseDir: baseDir,
+            resolveHrefFn: function (h: string) {
+              return utils.resolveHref(h, markdownFile, stylesRelativePathFile, workspaceDir) || '';
+            },
+          });
+        } finally {
+          logger.setLogSink(undefined);
+        }
+      }
+
+      it('should embed a file given as an absolute path', function () {
+        assert.strictEqual(build(path.join(workspaceDir, 'a.css'), true), '\n<style>\nh1 { color: red; }\n</style>\n');
+      });
+
+      // Later stylesheets override earlier ones, so the order matters.
+      it('should keep the order of embedded and linked stylesheets', function () {
+        const url = 'https://example.com/b.css';
+        assert.strictEqual(
+          build(['a.css', url, 'docs/a.css'], true),
+          '\n<style>\nh1 { color: red; }\n</style>\n' +
+          '<link rel="stylesheet" href="' + url + '" type="text/css">' +
+          '\n<style>\nh1 { color: blue; }\n</style>\n'
+        );
+      });
+
+      it('should resolve a relative path from the workspace folder', function () {
+        assert.strictEqual(build('a.css', true), '\n<style>\nh1 { color: red; }\n</style>\n');
+      });
+
+      it('should resolve a relative path from the Markdown file when stylesRelativePathFile is true', function () {
+        assert.strictEqual(build('a.css', true, true), '\n<style>\nh1 { color: blue; }\n</style>\n');
+      });
+
+      it('should expand a path that starts with ~', function () {
+        const saved = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
+        process.env.HOME = workspaceDir;
+        process.env.USERPROFILE = workspaceDir;
+        try {
+          assert.strictEqual(build('~/a.css', true), '\n<style>\nh1 { color: red; }\n</style>\n');
+        } finally {
+          for (const [key, value] of Object.entries(saved)) {
+            if (value === undefined) {
+              delete process.env[key];
+            } else {
+              process.env[key] = value;
+            }
+          }
+        }
+      });
+
+      for (const href of ['https://example.com/a.css', 'http://example.com/a.css', 'data:text/css,h1%7Bcolor:red%7D']) {
+        it('should keep a link tag for ' + href, function () {
+          assert.strictEqual(build(href, true), '<link rel="stylesheet" href="' + href + '" type="text/css">');
+          assert.deepStrictEqual(warnings, []);
+        });
+      }
+
+      it('should remove a byte order mark so that the first rule applies', function () {
+        assert.strictEqual(build('bom.css', true), '\n<style>\nh1 { color: red; }\n</style>\n');
+      });
+
+      it('should fall back to a link tag and warn when the CSS contains a closing style tag', function () {
+        const result = build('escape.css', true);
+        assert.ok(result.startsWith('<link rel="stylesheet" href="file://'), result);
+        assert.ok(!result.includes('<script>'), result);
+        assert.strictEqual(warnings.length, 1);
+        assert.match(warnings[0], /escape\.css/);
+      });
+
+      // The browser may still resolve the link, for example when the path is percent-encoded.
+      it('should keep a link tag and warn when the file cannot be read', function () {
+        assert.ok(build('my%20style.css', true).startsWith('<link rel="stylesheet" href="file://'));
+        assert.strictEqual(warnings.length, 1);
+        assert.match(warnings[0], /^File not found:/);
+      });
+
+      for (const name of ['utf16.css', 'shift-jis.css']) {
+        it('should keep a link tag and warn when the file is not UTF-8: ' + name, function () {
+          assert.ok(build(name, true).startsWith('<link rel="stylesheet" href="file://'));
+          assert.strictEqual(warnings.length, 1);
+          assert.match(warnings[0], /not valid UTF-8/);
+        });
+      }
+
+      it('should write nothing for an empty file', function () {
+        assert.strictEqual(build('empty.css', true), '');
+        assert.deepStrictEqual(warnings, []);
+      });
+
+      for (const value of [false, 'false', 'true', 1, null, undefined]) {
+        it('should use a link tag when stylesInline is ' + JSON.stringify(value), function () {
+          assert.ok(build('a.css', value).startsWith('<link rel="stylesheet" href="file://'));
+        });
+      }
+    });
+
+    describe('with chosenByDocument', function () {
+      const os = require('os');
+      const { execFileSync } = require('child_process');
+      let dir: string;
+      let warnings: string[];
+
+      before(function () {
+        dir = fs.mkdtempSync(path.join(os.tmpdir(), 'styles-css-file-'));
+        fs.writeFileSync(path.join(dir, 'a.css'), 'h1 { color: red; }');
+        fs.writeFileSync(path.join(dir, 'import.css'), '@IMPORT "b.css";');
+      });
+
+      after(function () {
+        fs.rmSync(dir, { recursive: true, force: true });
+      });
+
+      /** Builds the tag for a style sheet. With realName, the path is a link to that file. */
+      function build(name: string, chosenByDocument: boolean | undefined, realName?: string): string {
+        warnings = [];
+        logger.setLogSink({ info() {}, warn: (message: string) => { warnings.push(message); }, error() {}, show() {} });
+        const realpath = realName ? mock.method(fs.realpathSync, 'native', () => path.join(dir, realName)) : undefined;
+        try {
+          return utils.buildStyleTags({
+            includeDefaultStyles: false,
+            highlight: false,
+            highlightStyle: '',
+            markdownStyles: [],
+            markdownPdfStyles: [name],
+            stylesInline: true,
+            chosenByDocument,
+            baseDir,
+            resolveHrefFn: (href: string) => utils.resolveHref(href, path.join(dir, 'main.md'), true, undefined) || '',
+          });
+        } finally {
+          realpath?.mock.restore();
+          logger.setLogSink(undefined);
+        }
+      }
+
+      it('should embed a file whose real name ends with .css', function () {
+        assert.strictEqual(build('a.css', true), '\n<style>\nh1 { color: red; }\n</style>\n');
+        assert.deepStrictEqual(warnings, []);
+      });
+
+      it('should keep a link tag and warn when the path leads to another kind of file', function () {
+        const result = build('a.css', true, 'secret.txt');
+        assert.ok(result.startsWith('<link rel="stylesheet" href="file://'), result);
+        assert.strictEqual(warnings.length, 1);
+        assert.match(warnings[0], /does not end with "\.css"/);
+      });
+
+      it('should keep a link tag and warn when the file does not exist', function () {
+        assert.ok(build('missing.css', true).startsWith('<link rel="stylesheet" href="file://'));
+        assert.strictEqual(warnings.length, 1);
+      });
+
+      it('should keep a link tag and warn when the CSS contains @import', function () {
+        const result = build('import.css', true);
+        assert.ok(result.startsWith('<link rel="stylesheet" href="file://'), result);
+        assert.strictEqual(warnings.length, 1);
+        assert.match(warnings[0], /contains "@import"/);
+      });
+
+      it('should find the real name behind a Windows short name', function (t) {
+        const longPath = path.join(dir, 'notes long.css_backup');
+        fs.writeFileSync(longPath, 'SECRET TEXT');
+        const shortPath: string = process.platform === 'win32'
+          ? execFileSync('cmd.exe', ['/d', '/c', `for %I in ("${longPath}") do @echo %~sI`], { encoding: 'utf-8', windowsVerbatimArguments: true }).trim()
+          : '';
+        if (!/~\d+\.css$/i.test(shortPath)) {
+          t.skip('short names are not available');
+          return;
+        }
+        const result = build(path.basename(shortPath), true);
+        assert.ok(result.startsWith('<link rel="stylesheet" href="file://'), result);
+        assert.match(warnings[0], /does not end with "\.css"/);
+      });
+
+      it('should embed as before when it is not set', function () {
+        assert.strictEqual(build('a.css', undefined, 'secret.txt'), '\n<style>\nh1 { color: red; }\n</style>\n');
+        assert.strictEqual(build('import.css', undefined), '\n<style>\n@IMPORT "b.css";\n</style>\n');
+        assert.deepStrictEqual(warnings, []);
+      });
     });
 
     it('should skip markdownPdfStyles when value is a string instead of array', function () {
@@ -1117,6 +1449,23 @@ describe('utils', function () {
       assert.ok(result.indexOf('<pre class="hljs"><code><div>') === 0);
       assert.ok(result.indexOf('&lt;b&gt;') > 0);
     });
+
+    it('should escape only angle brackets in a mermaid diagram', function () {
+      const highlight = utils.buildHighlightCallback(hljs, escapeHtml);
+      const source = 'graph TD\nA["<b>x</b>"] & B --> C["\'1 &lt; 2\'"]\n';
+      assert.strictEqual(
+        highlight(source, 'mermaid'),
+        '<div class="mermaid">graph TD\nA["&lt;b&gt;x&lt;/b&gt;"] & B --&gt; C["\'1 &lt; 2\'"]\n</div>'
+      );
+    });
+
+    it('should keep </br> in a mermaid diagram as a line break', function () {
+      const highlight = utils.buildHighlightCallback(hljs, escapeHtml);
+      assert.strictEqual(
+        highlight('A->>B: a</br>b</BR >c</br/>d<br/>e</brx>f', 'mermaid'),
+        '<div class="mermaid">A-&gt;&gt;B: a&lt;br&gt;b&lt;br&gt;c&lt;br&gt;d&lt;br/&gt;e&lt;/brx&gt;f</div>'
+      );
+    });
   });
 
   describe('buildMarkdownItOptions', function () {
@@ -1253,6 +1602,40 @@ describe('utils', function () {
       assert.strictEqual(result.mermaid, '<script src=""></script>');
     });
 
+    describe('in the template', function () {
+      const template = fs.readFileSync(path.join(__dirname, '..', '..', 'template', 'template.html'), 'utf-8');
+      const config = { content: '<p>x</p>', title: 't', style: '', mermaidServer: 'https://example.com/mermaid.js' };
+
+      function readMermaidConfig(html: string): Record<string, unknown> {
+        const script = /<script>([\s\S]*?)<\/script>/.exec(html)![1];
+        let result: Record<string, unknown> = {};
+        new Function('mermaid', 'document', script)(
+          { initialize: (value: Record<string, unknown>) => { result = value; } },
+          { body: { classList: { contains: () => false } } },
+        );
+        return result;
+      }
+
+      it('should not change the Mermaid settings by default', function () {
+        const html = utils.renderTemplate(template, utils.buildHtmlViewData(config));
+        assert.deepStrictEqual(readMermaidConfig(html), { startOnLoad: true, theme: 'default' });
+        assert.match(html, /mermaid\.initialize\(\{\r?\n {6}startOnLoad: true,\r?\n {6}theme: /);
+        assert.strictEqual(utils.renderTemplate(template, utils.buildHtmlViewData({ ...config, lockDiagramStyles: false })), html);
+      });
+
+      it('should keep diagrams from setting CSS when asked to', function () {
+        const html = utils.renderTemplate(template, utils.buildHtmlViewData({ ...config, lockDiagramStyles: true }));
+        assert.deepStrictEqual(readMermaidConfig(html), {
+          startOnLoad: true,
+          secure: [
+            'secure', 'securityLevel', 'startOnLoad', 'maxTextSize', 'suppressErrorRendering', 'maxEdges',
+            'themeCSS', 'fontFamily', 'altFontFamily',
+          ],
+          theme: 'default',
+        });
+      });
+    });
+
     it('should pass through empty content fields unchanged', function () {
       const result = utils.buildHtmlViewData({
         content: '',
@@ -1285,7 +1668,8 @@ describe('utils', function () {
       assert.deepStrictEqual(result.margin, margin);
     });
 
-    it('should handle empty headerTemplate and footerTemplate', function () {
+    // Chromium prints its own header or footer when the template is an empty string (#405).
+    const buildTemplates = (headerTemplate: string, footerTemplate: string) => {
       const result = utils.buildPdfOptions({
         path: '/out/test.pdf',
         width: '',
@@ -1294,14 +1678,21 @@ describe('utils', function () {
         orientation: '',
         scale: 1,
         displayHeaderFooter: true,
-        headerTemplate: '',
-        footerTemplate: '',
+        headerTemplate: headerTemplate,
+        footerTemplate: footerTemplate,
         printBackground: true,
         pageRanges: '',
         margin: { top: '', right: '', bottom: '', left: '' },
       });
-      assert.strictEqual(result.headerTemplate, '');
-      assert.strictEqual(result.footerTemplate, '');
+      return { header: result.headerTemplate, footer: result.footerTemplate };
+    };
+
+    it('should replace an empty headerTemplate with an empty element and keep the footer', function () {
+      assert.deepStrictEqual(buildTemplates('', '<p>footer</p>'), { header: '<div></div>', footer: '<p>footer</p>' });
+    });
+
+    it('should replace an empty footerTemplate with an empty element and keep the header', function () {
+      assert.deepStrictEqual(buildTemplates('<p>header</p>', ''), { header: '<p>header</p>', footer: '<div></div>' });
     });
   });
 
@@ -1411,6 +1802,12 @@ describe('utils', function () {
 
     it('should handle empty html string', function () {
       assert.strictEqual(utils.transformHtmlBlock('', '/doc/test.md'), '');
+    });
+
+    it('should keep the other images when the percent-encoding of one src is not valid', function () {
+      const result = utils.transformHtmlBlock('<img src="img%FF.png"><img src="50%.png"><img src="photo.png">', '/doc/test.md');
+      const folder = fileUri(path.resolve('/doc'));
+      assert.strictEqual(result, ['img%FF.png', '50%.png', 'photo.png'].map((name) => `<img src="${folder}/${name}">`).join(''));
     });
 
     it('should handle relative path images', function () {
@@ -1552,6 +1949,128 @@ describe('utils', function () {
       const result = utils.transformHtmlBlock('<div class="page"></div>', '/doc/test.md');
       assert.strictEqual(result, '<div class="page"></div>');
     });
+
+    const transform = (html: string): string => utils.transformHtmlBlock(html, '/doc/test.md');
+    const aUri = (): string => fileUri(path.resolve('/doc', 'a.png'));
+
+    for (const before of ['1 < 2', "1 < 2, isn't it", '<3', 'x << y', '<!-->', '<!-- a --!>', "<p '>", "<p a=b'>"]) {
+      it('transforms an image after ' + JSON.stringify(before), function () {
+        assert.strictEqual(
+          transform('<p>' + before + ' <img src="a.png"></p>'),
+          '<p>' + before + ' <img src="' + aUri() + '"></p>',
+        );
+      });
+    }
+
+    it('escapes a quote in a rewritten value', function () {
+      assert.strictEqual(
+        transform('<img src=\'http://x/" title="y\'>'),
+        '<img src="http://x/&quot; title=&quot;y">',
+      );
+    });
+
+    it('leaves no "<" or quote inside a decoded src', function () {
+      const match = /^<img src="([^"]*)">$/.exec(transform('<img src="%3C/noscript%3E%22x.png">'));
+      assert.ok(match);
+      assert.ok(match[1].indexOf('<') === -1);
+      assert.ok(match[1].indexOf('&lt;/noscript') >= 0);
+    });
+
+    const cdataExample = '<svg><text><![CDATA[Example: "1 > 0, <img src=\'test.png\'>".]]></text></svg>';
+
+    it('keeps the text of a CDATA section as written', function () {
+      assert.strictEqual(transform(cdataExample), cdataExample);
+      assert.strictEqual(transform(cdataExample + '<img src="a.png">'), cdataExample + '<img src="' + aUri() + '">');
+    });
+
+    it('finds an image after the ">" of a CDATA start without "]]>"', function () {
+      for (const before of ['<![CDATA[ x > <![CDATA[ y > ', '<svg><![CDATA[ x > <![CDATA[ y > ']) {
+        assert.strictEqual(transform(before + '<img src="a.png">'), before + '<img src="' + aUri() + '">');
+      }
+    });
+
+    for (const before of ['<div><![CDATA[1 > ', '<svg></svg><![CDATA[1 > ', '<svg></svg></svg><![CDATA[1 > ']) {
+      it('reads a CDATA start as HTML after ' + JSON.stringify(before), function () {
+        assert.strictEqual(
+          transform(before + '<img src="a.png"> ]]></div>'),
+          before + '<img src="' + aUri() + '"> ]]></div>',
+        );
+      });
+    }
+
+    it('reads a CDATA start as HTML after a self-closing svg', function () {
+      assert.strictEqual(
+        transform('<svg/><![CDATA[1 > <img src="a.png"> ]]>'),
+        '<svg></svg><![CDATA[1 > <img src="' + aUri() + '"> ]]>',
+      );
+    });
+
+    for (const before of ['<math>', '<SVG><svg></svg>', '<svg><svg/>']) {
+      it('skips a CDATA section after ' + JSON.stringify(before), function () {
+        const html = before + '<![CDATA[1 > <img src="a.png"> ]]>';
+        assert.strictEqual(transform(html).indexOf('file:'), -1);
+      });
+    }
+
+    it('leaves an unclosed tag as written', function () {
+      const html = '<p title="oops>\n<img src=a.png>';
+      assert.strictEqual(transform(html), html);
+    });
+
+    it('ends raw text at a closing tag with extra content', function () {
+      const script = '<script>"<img src=x.png>"</script x>';
+      assert.strictEqual(transform(script + '<img src="a.png">'), script + '<img src="' + aUri() + '">');
+    });
+
+    it('does not complete a closing tag that ends with "/>"', function () {
+      assert.strictEqual(transform('<div></div/>'), '<div></div/>');
+    });
+
+    it('completes a self-closing tag with its whole name', function () {
+      assert.strictEqual(transform('<o:p/>'), '<o:p></o:p>');
+    });
+
+    it('keeps a no-break space when it completes a self-closing tag', function () {
+      assert.strictEqual(transform('<div a\u00a0/>'), '<div a\u00a0></div>');
+    });
+  });
+
+  describe('rewriteImageSources', function () {
+    const resolve = (src: string): string | null => (src.startsWith('/img/') ? '..' + src : null);
+    const cases: Array<[html: string, expected: string]> = [
+      ['<img src="/img/a.png">', '<img src="../img/a.png">'],
+      ["<p>\n<IMG alt=\"1 > 2\" SRC='/img/a.png' width=10/></p>", '<p>\n<IMG alt="1 > 2" SRC="../img/a.png" width=10/></p>'],
+      ['<img src=/img/a.png>', '<img src="../img/a.png">'],
+      ['<img src=" &#47;img/a.png&amp;b ">', '<img src="../img/a.png&amp;b">'],
+      // Only the first of two attributes counts
+      ['<img src="b.png" src="/img/a.png">', '<img src="b.png" src="/img/a.png">'],
+      ['<img src src="/img/a.png">', '<img src src="/img/a.png">'],
+      // Everything else stays as written
+      ['<div class="page" />', '<div class="page" />'],
+      ['<img src="b.png" />', '<img src="b.png" />'],
+      ['<a href="/img/a.png">x</a>', '<a href="/img/a.png">x</a>'],
+      ['<img srcset="/img/a.png 2x">', '<img srcset="/img/a.png 2x">'],
+      ['<source src="/img/a.png">', '<source src="/img/a.png">'],
+      ['<!-- <img src="/img/a.png"> -->', '<!-- <img src="/img/a.png"> -->'],
+      ['<script>"<img src=/img/a.png>"</script>', '<script>"<img src=/img/a.png>"</script>'],
+      ['<style><img src="/img/a.png"></style>', '<style><img src="/img/a.png"></style>'],
+      ['<textarea><img src="/img/a.png"></textarea>', '<textarea><img src="/img/a.png"></textarea>'],
+      ['<img src="/img/a.png"', '<img src="/img/a.png"'],
+      ['', ''],
+    ];
+
+    for (const [html, expected] of cases) {
+      it('rewrites ' + JSON.stringify(html), function () {
+        assert.strictEqual(utils.rewriteImageSources(html, resolve), expected);
+      });
+    }
+
+    it('escapes what the resolver returns', function () {
+      assert.strictEqual(
+        utils.rewriteImageSources('<img src="a">', () => '&amp;"<'),
+        '<img src="&amp;amp;&quot;&lt;">',
+      );
+    });
   });
 
   describe('buildEmojiTag', function () {
@@ -1630,6 +2149,16 @@ describe('utils', function () {
         const tokens = [{ info: 'alert danger' }];
         assert.strictEqual(renderer.render(tokens, 0), '<div class="alert danger">\n');
       });
+
+      it('should escape the class name', function () {
+        const tokens = [{ info: ' a&b "c" <d> \'e\' ' }];
+        assert.strictEqual(renderer.render(tokens, 0), '<div class="a&amp;b &quot;c&quot; &lt;d&gt; &#39;e&#39;">\n');
+      });
+
+      it('should keep a non-ASCII class name as it is', function () {
+        const tokens = [{ info: ' 注意 重要' }];
+        assert.strictEqual(renderer.render(tokens, 0), '<div class="注意 重要">\n');
+      });
     });
   });
 
@@ -1650,6 +2179,10 @@ describe('utils', function () {
 
     it('should handle filename with dots', function () {
       assert.strictEqual(utils.generateTmpHtmlFilename('/path/to/my.file.name.md'), path.join('/path/to', 'my.file.name_tmp.html'));
+    });
+
+    it('should number the name from the second attempt', function () {
+      assert.strictEqual(utils.generateTmpHtmlFilename('/path/to/file.md', 2), path.join('/path/to', 'file-2_tmp.html'));
     });
   });
   describe('renderTemplate', function () {

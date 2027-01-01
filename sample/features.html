@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>features.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+/* Tomorrow Theme */
+/* http://jmblog.github.com/color-themes-for-google-code-highlightjs */
+/* Original theme - https://github.com/chriskempson/tomorrow-theme */
+
+/* Tomorrow Comment */
+.hljs-comment,
+.hljs-quote {
+	color: #8e908c;
+}
+
+/* Tomorrow Red */
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-regexp,
+.hljs-deletion {
+	color: #c82829;
+}
+
+/* Tomorrow Orange */
+.hljs-number,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-literal,
+.hljs-type,
+.hljs-params,
+.hljs-meta,
+.hljs-link {
+	color: #f5871f;
+}
+
+/* Tomorrow Yellow */
+.hljs-attribute {
+	color: #eab700;
+}
+
+/* Tomorrow Green */
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+	color: #718c00;
+}
+
+/* Tomorrow Blue */
+.hljs-title,
+.hljs-section {
+	color: #4271ae;
+}
+
+/* Tomorrow Purple */
+.hljs-keyword,
+.hljs-selector-tag {
+	color: #8959a8;
+}
+
+.hljs {
+	display: block;
+	overflow-x: auto;
+	color: #4d4d4c;
+	padding: 0.5em;
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> or <div class="page"></div> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="features">Features</h1>
+<p><a href="../ja/features.md">日本語</a></p>
+<p>Markdown PDF adds the following authoring features on top of the default Markdown renderer when converting to PDF, HTML, PNG, or JPEG.</p>
+<h2 id="list">List</h2>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Feature</th>
+<th>Description</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#basic-syntax-extensions">Basic syntax extensions</a></td>
+<td><a href="https://highlightjs.org/demo">Syntax highlighting</a></td>
+<td>Code block highlighting via highlight.js</td>
+<td><code>```js</code></td>
+</tr>
+<tr>
+<td></td>
+<td><a href="https://www.webfx.com/tools/emoji-cheat-sheet/">Emoji</a></td>
+<td>Emoji shortcodes</td>
+<td><code>:smile:</code></td>
+</tr>
+<tr>
+<td></td>
+<td><a href="#checkbox">Checkbox</a></td>
+<td>GitHub-style task lists</td>
+<td><code>- [ ]</code> / <code>- [x]</code></td>
+</tr>
+<tr>
+<td></td>
+<td><a href="#heading-ids">Heading IDs</a></td>
+<td>GitHub-compatible heading anchors</td>
+<td><code># Heading</code> → <code>#heading</code></td>
+</tr>
+<tr>
+<td></td>
+<td><a href="#footnotes">Footnotes</a></td>
+<td>Numbered notes at the end of the document</td>
+<td><code>[^1]</code></td>
+</tr>
+<tr>
+<td><a href="#content-composition">Content composition</a></td>
+<td><a href="#container">Container</a></td>
+<td>Admonition-like blocks</td>
+<td><code>::: warning</code></td>
+</tr>
+<tr>
+<td></td>
+<td><a href="#include">Include</a></td>
+<td>Embed Markdown fragments</td>
+<td><code>:[label](path.md)</code></td>
+</tr>
+<tr>
+<td><a href="#diagrams--math">Diagrams &amp; math</a></td>
+<td><a href="#plantuml">PlantUML</a></td>
+<td>UML diagrams from code blocks</td>
+<td><code>@startuml</code> … <code>@enduml</code></td>
+</tr>
+<tr>
+<td></td>
+<td><a href="#mermaid">Mermaid</a></td>
+<td>Diagrams from fenced code blocks</td>
+<td><code>```mermaid</code></td>
+</tr>
+<tr>
+<td></td>
+<td><a href="#math">Math</a></td>
+<td>LaTeX math via KaTeX</td>
+<td><code>$E = mc^2$</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="basic-syntax-extensions">Basic syntax extensions</h2>
+<h3 id="checkbox">Checkbox</h3>
+<p>Render <code>- [ ]</code> / <code>- [x]</code> task-list items as disabled checkboxes, mirroring GitHub's task list rendering. Useful for status reports and checklists that should stay visible in the exported output.</p>
+<p>Markdown</p>
+<pre class="hljs"><code><div>- [ ] Task A
+- [x] Task B
+</div></code></pre>
+<p>Preview</p>
+<p><img src="../images/checkbox.png" alt="checkbox"></p>
+<h3 id="heading-ids">Heading IDs</h3>
+<p>Headings receive GitHub-compatible anchor IDs automatically, so internal links such as <code>[Section](#section)</code> resolve the same way they do on GitHub. ASCII headings are lowercased with spaces replaced by hyphens; non-ASCII headings keep their original characters.</p>
+<table>
+<thead>
+<tr>
+<th>Heading</th>
+<th>Generated ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code># My Heading</code></td>
+<td><code>#my-heading</code></td>
+</tr>
+<tr>
+<td><code># API Reference</code></td>
+<td><code>#api-reference</code></td>
+</tr>
+<tr>
+<td><code># 日本語見出し</code></td>
+<td><code>#日本語見出し</code></td>
+</tr>
+</tbody>
+</table>
+<p><a id="custom-heading-id"></a></p>
+<h4 id="link-to-a-heading-with-an-id-of-your-choice">Link to a heading with an ID of your choice</h4>
+<p>To link with an ID that differs from the heading text, put <code>&lt;a id=&quot;...&quot;&gt;&lt;/a&gt;</code> right before the heading, with a blank line above and below it. The link jumps to the heading in both HTML and PDF.</p>
+<pre class="hljs"><code><div>[<span class="hljs-string">Go to the installation steps</span>](<span class="hljs-link">#install</span>)
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">a</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;install&quot;</span>&gt;</span></span><span class="language-xml"><span class="hljs-tag">&lt;/<span class="hljs-name">a</span>&gt;</span></span>
+
+<span class="hljs-section">## Installation steps</span>
+</div></code></pre>
+<p>The <code>## Installation steps {#install}</code> syntax is not supported: <code>{#install}</code> is printed as text.</p>
+<p>See also: <a href="migration.md#why-did-my-heading-anchors-change">Why did my heading anchors change?</a> on the Migration page.</p>
+<p><a id="footnotes"></a></p>
+<h3 id="footnotes">Footnotes</h3>
+<p>Write <code>[^label]</code> in the text and <code>[^label]: note</code> on a line of its own, as on GitHub. The notes are listed at the end of the document, with links in both directions, in HTML and PDF.</p>
+<pre class="hljs"><code><div>Markdown PDF supports footnotes[^1] with any label[^details].
+
+[<span class="hljs-symbol">^1</span>]: <span class="hljs-link">A short note.</span>
+
+[<span class="hljs-symbol">^details</span>]: <span class="hljs-link">A note can have several paragraphs.</span>
+
+<span class="hljs-code">    Indent them by four spaces.
+</span></div></code></pre>
+<ul>
+<li>The numbers follow the order of the references. The label itself is not printed, and it cannot contain spaces, <code>[</code>, <code>]</code> or <code>^</code>. Upper and lower case letters are the same: <code>[^Note]</code> refers to <code>[^note]:</code>.</li>
+<li>A <code>[^label]</code> without a note stays as it is. A note that is never referenced is not printed.</li>
+<li>To print a line such as <code>[^abc]: any other letter</code> as text, or <code>[^1]</code> when a note with that label exists, put a backslash before it: <code>\[^abc]: any other letter</code>.</li>
+<li>Put a reference after a link, not inside the link text. Leave a blank line between a quote and a note.</li>
+<li>The inline form <code>^[note]</code> is not supported.</li>
+<li>In PDF, the notes are at the end of the document, not at the bottom of each page.</li>
+<li>Each <a href="#include">included</a> file has its own labels, so several files can use <code>[^1]</code>. When a file has no note for a label, the note is taken from the files it includes, then from the file that includes it and the other files included there.
+<ul>
+<li>A file with notes has to be included on a line of its own. When the include shares its line with other text, or is in a table cell, its notes are printed as text.</li>
+</ul>
+</li>
+</ul>
+<p>To change how footnotes look, use the classes <code>footnote-ref</code> (the number in the text), <code>footnotes</code> (the list), <code>footnotes-sep</code> (the line above it) and <code>footnote-backref</code> (the link back) in <a href="options.md#markdown-pdfstyles">markdown-pdf.styles</a>.</p>
+<h2 id="content-composition">Content composition</h2>
+<h3 id="container">Container</h3>
+<p>Admonition-like blocks via <a href="https://github.com/markdown-it/markdown-it-container">markdown-it-container</a>. The identifier after <code>:::</code> becomes the block's CSS class, so you can style warnings, tips, and notes by pairing it with <a href="options.md#markdown-pdfstyles">markdown-pdf.styles</a>.</p>
+<p>Markdown</p>
+<pre class="hljs"><code><div>::: warning
+**Warning:** here be dragons
+:::
+</div></code></pre>
+<p>Stylesheet (for example <code>markdown-pdf.css</code>)</p>
+<pre class="hljs"><code><div><span class="hljs-selector-class">.warning</span> {
+  <span class="hljs-attribute">border-left</span>: <span class="hljs-number">4px</span> solid <span class="hljs-number">#f0ad4e</span>;
+  <span class="hljs-attribute">background</span>: <span class="hljs-number">#fff8e1</span>;
+  <span class="hljs-attribute">padding</span>: <span class="hljs-number">12px</span> <span class="hljs-number">16px</span>;
+  <span class="hljs-attribute">margin</span>: <span class="hljs-number">8px</span> <span class="hljs-number">0</span>;
+}
+</div></code></pre>
+<p>Settings</p>
+<pre class="hljs"><code><div><span class="hljs-attr">&quot;markdown-pdf.styles&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;markdown-pdf.css&quot;</span><span class="hljs-punctuation">]</span>
+</div></code></pre>
+<p>Preview</p>
+<p><img src="../images/container.png" alt="container"></p>
+<p>See also: <a href="options.md#markdown-pdfstyles">markdown-pdf.styles</a>.</p>
+<h3 id="include">Include</h3>
+<p>Embed the content of another Markdown file inline using <code>:[alternate-text](relative-path-to-file.md)</code>. If a referenced fragment cannot be read (missing file, permission error, etc.), the extension reports the error at the include site and continues exporting the rest of the document.</p>
+<p>A link to a URL right after a colon, such as <code>See:[docs](https://example.com/)</code>, is not an include and stays an ordinary link. To write an ordinary link to a local file right after a colon, put a space after the colon.</p>
+<p><strong>Which files can be included</strong></p>
+<ul>
+<li>Files in the workspace folder that contains the document, including its subfolders. When the document is outside the workspace, or no folder is open, files in the folder of the document and its subfolders. Other folders can be added with <a href="options.md#markdown-pdfmarkdown-it-includeadditionalfolders">markdown-pdf.markdown-it-include.additionalFolders</a>.</li>
+<li>Markdown (<code>.md</code>, <code>.mkd</code>, <code>.mdwn</code>, <code>.mdown</code>, <code>.markdown</code>, <code>.markdn</code>, <code>.mdtxt</code>, <code>.mdtext</code>, <code>.workbook</code>), <code>.txt</code>, <code>.html</code>, <code>.htm</code>, <code>.svg</code>, <code>.puml</code> and <code>.plantuml</code> files. With any other extension, it stays an ordinary link.</li>
+</ul>
+<p>A relative path starts from the folder of the file that contains the include.</p>
+<p><strong>Where an include works</strong></p>
+<ul>
+<li>On a line of its own: the file is read as Markdown and inserted as headings, paragraphs, lists and so on.</li>
+<li>Inside a sentence, a heading or a table cell: the file is inserted as part of that text. Lists and headings in it appear as plain characters.</li>
+<li>Inside an HTML block: put a blank line before and after the include.</li>
+<li>It is not expanded in code, math, PlantUML diagrams, HTML tags and comments, or in the URL of a link or image.</li>
+</ul>
+<p><strong>Front matter</strong> at the top of an included Markdown file is not printed, and the settings in it are not used. Only the front matter of the document you export counts.</p>
+<p><strong>Limits</strong> for one export: 1,000 includes, 10 MB of included files in total, and 20 levels of includes inside includes. An include over a limit shows an error, and the export continues.</p>
+<p>See <a href="troubleshooting.md#include-outside-folders">Why is a file not included?</a> if a file is not included.</p>
+<p>Given the following directory layout (where <code>README.md</code> is the document being exported):</p>
+<pre class="hljs"><code><div>├── [plugins]
+│  └── README.md
+├── CHANGELOG.md
+└── README.md
+</div></code></pre>
+<p>Markdown</p>
+<pre class="hljs"><code><div>README Content
+
+:[Plugins](./plugins/README.md)
+
+:[Changelog](CHANGELOG.md)
+</div></code></pre>
+<p>Preview</p>
+<pre class="hljs"><code><div>Content of README.md
+
+Content of plugins/README.md
+
+Content of CHANGELOG.md
+</div></code></pre>
+<p>See also: <a href="options.md#markdown-pdfmarkdown-it-includeenable">markdown-pdf.markdown-it-include.enable</a>.</p>
+<h2 id="diagrams--math">Diagrams &amp; math</h2>
+<h3 id="plantuml">PlantUML</h3>
+<p>Render UML diagrams via <a href="https://plantuml.com/">PlantUML</a> using <a href="https://github.com/gmunguia/markdown-it-plantuml">markdown-it-plantuml</a>. Two equivalent syntaxes are supported; both produce the same <code>&lt;img&gt;</code> tag and share the <a href="options.md#markdown-pdfplantumlserver">markdown-pdf.plantumlServer</a> setting.</p>
+<h4 id="fenced-code-block">Fenced code block</h4>
+<p>A <code>```plantuml</code> fenced code block. This is the common fence convention used across the PlantUML ecosystem (for example, <a href="https://docs.gitlab.com/administration/integration/plantuml/">GitLab renders this form natively</a> when the PlantUML integration is enabled).</p>
+<p>Markdown</p>
+<pre class="hljs"><code><div>```plantuml
+Bob -[#red]&gt; Alice : hello
+Alice -[#0000FF]-&gt;Bob : ok
+```
+</div></code></pre>
+<p>Diagrams that start with something other than <code>@startuml</code>, such as Gantt charts and mind maps, also work: write them in the fence together with their <code>@start…</code> and <code>@end…</code> lines.</p>
+<pre class="hljs"><code><div>```plantuml
+@startgantt
+[Design] lasts 5 days
+[Build] lasts 10 days
+[Build] starts at [Design]'s end
+@endgantt
+```
+
+```plantuml
+@startmindmap
+* Project
+** Plan
+** Build
+*** Test
+@endmindmap
+```
+</div></code></pre>
+<h4 id="block-markers">Block markers</h4>
+<p><code>@startuml</code> / <code>@enduml</code> block markers. The markers can be customized via <a href="options.md#markdown-pdfplantumlopenmarker">markdown-pdf.plantumlOpenMarker</a> and <a href="options.md#markdown-pdfplantumlclosemarker">markdown-pdf.plantumlCloseMarker</a>.</p>
+<p>Markdown</p>
+<pre class="hljs"><code><div>@startuml
+Bob -[#red]&gt; Alice : hello
+Alice -[#0000FF]-&gt;Bob : ok
+@enduml
+</div></code></pre>
+<p>Preview (either form produces the same image)</p>
+<p><img src="../images/PlantUML.png" alt="PlantUML"></p>
+<p>See also: <a href="options.md#markdown-pdfplantumlserver">markdown-pdf.plantumlServer</a>.</p>
+<h3 id="mermaid">Mermaid</h3>
+<p>Render diagrams from fenced code blocks via <a href="https://mermaid.js.org/">Mermaid</a>. The Mermaid library is loaded from the URL configured in <a href="options.md#markdown-pdfmermaidserver">markdown-pdf.mermaidServer</a> (defaults to a CDN).</p>
+<p>Markdown</p>
+<pre>
+```mermaid
+stateDiagram
+    [*] --> First
+    state First {
+        [*] --> second
+        second --> [*]
+    }
+```
+</pre>
+<p>Preview</p>
+<p><img src="../images/mermaid.png" alt="mermaid"></p>
+<p><a id="mermaid-version"></a></p>
+<h4 id="mermaid-version-and-supported-diagrams">Mermaid version and supported diagrams</h4>
+<p>The default <a href="options.md#markdown-pdfmermaidserver">markdown-pdf.mermaidServer</a> URL has no version number, so it always loads the latest Mermaid, and the output can change when a new Mermaid version is released. To keep the output the same, set a URL with a version number:</p>
+<pre class="hljs"><code><div><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;markdown-pdf.mermaidServer&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;https://unpkg.com/mermaid@13/dist/mermaid.min.js&quot;</span>
+<span class="hljs-punctuation">}</span>
+</div></code></pre>
+<p>Markdown PDF draws Mermaid and <a href="#plantuml">PlantUML</a> diagrams only. Other diagram syntaxes, such as flowchart.js (<code>```flow</code>), are not supported.</p>
+<h3 id="math">Math</h3>
+<p>Render LaTeX math via <a href="https://katex.org/">KaTeX</a>. Uses <a href="https://github.com/microsoft/vscode-markdown-it-katex">@vscode/markdown-it-katex</a> (the same plugin VS Code's built-in Markdown preview ships) for <code>$…$</code>, <code>$$…$$</code>, and <code>\begin{env}…\end{env}</code>, plus a small in-house plugin for <code>\(…\)</code> and <code>\[…\]</code> bracket delimiters. Rendering runs in Node, so no network access is required.</p>
+<p>Supported notations:</p>
+<ul>
+<li>
+<p>Inline: <code>$E = mc^2$</code>, <code>\(E = mc^2\)</code></p>
+</li>
+<li>
+<p>Display: <code>$$\int_0^\infty f(x)\,dx$$</code>, <code>\[\alpha\]</code></p>
+</li>
+<li>
+<p>LaTeX environments: <code>\begin{aligned}a &amp;= b\\c &amp;= d\end{aligned}</code></p>
+</li>
+<li>
+<p>Fenced code block:</p>
+<pre class="hljs"><code><div>```math
+\sum_{i=1}^{n} i = \frac{n(n+1)}{2}
+```
+</div></code></pre>
+</li>
+</ul>
+<p>Markdown</p>
+<pre>
+Inline: $E = mc^2$
+
+Display:
+
+$$\int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}$$
+
+LaTeX environment:
+
+\begin{aligned}
+x + y &= 10 \\
+x - y &= 4
+\end{aligned}
+</pre>
+<p>Preview</p>
+<p><img src="../images/math.png" alt="math"></p>
+<p>See also:</p>
+<ul>
+<li><a href="options.md#markdown-pdfmathenabled">markdown-pdf.math.enabled</a> — disable math rendering</li>
+<li><a href="options.md#markdown-pdfmathkatexmacros">markdown-pdf.math.katex.macros</a> — custom KaTeX macros</li>
+</ul>
+<h2 id="sample-files">Sample files</h2>
+<p>This page converted to each output format:</p>
+<ul>
+<li><a href="../../sample/features.pdf">pdf</a></li>
+<li><a href="../../sample/features.html">html</a></li>
+<li><a href="../../sample/features.png">png</a></li>
+<li><a href="../../sample/features.jpeg">jpeg</a></li>
+</ul>
+
+</body>
+</html>

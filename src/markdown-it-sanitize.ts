@@ -2,18 +2,57 @@
 // utils.sanitizeRawHtml, accumulating a removal/strip report. Kept free of any
 // 'vscode' import so it stays unit-testable with markdown-it under tsx.
 import type MarkdownIt from 'markdown-it';
+import type Token from 'markdown-it/lib/token.mjs';
+import { addToReport } from './html-sanitizer';
 import { sanitizeRawHtml, SanitizeMode, SanitizeReport } from './utils';
+
+/**
+ * Wraps a transform so that it skips the text of script, style and textarea
+ * elements. Each inline tag is a token of its own, so the transform cannot tell
+ * by itself. It has to be given the sanitized tags, in order: when the sanitizer
+ * escapes such an element, an image between its tags is a real one.
+ */
+function skipRawText(transform: (html: string) => string): (tokens: readonly Token[], html: string) => string {
+  let currentTokens: readonly Token[] | null = null;
+  let openElement: string | null = null;
+
+  return function (tokens, html) {
+    if (tokens !== currentTokens) {
+      currentTokens = tokens;
+      openElement = null;
+    }
+    const tag = /^<(\/?)(script|style|textarea)(?=[\t\n\f\r />])/i.exec(html);
+    const name = tag ? tag[2].toLowerCase() : null;
+    if (openElement !== null) {
+      openElement = tag && tag[1] === '/' && name === openElement ? null : openElement;
+      return html;
+    }
+    if (tag && tag[1] === '') {
+      openElement = name;
+    }
+    return transform(html);
+  };
+}
 
 export function installSanitizeRules(
   md: MarkdownIt,
   mode: SanitizeMode,
   report: SanitizeReport,
   transformBlock?: (html: string) => string,
+  transformInline?: (html: string) => string,
 ): void {
+  const transformText = transformInline && skipRawText(transformInline);
+
+  // Blank lines split a comment into several tokens, so its state is carried over.
+  let commentOpen = false;
+  md.core.ruler.push('sanitize_reset', () => {
+    commentOpen = false;
+  });
+
   function collect(content: string, removeWithContent: boolean): string {
-    const result = sanitizeRawHtml(content, mode, { removeWithContent: removeWithContent });
-    report.removedElements.push(...result.report.removedElements);
-    report.strippedAttributes.push(...result.report.strippedAttributes);
+    const result = sanitizeRawHtml(content, mode, { removeWithContent, startsInComment: commentOpen });
+    commentOpen = result.commentOpen;
+    addToReport(report, result.report);
     return result.html;
   }
 
@@ -24,7 +63,9 @@ export function installSanitizeRules(
   };
 
   md.renderer.rules.html_inline = function (tokens, idx) {
-    // Inline context: open/content/close are separate tokens, so only escape.
-    return collect(tokens[idx].content, false);
+    // Inline context: open/content/close are separate tokens, so disallowed
+    // tags are only escaped here instead of removed with their content.
+    const html = collect(tokens[idx].content, false);
+    return transformText ? transformText(tokens, html) : html;
   };
 }

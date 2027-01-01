@@ -10,12 +10,13 @@ The tests are split into unit tests for helper behavior, integration tests for V
 - `npm run test:unit` — unit tests only (`tsx --test`).
 - `npm run test:integration` — integration tests only (VS Code test harness; runs `npm run build` first).
 - `npm test` — `test:unit` followed by `test:integration`.
-- `npm run sample` — regenerate `sample/README.{pdf,html,png,jpeg}`.
-- `npm run update-readme-previews` — regenerate preview PNGs under `images/` referenced by the README.
+- `npm run sample` — regenerate `sample/features.{pdf,html,png,jpeg}`.
+- `npm run update-readme-previews` — regenerate the preview PNGs under `guide/images/` referenced by the user guide.
 
 ## Test Structure
 
 - `test/unit/chromium-resolver.test.ts` verifies the Chromium/Chrome executable resolver helpers, including configuration lookup, system probing, build-id derivation, and cache cleanup.
+- `test/unit/browser-env.test.ts` verifies the environment passed to the launched browser (the Windows compatibility layer variable is removed).
 - `test/unit/utils.test.ts` exercises the shared helpers in `src/utils.ts`, covering boolean logic, path utilities, template replacements, stylesheet assembly, and HTML/asset conveniences.
 - `test/unit/vscodeignore.test.ts` codifies the expectations for `.vscodeignore` so the esbuild bundle keeps node_modules out while re-including runtime asset packages.
 - `test/unit/markdown-it-checkbox.test.ts` verifies the in-repo GitHub-style checkbox plugin (`- [ ]` / `- [x]`).
@@ -27,8 +28,9 @@ The tests are split into unit tests for helper behavior, integration tests for V
 - `test/integration/extension.test.ts` drives the extension through the VS Code test harness, comparing generated markup, binaries, and error responses with trusted fixtures.
 - `test/integration/fixtures/` contains the Markdown inputs used by the integration suite.
 - `test/integration/expected/` stores the normalized HTML snapshots used for deterministic comparisons.
-- `test/sample/generate-sample.ts` runs under the VS Code test harness to export `README.md` into `sample/` as pdf/html/png/jpeg.
-- `test/sample/update-readme-previews.ts` runs under the VS Code test harness to regenerate the preview PNGs referenced from `README.md` under `images/`.
+- `test/integration-on-save/on-save.test.ts` runs in a workspace that turns on `markdown-pdf.convertOnSave`, which is read when the extension starts, and verifies which document is exported when a file is saved.
+- `test/sample/generate-sample.ts` runs under the VS Code test harness to export `guide/en/features.md` into `sample/` as pdf/html/png/jpeg.
+- `test/sample/update-readme-previews.ts` runs under the VS Code test harness to regenerate the preview PNGs under `guide/images/` referenced from the user guide; `test/sample/trim-png.ts` crops the surrounding whitespace off each image.
 
 ## Unit Tests
 
@@ -47,19 +49,19 @@ Each unit suite runs under `tsx --test` with Node's built-in test runner and tar
 
 The integration suite drives the extension through `test/integration/extension.test.ts` using the VS Code test harness and the same command palette entry points.
 HTML-focused tests open fixture Markdown files, export them, normalize values that fluctuate across runs (file URIs, timestamps, caches), and compare the results with the stored snapshots.
-Fixtures cover the syntactic surface area of the extension: checkbox, container, emoji, image, syntax highlighting, breaks, page-break, mermaid, include (success / missing / code-block / target variants), front matter (breaks / no-emoji), math (enabled and disabled), and PlantUML in both the `@startuml`/`@enduml` block-marker form and the ` ```plantuml ` fenced form (both should produce the same encoded image URL).
+Fixtures cover the syntactic surface area of the extension: checkbox, container, emoji, image, syntax highlighting, breaks, page-break, mermaid, include (success / missing / code-block / target variants), front matter (breaks / no-emoji), math (enabled and disabled), footnotes (with an included file that uses the same label), and PlantUML in both the `@startuml`/`@enduml` block-marker form and the ` ```plantuml ` fenced form (both should produce the same encoded image URL).
 The PlantUML fixtures run with a targeted exception filter so the absence of a local Java VM does not mask the assertions — the suite compares the deterministic `<img src="...">` URL rather than the rendered image bytes.
 Binary-generation tests reuse Markdown fixtures to produce PDF, PNG, and JPEG outputs and assert their existence, nonzero length, and magic-byte signatures.
 Error-handling tests run the commands against a non-Markdown file and an untitled document to ensure the command exits cleanly without emitting stray HTML content.
 
 ## Sample and Preview Generation
 
-Two helper tasks run on the same VS Code test harness as the integration suite. They are not part of `npm test` because they mutate tracked artifacts (`sample/`, `images/`).
+Two helper tasks run on the same VS Code test harness as the integration suite. They are not part of `npm test` because they mutate tracked artifacts (`sample/`, `guide/images/`).
 
-- `npm run sample` invokes `test/sample/generate-sample.ts`, which opens `README.md` in the test workspace and exports the full set of formats into `sample/` (`README.pdf`, `README.html`, `README.png`, `README.jpeg`). These are the artifacts linked from the "Sample files" section of the README.
-- `npm run update-readme-previews` invokes `test/sample/update-readme-previews.ts`, which extracts each preview source from the README (Mermaid block, PlantUML block, math block, checkbox sample, container sample, etc.), exports it as a standalone PNG under a transient `.tmp-readme-previews/` workspace, and writes the result into `images/` where the README references it. Use this whenever a feature section's preview asset needs to be refreshed.
+- `npm run sample` invokes `test/sample/generate-sample.ts`, which opens `guide/en/features.md` in the test workspace and exports the full set of formats into `sample/` (`features.pdf`, `features.html`, `features.png`, `features.jpeg`). These are the artifacts linked from the "Sample files" section of the features page in the user guide.
+- `npm run update-readme-previews` invokes `test/sample/update-readme-previews.ts`, which extracts each preview source from `guide/en/features.md` (Mermaid block, PlantUML block, math block, checkbox sample, container sample, etc.), exports it as a standalone PNG under a transient `.tmp-readme-previews/` workspace, trims the surrounding whitespace, and writes the result into `guide/images/` where the user guide references it. Use this whenever a feature section's preview asset needs to be refreshed.
 
-Both tasks require a working Chromium/Chrome executable (the same resolution path as the runtime extension) and run through the bundled `dist/` build, so a `npm run build` precedes them automatically via the `pretest:*` / `presample` npm scripts.
+Both tasks require a working Chromium/Chrome executable (the same resolution path as the runtime extension) and run through the bundled `dist/` build, so a `npm run build` precedes them automatically via the `presample` / `preupdate-readme-previews` npm scripts.
 
 ## Notes and Limitations
 
@@ -68,6 +70,6 @@ Both tasks require a working Chromium/Chrome executable (the same resolution pat
 - Some integration assertions normalize environment-dependent content (file URIs, timestamps, cache paths) before comparison.
 - The PlantUML integration assertions compare the deterministic image URL, not the rendered image bytes — they do not require a local Java VM.
 - Windows-specific unit tests are skipped on non-Windows platforms.
-- Error-handling tests verify safe command completion, but they do not assert user-facing warning UI text.
+- Most error-handling tests verify safe command completion only. The text of a warning is asserted where it is the behavior under test.
 - `npm run sample` and `npm run update-readme-previews` write tracked artifacts; review the diff before committing.
 - These tests do not guarantee pixel-perfect visual quality or full end-to-end UI interaction coverage.

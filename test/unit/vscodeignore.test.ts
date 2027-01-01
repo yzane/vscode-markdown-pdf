@@ -32,4 +32,8 @@ describe('.vscodeignore', function () {
     assert.match(vscodeignore, /^!node_modules\/emoji-images\/pngs\/\*\*$/m);
     assert.match(vscodeignore, /^!node_modules\/highlight\.js\/styles\/\*\*$/m);
   });
+
+  it('should exclude the user guide (guide/README.md, guide/en/options.md, ...) from the package', function () {
+    assert.match(vscodeignore, /^guide\/\*\*$/m);
+  });
 });

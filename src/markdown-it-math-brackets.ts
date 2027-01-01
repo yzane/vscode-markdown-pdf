@@ -2,6 +2,15 @@ import type MarkdownIt from 'markdown-it';
 import type StateInline from 'markdown-it/lib/rules_inline/state_inline.mjs';
 import type StateBlock from 'markdown-it/lib/rules_block/state_block.mjs';
 
+// "\[^label]" is how a footnote is written as text, and math cannot sensibly
+// start with "^x]". The "]" of "\[^2\]" closes math.
+const ESCAPED_FOOTNOTE_RE = /\\\[\^[^[\]^ \t\r\n]+(?<!\\)\]/y;
+
+function isEscapedFootnote(src: string, pos: number): boolean {
+  ESCAPED_FOOTNOTE_RE.lastIndex = pos;
+  return ESCAPED_FOOTNOTE_RE.test(src);
+}
+
 /**
  * Inline rule: matches \(...\) and \[...\] on a single line.
  * - \(...\)  -> math_inline with markup '\\(' (displayMode: false)
@@ -23,7 +32,7 @@ function inlineBracketMath(state: StateInline, silent: boolean): boolean {
   const next = src.charCodeAt(pos + 1);
   const isParen = next === 0x28; /* ( */
   const isBracket = next === 0x5b; /* [ */
-  if (!isParen && !isBracket) {
+  if ((!isParen && !isBracket) || isEscapedFootnote(src, pos)) {
     return false;
   }
   const closeSeq = isParen ? '\\)' : '\\]';
@@ -44,67 +53,73 @@ function inlineBracketMath(state: StateInline, silent: boolean): boolean {
   return true;
 }
 
+function lineText(state: StateBlock, line: number): string {
+  return state.src.slice(state.bMarks[line] + state.tShift[line], state.eMarks[line]);
+}
+
+/** Finds the line with the closing \] inside the list item or note that holds the opening one. */
+function findClosingLine(state: StateBlock, startLine: number, endLine: number): number | null {
+  let afterBlank = false;
+  for (let line = startLine + 1; line < endLine; line++) {
+    const text = lineText(state, line);
+    // A blank line followed by a smaller indent ends the list item or note.
+    if (afterBlank && text !== '' && state.sCount[line] < state.blkIndent) {
+      return null;
+    }
+    if (text.includes('\\]')) {
+      return line;
+    }
+    afterBlank = text === '';
+  }
+  return null;
+}
+
+function pushMathBlock(state: StateBlock, startLine: number, nextLine: number, content: string): void {
+  const token = state.push('math_block', 'math', 0);
+  token.block = true;
+  token.content = content;
+  token.markup = '\\[';
+  token.map = [startLine, nextLine];
+  state.line = nextLine;
+}
+
 /**
  * Block rule: matches a block that starts with \[ and continues until \].
- * Handles both single-line (\[x\]) and multi-line forms.
+ * Handles both single-line (\[x\]) and multi-line forms. A single line with more
+ * text after \] is left to the inline rule.
  * Emits math_block with markup '\\['.
  */
 function blockBracketMath(state: StateBlock, startLine: number, endLine: number, silent: boolean): boolean {
-  const startPos = state.bMarks[startLine] + state.tShift[startLine];
-  const startMax = state.eMarks[startLine];
-  const openLine = state.src.slice(startPos, startMax);
-  if (!openLine.startsWith('\\[')) {
+  const openLine = lineText(state, startLine);
+  if (!openLine.startsWith('\\[') || isEscapedFootnote(openLine, 0)) {
     return false;
   }
   // Same-line close: \[...\] on the opening line. Scan for \] past the \[.
   const sameLineClose = openLine.indexOf('\\]', 2);
   if (sameLineClose >= 0) {
-    if (silent) {
-      return true;
+    // A block holds only the math. With more text after it, the line is a paragraph
+    // and the inline rule reads the math.
+    if (openLine.slice(sameLineClose + 2).trim() !== '') {
+      return false;
     }
-    const token = state.push('math_block', 'math', 0);
-    token.block = true;
-    token.content = openLine.slice(2, sameLineClose).trim();
-    token.markup = '\\[';
-    token.map = [startLine, startLine + 1];
-    state.line = startLine + 1;
+    if (!silent) {
+      pushMathBlock(state, startLine, startLine + 1, openLine.slice(2, sameLineClose).trim());
+    }
     return true;
   }
-  // Multi-line case: scan subsequent lines for \].
-  let found = false;
-  let nextLine = startLine + 1;
-  let lastLine = '';
-  for (; nextLine < endLine; nextLine++) {
-    const pos = state.bMarks[nextLine] + state.tShift[nextLine];
-    const max = state.eMarks[nextLine];
-    const line = state.src.slice(pos, max);
-    const closeIdx = line.indexOf('\\]');
-    if (closeIdx >= 0) {
-      lastLine = line.slice(0, closeIdx);
-      found = true;
-      break;
-    }
-  }
-  if (!found) {
+  const closingLine = findClosingLine(state, startLine, endLine);
+  if (closingLine === null) {
     return false;
   }
-  if (silent) {
-    return true;
+  if (!silent) {
+    const lines = [openLine.slice(2)];
+    for (let line = startLine + 1; line < closingLine; line++) {
+      lines.push(lineText(state, line));
+    }
+    const last = lineText(state, closingLine);
+    lines.push(last.slice(0, last.indexOf('\\]')));
+    pushMathBlock(state, startLine, closingLine + 1, lines.join('\n').trim());
   }
-  const rawFirst = openLine.slice(2);
-  const middleLines: string[] = [];
-  for (let i = startLine + 1; i < nextLine; i++) {
-    const p = state.bMarks[i] + state.tShift[i];
-    const m = state.eMarks[i];
-    middleLines.push(state.src.slice(p, m));
-  }
-  const content = [rawFirst, ...middleLines, lastLine].join('\n').trim();
-  const token = state.push('math_block', 'math', 0);
-  token.block = true;
-  token.content = content;
-  token.markup = '\\[';
-  token.map = [startLine, nextLine + 1];
-  state.line = nextLine + 1;
   return true;
 }
 

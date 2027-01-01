@@ -4,7 +4,14 @@
 import fs from 'fs';
 import path from 'path';
 import * as PB from '@puppeteer/browsers';
-import { logInfo, logWarn, logError } from './logger';
+import {
+  downloadChromium,
+  findManagedBuild,
+  listUsableBuilds,
+  removeOldBuilds,
+  removeStaleDownloads
+} from './chromium-download';
+import { logWarn, logError } from './logger';
 import type { ChromiumSource } from './diagnostics';
 
 // PUPPETEER_REVISIONS is a named export on the CJS module but not on the default export type.
@@ -162,17 +169,21 @@ let cachedLatestFetchFailed: boolean = false;
 // Lets resolveChromiumPath report reason 'network' even when the fetch (not the
 // download) was the network failure.
 let cachedLatestFetchNetworkError: boolean = false;
+// The build whose download failed while an older one could be used instead. It is
+// not requested again in this session, to avoid a large download on every export.
+let failedBuildId: string | null = null;
 
 /** Replaces the JSON fetcher used by fetchLatestStableBuildId; intended for unit tests. */
 export function setJsonFetcherForTesting(fetcher: JsonFetcher): void {
   jsonFetcher = fetcher;
 }
 
-/** Clears the in-memory cache of the latest stable build id; intended for unit tests and module reload. */
+/** Clears the in-memory state about the latest stable build id; intended for unit tests and module reload. */
 export function resetLatestBuildIdCache(): void {
   cachedLatestBuildId = null;
   cachedLatestFetchFailed = false;
   cachedLatestFetchNetworkError = false;
+  failedBuildId = null;
   jsonFetcher = defaultJsonFetcher;
 }
 
@@ -225,130 +236,55 @@ function extractStableVersion(json: unknown): string | null {
 export async function ensureChromiumDownloaded(
   cacheDir: string,
   buildId: string,
-  onProgress?: (downloadedBytes: number, totalBytes: number) => void
+  onProgress?: (downloadedBytes: number, totalBytes: number) => void,
+  beforeDownload?: () => void
 ): Promise<string> {
+  // Why: an empty path would make the cleanup below work in the current folder.
+  if (!cacheDir) {
+    throw new Error('The extension storage folder is not available');
+  }
   const platform = PB.detectBrowserPlatform();
-  let executablePath: string;
-
-  // Why: if the expected build is missing or inaccessible, fall through to
-  // PB.install() below rather than propagating the error.
-  try {
-    executablePath = PB.computeExecutablePath({
-      browser: PB.Browser.CHROME,
-      buildId: buildId,
-      cacheDir: cacheDir,
-      platform: platform
-    });
-    fs.accessSync(executablePath);
-    return executablePath;
-  } catch (error) {
+  if (!platform) {
+    throw new Error('Chromium cannot be downloaded for this platform');
   }
 
-  fs.mkdirSync(cacheDir, { recursive: true });
+  await removeStaleDownloads(cacheDir);
 
-  const installedBrowser = await PB.install({
-    browser: PB.Browser.CHROME,
-    buildId: buildId,
-    cacheDir: cacheDir,
-    platform: platform,
-    downloadProgressCallback: onProgress
-  });
-
-  await cleanupOldChromium(cacheDir, buildId);
-
-  return installedBrowser.executablePath;
-}
-
-/** Removes Chromium builds in cacheDir other than keepBuildId, logging any failures without throwing. */
-export async function cleanupOldChromium(cacheDir: string, keepBuildId: string): Promise<void> {
-  try {
-    const installedBrowsers = await PB.getInstalledBrowsers({ cacheDir: cacheDir });
-
-    for (let i = 0; i < installedBrowsers.length; i++) {
-      const installedBrowser = installedBrowsers[i];
-
-      if (installedBrowser.browser !== PB.Browser.CHROME || installedBrowser.buildId === keepBuildId) {
-        continue;
-      }
-
-      try {
-        await PB.uninstall({
-          browser: installedBrowser.browser,
-          buildId: installedBrowser.buildId,
-          cacheDir: cacheDir,
-          platform: installedBrowser.platform
-        });
-        logInfo('Removed old Chromium: ' + installedBrowser.buildId);
-      } catch (error) {
-        logWarn('Failed to remove old Chromium: ' + (error && (error as Error).message ? (error as Error).message : error));
-      }
-    }
-  } catch (error) {
-    logWarn('Failed to cleanup old Chromium: ' + (error && (error as Error).message ? (error as Error).message : error));
+  const existing = findManagedBuild(cacheDir, platform, buildId);
+  if (existing) {
+    return existing;
   }
-}
 
-/** Compares two version strings of the form "MAJOR.MINOR.BUILD.PATCH"; returns negative/zero/positive like Array.sort. */
-function compareBuildIds(a: string, b: string): number {
-  const partsA = a.split('.').map(function (s) { return parseInt(s, 10) || 0; });
-  const partsB = b.split('.').map(function (s) { return parseInt(s, 10) || 0; });
-  const len = Math.max(partsA.length, partsB.length);
-  for (let i = 0; i < len; i++) {
-    const diff = (partsA[i] || 0) - (partsB[i] || 0);
-    if (diff !== 0) {
-      return diff;
-    }
-  }
-  return 0;
+  beforeDownload?.();
+  const executablePath = await downloadChromium(cacheDir, platform, buildId, onProgress);
+  await removeOldBuilds(cacheDir, platform, buildId);
+  return executablePath;
 }
 
 /**
- * Sync best-effort check: does the cache directory contain any Chrome build subdirectory?
- * Only counts real subdirectories (ignoring dotfiles and non-directory entries) so that
- * partial downloads, stray files, or interrupted uninstalls do not falsely report that a
- * Chromium build is installed. Returns false on any I/O error (fail-closed).
+ * Sync best-effort check: does the cache directory contain a usable Chrome build?
+ * Interrupted downloads, stray files and builds of other platforms do not count.
  */
 export function hasAnyCachedChromiumSync(cacheDir: string): boolean {
-  try {
-    const chromeDir = path.join(cacheDir, PB.Browser.CHROME);
-    const entries = fs.readdirSync(chromeDir, { withFileTypes: true });
-    for (let i = 0; i < entries.length; i++) {
-      const entry = entries[i];
-      if (entry.isDirectory() && !entry.name.startsWith('.')) {
-        return true;
-      }
-    }
-    return false;
-  } catch (error) {
-    return false;
-  }
+  return findBestCachedChromium(cacheDir) !== null;
 }
 
-/** Returns the executable path of the newest Chrome build cached under cacheDir, or null if none. */
+/** Returns the executable path of the best Chrome build cached under cacheDir, or null if none. */
 export async function findLatestCachedChromium(cacheDir: string): Promise<string | null> {
-  try {
-    const installedBrowsers = await PB.getInstalledBrowsers({ cacheDir: cacheDir });
-    const chromeBuilds = installedBrowsers.filter(function (b) {
-      return b.browser === PB.Browser.CHROME;
-    });
+  return findBestCachedChromium(cacheDir);
+}
 
-    if (chromeBuilds.length === 0) {
-      return null;
-    }
-
-    chromeBuilds.sort(function (a, b) {
-      return compareBuildIds(b.buildId, a.buildId);
-    });
-
-    return chromeBuilds[0].executablePath;
-  } catch (error) {
-    return null;
-  }
+function findBestCachedChromium(cacheDir: string): string | null {
+  const platform = PB.detectBrowserPlatform();
+  const builds = cacheDir && platform ? listUsableBuilds(cacheDir, platform) : [];
+  return builds.length > 0 ? builds[0].executablePath : null;
 }
 
 export interface ResolveChromiumPathOptions {
   autoDownload?: boolean;
   onProgress?: (downloadedBytes: number, totalBytes: number) => void;
+  /** Called right before a download starts. Not called when a browser is already there. */
+  beforeDownload?: () => void;
 }
 
 /** Resolves a usable Chromium path: user setting → system → (auto)download or cached. */
@@ -359,6 +295,7 @@ export async function resolveChromiumPath(
 ): Promise<ChromiumResolution> {
   const autoDownload = options?.autoDownload !== false;
   const onProgress = options?.onProgress;
+  const beforeDownload = options?.beforeDownload;
 
   // A download failure is 'network' if either this error or the earlier
   // latest-version fetch looked like a network/proxy problem; else 'download-failed'.
@@ -384,11 +321,24 @@ export async function resolveChromiumPath(
 
   const latestBuildId = await fetchLatestStableBuildId();
   if (latestBuildId) {
+    if (latestBuildId === failedBuildId) {
+      const cached = await findLatestCachedChromium(cacheDir);
+      if (cached) {
+        return { ok: true, path: cached, source: 'cached' };
+      }
+    }
+
     try {
-      const latestPath = await ensureChromiumDownloaded(cacheDir, latestBuildId, onProgress);
+      const latestPath = await ensureChromiumDownloaded(cacheDir, latestBuildId, onProgress, beforeDownload);
       return { ok: true, path: latestPath, source: 'latest' };
     } catch (error) {
       logError('Failed to download latest Chromium: ' + (error && (error as Error).message ? (error as Error).message : error));
+      const cached = await findLatestCachedChromium(cacheDir);
+      if (cached) {
+        failedBuildId = latestBuildId;
+        logWarn('Falling back to cached Chromium build');
+        return { ok: true, path: cached, source: 'cached' };
+      }
       return { ok: false, reason: downloadFailureReason(error) };
     }
   }
@@ -403,7 +353,7 @@ export async function resolveChromiumPath(
   const fallbackBuildId = getExpectedBuildId();
   logWarn('Falling back to bundled Chromium build: ' + fallbackBuildId);
   try {
-    const bundled = await ensureChromiumDownloaded(cacheDir, fallbackBuildId, onProgress);
+    const bundled = await ensureChromiumDownloaded(cacheDir, fallbackBuildId, onProgress, beforeDownload);
     return { ok: true, path: bundled, source: 'bundled-fallback' };
   } catch (error) {
     logError('All Chromium acquisition attempts failed: ' + (error && (error as Error).message ? (error as Error).message : error));

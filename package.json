@@ -2,7 +2,7 @@
   "name": "markdown-pdf",
   "displayName": "Markdown PDF",
   "description": "Convert Markdown to PDF",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "publisher": "yzane",
   "icon": "images/icon.png",
   "engines": {
@@ -42,38 +42,51 @@
     "commands": [
       {
         "command": "extension.markdown-pdf.settings",
-        "title": "Markdown PDF: Export (settings.json)",
+        "category": "Markdown PDF",
+        "title": "Export (settings.json)",
         "group": "markdown-pdf"
       },
       {
         "command": "extension.markdown-pdf.pdf",
-        "title": "Markdown PDF: Export (pdf)",
+        "category": "Markdown PDF",
+        "title": "Export (pdf)",
         "group": "markdown-pdf"
       },
       {
         "command": "extension.markdown-pdf.html",
-        "title": "Markdown PDF: Export (html)",
+        "category": "Markdown PDF",
+        "title": "Export (html)",
         "group": "markdown-pdf"
       },
       {
         "command": "extension.markdown-pdf.png",
-        "title": "Markdown PDF: Export (png)",
+        "category": "Markdown PDF",
+        "title": "Export (png)",
         "group": "markdown-pdf"
       },
       {
         "command": "extension.markdown-pdf.jpeg",
-        "title": "Markdown PDF: Export (jpeg)",
+        "category": "Markdown PDF",
+        "title": "Export (jpeg)",
         "group": "markdown-pdf"
       },
       {
         "command": "extension.markdown-pdf.all",
-        "title": "Markdown PDF: Export (all: pdf, html, png, jpeg)",
+        "category": "Markdown PDF",
+        "title": "Export (all: pdf, html, png, jpeg)",
         "group": "markdown-pdf"
       },
       {
         "command": "extension.markdown-pdf.diagnostics",
-        "title": "Markdown PDF: Output Diagnostics",
+        "category": "Markdown PDF",
+        "title": "Output Diagnostics",
         "group": "markdown-pdf"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "markdown-pdf.export",
+        "label": "Markdown PDF"
       }
     ],
     "menus": {
@@ -109,33 +122,48 @@
       "editor/context": [
         {
           "when": "resourceLangId == markdown",
+          "submenu": "markdown-pdf.export",
+          "group": "markdown-pdf"
+        }
+      ],
+      "explorer/context": [
+        {
+          "when": "resourceLangId == markdown && !explorerResourceIsFolder",
+          "submenu": "markdown-pdf.export",
+          "group": "markdown-pdf"
+        }
+      ],
+      "webview/context": [
+        {
+          "when": "webviewId == 'vscode.markdown.preview.editor' && resourceLangId == markdown",
+          "submenu": "markdown-pdf.export",
+          "group": "markdown-pdf"
+        }
+      ],
+      "markdown-pdf.export": [
+        {
           "command": "extension.markdown-pdf.settings",
-          "group": "markdown-pdf@1"
+          "group": "1_export@1"
         },
         {
-          "when": "resourceLangId == markdown",
           "command": "extension.markdown-pdf.pdf",
-          "group": "markdown-pdf@2"
+          "group": "1_export@2"
         },
         {
-          "when": "resourceLangId == markdown",
           "command": "extension.markdown-pdf.html",
-          "group": "markdown-pdf@3"
+          "group": "1_export@3"
         },
         {
-          "when": "resourceLangId == markdown",
           "command": "extension.markdown-pdf.png",
-          "group": "markdown-pdf@4"
+          "group": "1_export@4"
         },
         {
-          "when": "resourceLangId == markdown",
           "command": "extension.markdown-pdf.jpeg",
-          "group": "markdown-pdf@5"
+          "group": "1_export@5"
         },
         {
-          "when": "resourceLangId == markdown",
           "command": "extension.markdown-pdf.all",
-          "group": "markdown-pdf@6"
+          "group": "1_export@6"
         }
       ]
     },
@@ -184,7 +212,7 @@
             "none"
           ],
           "default": "gfm",
-          "description": "Sanitize raw HTML in Markdown to mitigate XSS-like risks. 'gfm' removes dangerous tags (script, iframe, style, etc.) per GitHub Flavored Markdown. 'gfm-allow-style' keeps <style> for PDF layout customization (CSS can still exfiltrate data via url()/@import — use only with trusted content). 'none' disables sanitization (legacy behavior, not recommended)."
+          "description": "Sanitize raw HTML in Markdown to mitigate XSS-like risks. 'gfm' removes dangerous tags (script, iframe, style, etc.) per GitHub Flavored Markdown, and also <object>, <embed> and <link> tags. 'gfm-allow-style' keeps <style> and <link> for PDF layout customization (CSS can still exfiltrate data via url()/@import — use only with trusted content). 'none' disables sanitization (legacy behavior, not recommended)."
         },
         "markdown-pdf.styles": {
           "type": "array",
@@ -198,6 +226,16 @@
           "type": "boolean",
           "default": false,
           "description": "If markdown-pdf.stylesRelativePathFile option is set to true, the relative path set with markdown-pdf.styles is interpreted as relative from the file"
+        },
+        "markdown-pdf.stylesInline": {
+          "type": "boolean",
+          "default": false,
+          "description": "If set to true, embed the contents of local files in markdown-pdf.styles as inline <style> tags instead of <link> references. Useful when opening HTML output on a different OS (e.g. WSL to Windows)."
+        },
+        "markdown-pdf.embedImages": {
+          "type": "boolean",
+          "default": false,
+          "description": "If set to true, embed local images in the exported HTML file instead of linking to them, so that they are still shown when the file is moved or sent to someone. HTML output only. Images on the web stay links. Do not enable this for documents you do not trust: any image file on your computer that the document refers to is copied into the HTML file."
         },
         "markdown-pdf.includeDefaultStyles": {
           "type": "boolean",
@@ -730,7 +768,7 @@
             "base16/zenburn.min.css"
           ],
           "default": "",
-          "markdownDescription": "Set the current highlight.js style file name. [highlight.js demo](https://highlightjs.org/demo) [highlight.js/src/styles](https://github.com/highlightjs/highlight.js/tree/main/src/styles)"
+          "markdownDescription": "Set the current highlight.js style file name. [highlight.js demo](https://highlightjs.org/demo) [highlight.js/src/styles](https://github.com/highlightjs/highlight.js/tree/11.11.1/src/styles)"
         },
         "markdown-pdf.breaks": {
           "type": "boolean",
@@ -745,17 +783,17 @@
         "markdown-pdf.executablePath": {
           "type": "string",
           "default": "",
-          "description": "Path to a Chromium or Chrome executable to run instead of the bundled Chromium."
+          "description": "Path to a Chromium, Chrome or Edge executable to use for the export. When empty, an installed browser is used, or one that Markdown PDF downloads."
         },
         "markdown-pdf.chromium.autoDownload": {
           "type": "boolean",
           "default": true,
-          "description": "Automatically download the latest Chrome Stable when no system Chromium/Edge is found and no executable path is specified. Disable to prevent any Chromium download (system or user-specified Chromium must be available)."
+          "description": "Automatically download the latest Chrome Stable when no system Chromium/Edge is found and no executable path is specified. When disabled, nothing is downloaded: an installed browser, the one in markdown-pdf.executablePath or one downloaded earlier is used."
         },
         "markdown-pdf.scale": {
           "type": "number",
           "default": 1,
-          "description": "Scale of the page rendering."
+          "description": "pdf only. Scale of the page rendering."
         },
         "markdown-pdf.displayHeaderFooter": {
           "type": "boolean",
@@ -919,6 +957,13 @@
           "default": true,
           "description": "Enable markdown-it-include. "
         },
+        "markdown-pdf.markdown-it-include.additionalFolders": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "scope": "machine",
+          "markdownDescription": "Folders outside the workspace folder that files can be included from. Use absolute paths or paths that start with `~/`. This setting works only in user or remote settings, not in workspace settings."
+        },
         "markdown-pdf.mermaidServer": {
           "type": "string",
           "default": "https://unpkg.com/mermaid/dist/mermaid.min.js",
@@ -927,7 +972,7 @@
         "markdown-pdf.math.enabled": {
           "type": "boolean",
           "default": true,
-          "description": "Enable math rendering via KaTeX for $...$, $$...$$, \\(...\\), \\[...\\], and ```math fenced code blocks. Matches the behavior of VS Code's built-in Markdown preview. Set to false to keep the raw $ / \\( / \\[ / ```math text."
+          "description": "Enable math rendering via KaTeX for $...$, $$...$$, \\(...\\), \\[...\\], and ```math fenced code blocks. Matches the behavior of VS Code's built-in Markdown preview. Set to false to treat them as ordinary Markdown instead of math."
         },
         "markdown-pdf.math.katex.macros": {
           "type": "object",
@@ -950,7 +995,7 @@
     "preupdate-readme-previews": "npm run build",
     "update-readme-previews": "vscode-test --config .vscode-test.mjs --label readme-previews",
     "pretest:integration": "npm run build",
-    "test:integration": "vscode-test --config .vscode-test.mjs --label integration",
+    "test:integration": "vscode-test --config .vscode-test.mjs --label integration --label integration-workspace --label integration-on-save",
     "presample": "npm run build",
     "sample": "vscode-test --config .vscode-test.mjs --label sample"
   },
@@ -959,22 +1004,26 @@
     "@types/markdown-it": "^14.1.2",
     "@types/mocha": "^10.0.10",
     "@types/node": "^25.5.2",
+    "@types/pngjs": "^6.0.5",
     "@types/vscode": "^1.110.0",
     "@vscode/test-cli": "^0.0.12",
     "@vscode/test-electron": "^2.5.2",
     "esbuild": "^0.28.0",
+    "pngjs": "^7.0.0",
     "tsx": "^4.21.0",
     "typescript": "^6.0.2"
   },
   "dependencies": {
     "@vscode/markdown-it-katex": "^1.1.2",
     "emoji-images": "^0.1.1",
+    "entities": "^4.5.0",
     "highlight.js": "^11.11.1",
-    "js-yaml": "^4.1.1",
+    "js-yaml": "^4.3.3",
     "katex": "^0.16.45",
-    "markdown-it": "^14.1.1",
+    "markdown-it": "^14.5.0",
     "markdown-it-container": "^4.0.0",
     "markdown-it-emoji": "^3.0.0",
+    "markdown-it-footnote": "4.2.0",
     "markdown-it-plantuml": "^1.4.1",
     "plantuml-encoder": "^1.4.0",
     "puppeteer-core": "^24.40.0"

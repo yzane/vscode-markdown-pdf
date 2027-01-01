@@ -30,7 +30,7 @@ export function extractReadmeSection(markdown: string, heading: string): string 
 // Scans a section line by line, returning the first fenced block that matches the
 // caller's intent. Without a language filter, the function returns the first
 // simple 3-backtick fence and skips past 4+-backtick wrappers entirely (they are
-// used in the README as meta-demos of fenced syntax). With a language filter,
+// used in the user guide as meta-demos of fenced syntax). With a language filter,
 // the function returns the first fence whose info string equals the requested
 // language, regardless of fence length.
 export function extractFirstFencedBlock(section: string, language?: string): string {
@@ -81,11 +81,11 @@ export function extractReadmePreviewSources(markdown: string): {
   math: string;
 } {
   return {
-    plantuml: extractFirstFencedBlock(extractReadmeSection(markdown, '#### PlantUML')),
-    mermaid: extractFirstFencedBlock(extractReadmeSection(markdown, '#### Mermaid'), 'mermaid'),
-    checkbox: extractFirstFencedBlock(extractReadmeSection(markdown, '#### Checkbox')),
-    container: extractFirstFencedBlock(extractReadmeSection(markdown, '#### Container')),
-    math: extractFirstPreBlock(extractReadmeSection(markdown, '#### Math')),
+    plantuml: extractFirstFencedBlock(extractReadmeSection(markdown, '### PlantUML')),
+    mermaid: extractFirstFencedBlock(extractReadmeSection(markdown, '### Mermaid'), 'mermaid'),
+    checkbox: extractFirstFencedBlock(extractReadmeSection(markdown, '### Checkbox')),
+    container: extractFirstFencedBlock(extractReadmeSection(markdown, '### Container')),
+    math: extractFirstPreBlock(extractReadmeSection(markdown, '### Math')),
   };
 }
 
