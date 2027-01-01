@@ -2748,12 +2748,14 @@ pre:has(.mermaid) {
 
 I tried this with your files in version 2.3.0. With the table, the diagram starts next to the text and continues on the following pages. This works when the text is at least as long as the diagram. If the diagram is longer, it overlaps what comes after the table.
 
+To change the size of the diagram, add a height to `td .mermaid svg`, for example `height: 40cm; width: auto;`. The height also decides how many pages it covers: with `40cm`, your diagram took two pages instead of three.
+
 Without the table, the diagram starts at the top of the page after the heading, and there is no empty page before it.
 
 I am closing this issue as answered.
 ````
 
-和訳(確認用): 「ファイルの提供をありがとうございます。PDF を作るブラウザは、図を1枚の画像として扱い、ページの残りに収まらないと次のページへ送ります。空白はこのためにできます。表を使ったファイルのように図を文章の横に置いたまま、両方を見出しのすぐ下から始めることができます。(1) Markdown ファイルから `page-break-inside: avoid` をすべて外します。(2) 図の後の `</td>`、`</tr>`、`</table>` は字下げせずに書きます。字下げすると、コードとして印刷されます。(3) CSS ファイルに次の規則を書き、そのファイルを `markdown-pdf.styles` に指定します(例を掲載)。いただいたファイルを使って 2.3.0 で試しました。表ありでは、図が文章の横から始まり、後のページへ続きます。これは、文章が図と同じかそれより長い場合に使えます。図のほうが長いと、表の後の内容に重なります。表なしでは、図は見出しの次のページの先頭から始まり、その前に空白のページは出ません。回答済みとしてクローズします。」
+和訳(確認用): 「ファイルの提供をありがとうございます。PDF を作るブラウザは、図を1枚の画像として扱い、ページの残りに収まらないと次のページへ送ります。空白はこのためにできます。表を使ったファイルのように図を文章の横に置いたまま、両方を見出しのすぐ下から始めることができます。(1) Markdown ファイルから `page-break-inside: avoid` をすべて外します。(2) 図の後の `</td>`、`</tr>`、`</table>` は字下げせずに書きます。字下げすると、コードとして印刷されます。(3) CSS ファイルに次の規則を書き、そのファイルを `markdown-pdf.styles` に指定します(例を掲載)。いただいたファイルを使って 2.3.0 で試しました。表ありでは、図が文章の横から始まり、後のページへ続きます。これは、文章が図と同じかそれより長い場合に使えます。図のほうが長いと、表の後の内容に重なります。図の大きさを変えるには、`td .mermaid svg` に高さを加えます(例: `height: 40cm; width: auto;`)。何ページにまたがるかも高さで決まります。`40cm` では、いただいた図は3ページではなく2ページに収まりました。表なしでは、図は見出しの次のページの先頭から始まり、その前に空白のページは出ません。回答済みとしてクローズします。」
 
 <a id="g-248"></a>
 #### [#248](https://github.com/yzane/vscode-markdown-pdf/issues/248)(クローズ)
