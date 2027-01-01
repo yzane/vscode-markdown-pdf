@@ -2781,7 +2781,7 @@ See "Combine several Markdown files into one PDF" in [Usage tips](https://github
 求められていること: `.txt` など `.md` 以外のファイルも変換したい
 
 ````markdown
-Yes. The export commands work on any file whose language mode is Markdown. To treat `.txt` files as Markdown, add this to settings.json:
+Yes. The extension checks the language mode, not the file extension, so the export commands appear for a `.txt` file once its language mode is Markdown. To open all `.txt` files as Markdown, add this to settings.json:
 
 ```json
 {
@@ -2794,7 +2794,7 @@ Yes. The export commands work on any file whose language mode is Markdown. To tr
 See "Export files that do not end in .md" in [Usage tips](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/en/usage.md#usage-tips). I am closing this issue as answered.
 ````
 
-和訳(確認用): 「できます。書き出しのコマンドは、言語モードが Markdown のファイルなら使えます。`.txt` を Markdown として扱うには、settings.json に次の設定を追加してください(例を掲載)。回答済みとしてクローズします。」
+和訳(確認用): 「できます。この拡張機能は、ファイルの拡張子ではなく言語モードで判定します。そのため、`.txt` ファイルでも、言語モードを Markdown にすれば書き出しのコマンドが表示されます。すべての `.txt` ファイルを Markdown として開くには、settings.json に次の設定を追加してください(例を掲載)。回答済みとしてクローズします。」
 
 <a id="g-91"></a>
 #### [#91](https://github.com/yzane/vscode-markdown-pdf/issues/91)(クローズ)
