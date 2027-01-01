@@ -2715,47 +2715,31 @@ See [Page Break](https://github.com/yzane/vscode-markdown-pdf/blob/master/guide/
 求められていること: 1ページより大きい Mermaid の図の前に、空白のページができる
 
 ````markdown
-Thank you for the files. The browser that creates the PDF treats a diagram as one image, and moves it to the next page when it does not fit in the space left on the page. That is where the blank area comes from.
+Thank you for the files. The browser that creates the PDF treats a diagram as one image, and moves it to the next page when it does not fit in the space left on the page. That is where the blank area comes from. The text in the diagram is small for the same reason: the whole diagram is scaled to the width of the column, and yours is wide because it shifts to the right as it goes down.
 
-You can keep the diagram next to the text, as in your file with the table, and make both start right below the heading:
+Splitting the diagram into several smaller ones solves both. Each one is scaled to the width of the column on its own, so it is larger, and it stays next to the text in your table:
 
-1. Remove every `page-break-inside: avoid` from your Markdown file.
-2. Write the `</td>`, `</tr>` and `</table>` after the diagram without indentation. Otherwise they are printed as code.
-3. Add this to your CSS file and set the file in `markdown-pdf.styles`:
+1. Split the diagram into `mermaid` blocks that are each shorter than a page. The first one has to fit in the space below the heading. Repeat the `%%{init: ...}%%` and `classDef` lines in every block.
+2. Change the two `width: 50%` to `width: 35%` for the text and `width: 65%` for the diagrams.
+3. Remove every `page-break-inside: avoid`.
+4. Write the `</td>`, `</tr>` and `</table>` after the diagrams without indentation. Otherwise they are printed as code.
 
-```css
-/* Diagram in a table cell: start next to the text */
-td pre:has(.mermaid) {
-  overflow: visible;
-  padding: 0;
-  border: 0;
-}
-td .mermaid {
-  position: relative;
-}
-td .mermaid svg {
-  position: absolute;
-  top: 0;
-  left: 0;
-}
+I tried this with your file in version 2.3.0, without any extra CSS. I used eight blocks. After the first one, they start at these boxes:
 
-/* Diagram outside a table: no empty page before it */
-pre:has(.mermaid) {
-  padding-top: 0;
-  border-top: 0;
-}
-```
+- `300-NO-MATCH-ON-TRAN`
+- `310-MASTER-ADD`
+- `Clear Fields`
+- `88-ADD-SYSTEM?`
+- `Save Status to WX-TEMP-STAT`
+- `Set 88-READ-VALIDSRT-FILE-FLAG = ON`
+- `Set 88-NOT-EQUAL-TRANS-FLAG = ON`
 
-I tried this with your files in version 2.3.0. With the table, the diagram starts next to the text and continues on the following pages. This works when the text is at least as long as the diagram. If the diagram is longer, it overlaps what comes after the table.
-
-To make the diagram larger, give its column more of the table width. For example, change the two `width: 50%` in your Markdown file to `width: 35%` for the text and `width: 65%` for the diagram. In my test, the diagram became about 1.3 times larger.
-
-Without the table, the diagram starts at the top of the page after the heading, and there is no empty page before it.
+The first diagram starts right below the heading, next to the text, and each of the others is on its own page.
 
 I am closing this issue as answered.
 ````
 
-和訳(確認用): 「ファイルの提供をありがとうございます。PDF を作るブラウザは、図を1枚の画像として扱い、ページの残りに収まらないと次のページへ送ります。空白はこのためにできます。表を使ったファイルのように図を文章の横に置いたまま、両方を見出しのすぐ下から始めることができます。(1) Markdown ファイルから `page-break-inside: avoid` をすべて外します。(2) 図の後の `</td>`、`</tr>`、`</table>` は字下げせずに書きます。字下げすると、コードとして印刷されます。(3) CSS ファイルに次の規則を書き、そのファイルを `markdown-pdf.styles` に指定します(例を掲載)。いただいたファイルを使って 2.3.0 で試しました。表ありでは、図が文章の横から始まり、後のページへ続きます。これは、文章が図と同じかそれより長い場合に使えます。図のほうが長いと、表の後の内容に重なります。図を大きくするには、表の中で図の列の幅を広げます。たとえば、Markdown ファイルに2つある `width: 50%` を、文章の列は `width: 35%`、図の列は `width: 65%` に変えます。手元の確認では、図が約1.3倍になりました。表なしでは、図は見出しの次のページの先頭から始まり、その前に空白のページは出ません。回答済みとしてクローズします。」
+和訳(確認用): 「ファイルの提供をありがとうございます。PDF を作るブラウザは、図を1枚の画像として扱い、ページの残りに収まらないと次のページへ送ります。空白はこのためにできます。図の文字が小さいのも同じ理由です。図全体が列の幅に合わせて縮められ、いただいた図は下へ行くほど右にずれるので、全体の幅が広くなっています。図をいくつかに分けると、両方とも解決します。図ごとに列の幅に合わせられるので大きくなり、表の中で文章の横に並んだままになります。(1) 図を、それぞれ1ページより短い `mermaid` ブロックに分けます。最初の図は、見出しの下の残りに収まる大きさにします。`%%{init: ...}%%` と `classDef` の行は、すべてのブロックに書きます。(2) 2つある `width: 50%` を、文章の列は `width: 35%`、図の列は `width: 65%` に変えます。(3) `page-break-inside: avoid` をすべて外します。(4) 図の後の `</td>`、`</tr>`、`</table>` は字下げせずに書きます。字下げすると、コードとして印刷されます。いただいたファイルを使い、追加の CSS なしで、2.3.0 で試しました。8つに分け、2つ目からは次の箱で始めました(一覧を掲載)。最初の図は見出しのすぐ下、文章の横から始まり、残りの図は1ページに1つずつ入ります。回答済みとしてクローズします。」
 
 <a id="g-248"></a>
 #### [#248](https://github.com/yzane/vscode-markdown-pdf/issues/248)(クローズ)
