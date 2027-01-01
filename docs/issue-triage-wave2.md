@@ -275,7 +275,7 @@ Issue は一括処理せず、現在のフェーズの詳細表で先頭にあ�
 - [ ] [#213](https://github.com/yzane/vscode-markdown-pdf/issues/213) — 同上
 - [ ] [#103](https://github.com/yzane/vscode-markdown-pdf/issues/103) (返信文: [G 節](#g-103))
 - [x] [#123](https://github.com/yzane/vscode-markdown-pdf/issues/123) — #405 の修正で返信案を差し替え(2026-12-30)。リリース後に返信+クローズ([#405 の修正と返信案](#sec-405)) (2027-01-01 返信・クローズ確認済み)
-- [ ] [#263](https://github.com/yzane/vscode-markdown-pdf/issues/263) (返信文: [G 節](#g-263))
+- [x] [#263](https://github.com/yzane/vscode-markdown-pdf/issues/263) (返信文: [G 節](#g-263)) (2027-01-02 返信・クローズ確認済み)
 - [x] [#370](https://github.com/yzane/vscode-markdown-pdf/issues/370) — 見出し内 checkbox 誤変換を再現、修正対象として E-1 に記録、返信せず open 維持 (2026-12-27 確認済み)
 - [x] [#295](https://github.com/yzane/vscode-markdown-pdf/issues/295) — エスケープ誤変換を再現、修正対象として E-1 に記録、返信せず open 維持 (2026-12-27 確認済み)
 - [x] [#129](https://github.com/yzane/vscode-markdown-pdf/issues/129) (返信文: [G 節](#g-129)) (2027-01-01 返信・クローズ確認済み)
